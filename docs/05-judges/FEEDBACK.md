@@ -1,0 +1,22 @@
+# Notes for the people behind the tools
+> From real use, 22 and 23 December 2026. Kind, exact, and only what we saw.
+
+## Tirion 0.6.0
+**Loved:** `--session-id` with `--resume-existing`. One command that starts or continues made a crash-safe step trivial. The Stop hook works headless and Tirion really does go back and fix. When the fence said no, Tirion told us instead of working around it.
+
+**Tripped over**
+- A provider that only speaks chat completions fails until `wire_api = "chat"` is set. The error could name that setting.
+- A session still open in another process is refused, which is right. A flag to wait for it or take it over would help after a crash.
+- Under pressure from the duplicate limit, the model reached for a rename. A note in the default instructions, "never change code only to move a metric", might help everyone.
+
+## Omega 1.9.0
+**Loved:** the tool journal's refusal to repeat a step with an unknown outcome. The verdict kernel refusing self-graded work.
+
+**Tripped over**
+- `idempotent: true` on a tool is silently ignored. It has to be inside `annotations`. A warning would save an hour.
+- The default checkpoint store is memory. The first `kill -9` teaches you that. The quickstart could say it.
+- A recipe for "run an outside coding agent as a durable step" is missing. Ours is in `src/hands/`.
+
+## SonarQube Cloud
+**Loved:** the refusal was correct, and specific enough to turn into an instruction.
+**Wished for:** automatic analysis can't import outside findings, so a big project has to move to CI for that.

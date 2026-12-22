@@ -1,0 +1,23 @@
+# Limits
+> What Noctule does not do, does not know, or got wrong. Added to whenever we learn one.
+
+**About people**
+- No disabled person has tested the results yet. We removed keyboard dead ends. We did not prove anyone's experience.
+- One expert Orca command does open Actual's budget box without our fix. So we say "can't be done with a keyboard, and the screen reader never says it can be edited". Not "blind people can't".
+- One screen reader (Orca), one language, desktop size.
+
+**About the method**
+- A dead end is judged for the job cards we have. Other dead ends exist that we never looked at.
+- Finding the component behind a control needs React in development mode.
+- Published shortcuts are tried only if they are in the app's own help window.
+- Pictures are compared at one window size, in one theme.
+
+**About the evidence**
+- A hash chain shows edits in the middle of a log. It can't stop its author from writing a new one. GitHub's and SonarQube's own times are the outside check.
+- The voice in our recordings is added afterwards. The words are Orca's.
+- The fork is checked with SonarQube's automatic analysis, which has no coverage condition.
+
+**What went wrong so far**
+- Our first answer to a SonarQube refusal was a rename that fooled the duplicate check. We refused it.
+- Our first count of unreachable controls was too high: a list was reachable with arrow keys.
+- Our first kill test missed the real Tirion process.
