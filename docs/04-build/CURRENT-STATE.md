@@ -1,20 +1,95 @@
 # Where we are
-> Update after every part. Newest line first.
+> **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
+> Difficulty: 1 easy, 5 very hard.
 
-**Now:** documents finished. Next: P0.
+**Now:** documents finished. Next: 0.2.
 
+## P0 Ground
+- [x] **0.1** Public repository and docs · difficulty 1
+- [ ] **0.2** Project setup, tests, lint · difficulty 1
+- [ ] **0.3** GitHub Actions and SonarQube with coverage · difficulty 2
+- [ ] **0.4** Protect `main` · difficulty 1
+
+## P1 Names and memory
+- [ ] **1.1** Canon in code · difficulty 1
+- [ ] **1.2** Tamper-evident log · difficulty 2
+- [ ] **1.3** Job cards and addresses · difficulty 2
+- [ ] **1.4** Demo app · difficulty 2
+
+## P2 Senses
+- [ ] **2.1** Browser with fixed starting data · difficulty 2
+- [ ] **2.2** Eye · difficulty 2
+- [ ] **2.3** Sweep · difficulty 3
+- [ ] **2.4** Ear box, real Orca · difficulty 5
+- [ ] **2.5** Ear brain · difficulty 4
+- [ ] **2.6** Lights-off map · difficulty 3
+
+## P3 Hands and bench
+- [ ] **3.1** Bench · difficulty 3
+- [ ] **3.2** Tirion runner · difficulty 4
+- [ ] **3.3** Stop hook and fence · difficulty 3
+
+## P4 Checks and gate
+- [ ] **4.1** Heard, saved, variation, red without · difficulty 4
+- [ ] **4.2** Looks same, own tests, dodges · difficulty 3
+- [ ] **4.3** GitHub · difficulty 3
+- [ ] **4.4** SonarQube and its words · difficulty 3
+
+## P5 The night
+- [ ] **5.1** Durable steps · difficulty 5
+- [ ] **5.2** Verdict and crew ledger · difficulty 3
+- [ ] **5.3** Night driver · difficulty 5
+- [ ] **5.4** Command line and doctor · difficulty 2
+- [ ] **5.5** Kill and never-a-pass tests · difficulty 5
+- [ ] **5.6** Clean-up lane · difficulty 4
+- [ ] **5.7** Scout (extra) · difficulty 3
+
+## P6 Real app
+- [ ] **6.1** 18 job cards · difficulty 3
+- [ ] **6.2** Reset the fork · difficulty 1
+- [ ] **6.3** Rehearsal with one kill · difficulty 5
+- [ ] **6.4** Reset and doctor · difficulty 1
+
+## P7 Official night
+- [ ] **7.1** Freeze · difficulty 1
+- [ ] **7.2** Start · difficulty 2
+- [ ] **7.3** Watch, hands off, 6 h · difficulty 2
+- [ ] **7.4** Close and verify · difficulty 2
+
+## P8 Report
+- [ ] **8.1** Report builder · difficulty 3
+- [ ] **8.2** Report page · difficulty 3
+- [ ] **8.3** Spoken bulletin · difficulty 2
+- [ ] **8.4** Dead ends inside SonarQube · difficulty 3
+- [ ] **8.5** Answer key score · difficulty 2
+
+## P9 By day
+- [ ] **9.1** Tirion plugin · difficulty 3
+- [ ] **9.2** Judge demo · difficulty 3
+- [ ] **9.3** `break` (extra) · difficulty 2
+
+## P10 Site
+- [ ] **10.1** Sections and tokens · difficulty 3
+- [ ] **10.2** Building, sky, windows · difficulty 5
+- [ ] **10.3** Try-it table and player · difficulty 3
+- [ ] **10.4** Fuse box · difficulty 3
+- [ ] **10.5** Rooms and Nox · difficulty 4
+- [ ] **10.6** Keyboard, phone, no-3D checks · difficulty 3
+- [ ] **10.7** Noctule on its own site · difficulty 2
+
+## P11 Second night
+- [ ] **11.1** Replay without a model · difficulty 3
+- [ ] **11.2** Run it · difficulty 1
+- [ ] **11.3** Notice a removed fix · difficulty 2
+
+## P12 Hand-in
+- [ ] **12.1** Real data and proofs everywhere · difficulty 2
+- [ ] **12.2** Final readme · difficulty 2
+- [ ] **12.3** Video, 3:00 at most · difficulty 3
+- [ ] **12.4** Fresh clone test · difficulty 3
+- [ ] **12.5** Posts and forms (owner) · difficulty 1
+
+## Log
 | When (IST) | What |
 |---|---|
-| 23 Dec, 04:30 | Documents written. Trials done: Orca, Stop hook, fence, SonarQube refusal and pass, Omega resume and journal, Tirion kill, same starting data |
-
-| Phase | State |
-|---|---|
-| P0 Ground | not started |
-| P1 Names and memory | not started |
-| P2 Senses | not started |
-| P3 Hands and bench | not started |
-| P4 Checks and gate | not started |
-| P5 The night | not started |
-| P6 Real app | not started |
-| P7 Official night | not started |
-| P8 to P12 | not started |
+| 23 Dec, 04:20 | Documents written. Trials done: Orca, Stop hook, fence, SonarQube refusal and pass, Omega resume and journal, Tirion kill, same starting data |

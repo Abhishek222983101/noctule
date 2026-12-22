@@ -99,7 +99,9 @@
 | 5.2 Verdict and crew | `src/night/verdict.ts`, `crew.ts` | The four cases of §9.11. Open work is still there after a restart |
 | 5.3 Driver ★ | `src/night/driver.ts`: four watches, order by cause, re-sweep before each job, caps, end time | Demo night, recorded patches: 3 opened up, 1 fine |
 | 5.4 Command line | `src/cli.ts`, `src/doctor.ts` | Every command in §18 answers `--help`. Doctor names the fix for each problem |
-| 5.5 Kill tests ★ | `tests/kill/` | A kill in each step kind, on the demo app. Side effects counted: 0 repeated |
+| 5.5 Kill and never-a-pass tests ★ | `tests/kill/`, `tests/never-a-pass/` | A kill in each step kind, on the demo app. Side effects counted: 0 repeated. Every check fed silence, errors and time-outs: none passes |
+| 5.6 Clean-up lane ★ | `src/leads/sonar.ts`, `src/night/clean.ts`: SonarQube's open issues, kept only in files a route runs through (Chromium coverage) | One real issue on a scratch branch of the fork: fixed, routes still work, issue gone from the pull request's analysis. An issue in an uncovered file is skipped, with the reason |
+| 5.7 Scout (extra) | `src/leads/code.ts`, `src/leads/scout.ts` | Proposes a card; refused until the Eye has finished it. The night runs the same without it |
 
 ## P6. Ready for the real app
 **You can see:** one real job, start to merge, alone.
@@ -112,9 +114,14 @@
 | 6.4 | Reset. Doctor green. Heavy programs closed by the owner. Sleep blocked | `noctule doctor` prints "ready" |
 
 ## P7. The official night
-1. Tag the code `night-1`. 2. Start. 3. Put the first hash in the first pull request. 4. **Hands off.** Look at the log, never type.
+| Part | Do | Done when |
+|---|---|---|
+| 7.1 Freeze | Tag `night-1`. Bench, fork and tokens checked by `doctor`. Night worktree separate from the one used for P8 to P11 | Doctor prints "ready"; the tag is on GitHub |
+| 7.2 Start | `systemd-inhibit` around `noctule night --app actual`, detached from the terminal. First hash in the first pull request | First log line on disk; the process survives closing the terminal |
+| 7.3 Watch, hands off | Read the log about every 30 minutes. Never type, edit or restart unless it has stopped | 6 h or more from first to last line |
+| 7.4 Close | `noctule verify`, then commit the night folder after the secret scan | Chain whole; every merged pull request has a pass for its exact commit |
+
 **If it stops by itself:** start it again with the same command, and say so in the report. Don't edit the log.
-**Done when:** 6 h or more from first to last line, `noctule verify` is happy.
 
 ## P8. Report (while the night runs)
 | Part | Files | Done when |
@@ -122,20 +129,35 @@
 | 8.1 | `src/report/build.ts`, `REPORT.md` writer | Trial night gives a report; a changed number is caught by `verify` |
 | 8.2 | `site/src/report/` | Follows REPORT-SPEC; reads well at 360 px and without JavaScript |
 | 8.3 | `src/report/bulletin.ts` | Script from the template; voice; transcript |
-| 8.4 | `src/report/sonar.ts` and a pull request on our repository with one planted dead end | It shows in SonarQube. Whatever the gate does is written in OPEN-QUESTIONS and FEEDBACK |
+| 8.4 | `src/report/sonar.ts` and a pull request on our repository with one planted dead end | It shows in SonarQube. Whatever the gate does is written in OPEN-QUESTIONS and FEEDBACK. The planted dead end is never merged |
+| 8.5 | `src/score.ts`: `noctule score` runs the crew on the demo app and compares with the answer key | Found, missed and false alarms written to `docs/05-judges/PROOFS.md`, misses included |
 
 ## P9. By day
 | Part | Files | Done when |
 |---|---|---|
 | 9.1 | `plugin/`, `.agents/plugins/marketplace.json` | Installs into a clean Tirion home; the Stop hook works on the demo app |
 | 9.2 | `noctule demo --kill`, `--live`, `--orca` | Works from a fresh clone in another folder |
+| 9.3 (extra) | `noctule break <job>` | One command: fix out, check goes red, fix back in, tree clean |
 
 ## P10. The site
 Follow [LANDING-SPEC.md](../03-design/LANDING-SPEC.md), in the order of its last section. Each step is a page we could hand in.
-**10.1** tokens, sections, trial data. **10.2** building, sky, windows. **10.3** try-it table and recording player. **10.4** fuse box. **10.5** rooms and Nox. **10.6** keyboard, Orca, phone, no-3D, reduced motion. **10.7** Noctule on its own site.
+
+| Part | Do | Done when |
+|---|---|---|
+| 10.1 | Tokens, all sections in HTML, trial data with a visible label, deployed | Complete page without 3D; live link |
+| 10.2 | Building, sky, windows from the map file | Windows equal the map's count; speed budget holds |
+| 10.3 | Try-it table, recording player | Before and after behave like the real app; never traps focus |
+| 10.4 | Fuse box | Works by mouse, touch, Space and plain button |
+| 10.5 | Rooms and Nox | Each room shows its missing sense; page complete without it |
+| 10.6 | Keyboard, Orca, 360/768/1440 px, no 3D, reduced motion, sound off | Pictures of each looked at; contrast test passes |
+| 10.7 | Noctule on its own site | No dead ends, or they are fixed |
 
 ## P11. Second night
-Replay every route with no model on the final code. Time and cost into the report. Take one fix out and show that it is noticed.
+| Part | Do | Done when |
+|---|---|---|
+| 11.1 | `noctule night --replay`: every known route, no model | A test proves no model call is made |
+| 11.2 | Run it on the final code | Time and cost in the report |
+| 11.3 | Take one fix out on a scratch branch and replay | That route is reported, with the last good commit |
 
 ## P12. Hand-in
 | Part | Done when |
