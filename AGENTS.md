@@ -1,19 +1,29 @@
-# Working on Noctule
-**Read:** `docs/04-build/CURRENT-STATE.md`, `docs/CANON.md`, your part of `docs/04-build/BUILD-PLAN.md`, that module in `docs/02-architecture/SYSTEM-ARCHITECTURE.md` §9. Nothing else unless your task names it.
+# Noctule: start here
+A night crew of AI agents that finds jobs in a web app nobody can finish without a mouse, has Tirion fix the code, proves each fix with seven checks, and merges only what SonarQube passes. Omega runs it.
 
-## Rules
-- One part per branch. Tests come with it. Stop when its "Done when" holds.
-- TypeScript run directly by Node 22.18+: no `enum`, no parameter properties, imports end in `.ts`.
-- Runtime dependencies: `@future-agi/omega-core`, `playwright`, `pixelmatch`, `pngjs`. Ask before adding one. Never import from the `@omega` scope.
-- **An error is never a pass.** Silence, a time-out or a missing file gives `unclear`.
-- Never weaken a test, a check or SonarQube's gate. Never change code only to move a metric. Report the failure instead.
-- Use the words and limits in CANON. No new names for old things.
-- No secrets, emails or personal paths in code, logs or test data.
-- Never write "accessible" or "compliant" as a result. Say which job ran, with which reader.
-- Every interface part must work by keyboard and be spoken clearly. We would look silly otherwise.
+**Where are we?** [docs/04-build/CURRENT-STATE.md](docs/04-build/CURRENT-STATE.md) is the live checklist, with proof.
+
+## Where to go
+| You want to | Open | Then |
+|---|---|---|
+| Judge it | [docs/05-judges/CONTEXT.md](docs/05-judges/CONTEXT.md) | what it points to |
+| Understand it | [CONTEXT.md](CONTEXT.md), one screen | [SYSTEM-ARCHITECTURE](docs/02-architecture/SYSTEM-ARCHITECTURE.md) |
+| See how Tirion, Omega and SonarQube are used | [docs/01-product/SPONSOR-MATRIX.md](docs/01-product/SPONSOR-MATRIX.md) | the file named in the row |
+| Build or change a part | [docs/04-build/CONTEXT.md](docs/04-build/CONTEXT.md) | it lists the exact files for each phase |
+| Work on a page or its words | [docs/03-design/CONTEXT.md](docs/03-design/CONTEXT.md) | |
+| Look up a name, state or limit | [docs/_shared/CANON.md](docs/_shared/CANON.md) | it wins over every other file |
+| Know what is not allowed | [docs/_shared/HOUSE-RULES.md](docs/_shared/HOUSE-RULES.md) | read before any change |
+
+## Layout
+| Folder | Holds |
+|---|---|
+| `docs/` | Numbered in reading order. Each folder says what it is for in its `CONTEXT.md` |
+| `docs/_shared/` · `docs/_templates/` | Names and rules that hold everywhere · blank sheets to copy |
+| `_tools/` | Scripts that check this repository |
+| `src/` · `tests/` | The tool and its tests |
+| `site/` | The story page |
 
 ## Commands
-`npm run check` types and lint · `npm test` tests with coverage
+`npm run check` types and lint · `npm test` tests with coverage · `python3 -I _tools/links.py` every link and input path in the docs
 
-## After
-Add a line to `CURRENT-STATE.md`. If you reversed something, add one to `DECISIONS.md`.
+Load only what your row names. No step needs the whole repository.

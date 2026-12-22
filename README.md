@@ -57,4 +57,4 @@ Tirion writes the code. Omega runs the agents. SonarQube Cloud gates every chang
 **Other AI tools used:** Claude Code, for research, planning, documents and review.
 
 ## More
-[In plain words](docs/01-product/OVERVIEW.md) · [How it works](docs/02-architecture/SYSTEM-ARCHITECTURE.md) · [For judges](docs/05-judges/JUDGES.md) · [What we got wrong](docs/05-judges/LIMITS.md) · [All documents](docs/README.md) · [MIT licence](LICENSE)
+[In plain words](docs/01-product/OVERVIEW.md) · [How it works](docs/02-architecture/SYSTEM-ARCHITECTURE.md) · [For judges](docs/05-judges/JUDGES.md) · [What we got wrong](docs/05-judges/LIMITS.md) · [All documents](docs/CONTEXT.md) · [MIT licence](LICENSE)
