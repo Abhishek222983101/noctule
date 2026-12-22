@@ -2,7 +2,7 @@
 > Copy, fill in, save as `.tasks/<part>.md` (not committed). One part per sheet.
 ```
 Part <number and name> of docs/04-build/BUILD-PLAN.md.
-Read first: AGENTS.md, docs/CANON.md, docs/02-architecture/SYSTEM-ARCHITECTURE.md section <9.x>, <one more file at most>.
+Read first: docs/_shared/HOUSE-RULES.md, docs/_shared/CANON.md, docs/02-architecture/MODULES.md section <9.x>, <one more file at most>. Load nothing else.
 
 Build: <files>
 Interface: <exact exported names and types>
