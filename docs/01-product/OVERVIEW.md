@@ -44,4 +44,4 @@ They notice different things. SonarQube can tell that a fix is a messy copy of o
 - Not a robot that changes your project on its own. It works in a copy. You decide what comes over.
 
 ## Words
-[CANON.md](../CANON.md) has them all, one line each.
+[CANON.md](../_shared/CANON.md) has them all, one line each.

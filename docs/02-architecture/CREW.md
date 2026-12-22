@@ -1,5 +1,5 @@
 # The crew
-> Who does what, with what, and what they are kept away from. Names: [CANON.md](../CANON.md). How work moves between them: [SYSTEM-ARCHITECTURE.md](SYSTEM-ARCHITECTURE.md) §7.
+> Who does what, with what, and what they are kept away from. Names: [CANON.md](../_shared/CANON.md). How work moves between them: [SYSTEM-ARCHITECTURE.md](SYSTEM-ARCHITECTURE.md) §7.
 
 ## At a glance
 | Member | Thinks with | Gets | Gives | Kept away from |

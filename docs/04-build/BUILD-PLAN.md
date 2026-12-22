@@ -1,5 +1,5 @@
 # Build plan
-> Phase by phase, small enough that a low-cost model can do each part from this page plus the module's section in [SYSTEM-ARCHITECTURE.md](../02-architecture/SYSTEM-ARCHITECTURE.md) §9. Where we are now: [CURRENT-STATE.md](CURRENT-STATE.md).
+> Phase by phase, small enough that a low-cost model can do each part from this page plus the module's section in [MODULES.md](../02-architecture/MODULES.md). Where we are now: [CURRENT-STATE.md](CURRENT-STATE.md).
 > Hand-in closes **23 Dec 2026, 23:59 IST**.
 
 ## 1. The day
@@ -35,7 +35,7 @@
 6. Stuck twice on the same thing: write down what was tried, take the simpler way, log it in DECISIONS.
 7. While the night runs, the bench, the fork and `src/` on the bench machine are not touched. Site work happens in another worktree.
 
-**Task sheet:** [TASK-TEMPLATE.md](TASK-TEMPLATE.md). **Models:** GLM-5.3 Flash by default; GLM-5.4 where marked ★.
+**Task sheet:** [TASK-TEMPLATE.md](../_templates/task.md). **Models:** GLM-5.3 Flash by default; GLM-5.4 where marked ★.
 
 ---
 
@@ -54,7 +54,7 @@
 
 | Part | Files | Done when | Lane |
 |---|---|---|---|
-| 1.1 Canon | `src/canon.ts`, test reads `docs/CANON.md` | Changing a limit in one place only makes the test fail | A |
+| 1.1 Canon | `src/canon.ts`, test reads `docs/_shared/CANON.md` | Changing a limit in one place only makes the test fail | A |
 | 1.2 Log | `src/log/log.ts`, `verify.ts` | Append flushes to disk; edit, delete, swap are each found and the line named; a half-written last line after a kill is cut off and noted | A |
 | 1.3 Job cards | `src/jobs/card.ts`, `address.ts` | A bad card is refused with the field's name. `row(Gift) > budget` resolves on a sample page | B |
 | 1.4 Demo app | `demo-app/`: one HTML file, small script, tiny server. A shop till. Jobs: change a price (dead: click on a plain box), remove an item (dead: icon with no name and no key), open the day's sales (dead: reachable, Enter does nothing), add an item (works) | A mouse finishes all four. Values survive a reload | B |
