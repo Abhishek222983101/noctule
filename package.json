@@ -1,0 +1,34 @@
+{
+  "name": "noctule",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A night crew that finds jobs nobody can finish without a mouse, fixes the code, and proves it.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "noctule": "./src/cli.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit && biome ci .",
+    "fix": "biome check --write .",
+    "test": "vitest run --coverage",
+    "test:fast": "vitest run"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.9.0",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "22.18.6",
+    "@types/pngjs": "6.0.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
