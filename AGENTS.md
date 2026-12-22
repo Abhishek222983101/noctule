@@ -1,7 +1,9 @@
 # Working on Noctule
+
 **Read:** `docs/04-build/CURRENT-STATE.md`, `docs/CANON.md`, your part of `docs/04-build/BUILD-PLAN.md`, that module in `docs/02-architecture/SYSTEM-ARCHITECTURE.md` §9. Nothing else unless your task names it.
 
 ## Rules
+
 - One part per branch. Tests come with it. Stop when its "Done when" holds.
 - TypeScript run directly by Node 22.18+: no `enum`, no parameter properties, imports end in `.ts`.
 - Runtime dependencies: `@future-agi/omega-core`, `playwright`, `pixelmatch`, `pngjs`. Ask before adding one. Never import from the `@omega` scope.
@@ -13,7 +15,9 @@
 - Every interface part must work by keyboard and be spoken clearly. We would look silly otherwise.
 
 ## Commands
+
 `npm run check` types and lint · `npm test` tests with coverage
 
 ## After
+
 Add a line to `CURRENT-STATE.md`. If you reversed something, add one to `DECISIONS.md`.
