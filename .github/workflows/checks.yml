@@ -22,7 +22,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts # packages may not run code while installing
       - name: Types and lint
         run: npm run check
       - name: Links in the documents
