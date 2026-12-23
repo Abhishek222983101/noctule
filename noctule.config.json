@@ -7,7 +7,7 @@
   },
   "models": {
     "hands": {
-      "model": "stealth/glyph-cluster:free",
+      "model": "stealth/crux-alpha:free",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "keyEnv": "NOCTULE_MODEL_KEY"
     },
