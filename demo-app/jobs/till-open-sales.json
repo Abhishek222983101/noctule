@@ -1,0 +1,10 @@
+{
+  "id": "till-open-sales",
+  "goal": "Open the sales list",
+  "start": "/",
+  "ready": { "text": "Oat milk" },
+  "mouse": [{ "click": "open-sales" }],
+  "target": "open-sales",
+  "mustHear": ["sales"],
+  "finished": { "screen": "/", "shows": "sales-list" }
+}

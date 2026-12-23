@@ -1,0 +1,11 @@
+{
+  "id": "till-add-item",
+  "goal": "Add Oat milk to the basket",
+  "start": "/",
+  "ready": { "text": "Oat milk" },
+  "mouse": [{ "click": "row(Oat milk) > add" }],
+  "target": "row(Oat milk) > add",
+  "mustHear": ["add"],
+  "finished": { "there": "line(Oat milk)", "after": "reload" },
+  "variation": { "row": "Dark chocolate" }
+}

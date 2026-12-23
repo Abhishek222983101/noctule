@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Address fixture</title>
+<style>
+  .hidden {
+    display: none;
+  }
+</style>
+<ul>
+  <li data-testid="row">
+    <span data-testid="item-name">Gift</span>
+    <span data-testid="budget">Gift</span>
+    <span data-testid="add">add</span>
+  </li>
+  <li data-testid="row">
+    <span data-testid="item-name">Gift cards</span>
+    <span data-testid="budget">Gift cards</span>
+    <span data-testid="add">add</span>
+  </li>
+  <li data-testid="row">
+    <span data-testid="item-name">Salt</span>
+    <span data-testid="budget">Salt</span>
+    <span data-testid="add">add</span>
+  </li>
+  <li data-testid="row" class="hidden">
+    <span data-testid="item-name">Salt</span>
+    <span data-testid="budget">Salt</span>
+    <span data-testid="add">add</span>
+  </li>
+  <li data-testid="row">
+    <span data-testid="item-name">Pepper</span>
+    <span data-testid="budget">Pepper</span>
+    <span data-testid="add">add</span>
+  </li>
+  <li data-testid="row">
+    <span data-testid="item-name">Pepper</span>
+    <span data-testid="budget">Pepper</span>
+    <span data-testid="add">add</span>
+  </li>
+</ul>
+<ul>
+  <!-- A block layout: the name is alone on its line. -->
+  <li data-testid="line">
+    <div>Oat milk</div>
+    <div><span data-testid="remove">remove</span></div>
+  </li>
+  <!-- An inline layout: one text line, but the first text node is the name. -->
+  <li data-testid="line">
+    Butter <b>£2.20</b> <span data-testid="remove">remove</span>
+  </li>
+</ul>
+<button type="button">Take payment</button>
