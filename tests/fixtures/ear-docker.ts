@@ -19,6 +19,8 @@ if (failing.has(command)) process.exit(1);
 if (command === "run") {
   // A container without -i has no stdin, and the box ends at once: refuse.
   if (!args.includes("-i")) process.exit(64);
+  // Other programs in a real container print before the box starts.
+  process.stdout.write("SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry\n");
   const box = process.env.EAR_FAKE_BOX ?? "";
   const child = spawn(process.execPath, [box], { stdio: "inherit" });
   child.on("exit", (code) => {

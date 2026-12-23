@@ -85,15 +85,21 @@ async function focusedHandle(page: Page): Promise<ElementHandle<Element> | undef
 
 const HAS_FOCUS = "document.activeElement !== document.body && document.activeElement !== null";
 
-async function pressBox(state: BoxState, key: string): Promise<string> {
+async function pressBox(state: BoxState, key: string): Promise<{ said: string; outside: boolean }> {
   checkKey(key);
   await orca.press(key, { capture: true });
   const phrase = await orca.lastSpokenPhrase();
   const page = state.page;
-  if (page !== undefined && key === "Tab" && state.firstStop === undefined) {
-    state.firstStop = await focusedHandle(page);
+  let outside = false;
+  if (page !== undefined) {
+    // The page itself may have lost the focus to Firefox's own buttons,
+    // past the last stop; the first stop is only remembered inside the page.
+    outside = (await page.evaluate("document.hasFocus()")) !== true;
+    if (key === "Tab" && state.firstStop === undefined && !outside) {
+      state.firstStop = await focusedHandle(page);
+    }
   }
-  return stripKeyPrefix(key, phrase);
+  return { said: stripKeyPrefix(key, phrase), outside };
 }
 
 async function typeBox(text: string): Promise<string> {
@@ -180,9 +186,14 @@ async function handle(state: BoxState, line: string): Promise<void> {
         await openBox(state, request.url, request.ready, request.prepare);
         await answer(request.id, {});
         return;
-      case "press":
-        await answer(request.id, { said: await pressBox(state, request.key) });
+      case "press": {
+        const heard = await pressBox(state, request.key);
+        await answer(request.id, {
+          said: heard.said,
+          ...(heard.outside ? { outside: true } : {}),
+        });
         return;
+      }
       case "type":
         await answer(request.id, { said: await typeBox(request.text) });
         return;

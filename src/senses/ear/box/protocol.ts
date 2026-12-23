@@ -18,7 +18,7 @@ export type BoxRequest =
 export type Parsed = { request: BoxRequest } | { id: number | null; error: string };
 
 export type BoxAnswer =
-  | { id: number; ok: true; said?: string; at?: boolean; done?: boolean; found?: string }
+  | { id: number; ok: true; said?: string; at?: boolean; done?: boolean; found?: string; outside?: boolean }
   | { id: number; ok: false; error: string };
 
 const REQUEST_NAMES = ["open", "press", "type", "atStart", "finished", "close"] as const;
@@ -89,16 +89,24 @@ export function parseRequest(line: string): Parsed {
   }
 }
 
+// Other programs in the container write to the same stdout, so every answer
+// line of the box starts with this mark; the rest of its stdout is noise.
+export const ANSWER_MARK = "@noctule ";
+
 export function answerLine(answer: BoxAnswer): string {
-  return JSON.stringify(answer);
+  return `${ANSWER_MARK}${JSON.stringify(answer)}`;
 }
 
-// The answer a line of the box's stdout holds, or undefined when the line is
-// not an answer.
-export function parseAnswer(line: string): BoxAnswer | undefined {
+// One line of the box's stdout: with the mark, its answer; without it, noise
+// the listener skips; with the mark but no valid answer in it, undefined,
+// which is an error for the caller.
+export type ParsedAnswer = { answer: BoxAnswer } | { noise: true } | undefined;
+
+export function parseAnswer(line: string): ParsedAnswer {
+  if (!line.startsWith(ANSWER_MARK)) return { noise: true };
   let value: unknown;
   try {
-    value = JSON.parse(line);
+    value = JSON.parse(line.slice(ANSWER_MARK.length));
   } catch {
     return undefined;
   }
@@ -107,7 +115,7 @@ export function parseAnswer(line: string): BoxAnswer | undefined {
   if (typeof id !== "number" || !Number.isInteger(id) || typeof ok !== "boolean") return undefined;
   if (ok === false) {
     if (!isText(value.error)) return undefined;
-    return { id, ok: false, error: value.error };
+    return { answer: { id, ok: false, error: value.error } };
   }
   const answer: Extract<BoxAnswer, { ok: true }> = { id, ok: true };
   for (const [field, raw] of Object.entries(value)) {
@@ -116,13 +124,13 @@ export function parseAnswer(line: string): BoxAnswer | undefined {
       answer[field === "said" ? "said" : "found"] = raw;
       continue;
     }
-    if ((field === "at" || field === "done") && typeof raw === "boolean") {
-      answer[field === "at" ? "at" : "done"] = raw;
+    if ((field === "at" || field === "done" || field === "outside") && typeof raw === "boolean") {
+      answer[field === "at" ? "at" : field === "done" ? "done" : "outside"] = raw;
       continue;
     }
     return undefined; // a field the protocol does not know
   }
-  return answer;
+  return { answer };
 }
 
 // Orca speaks the key it pressed before the page's answer, e.g.

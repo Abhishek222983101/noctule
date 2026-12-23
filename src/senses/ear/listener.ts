@@ -8,13 +8,17 @@ import type { Page } from "playwright";
 import type { Finished, MouseStep } from "../../jobs/card.ts";
 
 // What one key or one typing said, in order. Every Heard is appended to the
-// record file as one JSON line before press or type returns.
+// record file as one JSON line before press or type returns. outside is set
+// when the page itself has no focus after the key: the box asks the page
+// with document.hasFocus(), and the tree driver says it when a Tab lands on
+// nothing, past the page's last stop.
 export type Heard = {
   i: number;
   key: string;
   said: string;
   ms: number;
   driver: "orca" | "tree";
+  outside?: boolean;
 };
 
 // Reads the page and answers whether the job is finished. The real one lives

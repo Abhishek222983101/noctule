@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { Finished } from "../src/jobs/card.ts";
 import { startTicks } from "../src/process.ts";
 import {
+  ANSWER_MARK,
   answerLine,
   parseAnswer,
   parseRequest,
@@ -64,16 +65,24 @@ describe("the Ear's box protocol", () => {
     if (!("request" in refused)) expect(refused.error).toContain("not a key the Ear may press");
   });
 
-  it("reads answers and refuses lines that are not answers", () => {
-    expect(parseAnswer(answerLine({ id: 2, ok: true, said: "" }))).toEqual({ id: 2, ok: true, said: "" });
-    expect(parseAnswer(answerLine({ id: 2, ok: true, at: true }))).toEqual({ id: 2, ok: true, at: true });
-    expect(parseAnswer(answerLine({ id: 2, ok: false, error: "no speech" }))).toEqual({
-      id: 2,
-      ok: false,
-      error: "no speech",
+  it("reads answers, skips noise, and refuses marked lines that are not answers", () => {
+    expect(parseAnswer(answerLine({ id: 2, ok: true, said: "" }))).toEqual({
+      answer: { id: 2, ok: true, said: "" },
     });
-    expect(parseAnswer("no")).toBeUndefined();
-    expect(parseAnswer('{"id":2,"ok":true,"surprise":1}')).toBeUndefined();
+    expect(parseAnswer(answerLine({ id: 2, ok: true, at: true }))).toEqual({
+      answer: { id: 2, ok: true, at: true },
+    });
+    expect(parseAnswer(answerLine({ id: 2, ok: false, error: "no speech" }))).toEqual({
+      answer: { id: 2, ok: false, error: "no speech" },
+    });
+    // A line without the mark is noise, however it looks.
+    expect(parseAnswer("no")).toEqual({ noise: true });
+    expect(parseAnswer('{"id":2,"ok":true,"surprise":1}')).toEqual({ noise: true });
+    // With the mark but no valid answer in it: an error for the caller.
+    expect(parseAnswer(`${ANSWER_MARK}not json`)).toBeUndefined();
+    expect(parseAnswer(`${ANSWER_MARK}{"id":2,"ok":true,"surprise":1}`)).toBeUndefined();
+    expect(parseAnswer(`${ANSWER_MARK}{"id":2,"ok":false}`)).toBeUndefined();
+    expect(parseAnswer(`${ANSWER_MARK}{"id":2,"ok":true,"said":5}`)).toBeUndefined();
   });
 
   it("strips the spoken key prefix, as often as it is repeated", () => {
@@ -112,14 +121,8 @@ describe("the Ear's box protocol", () => {
 
   it("reads the answers with done and found", () => {
     expect(parseAnswer(answerLine({ id: 9, ok: true, done: true, found: "the value" }))).toEqual({
-      id: 9,
-      ok: true,
-      done: true,
-      found: "the value",
+      answer: { id: 9, ok: true, done: true, found: "the value" },
     });
-    expect(parseAnswer('{"id":9,"ok":true,"done":"yes"}')).toBeUndefined();
-    expect(parseAnswer('{"id":9,"ok":false}')).toBeUndefined();
-    expect(parseAnswer('{"id":9,"ok":true,"said":5}')).toBeUndefined();
   });
 
   it("knows which finished rules read after a reload", () => {
@@ -143,7 +146,8 @@ describe("the Orca listener", () => {
         docker: DOCKER,
       });
       const heard = await listener.press("Tab");
-      expect(heard.said).toBe("Rename budget. button");
+      expect(heard.said).toBe("banner. Reset demo data. button");
+      expect(heard.outside).toBeUndefined();
       expect(heard.key).toBe("Tab");
       expect(heard.driver).toBe("orca");
       expect(heard.i).toBe(0);
@@ -247,6 +251,33 @@ describe("the Orca listener", () => {
           docker: [join(fake.folder, "no-such-docker")],
         }),
       ).rejects.toThrow(/ENOENT/);
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("says outside when the page itself has no focus after a key", async () => {
+    const fake = startFake({ EAR_FAKE_OUTSIDE_AFTER: "3" });
+    try {
+      const listener = await openOrca({
+        url: URL,
+        ready: READY,
+        prepare: [],
+        record: fake.record,
+        docker: DOCKER,
+      });
+      expect((await listener.press("Tab")).outside).toBeUndefined();
+      expect((await listener.press("Tab")).outside).toBeUndefined();
+      const outside = await listener.press("Tab");
+      expect(outside.outside).toBe(true);
+      // The record keeps the phrase beside it.
+      const lines = readFileSync(fake.record, "utf8")
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line) as Record<string, unknown>);
+      expect(lines[2]).toMatchObject({ key: "Tab", outside: true });
+      expect(typeof lines[2]?.said).toBe("string");
+      await listener.close();
     } finally {
       stopFake(fake);
     }

@@ -200,7 +200,15 @@ export async function openTree(options: TreeOptions): Promise<Listener> {
         firstStopId = after.backendId;
       }
       const said = isSilence(before, after) ? "" : (after?.said ?? "");
-      return appendHeard(options.record, { key, said, ms: Date.now() - started, driver: "tree" });
+      // A Tab that lands on nothing has left the page: past the last stop.
+      const outside = key === "Tab" && after === undefined;
+      return appendHeard(options.record, {
+        key,
+        said,
+        ms: Date.now() - started,
+        driver: "tree",
+        ...(outside ? { outside: true } : {}),
+      });
     },
     type: async (text: string): Promise<Heard> => {
       const before = await snapshot(page, cdp);

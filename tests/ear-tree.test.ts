@@ -102,7 +102,9 @@ describe("the Ear's tree listener", () => {
       expect((await listener.press("Tab")).said).toBe("Gift. entry. 75.00");
       expect((await listener.press("Tab")).said).toBe("12.00. entry");
       expect((await listener.press("Tab")).said).toBe("check box");
-      expect((await listener.press("Tab")).said).toBe(""); // out of the page
+      const left = await listener.press("Tab");
+      expect(left.said).toBe(""); // out of the page
+      expect(left.outside).toBe(true);
       expect((await listener.press("Tab")).said).toBe("Rename budget. button"); // in again
       expect(await listener.atStart()).toBe(true);
     });

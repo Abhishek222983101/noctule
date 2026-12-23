@@ -252,7 +252,14 @@ export async function openOrca(options: OrcaOptions): Promise<Listener> {
     pendingLine = parts.pop() ?? "";
     for (const line of parts) {
       if (line.trim() === "") continue;
-      const answer = parseAnswer(line);
+      const parsed = parseAnswer(line);
+      if (parsed !== undefined && "noise" in parsed) {
+        // Another program in the container: skipped, but kept with the
+        // stderr tail, so an error can say what the box last printed.
+        stderrTail = `${stderrTail}${line.trim()}\n`.slice(-4_000);
+        continue;
+      }
+      const answer = parsed?.answer;
       const current = waiter;
       if (current === undefined) {
         if (answer === undefined) {
@@ -337,7 +344,13 @@ export async function openOrca(options: OrcaOptions): Promise<Listener> {
       const started = Date.now();
       const answer = await ask("press", { key }, limits.key);
       const said = await saidOf(answer, key);
-      return appendHeard(options.record, { key, said, ms: Date.now() - started, driver: "orca" });
+      return appendHeard(options.record, {
+        key,
+        said,
+        ms: Date.now() - started,
+        driver: "orca",
+        ...("outside" in answer && answer.outside === true ? { outside: true } : {}),
+      });
     },
     type: async (text: string): Promise<Heard> => {
       const started = Date.now();
