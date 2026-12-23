@@ -1,0 +1,22 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.payees-add-rule.t1",
+  "changed": [
+    "packages/desktop-client/src/components/payees/PayeeTableRow.tsx",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/payees/PayeeTableRow.test.tsx"
+  ],
+  "requests": 22,
+  "tokensIn": 584121,
+  "tokensOut": 39618,
+  "cachedTokens": 504832,
+  "says": "**Changes (not committed)**\n\n- `packages/desktop-client/src/components/table.tsx` (shared `CellButton`, the reported `row > rule-count > cell-button` source)\n  - Added button semantics/label plumbing: `role=\"button\"`, pass-through `aria-label` / `aria-expanded`.\n  - Keyboard activation now matches click: Enter and Space trigger the same handler (`onSelect` + `onEdit`) via one `handleActivate` path; existing `x` keydown select behavior kept.\n  - Focus styling: suppress default focus box-shadow and show the existing theme box-shadow only on `:focus-visible` (no look change except keyboard focus ring). No size/spacing/wrapper changes.\n\n- `packages/desktop-client/src/components/payees/PayeeTableRow.tsx`\n  - `RuleButton` now receives `payeeName` and sets a translated, row-specific accessible name on the control itself:\n    - `t('Create rule for {{name}}', { name: payeeName })` when there are no rules\n    - `t('View rules for {{name}}', { name: payeeName })` when rules exist\n  - This fixes the generic “Create rule” name for the Kroger row (and any other payee row) at the shared row/component level.\n\n- `packages/desktop-client/src/components/payees/PayeeTableRow.test.tsx` (new, beside component)\n  - Renders a payee row with test providers/selected context.\n  - Verifies accessible name includes the row name (`Create rule for Kroger` / `View rules for Kroger`).\n  - Verifies focus + Enter activates the action, and Space activates the action (same handler/callback).\n\n**Verification**\n- Ran (passes): `yarn workspace @actual-app/web test src/components/payees/PayeeTableRow.test.tsx` (2 tests passed).\n\n**Unsure / not fully verified**\n- “Focus goes somewhere sensible afterwards”: the rule action navigates/opens the rule flow via existing handlers; I didn’t trace/confirm focus restoration on that route/modal close path end-to-end in a running UI. The control itself is now focusable/named/keyboard-activatable, but focus return after the opened UI closes may still depend on that dest",
+  "ms": 904665,
+  "resumed": false,
+  "hookStops": 0,
+  "total": {
+    "requests": 22,
+    "costUsd": 0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.tags-open-purchases.t2",
+  "changed": [
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.test.tsx"
+  ],
+  "requests": 35,
+  "tokensIn": 968903,
+  "tokensOut": 34482,
+  "cachedTokens": 861696,
+  "says": "**Changes (not committed)**\n\n- `packages/desktop-client/src/components/table.tsx` (shared `CellButton`, the reported control’s base):\n  - Made it a real button semantically: `role=\"button\"`, `tabIndex={disabled ? -1 : 0}`.\n  - Keyboard activation: handles `Enter` and `Space` (kept existing `x`) on keydown, `preventDefault`, calls the same `onSelect` handler as click (no mouse-behavior change).\n  - Row/action naming support (caller-owned, since the component doesn’t know the row): accepts/passes through `aria-label` (and `aria-expanded` / `aria-haspopup` for controls that open/fold). Focus ring moved to `:focus-visible` only (no look change on mouse click; keyboard focus shows the existing ring). Disabled buttons are not tabbable.\n- `packages/desktop-client/src/components/tags/TagRow.tsx`:\n  - Passed a translated, row-specific name to the “View Transactions” control: `aria-label={t('View transactions for {{name}}', { name: \\`#${tag.tag}\\` })}`. Visible text/markup/spacing unchanged; click handler unchanged (navigates to `/accounts` with the tag filter, so focus moves to the destination page).\n- `packages/desktop-client/src/components/tags/TagRow.test.tsx` (new, beside component):\n  - Renders a `TagRow` and asserts the action is exposed as `role=\"button\"` with name `View transactions for #groceries`, is tabbable/focusable (`tabIndex=0`, receives focus).\n  - Asserts Enter and Space both invoke the same navigation as the click action (tag filter state). Passes.\n\n**Check run (covers this change):**\n- `yarn workspace @actual-app/web test src/components/tags/TagRow.test.tsx` — PASS (2 tests).\n\n**Not run / caveats**\n- I started `yarn workspace @actual-app/web typecheck` but could not collect its background result before the time limit (this run’s hook restricts tools to shell/apply_patch/read_slice/write_file, so task output couldn’t be read back); the edit is small/typed (optional props only) and the targeted test passes.\n- No lint/full-suite run (only the requested single",
+  "ms": 902336,
+  "resumed": false,
+  "hookStops": 2,
+  "total": {
+    "requests": 35,
+    "costUsd": 0
+  }
+}

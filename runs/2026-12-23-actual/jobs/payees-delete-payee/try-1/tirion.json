@@ -1,0 +1,22 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.payees-delete-payee.t1",
+  "changed": [
+    "packages/desktop-client/src/components/payees/PayeeTableRow.tsx",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/SelectCell.test.tsx"
+  ],
+  "requests": 25,
+  "tokensIn": 557873,
+  "tokensOut": 51867,
+  "cachedTokens": 474112,
+  "says": "<omitted: secret scan incomplete>\n\n**Changes (not committed, per instructions)**\n\n- `packages/desktop-client/src/components/table.tsx` (shared fix, applies to all row select controls):\n  - `CellButton`: added `role=\"button\"`, `tabIndex={0}` was already present, added `aria-label`/`aria-pressed` passthrough, and made **Enter** activate in addition to existing Space/`x` (keydown handler). Click and keyboard share one `handleActivate` path (calls `onSelect`/`onEdit` as before), so mouse behavior is unchanged; no layout/style changes (only existing focus styling remains, `:focus`).\n  - `SelectCell`: accepts `aria-label` and forwards it to the inner `CellButton`, and sets `aria-pressed={Boolean(selected)}` so the control exposes its state/name.\n\n- `packages/desktop-client/src/components/payees/PayeeTableRow.tsx`:\n  - Passes a row-specific translated name: `aria-label={t('Select {{name}}', { name: payee.name })}` (e.g. “Select Extra Watery”). This is done at the caller because the shared cell doesn’t know the row name.\n\n- `packages/desktop-client/src/components/SelectCell.test.tsx` (new, beside table component):\n  - Covers accessible name, focus, Enter/Space activation, and `aria-pressed` selected state.\n\n**How to run the test (from repo root):**\n```bash\nyarn workspace @actual-app/web test src/components/SelectCell.test.tsx\n```\n\n**Not run / uncertainties**\n- I did not run the test, typecheck, or lint (time-limited run).\n- Other `SelectCell` call sites (select-all headers in Manage Payees / User Directory, UserDirectory rows, DiscoverSchedules rows) now benefit from the shared keyboard/role fix, but they still need their own translated `aria-label`s passed in (headers/rows have the needed context). I only wired the payee row name since that was the reported case and to avoid guessing copy.\n- “After a popup closes, focus goes back…” was not applicable to this toggle itself; I didn’t verify the delete-menu focus-return path (separate control) beyond not changing it.\n- No com",
+  "ms": 902615,
+  "resumed": false,
+  "hookStops": 0,
+  "total": {
+    "requests": 25,
+    "costUsd": 0
+  }
+}

@@ -1,5 +1,5 @@
 import byHand from "../../data/by-hand.json";
-import { byOutcome, clock, count, type PageReport, phrases, plural, reachable } from "./data.ts";
+import { byOutcome, clock, count, type PageReport, phrases, plural, reachable, stuckIn } from "./data.ts";
 
 type Panel = { id: string; picture: string; crop?: string; caption: string; says: string; answer?: string };
 type Hand = { at: string; says: string };
@@ -10,8 +10,7 @@ export const handsOn = (report: PageReport): Hand[] =>
 /** The night as a comic. Each picture says what the report holds, and a picture with nothing to say is not drawn. */
 function panelsOf(report: PageReport): Panel[] {
   const { jobs, times } = report;
-  const unclear = new Set(byOutcome(report, "unclear").map((job) => job.job));
-  const stuck = report.whoSaw.ear.filter((id) => !unclear.has(id));
+  const stuck = stuckIn(report);
   const heard = jobs.find((job) => stuck.includes(job.job) && phrases(job.heard.before.value).length > 0);
   const last = phrases(heard?.heard.before.value ?? null).at(-1);
   const tried = jobs.filter((job) => (job.tries.value ?? 0) > 0);

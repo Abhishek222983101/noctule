@@ -1,0 +1,22 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.tags-describe-tag.t2",
+  "changed": [
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.test.tsx"
+  ],
+  "requests": 40,
+  "tokensIn": 793919,
+  "tokensOut": 39122,
+  "cachedTokens": 684032,
+  "says": "",
+  "ms": 901433,
+  "resumed": false,
+  "hookStops": 0,
+  "total": {
+    "requests": 40,
+    "costUsd": 0
+  }
+}

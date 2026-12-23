@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "schedules-open-schedule",
+  "says": "STUCK. I found the Internet bill schedule on the Schedules page (“Internet bill, Fast Internet, Bank of America, 12/22/2026, Missed, $140.00”), but I could not open it to change it—Enter gave no confirmation of an edit view, and opening its Menu announced a menu but no menu options were spoken, so there was no confirmed way to open the schedule.",
+  "evidence": [
+    "jobs/schedules-open-schedule/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T12:11:00.275Z",
+  "file": ""
+}

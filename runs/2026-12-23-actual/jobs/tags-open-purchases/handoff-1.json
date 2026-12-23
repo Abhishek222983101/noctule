@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "tags-open-purchases",
+  "says": "STUCK. On Settings > Tags I filtered the tags with “#groceries” (the filter entry showed “#groceries selected”), but the unnamed button and the Menu button after it did not reveal any purchases or results list. No purchases tagged #groceries were announced, so I couldn’t see every purchase with that tag.",
+  "evidence": [
+    "jobs/tags-open-purchases/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T12:27:23.955Z",
+  "file": ""
+}

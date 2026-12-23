@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "budget-fold-group",
+  "says": "STUCK. On the Budget page I heard “Open budget menu for Bills group. button” and an unnamed button in the Bills group area; opening either announced “menu. Focus mode,” but no fold/collapse option for the Bills group was announced (focus moved to budget row controls like “View notes” and amount buttons). I also heard “Collapse all groups. button,” but there was no confirmed Bills-only control to fold just the Bills group.",
+  "evidence": [
+    "jobs/budget-fold-group/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T10:42:01.379Z",
+  "file": ""
+}

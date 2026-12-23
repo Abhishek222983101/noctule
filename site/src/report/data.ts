@@ -66,3 +66,9 @@ export const METRIC: Record<string, string> = {
 };
 
 export const unit = (metric: string): string => (/density|coverage|reviewed/.test(metric) ? "%" : "");
+
+/** The dead ends the Ear is sure of. An unclear job is nobody's find, for the listener itself may have failed there, unless Tirion already had it: then the repair is what stayed unclear. */
+export const stuckIn = (report: PageReport): string[] => {
+  const unclear = new Set(byOutcome(report, "unclear").filter((job) => job.tries.value === 0).map((job) => job.job));
+  return report.whoSaw.ear.filter((id) => !unclear.has(id));
+};

@@ -1,0 +1,75 @@
+{
+  "rules": [
+    {
+      "id": "dead-end",
+      "name": "A job on this page can't be finished with a keyboard",
+      "description": "Noctule finished this job with a mouse and could not finish it with the keyboard: the control is never reached, or it does nothing when it is. Give the control a real button or link, a name, and a place in the Tab order.",
+      "engineId": "noctule",
+      "cleanCodeAttribute": "COMPLETE",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: See only the purchases of Ally Savings tagged #splurge.",
+        "filePath": "packages/desktop-client/src/components/transactions/"
+      }
+    },
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: Fold away the Bills group.",
+        "filePath": "packages/desktop-client/src/components/budget/SidebarGroup.tsx"
+      }
+    },
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: See the purchases behind what was spent on Food.",
+        "filePath": "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx"
+      }
+    },
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: Delete the payee Extra Watery.",
+        "filePath": "packages/desktop-client/src/components/table.tsx"
+      }
+    },
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: Rename the payee Kroger to Corner Shop.",
+        "filePath": "packages/desktop-client/src/components/table.tsx"
+      }
+    },
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: Change what the tag #clothing stands for to Shoes and coats.",
+        "filePath": "packages/desktop-client/src/components/table.tsx"
+      }
+    },
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: See every purchase tagged #groceries.",
+        "filePath": "packages/desktop-client/src/components/table.tsx"
+      }
+    }
+  ]
+}

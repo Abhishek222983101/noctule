@@ -1,0 +1,220 @@
+diff --git a/packages/desktop-client/src/components/payees/PayeeTableRow.tsx b/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
+index e2cde3e..ea5fe9e 100644
+--- a/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
++++ b/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
+@@ -29,11 +29,24 @@ import { PayeeRuleCountLabel } from './PayeeRuleCountLabel';
+ type RuleButtonProps = {
+   ruleCount: number;
+   focused: boolean;
++  payeeName: string;
+   onEdit: () => void;
+   onClick: () => void;
+ };
+ 
+-function RuleButton({ ruleCount, focused, onEdit, onClick }: RuleButtonProps) {
++function RuleButton({
++  ruleCount,
++  focused,
++  payeeName,
++  onEdit,
++  onClick,
++}: RuleButtonProps) {
++  const { t } = useTranslation();
++  const ariaLabel =
++    ruleCount > 0
++      ? t('View rules for {{name}}', { name: payeeName })
++      : t('Create rule for {{name}}', { name: payeeName });
++
+   return (
+     <Cell
+       name="rule-count"
+@@ -43,6 +56,7 @@ function RuleButton({ ruleCount, focused, onEdit, onClick }: RuleButtonProps) {
+       plain
+     >
+       <CellButton
++        aria-label={ariaLabel}
+         style={{
+           borderRadius: 4,
+           padding: '3px 6px',
+@@ -249,6 +263,7 @@ export const PayeeTableRow = memo(
+         <RuleButton
+           ruleCount={ruleCount}
+           focused={focusedField === 'rule-count'}
++          payeeName={payee.name}
+           onEdit={() => onEdit(id, 'rule-count')}
+           onClick={() =>
+             ruleCount > 0 ? onViewRules(payee.id) : onCreateRule(payee.id)
+diff --git a/packages/desktop-client/src/components/table.tsx b/packages/desktop-client/src/components/table.tsx
+index 8ada1a6..0a80496 100644
+--- a/packages/desktop-client/src/components/table.tsx
++++ b/packages/desktop-client/src/components/table.tsx
+@@ -536,6 +536,8 @@ type CellButtonProps = {
+   onSelect?: (e) => void;
+   onEdit?: () => void;
+   className?: string;
++  'aria-label'?: string;
++  'aria-expanded'?: boolean;
+ };
+ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+   (
+@@ -549,6 +551,8 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+       onSelect,
+       onEdit,
+       className,
++      'aria-label': ariaLabel,
++      'aria-expanded': ariaExpanded,
+     },
+     ref,
+   ) => {
+@@ -565,17 +569,31 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+     // * The cell begins editing on focus. That means if the user does a
+     //   mouse down, but moves out of the element and then does mouse
+     //   up, it will properly still receive focus & being editing
++    const handleActivate = e => {
++      if (disabled) {
++        return;
++      }
++      onSelect?.(e);
++      onEdit?.();
++    };
++
+     return (
+       <View
+         innerRef={ref}
+         className={className}
++        role="button"
++        aria-label={ariaLabel}
++        aria-expanded={ariaExpanded}
+         tabIndex={0}
+         onKeyDown={e => {
+-          if (e.key === 'x' || e.key === ' ') {
++          if (e.key === 'x') {
+             e.preventDefault();
+             if (!disabled) {
+               onSelect?.(e);
+             }
++          } else if (e.key === ' ' || e.key === 'Enter') {
++            e.preventDefault();
++            handleActivate(e);
+           }
+         }}
+         style={{
+@@ -605,7 +623,11 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+               : primary
+                 ? theme.buttonPrimaryText
+                 : theme.buttonNormalText,
+-          ':focus': bare
++          ':focus': {
++            outline: 0,
++            boxShadow: 'none',
++          },
++          ':focus-visible': bare
+             ? null
+             : {
+                 outline: 0,
+
+diff --git a/packages/desktop-client/src/components/payees/PayeeTableRow.test.tsx b/packages/desktop-client/src/components/payees/PayeeTableRow.test.tsx
+new file mode 100644
+index 0000000..b7ce48a
+--- /dev/null
++++ b/packages/desktop-client/src/components/payees/PayeeTableRow.test.tsx
+@@ -0,0 +1,99 @@
++import React from 'react';
++
++import type { PayeeEntity } from '@actual-app/core/types/models';
++import { render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++
++import { SelectedProvider, useSelected } from '#hooks/useSelected';
++import {
++  configureTestAppStore,
++  createTestQueryClient,
++  TestProviders,
++} from '#mocks';
++
++import { PayeeTableRow } from './PayeeTableRow';
++
++vi.mock(
++  '@actual-app/core/platform/client/connection',
++  () => import('#mocks/connection'),
++);
++
++const payee = { id: 'payee-1', name: 'Kroger' } as PayeeEntity;
++
++function Harness({
++  ruleCount,
++  onCreateRule,
++  onViewRules,
++}: {
++  ruleCount: number;
++  onCreateRule: (id: PayeeEntity['id']) => void;
++  onViewRules: (id: PayeeEntity['id']) => void;
++}) {
++  const selected = useSelected('payees', [payee], []);
++  return (
++    <SelectedProvider instance={selected}>
++      <div>
++        <PayeeTableRow
++          payee={payee}
++          ruleCount={ruleCount}
++          selected={false}
++          hovered={false}
++          editing={false}
++          focusedField=""
++          onEdit={vi.fn()}
++          onUpdate={vi.fn()}
++          onDelete={vi.fn()}
++          onViewRules={onViewRules}
++          onCreateRule={onCreateRule}
++        />
++      </div>
++    </SelectedProvider>
++  );
++}
++
++function renderRow(ruleCount = 0) {
++  const queryClient = createTestQueryClient();
++  const store = configureTestAppStore({ queryClient });
++  const onCreateRule = vi.fn();
++  const onViewRules = vi.fn();
++  const user = userEvent.setup();
++
++  render(
++    <TestProviders store={store} queryClient={queryClient}>
++      <Harness
++        ruleCount={ruleCount}
++        onCreateRule={onCreateRule}
++        onViewRules={onViewRules}
++      />
++    </TestProviders>,
++  );
++
++  return { onCreateRule, onViewRules, user };
++}
++
++describe('PayeeTableRow', () => {
++  it('exposes the rule action by payee name and activates with keyboard', async () => {
++    const { onCreateRule, user } = renderRow(0);
++
++    const button = screen.getByRole('button', { name: 'Create rule for Kroger' });
++    button.focus();
++    expect(button).toHaveFocus();
++
++    await user.keyboard('{Enter}');
++    expect(onCreateRule).toHaveBeenCalledWith('payee-1');
++
++    onCreateRule.mockClear();
++    button.focus();
++    expect(button).toHaveFocus();
++    await user.keyboard(' ');
++    expect(onCreateRule).toHaveBeenCalledWith('payee-1');
++  });
++
++  it('names the view action by payee name when rules exist', () => {
++    renderRow(2);
++
++    expect(
++      screen.getByRole('button', { name: 'View rules for Kroger' }),
++    ).toBeInTheDocument();
++  });
++});

@@ -1,0 +1,7 @@
+[
+  {
+    "file": "night.jsonl",
+    "sha256": "6aa626344ac6b78483418fa9e7e8f5b56791fb1f85a9d59e1299312411688992",
+    "why": "The log is published exactly as it was written: its lines are chained, so a changed word would break it. This path is a folder of the laptop the night ran on."
+  }
+]

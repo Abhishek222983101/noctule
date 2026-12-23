@@ -180,6 +180,7 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
                 {kills.nights} trial nights, killed {kills.cuts} times: {kills.good} ended well, {kills.twice} things happened twice. Steps, tools, goals, handoffs and verdicts are Omega’s own parts.
               </p>
               <p>
+                <Out to={doc("runs/2026-12-23-actual/night.jsonl")}>The night’s log, 6 h 7 min</Out>
                 <Out to={doc("docs/05-judges/evidence/kills.json")}>Every cut</Out>
                 <Out to={doc("src/night/driver.ts")}>The task tree</Out>
                 <Out to={doc("src/night/crew.ts")}>The society of seven</Out>

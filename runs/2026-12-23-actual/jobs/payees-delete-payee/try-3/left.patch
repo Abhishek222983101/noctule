@@ -1,0 +1,171 @@
+diff --git a/packages/desktop-client/src/components/payees/PayeeTableRow.tsx b/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
+index e2cde3e..b7e0ec8 100644
+--- a/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
++++ b/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
+@@ -191,10 +191,12 @@ export const PayeeTableRow = memo(
+       >
+         <SelectCell
+           exposed={
+-            payee.transfer_acct == null && (hovered || selected || editing)
++            payee.transfer_acct == null &&
++            (hovered || selected || editing || focusedField === 'select')
+           }
+           focused={focusedField === 'select'}
+           selected={selected}
++          aria-label={t('Select {{name}}', { name: payee.name })}
+           onSelect={e => {
+             if (payee.transfer_acct != null) {
+               return;
+diff --git a/packages/desktop-client/src/components/table.tsx b/packages/desktop-client/src/components/table.tsx
+index 8ada1a6..8b4f054 100644
+--- a/packages/desktop-client/src/components/table.tsx
++++ b/packages/desktop-client/src/components/table.tsx
+@@ -536,6 +536,8 @@ type CellButtonProps = {
+   onSelect?: (e) => void;
+   onEdit?: () => void;
+   className?: string;
++  'aria-label'?: string;
++  'aria-pressed'?: boolean;
+ };
+ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+   (
+@@ -549,6 +551,8 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+       onSelect,
+       onEdit,
+       className,
++      'aria-label': ariaLabel,
++      'aria-pressed': ariaPressed,
+     },
+     ref,
+   ) => {
+@@ -565,17 +569,25 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+     // * The cell begins editing on focus. That means if the user does a
+     //   mouse down, but moves out of the element and then does mouse
+     //   up, it will properly still receive focus & being editing
++    const handleActivate = e => {
++      if (!disabled) {
++        onSelect?.(e);
++        onEdit?.();
++      }
++    };
++
+     return (
+       <View
+         innerRef={ref}
+         className={className}
++        role="button"
++        aria-label={ariaLabel}
++        aria-pressed={ariaPressed}
+         tabIndex={0}
+         onKeyDown={e => {
+-          if (e.key === 'x' || e.key === ' ') {
++          if (e.key === 'x' || e.key === ' ' || e.key === 'Enter') {
+             e.preventDefault();
+-            if (!disabled) {
+-              onSelect?.(e);
+-            }
++            handleActivate(e);
+           }
+         }}
+         style={{
+@@ -619,10 +631,7 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+           clickBehavior === 'none'
+             ? null
+             : e => {
+-                if (!disabled) {
+-                  onSelect?.(e);
+-                  onEdit?.();
+-                }
++                handleActivate(e);
+               }
+         }
+       >
+@@ -640,6 +649,7 @@ type SelectCellProps = Omit<ComponentProps<typeof Cell>, 'children'> & {
+   onSelect?: (e) => void;
+   icon?: ReactNode;
+   buttonProps?: Partial<CellButtonProps>;
++  'aria-label'?: string;
+ };
+ export function SelectCell({
+   focused,
+@@ -649,11 +659,14 @@ export function SelectCell({
+   onEdit,
+   icon = <SvgCheckmark width={6} height={6} />,
+   buttonProps = {},
++  'aria-label': ariaLabel,
+   ...props
+ }: SelectCellProps) {
++  const isVisible = Boolean(props.exposed || focused || selected);
+   return (
+     <Cell
+       {...props}
++      exposed
+       focused={focused}
+       name="select"
+       width={20}
+@@ -666,6 +679,8 @@ export function SelectCell({
+     >
+       {() => (
+         <CellButton
++          aria-label={ariaLabel}
++          aria-pressed={Boolean(selected)}
+           style={{
+             width: 12,
+             height: 12,
+@@ -679,7 +694,9 @@ export function SelectCell({
+             backgroundColor: selected
+               ? theme.checkboxBackgroundSelected
+               : theme.tableBackground,
+-            ':focus': {
++            opacity: isVisible ? 1 : 0,
++            ':focus-visible': {
++              opacity: 1,
+               border: '1px solid ' + theme.checkboxBorderSelected,
+               boxShadow: '0 1px 2px ' + theme.checkboxShadowSelected,
+             },
+
+diff --git a/packages/desktop-client/src/components/SelectCell.test.tsx b/packages/desktop-client/src/components/SelectCell.test.tsx
+new file mode 100644
+index 0000000..335c8ec
+--- /dev/null
++++ b/packages/desktop-client/src/components/SelectCell.test.tsx
+@@ -0,0 +1,39 @@
++import { render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++
++import { SelectCell } from './table';
++
++describe('SelectCell', () => {
++  it('exposes an accessible name and activates on keyboard', async () => {
++    const user = userEvent.setup();
++    const onSelect = vi.fn();
++
++    render(
++      <SelectCell
++        exposed
++        aria-label="Select row item"
++        selected={false}
++        onSelect={onSelect}
++      />,
++    );
++
++    const button = screen.getByRole('button', { name: 'Select row item' });
++
++    button.focus();
++    expect(button).toHaveFocus();
++
++    await user.keyboard('{Enter}');
++    expect(onSelect).toHaveBeenCalledTimes(1);
++
++    await user.keyboard(' ');
++    expect(onSelect).toHaveBeenCalledTimes(2);
++  });
++
++  it('reflects selected state', () => {
++    render(<SelectCell exposed aria-label="Select row item" selected />);
++
++    expect(
++      screen.getByRole('button', { name: 'Select row item' }),
++    ).toHaveAttribute('aria-pressed', 'true');
++  });
++});

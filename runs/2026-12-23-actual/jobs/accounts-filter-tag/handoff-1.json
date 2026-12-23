@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "accounts-filter-tag",
+  "says": "STUCK. I heard “Ally Savings” in the sidebar and a transactions view with a “Filter” button and columns (Date, Payee, Notes, Category, Payment, Deposit), but I could not confirm the Ally Savings account was opened. I was also unable to apply a filter to show only purchases tagged #splurge.",
+  "evidence": [
+    "jobs/accounts-filter-tag/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T10:18:07.099Z",
+  "file": ""
+}

@@ -1,0 +1,18 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.tags-describe-tag.t1",
+  "changed": [],
+  "requests": 3,
+  "tokensIn": 55046,
+  "tokensOut": 2799,
+  "cachedTokens": 0,
+  "says": "",
+  "ms": 902675,
+  "resumed": false,
+  "hookStops": 0,
+  "total": {
+    "requests": 3,
+    "costUsd": 0
+  }
+}

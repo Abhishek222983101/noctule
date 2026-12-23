@@ -1,1007 +1,2723 @@
 {
- "night": "2026-12-23-actual",
- "app": "actual",
- "builtAt": "2026-12-23T06:03:57.684Z",
- "times": {
-  "start": {
-   "value": "2026-12-23T21:01:00.000Z",
-   "from": [
-    1
-   ]
-  },
-  "end": {
-   "value": "2026-12-24T02:24:00.000Z",
-   "from": [
-    229
-   ]
-  },
-  "working": {
-   "value": 19319964,
-   "from": [
-    1,
-    229,
-    109,
-    148,
-    179,
-    15,
-    16
-   ]
-  },
-  "waiting": {
-   "value": 36,
-   "from": [
-    109,
-    148,
-    179
-   ]
-  },
-  "cutOff": {
-   "value": 60000,
-   "from": [
-    15,
-    16
-   ]
-  }
- },
- "jobs": [
-  {
-   "job": "budget-set-amount",
-   "outcome": {
-    "value": "opened_up",
-    "from": [
-     116
-    ]
-   },
-   "goal": {
-    "value": "Change the budgeted amount for Gift to 100",
-    "from": []
-   },
-   "heard": {
-    "before": {
-     "value": "Gift, 75.00 … View notes, button … an unnamed button",
-     "from": []
-    },
-    "after": {
-     "value": "Gift, 75.00 … Edit budgeted amount for Gift, 75.00, button",
-     "from": []
-    },
-    "control": {
-     "value": "Edit budgeted amount for Gift, 75.00, button",
-     "from": []
-    }
-   },
-   "pictures": {
-    "before": [
-     "jobs/budget-set-amount/before/eye.png"
-    ],
-    "after": [
-     "jobs/budget-set-amount/after/eye.png"
-    ]
-   },
-   "checks": {
-    "heard": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "Orca names the budgeted amount of budget-set-amount.",
-      "from": []
-     }
-    },
-    "saved": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "100.00 is still there after a reload.",
-      "from": []
-     }
-    },
-    "variation": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "Medical works too, nobody told us to try it.",
-      "from": []
-     }
-    },
-    "red_without": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "With the fix taken out, the keyboard stops again.",
-      "from": []
-     }
-    },
-    "looks_same": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "The screen looks the same, apart from the focus ring.",
-      "from": []
-     }
-    },
-    "own_tests": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "The app's own type check, lint and tests pass.",
-      "from": []
-     }
-    },
-    "sonarqube": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "SonarQube passed this exact commit.",
-      "from": []
-     }
-    }
-   },
-   "tries": {
-    "value": 1,
-    "from": []
-   },
-   "sendBacks": [],
-   "pullRequest": {
-    "url": {
-     "value": null,
-     "from": []
-    },
-    "number": {
-     "value": null,
-     "from": []
-    },
-    "merged": {
-     "value": true,
-     "from": [
-      113,
-      105
-     ]
-    }
-   },
-   "sonar": {
-    "commit": {
-     "value": "1c11852a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2c3",
-     "from": []
-    },
-    "status": {
-     "value": "OK",
-     "from": []
-    },
-    "conditions": {
-     "value": [
-      {
-       "metric": "new_duplicated_lines_density",
-       "status": "OK",
-       "actual": "1.2",
-       "limit": "3"
-      }
-     ],
-     "from": []
-    }
-   },
-   "saidNo": {
-    "value": null,
-    "from": []
-   },
-   "question": {
-    "value": null,
-    "from": []
-   },
-   "reason": {
-    "value": null,
-    "from": []
-   }
-  },
-  {
-   "job": "merge-two-payees",
-   "outcome": {
-    "value": "opened_up",
-    "from": [
-     155
-    ]
-   },
-   "goal": {
-    "value": "Set the budgeted amount for Medical to 35",
-    "from": []
-   },
-   "heard": {
-    "before": {
-     "value": "Medical, 35.00 … an unnamed button",
-     "from": []
-    },
-    "after": {
-     "value": "Medical, 35.00 … Edit budgeted amount for Medical, 35.00, button",
-     "from": []
-    },
-    "control": {
-     "value": "Edit budgeted amount for Medical, 35.00, button",
-     "from": []
-    }
-   },
-   "pictures": {
-    "before": [
-     "jobs/merge-two-payees/before/eye.png"
-    ],
-    "after": [
-     "jobs/merge-two-payees/after/eye.png"
-    ]
-   },
-   "checks": {
-    "heard": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "Orca names the budgeted amount of merge-two-payees.",
-      "from": []
-     }
-    },
-    "saved": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "100.00 is still there after a reload.",
-      "from": []
-     }
-    },
-    "variation": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "Medical works too, nobody told us to try it.",
-      "from": []
-     }
-    },
-    "red_without": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "With the fix taken out, the keyboard stops again.",
-      "from": []
-     }
-    },
-    "looks_same": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "The screen looks the same, apart from the focus ring.",
-      "from": []
-     }
-    },
-    "own_tests": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "The app's own type check, lint and tests pass.",
-      "from": []
-     }
-    },
-    "sonarqube": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "SonarQube passed this exact commit.",
-      "from": []
-     }
-    }
-   },
-   "tries": {
-    "value": 2,
-    "from": []
-   },
-   "sendBacks": [
-    {
-     "reason": {
-      "value": "sent it back to Hands: the variation failed for Medical.",
+  "night": "2026-12-23-actual",
+  "app": "actual",
+  "builtAt": "2026-12-23T16:11:03.011Z",
+  "times": {
+    "start": {
+      "value": "2026-12-23T10:04:08.429Z",
       "from": [
-       127
+        1
       ]
-     }
+    },
+    "end": {
+      "value": "2026-12-23T16:10:52.664Z",
+      "from": [
+        434
+      ]
+    },
+    "working": {
+      "value": 21051280,
+      "from": [
+        1,
+        434,
+        230,
+        231,
+        231,
+        232,
+        291,
+        292,
+        292,
+        293
+      ]
+    },
+    "waiting": {
+      "value": null,
+      "from": []
+    },
+    "cutOff": {
+      "value": 952955,
+      "from": [
+        230,
+        231,
+        231,
+        232,
+        291,
+        292,
+        292,
+        293
+      ]
     }
-   ],
-   "pullRequest": {
-    "url": {
-     "value": null,
-     "from": []
-    },
-    "number": {
-     "value": null,
-     "from": []
-    },
-    "merged": {
-     "value": true,
-     "from": [
-      152
-     ]
-    }
-   },
-   "sonar": {
-    "commit": {
-     "value": "1c11852a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2c3",
-     "from": []
-    },
-    "status": {
-     "value": "OK",
-     "from": []
-    },
-    "conditions": {
-     "value": [
-      {
-       "metric": "new_duplicated_lines_density",
-       "status": "OK",
-       "actual": "1.2",
-       "limit": "3"
-      }
-     ],
-     "from": []
-    }
-   },
-   "saidNo": {
-    "value": null,
-    "from": []
-   },
-   "question": {
-    "value": null,
-    "from": []
-   },
-   "reason": {
-    "value": null,
-    "from": []
-   }
   },
-  {
-   "job": "add-category-row",
-   "outcome": {
-    "value": "opened_up",
-    "from": [
-     186
-    ]
-   },
-   "goal": {
-    "value": "Add a category row named Food",
-    "from": []
-   },
-   "heard": {
-    "before": {
-     "value": "Food, 0.00 … an unnamed button",
-     "from": []
+  "jobs": [
+    {
+      "job": "accounts-add-purchase",
+      "outcome": {
+        "value": "fine_already",
+        "from": [
+          15
+        ]
+      },
+      "goal": {
+        "value": "Add a purchase of 12.57 at Kroger to Ally Savings",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": null,
+          "from": []
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/accounts-add-purchase/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
     },
-    "after": {
-     "value": "Food, 0.00 … Add a category named Food, button",
-     "from": []
+    {
+      "job": "accounts-filter-tag",
+      "outcome": {
+        "value": "needs_a_person",
+        "from": [
+          403
+        ]
+      },
+      "goal": {
+        "value": "See only the purchases of Ally Savings tagged #splurge",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "button … -343.56. button … View notes. button",
+          "from": [
+            25,
+            27,
+            28
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/accounts-filter-tag/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": "not enough night left for another job.",
+        "from": [
+          403
+        ]
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
     },
-    "control": {
-     "value": "Add a category named Food, button",
-     "from": []
+    {
+      "job": "accounts-open-account",
+      "outcome": {
+        "value": "fine_already",
+        "from": [
+          37
+        ]
+      },
+      "goal": {
+        "value": "Open the Ally Savings account",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": null,
+          "from": []
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/accounts-open-account/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "budget-fold-group",
+      "outcome": {
+        "value": "needs_a_person",
+        "from": [
+          408
+        ]
+      },
+      "goal": {
+        "value": "Fold away the Bills group",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "View notes. button … button … escape",
+          "from": [
+            47,
+            49,
+            50
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-fold-group/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": "not enough night left for another job.",
+        "from": [
+          408
+        ]
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "budget-open-account-form",
+      "outcome": {
+        "value": "fine_already",
+        "from": [
+          59
+        ]
+      },
+      "goal": {
+        "value": "Start adding a new account",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": null,
+          "from": []
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-open-account-form/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "budget-open-last-month",
+      "outcome": {
+        "value": "fine_already",
+        "from": [
+          69
+        ]
+      },
+      "goal": {
+        "value": "Look at last month's budget",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": null,
+          "from": []
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-open-last-month/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "budget-open-spent",
+      "outcome": {
+        "value": "needs_a_person",
+        "from": [
+          411
+        ]
+      },
+      "goal": {
+        "value": "See the purchases behind what was spent on Food",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "tab. tab. button … tab. tab. View notes. button … button",
+          "from": [
+            79,
+            81,
+            82
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-open-spent/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": "not enough night left for another job.",
+        "from": [
+          411
+        ]
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "budget-release-held",
+      "outcome": {
+        "value": "unclear",
+        "from": [
+          93
+        ]
+      },
+      "goal": {
+        "value": "Take back the money held for next month",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": null,
+          "from": []
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-release-held/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
+        "from": [
+          93
+        ]
+      }
+    },
+    {
+      "job": "budget-set-amount",
+      "outcome": {
+        "value": "unclear",
+        "from": [
+          105
+        ]
+      },
+      "goal": {
+        "value": "Change the budgeted amount for Gift to 100",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "menu. Focus mode … return … button. Browse mode",
+          "from": [
+            103
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-set-amount/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
+        "from": [
+          105
+        ]
+      }
+    },
+    {
+      "job": "budget-show-months",
+      "outcome": {
+        "value": "unclear",
+        "from": [
+          117
+        ]
+      },
+      "goal": {
+        "value": "Show three months of the budget side by side",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "JUGGLER 2132b47c-4f57-4535-85b7-2ea95921716b button … Account button … navigation. Sidebar. Switch file. button. Browse mode",
+          "from": [
+            115
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-show-months/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
+        "from": [
+          117
+        ]
+      }
+    },
+    {
+      "job": "payees-add-rule",
+      "outcome": {
+        "value": "unclear",
+        "from": [
+          287
+        ]
+      },
+      "goal": {
+        "value": "Start a rule for the payee Kroger",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "Housy House. Create rule. Kroger. Create rule. Movies. Create rule … tab … return",
+          "from": [
+            127,
+            129,
+            130
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/payees-add-rule/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 1,
+        "from": []
+      },
+      "sendBacks": [
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              282
+            ]
+          }
+        }
+      ],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": "ENOTDIR: not a directory, unlink '~/noctule-work/wt/night/runs/2026-12-23-actual/state~/workspaces/.tirion-storage-admission.lifetime.lock/cache'",
+        "from": [
+          287
+        ]
+      }
+    },
+    {
+      "job": "payees-delete-payee",
+      "outcome": {
+        "value": "refused",
+        "from": [
+          348
+        ]
+      },
+      "goal": {
+        "value": "Delete the payee Extra Watery",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "tab … tab. tab … space",
+          "from": [
+            139,
+            141,
+            142
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/payees-delete-payee/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 3,
+        "from": []
+      },
+      "sendBacks": [
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              339
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              342
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              345
+            ]
+          }
+        }
+      ],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": "the third try failed: Tirion ran into its own time limit.",
+        "from": [
+          348
+        ]
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "payees-merge-two",
+      "outcome": {
+        "value": "unclear",
+        "from": [
+          153
+        ]
+      },
+      "goal": {
+        "value": "Merge the payee Publix into Kroger",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "Advanced. link … Experimental. link … leaving navigation.. Filter payees.... entry. Publix. selected. Focus mode",
+          "from": [
+            151
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/payees-merge-two/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
+        "from": [
+          153
+        ]
+      }
+    },
+    {
+      "job": "payees-rename-payee",
+      "outcome": {
+        "value": "refused",
+        "from": [
+          364
+        ]
+      },
+      "goal": {
+        "value": "Rename the payee Kroger to Corner Shop",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "tab … tab. tab. Menu. button … leaving main content.. menu. Focus mode",
+          "from": [
+            163,
+            165,
+            166
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/payees-rename-payee/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 3,
+        "from": []
+      },
+      "sendBacks": [
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              355
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              358
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              361
+            ]
+          }
+        }
+      ],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": "the third try failed: Tirion ran into its own time limit.",
+        "from": [
+          364
+        ]
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "reports-open-month",
+      "outcome": {
+        "value": "fine_already",
+        "from": [
+          175
+        ]
+      },
+      "goal": {
+        "value": "See the purchases of November from the calendar report",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": null,
+          "from": []
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/reports-open-month/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "schedules-open-schedule",
+      "outcome": {
+        "value": "needs_a_person",
+        "from": [
+          414
+        ]
+      },
+      "goal": {
+        "value": "Open the Internet bill schedule to change it",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "Take the tour. button … main content. Add new schedule. button … No more list items.",
+          "from": [
+            185,
+            187,
+            188
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/schedules-open-schedule/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": "not enough night left for another job.",
+        "from": [
+          414
+        ]
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "tags-delete-tag",
+      "outcome": {
+        "value": "unclear",
+        "from": [
+          199
+        ]
+      },
+      "goal": {
+        "value": "Delete the tag #dining-out",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": null,
+          "from": []
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/tags-delete-tag/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 0,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
+        "from": [
+          199
+        ]
+      }
+    },
+    {
+      "job": "tags-describe-tag",
+      "outcome": {
+        "value": "refused",
+        "from": [
+          380
+        ]
+      },
+      "goal": {
+        "value": "Change what the tag #clothing stands for to Shoes and coats",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "main content. Browse mode … tab … leaving main content.. navigation. Sidebar. Switch file. button",
+          "from": [
+            209,
+            211,
+            212
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/tags-describe-tag/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 3,
+        "from": []
+      },
+      "sendBacks": [
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              371
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              374
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              377
+            ]
+          }
+        }
+      ],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": "the third try failed: Tirion ran into its own time limit.",
+        "from": [
+          380
+        ]
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
+    },
+    {
+      "job": "tags-open-purchases",
+      "outcome": {
+        "value": "refused",
+        "from": [
+          396
+        ]
+      },
+      "goal": {
+        "value": "See every purchase tagged #groceries",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "main content. Browse mode … tab … leaving main content.. navigation. Sidebar. Switch file. button",
+          "from": [
+            221,
+            223,
+            224
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/tags-open-purchases/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 3,
+        "from": []
+      },
+      "sendBacks": [
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              387
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              390
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "from": [
+              393
+            ]
+          }
+        }
+      ],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": "the third try failed: Tirion ran into its own time limit.",
+        "from": [
+          396
+        ]
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": null,
+        "from": []
+      }
     }
-   },
-   "pictures": {
+  ],
+  "causes": [
+    {
+      "cause": "packages/desktop-client/src/components/table.tsx",
+      "controls": [
+        "row(Gift) > budget",
+        "row(Kroger) > rule-count > cell-button",
+        "row(Extra Watery) > select",
+        "row(Publix) > select",
+        "row(Kroger) > text(Kroger)",
+        "row(#dining-out) > select",
+        "row(#clothing) > description",
+        "row(#groceries) > text(View Transactions)"
+      ],
+      "jobs": [
+        "budget-set-amount",
+        "payees-add-rule",
+        "payees-delete-payee",
+        "payees-merge-two",
+        "payees-rename-payee",
+        "tags-delete-tag",
+        "tags-describe-tag",
+        "tags-open-purchases"
+      ]
+    },
+    {
+      "cause": "packages/desktop-client/src/components/budget/MonthCountSelector.tsx",
+      "controls": [
+        "title(Choose the number of months shown at a time) > child(3)"
+      ],
+      "jobs": [
+        "budget-show-months"
+      ]
+    },
+    {
+      "cause": "packages/desktop-client/src/components/budget/SidebarGroup.tsx",
+      "controls": [
+        "text(Bills)"
+      ],
+      "jobs": [
+        "budget-fold-group"
+      ]
+    },
+    {
+      "cause": "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+      "controls": [
+        "row(Food) > category-month-spent"
+      ],
+      "jobs": [
+        "budget-open-spent"
+      ]
+    },
+    {
+      "cause": "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx",
+      "controls": [
+        "budget-summary > nth(2) > text(0.00)"
+      ],
+      "jobs": [
+        "budget-release-held"
+      ]
+    },
+    {
+      "cause": "packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx",
+      "controls": [
+        "text(November 2026)"
+      ],
+      "jobs": [
+        "reports-open-month"
+      ]
+    },
+    {
+      "cause": "packages/desktop-client/src/components/transactions/",
+      "controls": [
+        "row(12/18/2026) > button(#splurge)"
+      ],
+      "jobs": [
+        "accounts-filter-tag"
+      ]
+    }
+  ],
+  "whoSaw": {
+    "ear": [
+      "accounts-filter-tag",
+      "budget-fold-group",
+      "budget-open-spent",
+      "budget-set-amount",
+      "budget-show-months",
+      "payees-add-rule",
+      "payees-delete-payee",
+      "payees-merge-two",
+      "payees-rename-payee",
+      "schedules-open-schedule",
+      "tags-describe-tag",
+      "tags-open-purchases"
+    ],
+    "sonar": []
+  },
+  "map": {
     "before": [
-     "jobs/add-category-row/before/eye.png"
+      "map/budget-2-before.json",
+      "map/budget-before.json",
+      "map/payees-before.json",
+      "map/reports-before.json",
+      "map/schedules-before.json",
+      "map/tags-before.json"
     ],
     "after": [
-     "jobs/add-category-row/after/eye.png"
+      "map/budget-2-after.json",
+      "map/budget-after.json",
+      "map/payees-after.json",
+      "map/reports-after.json",
+      "map/schedules-after.json",
+      "map/tags-after.json"
     ]
-   },
-   "checks": {
-    "heard": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "Orca names the budgeted amount of add-category-row.",
-      "from": []
-     }
-    },
-    "saved": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "100.00 is still there after a reload.",
-      "from": []
-     }
-    },
-    "variation": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "Medical works too, nobody told us to try it.",
-      "from": []
-     }
-    },
-    "red_without": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "With the fix taken out, the keyboard stops again.",
-      "from": []
-     }
-    },
-    "looks_same": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "The screen looks the same, apart from the focus ring.",
-      "from": []
-     }
-    },
-    "own_tests": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "The app's own type check, lint and tests pass.",
-      "from": []
-     }
-    },
-    "sonarqube": {
-     "state": {
-      "value": "passed",
-      "from": []
-     },
-     "sentence": {
-      "value": "SonarQube passed this exact commit.",
-      "from": []
-     }
-    }
-   },
-   "tries": {
-    "value": 1,
-    "from": []
-   },
-   "sendBacks": [],
-   "pullRequest": {
-    "url": {
-     "value": null,
-     "from": []
-    },
-    "number": {
-     "value": null,
-     "from": []
-    },
-    "merged": {
-     "value": true,
-     "from": [
-      183,
-      175
-     ]
-    }
-   },
-   "sonar": {
-    "commit": {
-     "value": "1c11852a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2c3",
-     "from": []
-    },
-    "status": {
-     "value": "OK",
-     "from": []
-    },
-    "conditions": {
-     "value": [
-      {
-       "metric": "new_duplicated_lines_density",
-       "status": "OK",
-       "actual": "1.2",
-       "limit": "3"
-      }
-     ],
-     "from": []
-    }
-   },
-   "saidNo": {
-    "value": null,
-    "from": []
-   },
-   "question": {
-    "value": null,
-    "from": []
-   },
-   "reason": {
-    "value": null,
-    "from": []
-   }
   },
-  {
-   "job": "open-ally-account",
-   "outcome": {
-    "value": "fine_already",
-    "from": [
-     58
-    ]
-   },
-   "goal": {
-    "value": "Open the Ally Savings account",
-    "from": []
-   },
-   "heard": {
-    "before": {
-     "value": null,
-     "from": []
-    },
-    "after": {
-     "value": null,
-     "from": []
-    },
-    "control": {
-     "value": null,
-     "from": []
-    }
-   },
-   "pictures": {
-    "before": [
-     "jobs/open-ally-account/before/eye.png"
-    ],
-    "after": []
-   },
-   "checks": {
-    "heard": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "saved": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "variation": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "red_without": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "looks_same": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "own_tests": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "sonarqube": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    }
-   },
-   "tries": {
+  "cost": {
     "value": 0,
     "from": []
-   },
-   "sendBacks": [],
-   "pullRequest": null,
-   "sonar": null,
-   "saidNo": {
-    "value": null,
-    "from": []
-   },
-   "question": {
-    "value": null,
-    "from": []
-   },
-   "reason": {
-    "value": null,
-    "from": []
-   }
   },
-  {
-   "job": "export-transactions-csv",
-   "outcome": {
-    "value": "refused",
-    "from": [
-     200
-    ]
-   },
-   "goal": {
-    "value": "Export the transactions as CSV",
+  "requests": {
+    "value": 299,
     "from": []
-   },
-   "heard": {
-    "before": {
-     "value": "Export, button … a link, button",
-     "from": []
-    },
-    "after": {
-     "value": null,
-     "from": []
-    },
-    "control": {
-     "value": null,
-     "from": []
-    }
-   },
-   "pictures": {
-    "before": [
-     "jobs/export-transactions-csv/before/eye.png"
-    ],
-    "after": []
-   },
-   "checks": {
-    "heard": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "saved": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "variation": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "red_without": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "looks_same": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "own_tests": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "sonarqube": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    }
-   },
-   "tries": {
-    "value": 3,
-    "from": []
-   },
-   "sendBacks": [
-    {
-     "reason": {
-      "value": "sent it back to Hands: the shared table breaks for every list",
-      "from": [
-       191
-      ]
-     }
-    },
-    {
-     "reason": {
-      "value": "sent it back to Hands: the shared table breaks for every list",
-      "from": [
-       194
-      ]
-     }
-    },
-    {
-     "reason": {
-      "value": "sent it back to Hands: the shared table breaks for every list",
-      "from": [
-       197
-      ]
-     }
-    }
-   ],
-   "pullRequest": null,
-   "sonar": null,
-   "saidNo": {
-    "value": "the third try failed: the shared table breaks for every list",
-    "from": [
-     200
-    ]
-   },
-   "question": {
-    "value": null,
-    "from": []
-   },
-   "reason": {
-    "value": null,
-    "from": []
-   }
   },
-  {
-   "job": "rename-account-title",
-   "outcome": {
-    "value": "needs_a_person",
-    "from": [
-     209
-    ]
-   },
-   "goal": {
-    "value": "Merge two payees into one",
-    "from": []
-   },
-   "heard": {
-    "before": {
-     "value": "Merge payees, button",
-     "from": []
-    },
-    "after": {
-     "value": null,
-     "from": []
-    },
-    "control": {
-     "value": null,
-     "from": []
-    }
-   },
-   "pictures": {
-    "before": [
-     "jobs/rename-account-title/before/eye.png"
-    ],
-    "after": []
-   },
-   "checks": {
-    "heard": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "saved": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "variation": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "red_without": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "looks_same": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "own_tests": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    },
-    "sonarqube": {
-     "state": {
-      "value": null,
-      "from": []
-     },
-     "sentence": {
-      "value": null,
-      "from": []
-     }
-    }
-   },
-   "tries": {
-    "value": 0,
-    "from": []
-   },
-   "sendBacks": [],
-   "pullRequest": null,
-   "sonar": null,
-   "saidNo": {
-    "value": null,
-    "from": []
-   },
-   "question": {
-    "value": "after merging, focus could go to the list or to the search box.",
-    "from": [
-     209
-    ]
-   },
-   "reason": {
-    "value": null,
-    "from": []
-   }
-  }
- ],
- "causes": [
-  {
-   "cause": "packages/desktop-client/src/components/table.tsx",
-   "controls": [
-    "row(Gift) > budget",
-    "row(Medical) > budget",
-    "row(Food) > add"
-   ],
-   "jobs": [
-    "budget-set-amount",
-    "merge-two-payees",
-    "add-category-row"
-   ]
-  },
-  {
-   "cause": "packages/desktop-client/src/components/export.tsx",
-   "controls": [
-    "row(Export) > button"
-   ],
-   "jobs": [
-    "export-transactions-csv"
-   ]
-  }
- ],
- "whoSaw": {
-  "ear": [
-   "budget-set-amount",
-   "merge-two-payees",
-   "add-category-row",
-   "export-transactions-csv",
-   "rename-account-title"
+  "notChecked": [
+    "No disabled person has tested the results yet: we removed keyboard dead ends, we did not prove anyone's experience.",
+    "One screen reader (Orca), one language, desktop size.",
+    "A dead end is judged for the job cards we have: other dead ends exist that we never looked at.",
+    "A hash chain shows edits in the middle of a log; it can't stop its author from writing a new one.",
+    "The voice in our recordings is added afterwards: the words are Orca's."
   ],
-  "sonar": []
- },
- "map": {
-  "before": [
-   "map/budget-before.json"
-  ],
-  "after": [
-   "map/budget-after.json"
-  ]
- },
- "cost": {
-  "value": 4.46,
-  "from": []
- },
- "requests": {
-  "value": 34,
-  "from": []
- },
- "notChecked": [
-  "No disabled person has tested the results yet: we removed keyboard dead ends, we did not prove anyone's experience.",
-  "One screen reader (Orca), one language, desktop size.",
-  "A dead end is judged for the job cards we have: other dead ends exist that we never looked at.",
-  "A hash chain shows edits in the middle of a log; it can't stop its author from writing a new one.",
-  "The voice in our recordings is added afterwards: the words are Orca's."
- ],
- "lastHash": {
-  "value": "1ff98e189634713127ba19944aef55794f88e47193c46033fc2d450198a78542",
-  "from": [
-   229
-  ]
- },
- "trial": true
+  "lastHash": {
+    "value": "e03f73bd297fb3a8770cedd31982431bc78dda1987cf59a11a7b453ef415b4ef",
+    "from": [
+      434
+    ]
+  }
 }

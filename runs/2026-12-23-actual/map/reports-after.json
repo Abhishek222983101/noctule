@@ -1,0 +1,2960 @@
+{
+  "screen": {
+    "path": "/reports",
+    "ready": {
+      "text": "Transaction Calendar"
+    },
+    "prepare": [
+      {
+        "click": "text(Transaction Calendar)"
+      }
+    ]
+  },
+  "at": "2026-12-23T16:09:04.059Z",
+  "parts": [
+    {
+      "id": "p1",
+      "box": {
+        "x": 8,
+        "y": 9.5,
+        "width": 36,
+        "height": 36
+      },
+      "name": "Switch file",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_4_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p2",
+      "box": {
+        "x": 129,
+        "y": 12.5,
+        "width": 15,
+        "height": 15
+      },
+      "name": "Rename budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_6_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p3",
+      "box": {
+        "x": 256,
+        "y": 16,
+        "width": 10,
+        "height": 23
+      },
+      "name": "Unpin sidebar",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_8_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p4",
+      "box": {
+        "x": 8,
+        "y": 56,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Budget",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p5",
+      "box": {
+        "x": 8,
+        "y": 89,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Reports",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(2) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p6",
+      "box": {
+        "x": 8,
+        "y": 122,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Schedules",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(3) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p7",
+      "box": {
+        "x": 12,
+        "y": 168,
+        "width": 70,
+        "height": 20
+      },
+      "name": "Accounts",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p8",
+      "box": {
+        "x": 82,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Collapse all groups",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_b_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p9",
+      "box": {
+        "x": 110,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Find account",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_e_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p10",
+      "box": {
+        "x": 138,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Add account or group",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_h_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p11",
+      "box": {
+        "x": 190,
+        "y": 170,
+        "width": 62,
+        "height": 16
+      },
+      "name": "64,404.09",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > a:nth-child(6)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p12",
+      "box": {
+        "x": 12,
+        "y": 198,
+        "width": 16,
+        "height": 16
+      },
+      "name": "Collapse On budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_15_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p13",
+      "box": {
+        "x": 32,
+        "y": 198,
+        "width": 220,
+        "height": 16
+      },
+      "name": "On budget 10,375.89",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > a:nth-child(2)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p14",
+      "box": {
+        "x": 8,
+        "y": 218,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Bank of America",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_19_-account\\:3c14b3ee-3dda-4dd3-95c2-1c2372466f68",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p15",
+      "box": {
+        "x": 8,
+        "y": 242,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Ally Savings",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_19_-account\\:4783a0d9-82c4-4530-ab34-061fccd6d386",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p16",
+      "box": {
+        "x": 8,
+        "y": 266,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Capital One Checking",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_19_-account\\:6a4a5736-eb12-46bf-8200-e62afb757cf6",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p17",
+      "box": {
+        "x": 8,
+        "y": 290,
+        "width": 252,
+        "height": 24
+      },
+      "name": "HSBC",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_19_-account\\:7415a381-5cfc-463c-9811-e35635b1392b",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p18",
+      "box": {
+        "x": 12,
+        "y": 328,
+        "width": 16,
+        "height": 16
+      },
+      "name": "Collapse Off budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_1b_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p19",
+      "box": {
+        "x": 32,
+        "y": 328,
+        "width": 220,
+        "height": 16
+      },
+      "name": "Off budget 54,028.20",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > a:nth-child(2)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p20",
+      "box": {
+        "x": 8,
+        "y": 348,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Vanguard 401k",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_1f_-account\\:e6f48a6b-2eef-4fda-9f5f-161c0fbf823c",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p21",
+      "box": {
+        "x": 8,
+        "y": 372,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Mortgage",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_1f_-account\\:60dd62f5-cf47-47e2-9ff8-8682b924e3db",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p22",
+      "box": {
+        "x": 8,
+        "y": 396,
+        "width": 252,
+        "height": 24
+      },
+      "name": "House Asset",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_1f_-account\\:8b7cff42-61b8-44d3-8fde-85891e9a160d",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p23",
+      "box": {
+        "x": 8,
+        "y": 420,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Roth IRA",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria9867269417-_r_1f_-account\\:682136ec-1e05-4593-a294-18a8a81d8d0a",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p24",
+      "box": {
+        "x": 8,
+        "y": 859,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Settings",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(5) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p25",
+      "box": {
+        "x": 265,
+        "y": 0,
+        "width": 10,
+        "height": 900
+      },
+      "name": "",
+      "role": "generic",
+      "group": "Resizable||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "Resizable"
+    },
+    {
+      "id": "p26",
+      "box": {
+        "x": 285,
+        "y": 5,
+        "width": 55,
+        "height": 26
+      },
+      "name": "Back",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_fn_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p27",
+      "box": {
+        "x": 1187,
+        "y": 6.5,
+        "width": 23,
+        "height": 23
+      },
+      "name": "Switch theme",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_k_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p28",
+      "box": {
+        "x": 1220,
+        "y": 5.5,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Enable privacy mode",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_n_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p29",
+      "box": {
+        "x": 1255,
+        "y": 5.5,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Notifications",
+      "role": "button",
+      "group": "Button||button|notifications-button",
+      "example": "#react-aria9867269417-_r_q_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p30",
+      "box": {
+        "x": 1290,
+        "y": 5,
+        "width": 72,
+        "height": 26
+      },
+      "name": "No server",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_t_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p31",
+      "box": {
+        "x": 1372,
+        "y": 5,
+        "width": 58,
+        "height": 26
+      },
+      "name": "Help",
+      "role": "button",
+      "group": "Button||button|help-menu-button",
+      "example": "#react-aria9867269417-_r_v_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p32",
+      "box": {
+        "x": 1393,
+        "y": 747,
+        "width": 26,
+        "height": 26
+      },
+      "name": "Close",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_11_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p33",
+      "box": {
+        "x": 1280,
+        "y": 782,
+        "width": 107,
+        "height": 31
+      },
+      "name": "Take the tour",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_13_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p34",
+      "box": {
+        "x": 547,
+        "y": 40.5,
+        "width": 21,
+        "height": 21
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_fp_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p35",
+      "box": {
+        "x": 290,
+        "y": 81,
+        "width": 47,
+        "height": 28
+      },
+      "name": "Live",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_fr_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p36",
+      "box": {
+        "x": 352,
+        "y": 81,
+        "width": 182,
+        "height": 28
+      },
+      "name": "09/24/2026 – 12/23/2026",
+      "role": "button",
+      "group": "Button||button|date-range-picker-trigger",
+      "example": "#react-aria9867269417-_r_ft_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p37",
+      "box": {
+        "x": 549,
+        "y": 82,
+        "width": 58,
+        "height": 26
+      },
+      "name": "Filter",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_g0_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p38",
+      "box": {
+        "x": 1322,
+        "y": 81,
+        "width": 98,
+        "height": 28
+      },
+      "name": "Save widget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_g2_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p39",
+      "box": {
+        "x": 290,
+        "y": 124,
+        "width": 114,
+        "height": 28
+      },
+      "name": "transfer is false",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_g4_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p40",
+      "box": {
+        "x": 404,
+        "y": 125,
+        "width": 26,
+        "height": 26
+      },
+      "name": "Delete filter",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_g6_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p41",
+      "box": {
+        "x": 290,
+        "y": 539,
+        "width": 38,
+        "height": 26
+      },
+      "name": "Date",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_g8_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p42",
+      "box": {
+        "x": 400,
+        "y": 539,
+        "width": 61,
+        "height": 26
+      },
+      "name": "Account",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_ga_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p43",
+      "box": {
+        "x": 608.75,
+        "y": 539,
+        "width": 48,
+        "height": 26
+      },
+      "name": "Payee",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_gc_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p44",
+      "box": {
+        "x": 817.5,
+        "y": 539,
+        "width": 47,
+        "height": 26
+      },
+      "name": "Notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_ge_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p45",
+      "box": {
+        "x": 1026.25,
+        "y": 539,
+        "width": 66,
+        "height": 26
+      },
+      "name": "Category",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_gg_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p46",
+      "box": {
+        "x": 1272,
+        "y": 539,
+        "width": 63,
+        "height": 26
+      },
+      "name": "Payment",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_gi_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p47",
+      "box": {
+        "x": 1378,
+        "y": 539,
+        "width": 57,
+        "height": 26
+      },
+      "name": "Deposit",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_gk_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p48",
+      "box": {
+        "x": 270,
+        "y": 568,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p49",
+      "box": {
+        "x": 290,
+        "y": 568,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p50",
+      "box": {
+        "x": 400,
+        "y": 568,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p51",
+      "box": {
+        "x": 608.75,
+        "y": 568,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p52",
+      "box": {
+        "x": 822.5,
+        "y": 572,
+        "width": 124,
+        "height": 22
+      },
+      "name": "#online-shopping",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_gn_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p53",
+      "box": {
+        "x": 1026.25,
+        "y": 568,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p54",
+      "box": {
+        "x": 1235,
+        "y": 568,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p55",
+      "box": {
+        "x": 1335,
+        "y": 568,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p56",
+      "box": {
+        "x": 1435,
+        "y": 568,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p57",
+      "box": {
+        "x": 270,
+        "y": 599,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p58",
+      "box": {
+        "x": 290,
+        "y": 599,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p59",
+      "box": {
+        "x": 400,
+        "y": 599,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p60",
+      "box": {
+        "x": 608.75,
+        "y": 599,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p61",
+      "box": {
+        "x": 822.5,
+        "y": 603,
+        "width": 124,
+        "height": 22
+      },
+      "name": "#online-shopping",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_gs_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p62",
+      "box": {
+        "x": 1026.25,
+        "y": 599,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p63",
+      "box": {
+        "x": 1235,
+        "y": 599,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p64",
+      "box": {
+        "x": 1335,
+        "y": 599,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p65",
+      "box": {
+        "x": 1435,
+        "y": 599,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p66",
+      "box": {
+        "x": 270,
+        "y": 630,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p67",
+      "box": {
+        "x": 290,
+        "y": 630,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p68",
+      "box": {
+        "x": 400,
+        "y": 630,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p69",
+      "box": {
+        "x": 608.75,
+        "y": 630,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p70",
+      "box": {
+        "x": 822.5,
+        "y": 634,
+        "width": 81,
+        "height": 22
+      },
+      "name": "#groceries",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_h1_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p71",
+      "box": {
+        "x": 1026.25,
+        "y": 630,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p72",
+      "box": {
+        "x": 1235,
+        "y": 630,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p73",
+      "box": {
+        "x": 1335,
+        "y": 630,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p74",
+      "box": {
+        "x": 1435,
+        "y": 630,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(3) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p75",
+      "box": {
+        "x": 270,
+        "y": 661,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p76",
+      "box": {
+        "x": 290,
+        "y": 661,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p77",
+      "box": {
+        "x": 400,
+        "y": 661,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p78",
+      "box": {
+        "x": 608.75,
+        "y": 661,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p79",
+      "box": {
+        "x": 822.5,
+        "y": 665,
+        "width": 81,
+        "height": 22
+      },
+      "name": "#groceries",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_h6_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p80",
+      "box": {
+        "x": 1026.25,
+        "y": 661,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p81",
+      "box": {
+        "x": 1235,
+        "y": 661,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p82",
+      "box": {
+        "x": 1335,
+        "y": 661,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p83",
+      "box": {
+        "x": 1435,
+        "y": 661,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(4) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p84",
+      "box": {
+        "x": 270,
+        "y": 692,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p85",
+      "box": {
+        "x": 290,
+        "y": 692,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p86",
+      "box": {
+        "x": 400,
+        "y": 692,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p87",
+      "box": {
+        "x": 608.75,
+        "y": 694,
+        "width": 208.75,
+        "height": 26
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|cell-button",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div[data-testid=\"cell-button\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p88",
+      "box": {
+        "x": 822.5,
+        "y": 696,
+        "width": 67,
+        "height": 22
+      },
+      "name": "#income",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_hb_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p89",
+      "box": {
+        "x": 1026.25,
+        "y": 694,
+        "width": 50,
+        "height": 26
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|cell-button",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div[data-testid=\"cell-button\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p90",
+      "box": {
+        "x": 1235,
+        "y": 692,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p91",
+      "box": {
+        "x": 1335,
+        "y": 692,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p92",
+      "box": {
+        "x": 1435,
+        "y": 692,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p93",
+      "box": {
+        "x": 588.75,
+        "y": 723,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(6) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p94",
+      "box": {
+        "x": 608.75,
+        "y": 723,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(6) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p95",
+      "box": {
+        "x": 822.5,
+        "y": 727,
+        "width": 67,
+        "height": 22
+      },
+      "name": "#income",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_hg_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p96",
+      "box": {
+        "x": 1026.25,
+        "y": 723,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(6) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p97",
+      "box": {
+        "x": 1235,
+        "y": 723,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(6) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p98",
+      "box": {
+        "x": 1335,
+        "y": 723,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(6) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p99",
+      "box": {
+        "x": 1435,
+        "y": 723,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(6) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p100",
+      "box": {
+        "x": 588.75,
+        "y": 754,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(7) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p101",
+      "box": {
+        "x": 608.75,
+        "y": 754,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(7) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p102",
+      "box": {
+        "x": 822.5,
+        "y": 758,
+        "width": 67,
+        "height": 22
+      },
+      "name": "#income",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_hl_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p103",
+      "box": {
+        "x": 1026.25,
+        "y": 754,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(7) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p104",
+      "box": {
+        "x": 1235,
+        "y": 754,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(7) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p105",
+      "box": {
+        "x": 1335,
+        "y": 754,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(7) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p106",
+      "box": {
+        "x": 1435,
+        "y": 754,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(7) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p107",
+      "box": {
+        "x": 588.75,
+        "y": 785,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(8) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p108",
+      "box": {
+        "x": 608.75,
+        "y": 785,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(8) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p109",
+      "box": {
+        "x": 822.5,
+        "y": 789,
+        "width": 67,
+        "height": 22
+      },
+      "name": "#income",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_hq_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p110",
+      "box": {
+        "x": 1026.25,
+        "y": 785,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(8) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p111",
+      "box": {
+        "x": 1235,
+        "y": 785,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(8) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p112",
+      "box": {
+        "x": 1335,
+        "y": 785,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(8) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p113",
+      "box": {
+        "x": 1435,
+        "y": 785,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(8) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p114",
+      "box": {
+        "x": 270,
+        "y": 816,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p115",
+      "box": {
+        "x": 290,
+        "y": 816,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p116",
+      "box": {
+        "x": 400,
+        "y": 816,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p117",
+      "box": {
+        "x": 608.75,
+        "y": 816,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p118",
+      "box": {
+        "x": 822.5,
+        "y": 820,
+        "width": 67,
+        "height": 22
+      },
+      "name": "#income",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_hv_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p119",
+      "box": {
+        "x": 1026.25,
+        "y": 816,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p120",
+      "box": {
+        "x": 1235,
+        "y": 816,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p121",
+      "box": {
+        "x": 1335,
+        "y": 816,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p122",
+      "box": {
+        "x": 1435,
+        "y": 816,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(9) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p123",
+      "box": {
+        "x": 270,
+        "y": 847,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p124",
+      "box": {
+        "x": 290,
+        "y": 847,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p125",
+      "box": {
+        "x": 400,
+        "y": 847,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p126",
+      "box": {
+        "x": 608.75,
+        "y": 847,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p127",
+      "box": {
+        "x": 822.5,
+        "y": 851,
+        "width": 81,
+        "height": 22
+      },
+      "name": "#groceries",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_i4_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p128",
+      "box": {
+        "x": 1026.25,
+        "y": 847,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p129",
+      "box": {
+        "x": 1235,
+        "y": 847,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p130",
+      "box": {
+        "x": 1335,
+        "y": 847,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p131",
+      "box": {
+        "x": 1435,
+        "y": 847,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(10) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p132",
+      "box": {
+        "x": 270,
+        "y": 878,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p133",
+      "box": {
+        "x": 290,
+        "y": 878,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p134",
+      "box": {
+        "x": 400,
+        "y": 878,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p135",
+      "box": {
+        "x": 608.75,
+        "y": 880,
+        "width": 208.75,
+        "height": 26
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|cell-button",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div[data-testid=\"cell-button\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p136",
+      "box": {
+        "x": 822.5,
+        "y": 882,
+        "width": 81,
+        "height": 22
+      },
+      "name": "#groceries",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_i9_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p137",
+      "box": {
+        "x": 1026.25,
+        "y": 880,
+        "width": 50,
+        "height": 26
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|cell-button",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div[data-testid=\"cell-button\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p138",
+      "box": {
+        "x": 1235,
+        "y": 878,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p139",
+      "box": {
+        "x": 1335,
+        "y": 878,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p140",
+      "box": {
+        "x": 1435,
+        "y": 878,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(11) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p141",
+      "box": {
+        "x": 588.75,
+        "y": 909,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(12) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p142",
+      "box": {
+        "x": 608.75,
+        "y": 909,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(12) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p143",
+      "box": {
+        "x": 822.5,
+        "y": 913,
+        "width": 86,
+        "height": 22
+      },
+      "name": "#dining-out",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_ie_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p144",
+      "box": {
+        "x": 1026.25,
+        "y": 909,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(12) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p145",
+      "box": {
+        "x": 1235,
+        "y": 909,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(12) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p146",
+      "box": {
+        "x": 1335,
+        "y": 909,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(12) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p147",
+      "box": {
+        "x": 1435,
+        "y": 909,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(12) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p148",
+      "box": {
+        "x": 588.75,
+        "y": 940,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(13) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p149",
+      "box": {
+        "x": 608.75,
+        "y": 940,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(13) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p150",
+      "box": {
+        "x": 822.5,
+        "y": 944,
+        "width": 81,
+        "height": 22
+      },
+      "name": "#groceries",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_ij_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p151",
+      "box": {
+        "x": 1026.25,
+        "y": 940,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(13) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p152",
+      "box": {
+        "x": 1235,
+        "y": 940,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(13) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p153",
+      "box": {
+        "x": 1335,
+        "y": 940,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(13) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p154",
+      "box": {
+        "x": 1435,
+        "y": 940,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(13) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p155",
+      "box": {
+        "x": 588.75,
+        "y": 971,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(14) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p156",
+      "box": {
+        "x": 608.75,
+        "y": 971,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(14) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p157",
+      "box": {
+        "x": 822.5,
+        "y": 975,
+        "width": 81,
+        "height": 22
+      },
+      "name": "#groceries",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_io_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p158",
+      "box": {
+        "x": 1026.25,
+        "y": 971,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(14) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p159",
+      "box": {
+        "x": 1235,
+        "y": 971,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(14) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p160",
+      "box": {
+        "x": 1335,
+        "y": 971,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(14) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p161",
+      "box": {
+        "x": 1435,
+        "y": 971,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(14) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p162",
+      "box": {
+        "x": 270,
+        "y": 1002,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p163",
+      "box": {
+        "x": 290,
+        "y": 1002,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p164",
+      "box": {
+        "x": 400,
+        "y": 1002,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p165",
+      "box": {
+        "x": 608.75,
+        "y": 1002,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p166",
+      "box": {
+        "x": 822.5,
+        "y": 1006,
+        "width": 108,
+        "height": 22
+      },
+      "name": "#entertainment",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_it_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p167",
+      "box": {
+        "x": 1026.25,
+        "y": 1002,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p168",
+      "box": {
+        "x": 1235,
+        "y": 1002,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p169",
+      "box": {
+        "x": 1335,
+        "y": 1002,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p170",
+      "box": {
+        "x": 1435,
+        "y": 1002,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(15) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p171",
+      "box": {
+        "x": 270,
+        "y": 1033,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p172",
+      "box": {
+        "x": 290,
+        "y": 1033,
+        "width": 110,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"date\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p173",
+      "box": {
+        "x": 400,
+        "y": 1033,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"account\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p174",
+      "box": {
+        "x": 608.75,
+        "y": 1033,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p175",
+      "box": {
+        "x": 822.5,
+        "y": 1037,
+        "width": 124,
+        "height": 22
+      },
+      "name": "#online-shopping",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria9867269417-_r_j2_",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p176",
+      "box": {
+        "x": 1026.25,
+        "y": 1033,
+        "width": 208.75,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"category\"]:nth-child(6) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p177",
+      "box": {
+        "x": 1235,
+        "y": 1033,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"debit\"]:nth-child(7) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p178",
+      "box": {
+        "x": 1335,
+        "y": 1033,
+        "width": 100,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"credit\"]:nth-child(8) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p179",
+      "box": {
+        "x": 1435,
+        "y": 1033,
+        "width": 10,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(16) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(9) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    }
+  ],
+  "groups": [
+    {
+      "group": "View||generic|",
+      "count": 112,
+      "dark": 112,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "component": "View"
+    },
+    {
+      "group": "View||generic|cell-button",
+      "count": 4,
+      "dark": 4,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"reports-page\"]:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"transaction-table\"]:nth-child(2) > div[data-testid=\"table\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(5) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div[data-testid=\"payee\"]:nth-child(4) > div[data-testid=\"cell-button\"]:nth-child(1)",
+      "component": "View"
+    },
+    {
+      "group": "Resizable||generic|",
+      "count": 1,
+      "dark": 1,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1)",
+      "component": "Resizable"
+    },
+    {
+      "group": "Button||button|",
+      "count": 43,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria9867269417-_r_4_",
+      "component": "Button"
+    },
+    {
+      "group": "Component||row|",
+      "count": 8,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria9867269417-_r_19_-account\\:3c14b3ee-3dda-4dd3-95c2-1c2372466f68",
+      "component": "Component"
+    },
+    {
+      "group": "Link||link|",
+      "count": 8,
+      "dark": 0,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(1) > a:nth-child(1)",
+      "component": "Link"
+    },
+    {
+      "group": "Button||button|date-range-picker-trigger",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria9867269417-_r_ft_",
+      "component": "Button"
+    },
+    {
+      "group": "Button||button|help-menu-button",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria9867269417-_r_v_",
+      "component": "Button"
+    },
+    {
+      "group": "Button||button|notifications-button",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria9867269417-_r_q_",
+      "component": "Button"
+    }
+  ],
+  "lit": 46,
+  "dark": 117,
+  "unknown": 0,
+  "tabs": 169,
+  "arrows": 88,
+  "fullRound": true
+}

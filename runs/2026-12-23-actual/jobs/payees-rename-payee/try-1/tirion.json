@@ -1,0 +1,22 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.payees-rename-payee.t1",
+  "changed": [
+    "packages/desktop-client/src/components/payees/PayeeTableRow.tsx",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/table.test.tsx"
+  ],
+  "requests": 16,
+  "tokensIn": 425134,
+  "tokensOut": 53959,
+  "cachedTokens": 365568,
+  "says": "<omitted: secret scan incomplete>",
+  "ms": 903358,
+  "resumed": false,
+  "hookStops": 0,
+  "total": {
+    "requests": 16,
+    "costUsd": 0
+  }
+}

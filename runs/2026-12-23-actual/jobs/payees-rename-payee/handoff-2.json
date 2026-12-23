@@ -1,0 +1,13 @@
+{
+  "from": "referee",
+  "to": "hands",
+  "job": "payees-rename-payee",
+  "says": "Tirion ran into its own time limit.",
+  "evidence": [
+    "packages/desktop-client/src/components/payees/PayeeTableRow.tsx",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/table.test.tsx"
+  ],
+  "at": "2026-12-23T14:00:37.433Z",
+  "file": ""
+}

@@ -1,0 +1,35 @@
+{
+  "id": "payees-merge-two",
+  "goal": "Merge the payee Publix into Kroger",
+  "start": "/payees",
+  "ready": {
+    "text": "Kroger"
+  },
+  "mouse": [
+    {
+      "click": "row(Kroger) > select"
+    },
+    {
+      "click": "row(Publix) > select"
+    },
+    {
+      "click": "button(2 payees)"
+    },
+    {
+      "click": "text(Merge)"
+    },
+    {
+      "click": "button(Merge)"
+    }
+  ],
+  "target": "row(Publix) > select",
+  "mustHear": [
+    "Publix"
+  ],
+  "finished": {
+    "gone": "row(Publix)",
+    "after": "reload"
+  },
+  "cause": "packages/desktop-client/src/components/table.tsx",
+  "by": "hand"
+}
