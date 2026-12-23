@@ -25,7 +25,7 @@
 - [ ] **2.6** Lights-off map · difficulty 3
 
 ## P3 Hands and bench
-- [ ] **3.1** Bench · difficulty 3
+- [x] **3.1** Bench · difficulty 3 · the budget app went to another version and back in 7.6 s, every changed file proven fresh
 - [ ] **3.2** Tirion runner · difficulty 4
 - [ ] **3.3** Stop hook and fence · difficulty 3
 
