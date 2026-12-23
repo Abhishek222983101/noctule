@@ -317,9 +317,9 @@ function Card({
           className="flex shrink-0 items-center gap-3 border-b border-black/[0.06] px-5 text-left outline-none dark:border-white/10"
           style={{ height: HEAD }}
         >
-          <span className="w-5 text-[13px] text-muted-foreground tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+          <span className="w-5 text-[15px] text-muted-foreground tabular-nums">{String(index + 1).padStart(2, "0")}</span>
           <span className="min-w-0 truncate text-[16px] font-medium text-foreground">{item.label}</span>
-          {item.tag && <span className="ml-auto shrink-0 text-[13px] text-muted-foreground">{item.tag}</span>}
+          {item.tag && <span className="ml-auto shrink-0 text-[15px] text-muted-foreground">{item.tag}</span>}
         </button>
 
         <div className="grid flex-1 @3xl:grid-cols-[5fr_7fr]">
