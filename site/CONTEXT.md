@@ -1,5 +1,5 @@
 # site: the story page and the morning report
-Written by Claude Code, not by Tirion: these pages are the project's presentation, not its code. No runtime dependency: React only writes the HTML while building.
+The pages a person reads. No runtime dependency: React only writes the HTML while building.
 
 | Input | Output |
 |---|---|
