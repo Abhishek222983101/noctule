@@ -129,6 +129,8 @@ Not built yet.`,
 noctule plugin listen   the MCP server over stdio: hear a page, replay one job card
 noctule plugin stop     the Stop hook: replay the known jobs after an interface change
 
+Options: none
+
 Example:
   noctule plugin listen`,
     run: async (argv, out) => (await import("./commands/plugin.ts")).run(argv, out),
