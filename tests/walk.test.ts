@@ -296,6 +296,79 @@ describe("walk", () => {
     expect(result.heard[50]?.name).toBe("Stop 50");
   });
 
+  it("a treegrid row is arrived at even though it holds a drag button", async () => {
+    const result = await inWalk(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="treegrid" aria-label="Accounts">
+            <div role="row" tabindex="0"><span data-testid="text">Ally Savings</span><button>Drag Ally Savings</button></div>
+            <div role="row" tabindex="0"><span data-testid="text">HSBC</span><button>Drag HSBC</button></div>
+          </div>
+        </body>`,
+      },
+      (page) => walk(page, card("text(Ally Savings)"), LIMIT),
+    );
+    expect(result.reached).toBe(true);
+    expect(result.heard).toHaveLength(2);
+    expect(result.heard[1]?.role).toBe("row");
+    expect(result.heard[1]?.name).toContain("Ally Savings");
+  });
+
+  it("a big row group around the target stays not arrived", async () => {
+    const result = await inWalk(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="rowgroup" tabindex="0">
+            <div role="row" tabindex="0"><span data-testid="text">Ally Savings</span></div>
+            <div role="row" tabindex="0"><span data-testid="text">HSBC</span></div>
+          </div>
+        </body>`,
+      },
+      (page) => walk(page, card("text(Ally Savings)"), LIMIT),
+    );
+    // The group is walked past; the row itself is the arrival.
+    expect(result.reached).toBe(true);
+    expect(result.heard).toHaveLength(3);
+  });
+
+  it("an arrow direction stops at what it already met", async () => {
+    const result = await inWalk(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="treegrid" aria-label="Accounts">
+            <div role="row" tabindex="0" id="r1"><span>Ally Savings</span><button id="b1">Drag Ally Savings</button></div>
+            <div role="row" tabindex="0" id="r2"><span>HSBC</span><button id="b2">Drag HSBC</button></div>
+          </div>
+          <script>
+            const rows = [document.getElementById("r1"), document.getElementById("r2")];
+            const buttons = [document.getElementById("b1"), document.getElementById("b2")];
+            document.querySelector('[role=treegrid]').addEventListener("keydown", (event) => {
+              const at = rows.indexOf(document.activeElement);
+              const bat = buttons.indexOf(document.activeElement);
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                if (at >= 0) rows[(at + 1) % rows.length].focus();
+                else if (bat >= 0) rows[bat].focus();
+              } else if (event.key === "ArrowRight") {
+                event.preventDefault();
+                if (at >= 0) buttons[at].focus();
+                else if (bat >= 0) rows[bat].focus();
+              }
+            });
+          </script>
+        </body>`,
+      },
+      (page) => walk(page, card("text(READY)"), LIMIT),
+    );
+    // ArrowDown meets both rows and comes back; ArrowRight meets the row and
+    // its button and comes back. Before the fix this page burned all 40 and
+    // 40 presses.
+    const arrows = result.heard.filter((stop) => stop.key.startsWith("Arrow"));
+    expect(arrows).toHaveLength(4);
+    expect(result.reached).toBe(false);
+    expect(result.fullRound).toBe(true);
+  });
+
   it("the walk adds no attribute to the page", async () => {
     const result = await inWalk(
       {

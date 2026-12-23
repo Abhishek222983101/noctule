@@ -119,11 +119,56 @@ export async function read(page: Page): Promise<Focus | null> {
       // focusable element, no second element like the target (same tag, role
       // and data-testid), and it does not scroll by itself. Chrome focuses
       // scrolling containers, so a list that scrolls must not be called there.
-      // Never decided by a name.
+      // One item of a widget (a row, an option, a cell, a button, ...) is
+      // different: what else is in it does not matter, as long as it holds no
+      // second element of the same role — a row that also holds a drag button
+      // is still the row the target sits in. Never decided by a name.
       const FOCUSABLE = "a[href], area[href], button, input, select, textarea, iframe, [tabindex]";
+      const ITEM_ROLES = new Set([
+        "row",
+        "option",
+        "treeitem",
+        "gridcell",
+        "cell",
+        "tab",
+        "menuitem",
+        "menuitemradio",
+        "menuitemcheckbox",
+        "listitem",
+        "link",
+        "button",
+        "checkbox",
+        "radio",
+      ]);
+      function itemRole(el: Element): string | null {
+        const named = el.getAttribute("role");
+        if (named !== null && ITEM_ROLES.has(named)) return named;
+        const tag = el.tagName;
+        if (tag === "TR") return "row";
+        if (tag === "OPTION") return "option";
+        if (tag === "LI") return "listitem";
+        if (tag === "A") return "link";
+        if (tag === "BUTTON") return "button";
+        if (tag === "TD" || tag === "TH") return "cell";
+        if (tag === "MENUITEM") return "menuitem";
+        if (el instanceof HTMLInputElement) {
+          if (el.type === "checkbox") return "checkbox";
+          if (el.type === "radio") return "radio";
+        }
+        return null;
+      }
+      function holdsSameRole(el: Element, role: string): boolean {
+        for (const one of el.querySelectorAll("[role], tr, option, li, a, button, td, th, menuitem, input")) {
+          if (one === el) continue;
+          if (itemRole(one) === role) return true;
+        }
+        return false;
+      }
       function arrivedAt(el: Element, target: Element): boolean {
         if (el === target || target.contains(el)) return true;
         if (!el.contains(target)) return false;
+        const role = itemRole(el);
+        if (role !== null) return !holdsSameRole(el, role);
         return !holdsAnother(el, target) && !holdsSecondLike(el, target) && !scrollsByItself(el);
       }
       function holdsAnother(el: Element, target: Element): boolean {
