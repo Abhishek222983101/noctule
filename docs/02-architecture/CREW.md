@@ -57,7 +57,8 @@ Pictures are taken with animations off and the pointer parked, at 1440 × 900.
 3. Which component the control comes from, and the file.
 4. **Done means:** reachable by keyboard; says what it is and for which row; Enter and Space do what a click does; focus goes somewhere sensible afterwards; no change in looks except the focus ring; a component test for this behaviour.
 5. House rules of the app: translated text, its own components, no new dependencies.
-6. Where it may edit. It must not commit. It must say what it is unsure about.
+6. How to run its own test file, when the app says how. The whole suite is refused during a repair.
+7. Where it may edit. It must not commit. It must say what it is unsure about.
 
 It is never shown the variation, and never told how the referee reads the page.
 

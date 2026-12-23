@@ -26,6 +26,7 @@
   ],
   "edit": ["packages/desktop-client/src/", "packages/component-library/src/"],
   "checks": [["yarn", "typecheck"], ["yarn", "workspace", "@actual-app/web", "run", "test", "--run"]],
+  "oneTest": "yarn workspace @actual-app/web test <file, from packages/desktop-client>",
   "profile": "../../work/profiles/actual",
   "fresh": {
     "start": "/",

@@ -610,6 +610,29 @@ describe("the fence bookkeeping", () => {
   });
 });
 
+describe("an app that says how one test file is run", () => {
+  const one = "yarn workspace web test <file>";
+  const app1 = (): FenceRules => ({ ...rules(), oneTest: one });
+  it.each([
+    "yarn test",
+    "yarn test -- --run src/x.test.ts",
+    "yarn run test",
+    "npm test",
+    "yarn workspace web test",
+  ])("refuses the whole suite, %s, and says what to run", (command) => {
+    const verdict = judge(shellCall(command), app1());
+    expect(verdict.ok).toBe(false);
+    expect(verdict).toMatchObject({ reason: expect.stringContaining(one) });
+  });
+  it.each([
+    "yarn workspace web test src/x.test.ts",
+    "yarn workspace web run test --run src/x.test.ts",
+    "yarn typecheck",
+  ])("lets %s run", (command) => {
+    expect(judge(shellCall(command), app1())).toEqual({ ok: true });
+  });
+});
+
 describe("an app folder that is reached through a link", () => {
   it.each([
     ["by the link's name", (door: string) => door],

@@ -122,6 +122,7 @@ function orderCard(card: JobCard, place: Place, heard: string[]): OrderCard {
     component: card.target,
     file: card.cause ?? place.app.edit.join(", "),
     edit: place.app.edit,
+    ...(place.app.oneTest === undefined ? {} : { oneTest: place.app.oneTest }),
   };
 }
 
@@ -171,6 +172,7 @@ function writeTurn(place: Place, card: TurnCard, session: string): void {
   const turn = {
     app: place.work,
     allowed: place.app.edit,
+    ...(place.app.oneTest === undefined ? {} : { oneTest: place.app.oneTest }),
     settings: place.appFolder,
     card: withoutVariation,
     url: where,

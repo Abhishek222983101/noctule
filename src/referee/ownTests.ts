@@ -120,6 +120,8 @@ function runOne(app: { dir: string }, check: string[], limitMs: number): Promise
           HOME: process.env.HOME ?? "",
           LANG: process.env.LANG ?? "",
           CI: "1",
+          // The app's tests share the laptop with a browser and a night.
+          VITEST_MAX_WORKERS: "4",
         },
       });
     } catch (error) {
