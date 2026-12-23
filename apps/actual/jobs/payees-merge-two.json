@@ -22,8 +22,8 @@
       "click": "button(Merge)"
     }
   ],
-  "target": "row(Publix) > select",
-  "mustHear": ["Publix"],
+  "target": "row(Kroger) > select",
+  "mustHear": ["Kroger"],
   "finished": {
     "gone": "row(Publix)",
     "after": "reload"

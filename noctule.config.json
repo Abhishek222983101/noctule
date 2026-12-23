@@ -7,17 +7,17 @@
   },
   "models": {
     "hands": {
-      "model": "stealth/crux-alpha:free",
+      "model": "deepseek/deepseek-v4.1-flash",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "keyEnv": "NOCTULE_MODEL_KEY"
     },
     "handsStrong": {
-      "model": "stealth/glyph-cluster:free",
+      "model": "z-ai/glm-5.3-flash",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "keyEnv": "NOCTULE_MODEL_KEY"
     },
     "ear": {
-      "model": "stealth/glyph-cluster:free",
+      "model": "deepseek/deepseek-v4.1-flash",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "keyEnv": "NOCTULE_MODEL_KEY"
     }

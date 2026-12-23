@@ -70,7 +70,7 @@ const STALL_NOTE = "This key does nothing more here.";
 // The note when the walk with Tab came round: the whole page was heard.
 const roundNote = (stops: number): string =>
   `You have heard the whole page by Tab, ${stops} stops. ` +
-  "Lists and tables may have more inside, with the arrow keys. " +
+  "A table can be one stop with its rows inside: go to it, press Enter, then Tab. Lists may have more with the arrow keys. " +
   "If nothing you heard fits the goal, call stuck.";
 
 // A second walk with nothing done in between costs a minute or two and says

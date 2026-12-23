@@ -233,9 +233,11 @@ async function listen(
   });
   try {
     const steps = routeSteps(route);
-    const stops = first.heard.filter((stop) => stop.key !== "start");
+    const stops = [...first.heard.filter((stop) => stop.key !== "start"), ...(first.later ?? [])];
     let at = 0;
-    const arrival = arrivalStep(steps);
+    // Enter that goes into a table belongs to the way, not to the job.
+    const arrival = first.arriveAt ?? arrivalStep(steps);
+    const isWay = (index: number): boolean => first.arriveAt !== undefined && index <= first.arriveAt;
     let silent = 0;
     let arrivalPhrase: string | null = null;
     let refused: string | null = null;
@@ -253,8 +255,11 @@ async function listen(
         await hearOne(await listener.type(step.text));
         continue;
       }
-      if (step.kind === "press") {
-        for (let n = 0; n < step.count; n += 1) await hearOne(await listener.press(step.key));
+      if (step.kind === "press" && !isWay(index)) {
+        for (let n = 0; n < step.count; n += 1) {
+          if (stops[at]?.key === step.key) at += 1;
+          await hearOne(await listener.press(step.key));
+        }
         continue;
       }
       // A group of the same navigation key: the stops the sweep heard for it,
@@ -267,7 +272,7 @@ async function listen(
       }
       const cap = Math.ceil(step.count * 1.5) + 20;
       const fits = groupFit(input.card, run.at(-1), index === arrival);
-      const limit = fits === null ? step.count : cap;
+      const limit = fits === null || step.kind === "press" ? step.count : cap;
       let pressed = 0;
       let phrase = "";
       while (pressed < limit) {
