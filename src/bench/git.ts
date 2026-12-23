@@ -1,0 +1,109 @@
+// Part 4.3: the git helpers the bench and the gate share. Every command runs
+// without a shell, with a time limit, and without prompts; core.hooksPath is
+// forced to /dev/null, so no hook of any repository or of the machine runs.
+// A ref that starts with "-" is refused before git ever sees it.
+// See docs/02-architecture/SYSTEM-ARCHITECTURE.md §8 and BUILD-PLAN 4.3.
+
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFilePromise = promisify(execFile);
+
+const GIT_TIMEOUT_MS = 60_000;
+const GIT_MAX_BUFFER = 64 * 1024 * 1024;
+
+// Extra config pairs for one command, given through the environment
+// (GIT_CONFIG_COUNT), never written into any .git/config.
+export type GitEnv = Record<string, string>;
+
+// Never a shell: the arguments travel to git as arguments, so ";", "$()" and
+// back-ticks in a ref or a message stay letters. Command-line config (-c)
+// wins over the repository's own config, so hooks are always off.
+export async function runGit(dir: string, args: string[], extraEnv: GitEnv = {}): Promise<string> {
+  const result = await execFilePromise("git", ["-c", "core.hooksPath=/dev/null", ...args], {
+    cwd: dir,
+    timeout: GIT_TIMEOUT_MS,
+    maxBuffer: GIT_MAX_BUFFER,
+    env: { ...process.env, GIT_TERMINAL_PROMPT: "0", ...extraEnv },
+  });
+  return result.stdout;
+}
+
+// The helper the rest of the bench and the tests use.
+export function git(dir: string, args: string[]): Promise<string> {
+  return runGit(dir, args);
+}
+
+// A ref is data, never an option: one that starts with "-" would be read by
+// git as a flag.
+export function safeRef(where: string, ref: string): string {
+  if (ref.startsWith("-")) {
+    throw new Error(`${where}: "${ref}" starts with "-", so it is refused as a ref`);
+  }
+  return ref;
+}
+
+export async function head(dir: string): Promise<string> {
+  return (await runGit(dir, ["rev-parse", "HEAD"])).trim();
+}
+
+export async function isClean(dir: string): Promise<boolean> {
+  return (await runGit(dir, ["status", "--porcelain"])).trim() === "";
+}
+
+export async function changedFiles(dir: string, from: string, to: string): Promise<string[]> {
+  safeRef("changedFiles", from);
+  safeRef("changedFiles", to);
+  // -z separates names with the zero byte, so an accented name comes back as
+  // itself, not quoted.
+  const out = await runGit(dir, ["diff", "--name-only", "-z", from, to]);
+  return out.split("\0").filter((line) => line !== "");
+}
+
+export async function diff(dir: string, from: string, to: string): Promise<string> {
+  safeRef("diff", from);
+  safeRef("diff", to);
+  // Fixed prefixes and no external tools: the patch must not depend on the
+  // reader's own git settings.
+  return runGit(dir, [
+    "diff",
+    "--no-ext-diff",
+    "--no-color",
+    "--no-textconv",
+    "--src-prefix=a/",
+    "--dst-prefix=b/",
+    from,
+    to,
+  ]);
+}
+
+function trailerText(message: string, trailers: Record<string, string>): string {
+  for (const key of Object.keys(trailers)) {
+    if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(key)) {
+      throw new Error(`commitAll: "${key}" is not a trailer key`);
+    }
+  }
+  const lines = Object.entries(trailers).map(([key, value]) => `${key}: ${value}`);
+  return lines.length === 0 ? message : `${message}\n\n${lines.join("\n")}`;
+}
+
+// Stages everything in the directory, commits once, and answers the new head.
+export async function commitAll(
+  dir: string,
+  message: string,
+  trailers: Record<string, string> = {},
+): Promise<string> {
+  await runGit(dir, ["add", "-A"]);
+  await runGit(dir, ["commit", "-m", trailerText(message, trailers)]);
+  return head(dir);
+}
+
+// A branch is switched directly; a tag or a commit is reached detached.
+export async function switchTo(dir: string, ref: string): Promise<void> {
+  safeRef("switchTo", ref);
+  try {
+    await runGit(dir, ["switch", ref]);
+  } catch {
+    await runGit(dir, ["switch", "--detach", ref]);
+  }
+}
