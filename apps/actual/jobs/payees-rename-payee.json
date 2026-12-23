@@ -1,0 +1,33 @@
+{
+  "id": "payees-rename-payee",
+  "goal": "Rename the payee Kroger to Corner Shop",
+  "start": "/payees",
+  "ready": {
+    "text": "Dominion Power"
+  },
+  "mouse": [
+    {
+      "click": "row(Kroger) > text(Kroger)"
+    },
+    {
+      "press": "Control+a"
+    },
+    {
+      "type": "Corner Shop"
+    },
+    {
+      "press": "Enter"
+    }
+  ],
+  "target": "row(Kroger) > text(Kroger)",
+  "mustHear": ["Kroger"],
+  "finished": {
+    "there": "row(Corner Shop)",
+    "after": "reload"
+  },
+  "variation": {
+    "row": "Home Depot"
+  },
+  "cause": "packages/desktop-client/src/components/table.tsx",
+  "by": "hand"
+}
