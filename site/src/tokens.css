@@ -1,47 +1,122 @@
 /* Every colour, size and time of the site, the report and the pictures. Nothing is written anywhere else. */
-@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
-@import "@fontsource/atkinson-hyperlegible-mono/400.css";
+@import "tailwindcss" source("./");
+@import "@fontsource-variable/familjen-grotesk/wght.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+@import "@fontsource/commit-mono/400.css";
 
 :root {
-  --night: #1b2145;
-  --night-deep: #12172f;
-  --wall: #2c3566;
-  --lamp: #ffd66b;
-  --copper: #c46a2b;
-  --copper-dark: #a3521b;
-  --copper-lit: #f0a36b;
-  --dawn: #ff9e7a;
-  --paper: #f4f1fa;
-  --sheet: #fdfcff;
-  --ink: #1a1d33;
-  --ink-soft: #4a4e6b;
-  --line: #cfcbe0;
-  --moon: #e9ecff;
-  --moon-soft: #b4bbe4;
-  --refuse-paper: #b3263e;
-  --refuse-night: #ff7d8f;
-  --pass-paper: #1c6b4a;
-  --pass-night: #7fe0b2;
+  --night: #15211d;
+  --night-deep: #0a110f;
+  --wall: #4b372e;
+  --lamp: #f3c969;
+  --copper: #b8643a;
+  --copper-dark: #7d3f22;
+  --copper-lit: #e6a883;
+  --dawn: #e2b199;
+  --paper: #e4e7e0;
+  --sheet: #f8f8f3;
+  --ink: #151c19;
+  --ink-soft: #46514c;
+  --line: #c3cac1;
+  --moon: #eeece2;
+  --moon-soft: #b0bab1;
+  --refuse-paper: #9d2f27;
+  --refuse-night: #f28e7c;
+  --pass-paper: #22603d;
+  --pass-night: #93d3a7;
 
-  --sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --display: "Familjen Grotesk Variable", system-ui, sans-serif;
+  --sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --mono: "Commit Mono", ui-monospace, monospace;
 
   --s1: 4px;
   --s2: 8px;
   --s3: 16px;
   --s4: 24px;
-  --s5: 40px;
+  --s5: 48px;
   --s6: 64px;
-  --s7: 104px;
-  --s8: 168px;
+  --s7: 96px;
+  --s8: 160px;
 
   /* One drawn grain, used wherever something is a sheet of paper. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .58 0 0 0 0 .78 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
 
-  --quick: 160ms ease-out;
-  --light: 420ms ease-out;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --quick: 160ms var(--ease);
+  --light: 420ms var(--ease);
+
+  /* What the borrowed parts call these colours. Night is the ground; .day turns them round. */
+  --background: var(--night-deep);
+  --foreground: var(--moon);
+  --card: #111b18;
+  --card-foreground: var(--moon);
+  --popover: var(--card);
+  --popover-foreground: var(--moon);
+  --muted: #1b2925;
+  --muted-foreground: var(--moon-soft);
+  --accent: #24352f;
+  --accent-foreground: var(--moon);
+  --primary: var(--lamp);
+  --primary-foreground: #17130a;
+  --secondary: #1b2925;
+  --secondary-foreground: var(--moon);
+  --destructive: var(--refuse-night);
+  --border: rgb(238 236 226 / 0.12);
+  --input: rgb(238 236 226 / 0.2);
+  --ring: var(--lamp);
+  --good: var(--pass-night);
 }
 
+.day {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --muted: #d8dcd3;
+  --muted-foreground: var(--ink-soft);
+  --accent: #d0d6cc;
+  --accent-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--sheet);
+  --secondary: #d8dcd3;
+  --secondary-foreground: var(--ink);
+  --destructive: var(--refuse-paper);
+  --border: rgb(21 28 25 / 0.14);
+  --input: rgb(21 28 25 / 0.24);
+  --ring: var(--copper-dark);
+  --good: var(--pass-paper);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-good: var(--good);
+  --color-lamp: var(--lamp);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+  --font-display: var(--display);
+}
+
+/* In a layer, so that the borrowed parts can still set their own distances. */
+@layer base {
 *,
 *::before,
 *::after {
@@ -55,7 +130,8 @@ html {
 
 body {
   margin: 0;
-  font: 400 1.125rem / 1.55 var(--sans);
+  font: 400 1.0625rem / 1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
   text-wrap: pretty;
 }
 
@@ -82,9 +158,11 @@ ol {
 h1,
 h2,
 h3 {
+  font-family: var(--display);
+  font-weight: 500;
   text-wrap: balance;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
 }
 
 img {
@@ -98,6 +176,7 @@ kbd,
 samp {
   font-family: var(--mono);
   font-size: 0.94em;
+}
 }
 
 /* The focus ring is part of the product: thick, and it shows on both paper and night. */

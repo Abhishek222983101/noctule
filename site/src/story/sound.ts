@@ -29,19 +29,16 @@ export const sound = {
     line.rate = 1.5;
     speechSynthesis.speak(line);
   },
+  /** The switch is in the bar; the M key does the same. */
   start(): void {
-    const button = document.querySelector<HTMLButtonElement>("[data-sound]");
-    const word = document.querySelector("[data-sound-word]");
-    if (button === null) return;
     const set = (next: boolean): void => {
       on = next;
-      button.setAttribute("aria-pressed", String(on));
-      if (word !== null) word.textContent = on ? "on" : "off";
       if (!on && "speechSynthesis" in window) speechSynthesis.cancel();
       sound.click();
+      dispatchEvent(new CustomEvent("noctule:sound", { detail: on }));
     };
-    button.hidden = false;
-    button.addEventListener("click", () => set(!on));
+    addEventListener("noctule:ask-sound", (event) => set((event as CustomEvent<boolean>).detail));
+    addEventListener("noctule:stamp", () => tap(90, 0.16, 0.4));
     addEventListener("keydown", (event) => {
       const typing = event.target instanceof HTMLInputElement;
       if (event.key.toLowerCase() === "m" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) set(!on);

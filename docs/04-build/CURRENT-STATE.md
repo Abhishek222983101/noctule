@@ -83,6 +83,7 @@
 - [x] **10.5** Rooms and Nox · difficulty 4 · seven open rooms and Nox; nothing in them glows
 - [ ] **10.6** Keyboard, phone, no-3D checks · difficulty 3
 - [x] **10.7** Noctule on its own site · difficulty 2 · 21 lit, 4 dark; the four are the example we left broken on purpose
+- [x] **10.8** New look: one job's night in few words, real borrowed parts with credit, seven bats with a character, report with the result first · difficulty 4 · live; every control reached by keyboard at three widths, contrast at least 4.5:1, 51 to 61 pictures a second on the build laptop
 
 ## P11 Second night
 - [x] **11.1** Replay without a model · difficulty 3 · `noctule replay`; a test follows every file it loads, and none can reach a model

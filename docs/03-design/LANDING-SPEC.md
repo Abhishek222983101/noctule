@@ -13,38 +13,41 @@ A normal page would say "we make dead ends reachable". Here you see a dark build
 | Drawn with | One instanced mesh. About 1,000 windows, one draw call |
 | Front | Open like a doll's house on the ground floor: seven small rooms, one per crew member |
 | Around it | Sky dome that changes with the hour, a street, one lamp post, a fuse box |
-| Nox | Folded paper bat, about 40 triangles, flies on a path tied to scroll |
+| The seven | Bats with fur, springs in ears and wings, one missing sense drawn on each. The one in front breathes, looks and acts |
 
-## Paper
-Everything in the picture is cut from paper, and every sheet is drawn by code in `site/src/night/paper.ts`: fibres, folds, brick, wallpaper, floorboards, wet stones, the moon. No picture file is loaded.
+## The set
+The picture is a lit film set at the size of a dolls' house, drawn by code in `site/src/night/`: brick, knitwear, fur, wood, wet cobbles. No model or picture file is loaded for it.
 
 | Detail | Why it is there |
 |---|---|
-| Frame, sill and rain marks on each window | One window is one control. Up close it has to be a thing, not a pixel |
-| Curtains, blinds, a plant | So a lit front is a house and not a chart. They never change what is lit |
-| Light on the wall and in the wet street | It comes only from lit windows and the lamp. No other source |
-| Rows of roofs behind | All dark: nobody measured them |
-| Rings of sound at midnight | The bat listens to one dark window |
-| The folded note, the seven stamps, the gate | They act out 02:00 to 02:40 as you scroll, forwards and back |
+| One window for each control | Lit only when a keyboard gets there |
+| Seven open rooms, one bat in each | What each one lacks is something it wears: glasses and only a mouse, a blindfold and headphones, tape on the mouth |
+| A habit and a turn | Each bat does something small when nobody looks, and acts when it is its turn |
+| Light on the wall and in the street | It comes from lit windows and lamps, and goes out with them |
+| Rows of houses behind | All dark: nobody measured them |
+| Seven sheets on the Referee's wall | They fill as you scroll, forwards and back |
 | Moon down, sun up | The hour, without reading the clock |
 
 ## The hours
-The clock in the top bar shows the hour of the section you are in.
+One job's night, from stuck to opened. The clock in the bar shows the hour of the place you are in. One thought for each screen, few words.
 
-| Hour | Section | What you see | What you do | Built from |
-|---|---|---|---|---|
-| **23:00** | **Lights off** | Headline: "Turn the lights off and see what is left of your app." The lamp goes out as you scroll; most windows go dark with it | Pull the lamp cord, or scroll | Lantern Hero, Pull Lamp |
-| **23:30** | **You try** | A small real budget table. "Set Gift to 100. No mouse." Your Tab presses are counted. What you would hear appears as text | Use your own keyboard. A button "Show me why not" for touch | Keyboard UI, Read Along Text |
-| **00:00** | **Listen** | The camera comes close to one dark window. The recording plays: what the Ear heard | Play, pause, read along | Waveform player, Transcript |
-| **01:00** | **The night shift** | The ground floor. Seven rooms, each with one missing sense drawn in: the Ear's room has no window | Move from room to room | Team Fan |
-| **02:00** | **One job, seven checks** | A folded note goes from room to room. Each check stamps it | Step through with arrows | Build Pipeline, Image Compare |
-| **02:40** | **Refused** | The gate closes. SonarQube's real words: 17.1% copied, limit 3%. Then the second try, 1.2%, and it opens | Open the pull request | Rubber stamp, Diff viewer |
-| **03:00** | **Pull the plug** | The fuse box. Hold the button: everything goes black, only the log on disk still glows. Let go: it carries on from the same line | Hold to cut the power | Hold-to-confirm, Terminal |
-| **04:30** | **Both sides** | Two lists: what only SonarQube saw, what only the Ear heard | Switch between them | Data Table |
-| **06:00** | **Lights on** | Windows come on in recorded order. A line of text names each job as its bay lights | Drag along the night | Scroll timeline, Contribution Skyline |
-| **07:00** | **Morning** | Paper-coloured page. The report folds out | Read it, or listen | Report page |
-| after | **What we got wrong** | Plain list | | |
-| after | **Run it tonight** | Three commands, questions and answers, big wordmark | Copy | Accordion, Giant Wordmark |
+| Hour | Section | What you see | What you do |
+|---|---|---|---|
+| **23:00** | **Take away the mouse** | The house, all lit. The lamp goes out and 454 windows go dark; the counter runs from 761 to 307 | Pull the cord, or scroll |
+| **23:12** | The problem | One sentence lights up word by word; the way of the Tab key winds behind it and arrives nowhere | |
+| **23:30** | **Set Gift to 100. No mouse.** | Four rows of the real screen and a keyboard that follows your keys | Use your own keyboard, then switch to the repaired version |
+| **00:00** | **Nobody sees it. So we listen.** | The Ear, close up. What Orca really said, line by line | Play, pause, step, read it all |
+| **01:00** | **Seven on shift** | The camera goes from bat to bat. The one in front moves and says its line | Scroll, or choose a name |
+| **02:00** | **"Done" is not a word you can say** | Seven questions tick off as you scroll | |
+| **02:40** | **It worked. SonarQube still said no.** | 17.1% against a limit of 3%, a stamp; 1.2%, another stamp | Open the pull request |
+| **03:00** | **Pull the plug** | Hold the switch: the whole house goes black. Let go: the real log carries on | Hold, or press and hold Space |
+| **04:30** | **One reads the code, one listens** | How a repair travels between Omega, the Ear, Tirion, the Referee and SonarQube | |
+| **06:00** | **Lights on** | Only windows that were opened | |
+| **06:40** | And then it's morning | A window in the sentence opens until it is the whole screen | |
+| **07:00** | **The report is on the table** | A sheet with the jobs and how each ended | Read the report |
+| after | **What we got wrong** | Five cards, each over the last: then and now | |
+| after | **Nobody marks their own work** | The seven as a hand of cards | Turn one: what it may do, what it can never touch |
+| after | **Run it tonight** | Four commands, four questions | Copy |
 
 If the real number is small, the building stays partly dark at 07:00. **We never light a window that wasn't opened.** A half-dark building with an honest caption is better than a full one that lies.
 
@@ -68,7 +71,7 @@ Native scrolling. No library that takes it over. Sections are normal HTML in ord
 | Budget | |
 |---|---|
 | First text on screen | under 1.5 s on a mid phone |
-| JavaScript before 3D | under 130 KB compressed |
+| JavaScript before 3D | about 140 KB compressed, most of it React and Motion |
 | 3D | loaded after first paint, under 250 KB, no model over 150 KB |
 | Frames | 60 on the build laptop, 30 on a mid phone. Below 30 the still picture takes over |
 | Pixel ratio | at most 2 |
@@ -76,15 +79,10 @@ Native scrolling. No library that takes it over. Sections are normal HTML in ord
 ## Files
 ```
 site/src/
-  tokens.css  main.tsx
+  tokens.css     colours, type, distances
   data/          built from runs/, never edited
-  night/         Sky, Building, Rooms, Nox, FuseBox, useHour
-  sections/      one file per row above
-  report/        the morning report
-  try/           the budget table, before and after
-  ui/            21st.dev and Skiper parts, re-tokened
+  story/         the page, its words and its script
+  parts/         borrowed parts, fitted (COMPONENTS.md)
+  night/         the 3D picture
+  report/        the morning report and its parts
 ```
-
-## If time is short
-1. All sections in HTML with still pictures. 2. The building, sky and lights. 3. Fuse box. 4. Rooms. 5. Nox.
-Each step is a page we could hand in.
