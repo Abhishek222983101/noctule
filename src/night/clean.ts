@@ -52,22 +52,26 @@ export type LaneResult = { cleaned: CleanResult[]; skipped: SkippedIssue[] };
 // No new issue starts less than this before the lane must stop.
 const START_MARGIN_MS = 20 * 60_000;
 
+// Trims the hyphens at both ends without a regular expression: a simple
+// loop cannot run away on a crafted word (typescript:S8786).
+function trimHyphens(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && text[start] === "-") start += 1;
+  while (end > start && text[end - 1] === "-") end -= 1;
+  return text.slice(start, end);
+}
+
 // The rule number, lower case: "typescript:S1234" is "s1234".
 function ruleNumber(rule: string): string {
   const number = rule.slice(rule.indexOf(":") + 1);
-  const word = number
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const word = trimHyphens(number.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   return word === "" ? "rule" : word;
 }
 
 // A valid job id made of an issue: "clean-s1234-<short key>".
 export function cleanKey(issue: Pick<OpenIssue, "rule" | "key">): string {
-  const short = issue.key
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  const short = trimHyphens(issue.key.toLowerCase().replace(/[^a-z0-9]+/g, "-"));
   const key = `clean-${ruleNumber(issue.rule)}-${short}`;
   if (!isJobId(key)) throw new Error(`"${key}" is not a valid job id for the issue ${issue.key}`);
   return key;

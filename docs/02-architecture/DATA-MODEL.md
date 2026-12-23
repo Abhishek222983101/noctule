@@ -39,7 +39,7 @@
 | `night.started` `night.resumed` `night.ended` | Start, after a cut, end. `resumed` says when and in what it was cut off |
 | `watch.started` | One of the four watches begins |
 | `job.started` `job.done` | With the outcome |
-| `step.started` `step.done` `step.reused` | `reused` names the time it was first done |
+| `step.started` `step.done` `step.reused` `step.failed` | `reused` names the time it was first done; `failed` names the reason |
 | `handoff` | From, to, evidence |
 | `check.passed` `check.failed` `check.unclear` | One per check |
 | `gate.passed` `gate.refused` | With SonarQube's numbers |

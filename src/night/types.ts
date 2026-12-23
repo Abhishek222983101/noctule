@@ -25,6 +25,8 @@ export type Durable = {
   once: <T>(key: string, step: Step<T>) => Promise<T>;
   // True when the key has a finished result on disk.
   isDone: (key: string) => boolean;
+  // The finished result from disk, silently: no log line, nothing runs.
+  peek: <T>(key: string) => T | undefined;
 };
 
 // A step was cut off, and nobody said it is safe to repeat.

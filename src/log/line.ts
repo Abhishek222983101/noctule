@@ -14,6 +14,7 @@ export const DID = [
   "job.done",
   "step.started",
   "step.done",
+  "step.failed",
   "step.reused",
   "handoff",
   "check.passed",

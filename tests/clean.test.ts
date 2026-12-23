@@ -33,6 +33,8 @@ function fakeDurable(store = new Map<string, unknown>()): { durable: Durable; st
       return result;
     },
     isDone: (key) => store.has(key),
+    // The finished result from disk, silently: no log line, nothing runs.
+    peek: (key) => (store.has(key) ? (store.get(key) as never) : undefined),
   };
   return { durable, store };
 }
