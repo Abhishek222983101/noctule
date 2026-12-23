@@ -430,6 +430,12 @@ describe("bench browser", () => {
       [new Error("net::ERR_NETWORK_IO_SUSPENDED"), true],
       [new Error("Target page, context or browser has been closed"), true],
       [new Error("Browser closed"), true],
+      [
+        new Error(
+          `page.goto: Navigation to "http://127.0.0.1:1/?a=2" is interrupted by another navigation to "http://127.0.0.1:1/?a=1"`,
+        ),
+        true,
+      ],
       [new BenchFault("opening failed", { cause: new Error("Browser closed") }), true],
       [new Error("wrapped", { cause: new Error("net::ERR_CONNECTION_RESET") }), true],
       [new Error("Timeout 500ms exceeded waiting for a locator"), false],
