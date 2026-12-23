@@ -67,7 +67,7 @@ Side exits, allowed from any state: `fine_already`, `refused`, `needs_a_person`,
 |---|---|---|
 | `TRIES_MAX` | 3 | First try plus two send-backs. One send-back was enough in the trial |
 | `TIRION_TIMEOUT` | 25 min per try | 4 to 6 min with a quick model. It was 15 until the official night, where a slow free model ran out of time with a working repair in its hands |
-| `TIRION_REQUESTS` | 60 per turn | Measured 13 to 23 |
+| `TIRION_REQUESTS` | 100 per turn | Measured 13 to 23 with the first models, 57 and more with DeepSeek V4.1 Flash, which takes smaller steps |
 | `STOP_HOOK_REFUSALS` | 4 per try | Then the turn may end and the try counts as failed. Stops an endless loop |
 | `SWEEP_TABS` | 400 | The budget page needs 63; a full round of it is under 260 |
 | `EAR_KEYS` / `EAR_TURNS` | 400 / 30 | Measured 117 to 159 keys |
