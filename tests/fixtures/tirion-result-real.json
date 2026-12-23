@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_781b4852596cbd2c",
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "turn_ids": ["turn-4"],
+  "stop_reason": "end_turn",
+  "tools": {
+    "calls": 63,
+    "successes": 51,
+    "errors": 12,
+    "denials": 0
+  },
+  "permissions": {
+    "mode": "fail-on-ask",
+    "auto_approved": 0,
+    "denied": 0
+  },
+  "final_text": "Done.",
+  "usage": {
+    "turn": {
+      "input_tokens": 8230973,
+      "output_tokens": 43613,
+      "reasoning_output_tokens": 26316,
+      "cached_input_tokens": 8135680,
+      "cache_write_input_tokens": null,
+      "estimated_usd_micros": null,
+      "pricing": [
+        {
+          "origin": "unattributed",
+          "estimate_only": false,
+          "accounting_unavailable": true
+        }
+      ],
+      "unpriced_provider_calls": 52,
+      "pricing_coverage_unknown": true,
+      "provider_request_attempts": 52,
+      "provider_tool_items_raw": 51,
+      "provider_tool_calls_effective": 51,
+      "provider_requests": [
+        {
+          "process_scope_id": "f0bdf1adc77aebca67737a120d59c259",
+          "sequence": 1,
+          "logical_request_sequence": 1,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "openai_compatible",
+          "provider_profile": "commandcode",
+          "requested_model": "z-ai/glm-5.3-flash",
+          "wire_protocol": "open_ai_chat_completions",
+          "requested_service_tier": "standard",
+          "served_model": "z-ai/glm-5.3-flash",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 126818,
+          "cached_input_tokens": 124320,
+          "output_tokens": 4749,
+          "reasoning_output_tokens": 4663,
+          "estimated_input_tokens": 135638,
+          "gate_input_tokens": 124046,
+          "raw_context_window_tokens": 1048576,
+          "effective_input_window_tokens": 984147,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 32000,
+          "estimated_context_utilization_millionths": 159872,
+          "actual_context_utilization_millionths": 125472,
+          "pricing": [
+            {
+              "origin": "unattributed",
+              "estimate_only": false,
+              "accounting_unavailable": true
+            }
+          ],
+          "cost_unavailable_reason": "pricing_unavailable",
+          "service_tier": "standard",
+          "service_tier_source": "requested",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        }
+      ],
+      "provider_server_ms": 126162
+    }
+  }
+}

@@ -18,11 +18,12 @@ import {
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stopGroup } from "../group.ts";
 import { acquireLock, releaseLock } from "../lock.ts";
 import { BenchFault } from "./browser.ts";
 import { answers, type Freshness, fileIsFresh, type Serves, servesFiles } from "./fresh.ts";
 import { branchOf, changedFiles, head, isClean, runGit, safeRef, switchTo } from "./git.ts";
-import { type RunningServer, startServer, stopGroup, stopServer, waitReady } from "./server.ts";
+import { type RunningServer, startServer, stopServer, waitReady } from "./server.ts";
 
 export type BenchSettings = {
   folder: string;
@@ -292,8 +293,8 @@ export async function openBench(app: BenchApp, options: BenchOptions = {}): Prom
   };
 
   const onSignal = (signal: NodeJS.Signals): void => {
-    const started = owned;
-    if (started !== null) stopGroup(started, "SIGTERM");
+    const pid = owned?.child.pid;
+    if (pid !== undefined) stopGroup(pid, "SIGTERM");
     process.exit(signal === "SIGINT" ? 130 : 143);
   };
   const onInterrupt = (): void => onSignal("SIGINT");

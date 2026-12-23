@@ -4,7 +4,16 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { changedFiles, commitAll, diff, git, head, isClean, switchTo } from "../src/bench/git.ts";
+import {
+  changedFiles,
+  commitAll,
+  diff,
+  git,
+  head,
+  isClean,
+  switchTo,
+  uncommittedFiles,
+} from "../src/bench/git.ts";
 
 const dirs: string[] = [];
 
@@ -60,6 +69,35 @@ describe("bench git", () => {
     expect(sorted(await changedFiles(dir, first, second))).toEqual(["one.txt", "two.txt"]);
     const patch = await diff(dir, first, second);
     expect(patch).toContain("+one changed");
+  });
+
+  it("uncommittedFiles names the working tree's changes", async () => {
+    const dir = await newRepo();
+    write(dir, "tracked.txt", "one\n");
+    await commitAll(dir, "First");
+    write(dir, "tracked.txt", "one changed\n");
+    write(dir, "untracked.txt", "two\n");
+    const { changed, error } = await uncommittedFiles(dir);
+    expect(error).toBeNull();
+    expect(sorted(changed)).toEqual(["tracked.txt", "untracked.txt"]);
+  });
+
+  it("uncommittedFiles keeps a rename and its old path, accents whole", async () => {
+    const dir = await newRepo();
+    write(dir, "café.txt", "one\n");
+    await commitAll(dir, "First");
+    await git(dir, ["mv", "café.txt", "café-renamed.txt"]);
+    const { changed, error } = await uncommittedFiles(dir);
+    expect(error).toBeNull();
+    expect(sorted(changed)).toEqual(["café-renamed.txt", "café.txt"]);
+  });
+
+  it("uncommittedFiles answers the error when git cannot be read", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "noctule-git-test-"));
+    dirs.push(dir);
+    const { changed, error } = await uncommittedFiles(dir);
+    expect(changed).toEqual([]);
+    expect(error).toContain("not a git repository");
   });
 
   it("switchTo moves between branches and reaches a commit detached", async () => {
