@@ -1,0 +1,302 @@
+// Tests for src/hands/hooks/stop.ts: the helpers on plain folders, then the
+// hook as a real process against the demo till. Every process test gets its
+// own demo server and state folder, and cleans both up.
+
+import { spawn } from "node:child_process";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { afterAll, describe, expect, it } from "vitest";
+import { startDemo } from "../demo-app/server.ts";
+import { LIMITS } from "../src/canon.ts";
+import { letGo, paragraph, readTurn, record, type StopTurn, saveRefusal } from "../src/hands/hooks/stop.ts";
+import type { JobCard } from "../src/jobs/card.ts";
+import type { SweepResult } from "../src/senses/job.ts";
+
+const DEMO = fileURLToPath(new URL("../demo-app", import.meta.url));
+const JOBS = join(DEMO, "jobs");
+const HOOK = fileURLToPath(new URL("../src/hands/hooks/stop.ts", import.meta.url));
+
+function demoCard(id: string): JobCard {
+  return JSON.parse(readFileSync(join(JOBS, `${id}.json`), "utf8")) as JobCard;
+}
+
+// The Stop data the hook receives and does not need to answer the sweep.
+const STOP_INPUT = JSON.stringify({
+  hook_event_name: "Stop",
+  session_id: "test-session",
+  cwd: DEMO,
+  stop_hook_active: false,
+  last_assistant_message: "The job is done.",
+});
+
+const roots: string[] = [];
+
+function fresh(name: string): string {
+  const made = mkdtempSync(join(tmpdir(), `${name}-`));
+  roots.push(made);
+  return made;
+}
+
+afterAll(() => {
+  for (const made of roots) rmSync(made, { recursive: true, force: true });
+});
+
+function writeTurn(state: string, turn: StopTurn): void {
+  mkdirSync(state, { recursive: true });
+  writeFileSync(join(state, "turn.json"), JSON.stringify(turn));
+}
+
+// Runs the hook as a real process: one JSON object on stdin, the state folder
+// in the environment.
+function runStop(state: string): Promise<{ code: number | null; stderr: string }> {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [HOOK], { env: { ...process.env, NOCTULE_STATE: state } });
+    let stderr = "";
+    child.stderr.on("data", (chunk) => {
+      stderr += chunk.toString();
+    });
+    child.on("exit", (code) => resolve({ code, stderr }));
+    child.on("error", () => resolve({ code: -1, stderr }));
+    child.stdin.end(STOP_INPUT);
+  });
+}
+
+function stopJson(state: string): unknown {
+  return JSON.parse(readFileSync(join(state, "stop.json"), "utf8"));
+}
+
+type Line = { time: string; job: string; result: string; sentence: string };
+
+function logged(state: string): Line[] {
+  return readFileSync(join(state, "stop.jsonl"), "utf8")
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line) as Line);
+}
+
+function turnOf(state: string): Record<string, unknown> {
+  return JSON.parse(readFileSync(join(state, "turn.json"), "utf8")) as Record<string, unknown>;
+}
+
+describe("readTurn", () => {
+  it("reads app, card, url and the refusals so far", () => {
+    const state = fresh("stop-turn");
+    writeTurn(state, { app: DEMO, card: { id: "x" }, url: "http://bench", refusals: 2 });
+    expect(readTurn(state)).toEqual({ app: DEMO, card: { id: "x" }, url: "http://bench", refusals: 2 });
+  });
+
+  it("defaults refusals to 0", () => {
+    const state = fresh("stop-turn");
+    mkdirSync(state, { recursive: true });
+    writeFileSync(join(state, "turn.json"), JSON.stringify({ app: DEMO, card: {}, url: "http://bench" }));
+    expect(readTurn(state)?.refusals).toBe(0);
+  });
+
+  it("returns null when there is nothing to read", () => {
+    expect(readTurn(null)).toBeNull();
+    const empty = fresh("stop-turn");
+    expect(readTurn(empty)).toBeNull();
+  });
+
+  it("returns null for JSON that is not a turn", () => {
+    const state = fresh("stop-turn");
+    mkdirSync(state, { recursive: true });
+    writeFileSync(join(state, "turn.json"), "[1,2]");
+    expect(readTurn(state)).toBeNull();
+    writeFileSync(join(state, "turn.json"), JSON.stringify({ url: "http://bench", card: {} }));
+    expect(readTurn(state)).toBeNull();
+    writeFileSync(join(state, "turn.json"), JSON.stringify({ app: DEMO, card: {} }));
+    expect(readTurn(state)).toBeNull();
+  });
+});
+
+describe("the send-back and the state helpers", () => {
+  const refused: SweepResult = {
+    result: "never_reached",
+    sentence: "Pressed Tab 12 times, all the way round. The cross was never offered.",
+    heard: [],
+    tabs: 12,
+    arrows: 0,
+    fullRound: true,
+    trap: false,
+    ms: 10,
+  };
+  const card: JobCard = demoCard("till-remove-line");
+
+  it("names the goal and keeps the sweep's plain words", () => {
+    const text = paragraph(card, refused);
+    expect(text).toContain(card.goal);
+    expect(text).toContain("Pressed Tab 12 times");
+    expect(text).not.toContain("never_reached");
+    expect(text).not.toContain("data-testid");
+  });
+
+  it("appends one line per decision and lets an unwritable log pass", () => {
+    const state = fresh("stop-log");
+    record(state, { time: "t", job: "j", result: "works", sentence: "" });
+    record(state, { time: "u", job: "k", result: "refused", sentence: "why" });
+    const lines = logged(state);
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toMatchObject({ job: "k", result: "refused", sentence: "why" });
+    // A state that is a file, not a folder: the log cannot be written.
+    const blocked = join(fresh("stop-log"), "taken");
+    writeFileSync(blocked, "not a folder");
+    expect(() => record(blocked, { time: "t", job: "j", result: "works", sentence: "" })).not.toThrow();
+  });
+
+  it("writes stop.json with the word, and nothing without a state", () => {
+    const state = fresh("stop-json");
+    letGo(null, "works");
+    expect(existsSync(join(state, "stop.json"))).toBe(false);
+    letGo(state, "limit");
+    expect(stopJson(state)).toEqual({ let_go: "limit" });
+    const blocked = join(fresh("stop-json"), "taken");
+    writeFileSync(blocked, "not a folder");
+    expect(() => letGo(blocked, "bench")).not.toThrow();
+  });
+
+  it("counts the refusal in turn.json, with no temporary file left", () => {
+    const state = fresh("stop-count");
+    const turn: StopTurn = { app: DEMO, card: { id: "x" }, url: "http://bench", refusals: 1 };
+    writeTurn(state, turn);
+    saveRefusal(state, turn);
+    expect(turnOf(state)).toEqual({ ...turn, refusals: 2 });
+    expect(existsSync(join(state, "turn.json.tmp"))).toBe(false);
+    const blocked = join(fresh("stop-count"), "taken");
+    writeFileSync(blocked, "not a folder");
+    expect(() => saveRefusal(blocked, turn)).not.toThrow();
+  });
+});
+
+describe("the stop hook as a process", () => {
+  it("refuses on the demo till, counts each refusal, and names the item", async () => {
+    const demo = await startDemo();
+    const state = fresh("stop-hook");
+    try {
+      writeTurn(state, {
+        app: DEMO,
+        card: demoCard("till-change-price"),
+        url: new URL("/", demo.url).toString(),
+        refusals: 0,
+      });
+      const first = await runStop(state);
+      expect(first.code).toBe(2);
+      expect(first.stderr).toContain("Oat milk");
+      expect(first.stderr).not.toContain("never_reached");
+      expect(first.stderr).not.toContain("data-testid");
+      expect(first.stderr).not.toContain("Cheddar cheese");
+      expect(turnOf(state).refusals).toBe(1);
+      expect(existsSync(join(state, "stop.json"))).toBe(false);
+      expect(logged(state).at(-1)).toMatchObject({ job: "till-change-price", result: "refused" });
+
+      const second = await runStop(state);
+      expect(second.code).toBe(2);
+      expect(turnOf(state).refusals).toBe(2);
+    } finally {
+      await demo.close();
+    }
+  }, 120_000);
+
+  it("after the cap it lets the turn end without a pass", async () => {
+    const demo = await startDemo();
+    const state = fresh("stop-hook");
+    try {
+      writeTurn(state, {
+        app: DEMO,
+        card: demoCard("till-change-price"),
+        url: new URL("/", demo.url).toString(),
+        refusals: LIMITS.STOP_HOOK_REFUSALS,
+      });
+      const result = await runStop(state);
+      expect(result.code).toBe(0);
+      expect(result.stderr).toBe("");
+      expect(stopJson(state)).toEqual({ let_go: "limit" });
+      expect(turnOf(state).refusals).toBe(LIMITS.STOP_HOOK_REFUSALS);
+      expect(logged(state).at(-1)?.result).toBe("limit");
+    } finally {
+      await demo.close();
+    }
+  }, 120_000);
+
+  it("lets go on a repaired copy of the till: the remove cross answers keys", async () => {
+    const repaired = fresh("stop-repaired");
+    cpSync(DEMO, repaired, { recursive: true });
+    const till = readFileSync(join(repaired, "till.js"), "utf8");
+    const span = `  const remove = el("span", "line-remove");
+  remove.dataset.testid = "remove";
+  remove.append(crossSvg());
+  remove.addEventListener("click", () => removeLine(line.name));`;
+    const button = `  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "line-remove";
+  remove.dataset.testid = "remove";
+  remove.setAttribute("aria-label", \`Remove \${line.name}\`);
+  remove.append(crossSvg());
+  remove.addEventListener("click", () => removeLine(line.name));`;
+    expect(till).toContain(span);
+    writeFileSync(join(repaired, "till.js"), till.replace(span, button));
+    const { startDemo: startRepaired } = await import(pathToFileURL(join(repaired, "server.ts")).href);
+    const demo = await startRepaired();
+    const state = fresh("stop-hook");
+    try {
+      writeTurn(state, {
+        app: repaired,
+        card: demoCard("till-remove-line"),
+        url: new URL("/", demo.url).toString(),
+        refusals: 0,
+      });
+      const result = await runStop(state);
+      expect(result.code).toBe(0);
+      expect(result.stderr).toBe("");
+      expect(stopJson(state)).toEqual({ let_go: "works" });
+      expect(logged(state).at(-1)).toMatchObject({ job: "till-remove-line", result: "works" });
+    } finally {
+      await demo.close();
+    }
+  }, 120_000);
+
+  it("lets go as bench when the bench is down, without blaming the fix", async () => {
+    const dead = await startDemo();
+    const port = new URL(dead.url).port;
+    await dead.close();
+    const state = fresh("stop-hook");
+    writeTurn(state, {
+      app: DEMO,
+      card: demoCard("till-add-item"),
+      url: `http://127.0.0.1:${port}`,
+      refusals: 0,
+    });
+    const result = await runStop(state);
+    expect(result.code).toBe(0);
+    expect(result.stderr).toBe("");
+    expect(stopJson(state)).toEqual({ let_go: "bench" });
+    expect(logged(state).at(-1)?.result).toBe("bench");
+  }, 120_000);
+
+  it("ends by itself when turn.json cannot be read", async () => {
+    const state = fresh("stop-hook");
+    const result = await runStop(state);
+    expect(result.code).toBe(0);
+    expect(existsSync(join(state, "stop.json"))).toBe(false);
+    expect(logged(state).at(-1)?.result).toBe("unclear");
+  });
+});
+
+// The hook file is imported nowhere else, so it must not end the test run.
+describe("the hook file carries no stray files", () => {
+  it("keeps the hooks folder to the hooks", () => {
+    const hooks = fileURLToPath(new URL("../src/hands/hooks", import.meta.url));
+    expect(readdirSync(hooks).sort()).toEqual(["fence.ts", "shell.ts", "stop.ts"]);
+  });
+});
