@@ -139,10 +139,11 @@ function passingTools(place: Place): CheckTools {
   };
 }
 
-// The verdict part, on a fresh ledger in this row's own night folder.
-function decideWord(results: readonly CheckResult[], ledgerFile: string): VerdictWord {
+// The verdict part, on a fresh ledger in this row's own night folder. The
+// evidence paths are relative to it, and a pass needs its proof on the disk.
+function decideWord(results: readonly CheckResult[], root: string, ledgerFile: string): VerdictWord {
   try {
-    return decideVerdict({ job: CARD.id, commit: COMMIT, results, ledgerFile }).word;
+    return decideVerdict({ job: CARD.id, commit: COMMIT, results, root, ledgerFile }).word;
   } catch {
     return "threw";
   }
@@ -251,13 +252,14 @@ function gateAnswer(fault: Fault): GateResult {
 
 async function runRow(id: CheckId, fault: Fault): Promise<Row> {
   const place = makePlace();
-  const ledgerFile = join(place.night, "verdicts.jsonl");
+  const root = place.night;
+  const ledgerFile = join(root, "verdicts.jsonl");
   if (id === "sonarqube") {
     const { check } = checkParts(place, benchOn(COMMIT), passingTools(place));
     const checked = await check(CARD, COMMIT, ROUTE);
     const ref = fault === "no-evidence" ? "gates/missing.json" : "evidence/sonarqube.txt";
     const sonar = checkFromGate(gateAnswer(fault), COMMIT, ref);
-    return { word: decideWord([...checked.results, sonar], ledgerFile), checked };
+    return { word: decideWord([...checked.results, sonar], root, ledgerFile), checked };
   }
   const { tools, bench } = seamsFor(id, fault, place);
   const { check } = checkParts(place, bench, tools);
@@ -277,7 +279,7 @@ async function runRow(id: CheckId, fault: Fault): Promise<Row> {
     // thing between the seven checks and the verdict.
     evidenceFiles(place, "sonarqube");
     const sonar = checkFromGate(passedGate(), COMMIT, "evidence/sonarqube.txt");
-    return { word: decideWord([...checked.results, sonar], ledgerFile), checked };
+    return { word: decideWord([...checked.results, sonar], root, ledgerFile), checked };
   } catch {
     // A refusal of the whole check run, like the bench standing on another
     // commit: nothing is judged, and a refusal is never a pass.
@@ -315,24 +317,21 @@ describe("part 5.5a: an error is never a pass, in the checks", () => {
     const { check } = checkParts(place, benchOn(COMMIT), passingTools(place));
     const checked = await check(CARD, COMMIT, ROUTE);
     expect(checked.verdict).toBe("passed");
+    evidenceFiles(place, "sonarqube");
     const sonar = checkFromGate(gateAnswer("no-evidence"), COMMIT, "evidence/sonarqube.txt");
-    expect(decideWord([...checked.results, sonar], join(place.night, "verdicts.jsonl"))).toBe("promote");
+    expect(decideWord([...checked.results, sonar], place.night, join(place.night, "verdicts.jsonl"))).toBe(
+      "promote",
+    );
   });
 
-  // These cases fail because the source lets an error become a pass, or
-  // miss the "unclear" lane. They are left failing on purpose: the fault is
-  // described here, not fixed.
-  //
-  // no-evidence: a passed check whose evidence file is not on disk still
-  // promotes — nothing on the way from the checks to the verdict looks at
-  // the disk (verdict.ts keeps evidence as opaque strings).
-  // empty, first four: an empty answer that claims a pass gives the checked
-  // verdict "passed"; only decide()'s seven-check rule holds it back.
-  // empty, looks_same and own_tests: the empty result crashes settled()
-  // (no evidence list), and its rejection escapes the catch, because the
-  // try returns settled(...) without awaiting it — the whole run throws
-  // instead of ending "unclear".
-  it.fails.each(FAULT_ROWS)("$id meets $fault: never a pass", async ({ id, fault }) => {
+  // These are the holes 5.5a found and 5.5 closed:
+  // no-evidence — decide() looks at the proof under the night folder, and a
+  // pass without it comes back unclear (needs_human for the night);
+  // empty, first four — a pass that leaves a check of the four neither
+  // answered nor left out is unclear, naming it;
+  // empty, looks_same and own_tests — an answer of nothing is unclear
+  // instead of crashing settled() and escaping the catch.
+  it.each(FAULT_ROWS)("$id meets $fault: never a pass", async ({ id, fault }) => {
     const row = await runRow(id, fault);
     expect(row.word).not.toBe("promote");
     if (fault === "no-evidence") return;

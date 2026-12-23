@@ -34,7 +34,13 @@ const CARD: GateCard = { id: JOB, goal: GOAL };
 // gate's own, comes from the GateResult.
 const SIX_PASSED: Checked = {
   results: (["heard", "saved", "variation", "red_without", "looks_same", "own_tests"] as const).map(
-    (check): CheckResult => ({ check, state: "passed", sentence: `${check} passed.`, evidence: [], ms: 5 }),
+    (check): CheckResult => ({
+      check,
+      state: "passed",
+      sentence: `${check} passed.`,
+      evidence: [`evidence/${check}.txt`],
+      ms: 5,
+    }),
   ),
   verdict: "passed",
   reason: "",
@@ -81,6 +87,12 @@ beforeEach(async () => {
     },
     env: { GITHUB_TOKEN: TOKEN, SONAR_TOKEN: "n0ctule-test-token" },
   };
+  // The six passes name their proof files under the night folder; the proof
+  // has to be on the disk for a verdict to promote.
+  mkdirSync(join(place.night, "evidence"), { recursive: true });
+  for (const check of ["heard", "saved", "variation", "red_without", "looks_same", "own_tests"]) {
+    writeFileSync(join(place.night, "evidence", `${check}.txt`), "proof\n");
+  }
 });
 
 afterEach(async () => {
@@ -88,6 +100,13 @@ afterEach(async () => {
   rmSync(root, { recursive: true, force: true });
   root = "";
 });
+
+// The gate step writes the proof of the sonarqube receipt into the night
+// folder; a test that calls decide directly writes it here first.
+function writeGateFile(sha: string): void {
+  mkdirSync(join(place.night, "gates"), { recursive: true });
+  writeFileSync(join(place.night, "gates", `${sha}.json`), "the gate said OK\n");
+}
 
 // Git without a shell and without prompts, asynchronous, so the http servers
 // of this process keep answering while git works.
@@ -241,6 +260,7 @@ async function withPullRequest(): Promise<{ fake: FakeGitHub; sha: string; next:
   await git(place.work, ["switch", "-c", `noctule/${JOB}`]);
   const gate = parts(fake, stubSonar(sha));
   await gate.open(CARD, sha, SIX_PASSED);
+  writeGateFile(sha);
   const verdict = await gate.decide(
     CARD,
     sha,
@@ -391,6 +411,7 @@ describe("gateParts decide", () => {
   it("asks the verdict part with all seven checks, the gate's own among them", async () => {
     const sha = (await commit("price.js", "2.10\n", "Change the price")).trim();
     const sonar = stubSonar(sha);
+    writeGateFile(sha);
     const decided = await parts(null, sonar).decide(
       CARD,
       sha,
@@ -466,6 +487,7 @@ describe("gateParts merge", () => {
     // A second, different verdict gives the chain something to break.
     const other = "9e8500c00000000000000000000000000000000a";
     const sonar = stubSonar(other);
+    writeGateFile(other);
     await parts(null, sonar).decide(
       CARD,
       other,

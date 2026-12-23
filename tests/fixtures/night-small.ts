@@ -310,6 +310,7 @@ function fakeParts(night: string): NightParts {
         job: card.id,
         commit,
         results: checked.results.map((one) => ({ ...one, who: "referee", commit })),
+        root: night,
         ledgerFile: join(night, "verdicts.jsonl"),
       });
       return { word: verdict.word, sentence: verdict.sentence };
