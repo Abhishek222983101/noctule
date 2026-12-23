@@ -1,23 +1,18 @@
 // The night log: one fsynced, hash-chained JSON line per event (DATA-MODEL §2).
 // A writer holds <file>.lock; a live lock is refused, a stale one taken over.
-import { randomUUID } from "node:crypto";
 import {
   closeSync,
   existsSync,
   fsyncSync,
   ftruncateSync,
-  linkSync,
   mkdirSync,
   openSync,
   readFileSync,
-  renameSync,
-  rmSync,
-  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { basename, dirname } from "node:path";
 import { CREW } from "../canon.ts";
-import { isAlive, startTicks } from "../process.ts";
+import { acquireLock, releaseLock } from "../lock.ts";
 import { DID, type Did, hashLine, isLogLine, type LogLine, lineText, type Who, ZERO_HASH } from "./line.ts";
 
 // The line's own names stay exported from here for callers of openLog.
@@ -54,107 +49,6 @@ function checkSentence(sentence: string): void {
   if (sentence.includes("\n")) throw new Error("the sentence contains a line break; a log line is one line");
   const words = sentence.split(/\s+/).filter((word) => word !== "");
   if (words.length > 25) throw new Error(`the sentence has ${words.length} words; the limit is 25`);
-}
-
-function uniqueName(lockPath: string, suffix: string): string {
-  return `${lockPath}.${process.pid}.${randomUUID().slice(0, 8)}.${suffix}`;
-}
-
-// The lock content is written to a private temp file first and then linked
-// into place: the link fails with EEXIST when another process was faster, so
-// no reader ever sees a half-written lock.
-function acquireLock(lockPath: string): void {
-  const tempPath = uniqueName(lockPath, "tmp");
-  try {
-    takeLock(lockPath, tempPath);
-  } finally {
-    rmSync(tempPath, { force: true });
-  }
-}
-
-function takeLock(lockPath: string, tempPath: string): void {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    writeFileSync(tempPath, holderText());
-    try {
-      linkSync(tempPath, lockPath);
-      return;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      if (lockIsLive(lockPath)) {
-        throw new Error(
-          `another writer holds ${lockPath} (pid ${lockPid(lockPath)}); a live lock is never taken over`,
-        );
-      }
-      stealStaleLock(lockPath);
-    }
-  }
-  throw new Error(`could not take ${lockPath} after fifty attempts`);
-}
-
-// A stale lock is renamed to a unique name and only deleted when it is still
-// the stale one; otherwise it is linked back and the next attempt decides.
-function stealStaleLock(lockPath: string): void {
-  const seen = readHolder(lockPath);
-  const aside = uniqueName(lockPath, "stale");
-  try {
-    renameSync(lockPath, aside);
-  } catch {
-    return; // another process moved it first; the next attempt decides
-  }
-  if (sameHolder(readHolder(aside), seen)) {
-    unlinkSync(aside);
-    return;
-  }
-  try {
-    linkSync(aside, lockPath);
-  } catch {
-    // The lock name has a new owner already; nothing to put back.
-  }
-  rmSync(aside, { force: true });
-}
-
-function sameHolder(a: LockHolder | null, b: LockHolder | null): boolean {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
-interface LockHolder {
-  pid: number;
-  start: string | null;
-}
-
-function holderText(): string {
-  return JSON.stringify({ pid: process.pid, start: startTicks(process.pid) });
-}
-
-function readHolder(lockPath: string): LockHolder | null {
-  try {
-    const value: unknown = JSON.parse(readFileSync(lockPath, "utf8"));
-    if (typeof value !== "object" || value === null) return null;
-    const { pid, start } = value as { pid?: unknown; start?: unknown };
-    if (typeof pid !== "number") return null;
-    return { pid, start: typeof start === "string" ? start : null };
-  } catch {
-    return null; // empty or unreadable: nobody has finished writing it
-  }
-}
-
-function lockIsLive(lockPath: string): boolean {
-  const holder = readHolder(lockPath);
-  if (holder === null) return false; // unreadable or empty: stale
-  return isAlive(holder.pid, holder.start);
-}
-
-function lockPid(lockPath: string): string {
-  const holder = readHolder(lockPath);
-  return holder === null ? "unknown" : String(holder.pid);
-}
-
-function releaseLock(lockPath: string): void {
-  try {
-    unlinkSync(lockPath);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
 }
 
 function parseLines(text: string): LogLine[] {
