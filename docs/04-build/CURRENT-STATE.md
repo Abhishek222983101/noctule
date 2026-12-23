@@ -58,8 +58,8 @@
 - [x] **6.4** Reset and doctor · difficulty 1 · the app back on its untouched commit, doctor says ready
 
 ## P7 Official night
-- [x] **7.1** Freeze · difficulty 1 · tag `night-1`, in a folder nobody else works in
-- [x] **7.2** Start · difficulty 2 · 23 Dec 14:57, 19 jobs, 6.5 hours
+- [x] **7.1** Freeze · difficulty 1 · tag `night-2`, in a folder nobody else works in. `night-1` was the first start
+- [x] **7.2** Start · difficulty 2 · 23 Dec 15:34, 19 jobs, 6.2 hours. A first start at 14:57 was stopped by us after two jobs, for a fault in our listener ([#62](https://github.com/Abhishek222983101/noctule/pull/62))
 - [ ] **7.3** Watch, hands off, 6 h · difficulty 2
 - [ ] **7.4** Close and verify · difficulty 2
 
