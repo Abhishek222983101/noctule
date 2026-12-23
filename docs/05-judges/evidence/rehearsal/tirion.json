@@ -1,0 +1,17 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-23-actual.budget-fold-group.t1",
+  "changed": [
+    "packages/desktop-client/src/components/budget/SidebarGroup.test.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.tsx"
+  ],
+  "requests": 3,
+  "tokensIn": 79054,
+  "tokensOut": 3891,
+  "cachedTokens": 76288,
+  "says": "**Change (no commit)**\n\n- `packages/desktop-client/src/components/budget/SidebarGroup.tsx`\n  - Made the group-name/arrow toggle (the clickable “Bills”/group-name control) keyboard-reachable by turning that inner area into a focusable control: `role=\"button\"`, `tabIndex={0}`.\n  - Accessible name is translated and row-specific: `Collapse {{name}} group` / `Expand {{name}} group` (uses `t(...)` with the group name), plus `aria-expanded={!collapsed}`.\n  - Keyboard activation: `Enter` and `Space` call the same `onToggleCollapse(group.id)` as click (`Space` prevents default scroll; both stop propagation). Mouse click behavior unchanged.\n  - Focus after activation: remains on the same toggle control (it stays mounted in both collapsed/expanded states), which is the sensible focus target.\n  - No visual changes intended except the focus ring from making the control focusable; no new dependencies/components/styling.\n\n- `packages/desktop-client/src/components/budget/SidebarGroup.test.tsx`\n  - Added a component test that renders a group, focuses the toggle by role+name (`Collapse Usual Expenses group`), verifies it receives focus, fires Enter and Space, asserts `onToggleCollapse(group.id)` is called each time, and asserts focus remains on the toggle.\n  - Added a case asserting the collapsed state exposes `Expand Usual Expenses group`.\n\n**Verification (ran as requested)**\n- `yarn workspace @actual-app/web test src/components/budget/SidebarGroup.test.tsx` (from workspace root) — passed: 1 file, 3 tests.\n\n**Unsure / notes**\n- Focus target: I kept focus on the toggle itself because it remains mounted. If the intended UX is to move focus elsewhere after expand/collapse, that would need a specific target.\n- I used the existing `View` component with button semantics/keyboard handling to avoid visual/behavior changes; I did not switch to `Button` because that could alter styling. Please confirm this matches the project’s preferred pattern for this row.\n- New i18n keys (`Collapse {{name",
+  "ms": 99817,
+  "resumed": false,
+  "hookStops": 1
+}

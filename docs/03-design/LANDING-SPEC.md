@@ -15,6 +15,19 @@ A normal page would say "we make dead ends reachable". Here you see a dark build
 | Around it | Sky dome that changes with the hour, a street, one lamp post, a fuse box |
 | Nox | Folded paper bat, about 40 triangles, flies on a path tied to scroll |
 
+## Paper
+Everything in the picture is cut from paper, and every sheet is drawn by code in `site/src/night/paper.ts`: fibres, folds, brick, wallpaper, floorboards, wet stones, the moon. No picture file is loaded.
+
+| Detail | Why it is there |
+|---|---|
+| Frame, sill and rain marks on each window | One window is one control. Up close it has to be a thing, not a pixel |
+| Curtains, blinds, a plant | So a lit front is a house and not a chart. They never change what is lit |
+| Light on the wall and in the wet street | It comes only from lit windows and the lamp. No other source |
+| Rows of roofs behind | All dark: nobody measured them |
+| Rings of sound at midnight | The bat listens to one dark window |
+| The folded note, the seven stamps, the gate | They act out 02:00 to 02:40 as you scroll, forwards and back |
+| Moon down, sun up | The hour, without reading the clock |
+
 ## The hours
 The clock in the top bar shows the hour of the section you are in.
 
@@ -47,6 +60,9 @@ Native scrolling. No library that takes it over. Sections are normal HTML in ord
 - Hold-to-cut also works with Space, and a plain "Cut the power" button.
 - Section 23:30 never traps focus. Escape leaves it.
 - No text inside pictures.
+
+- The hours at the side are ordinary links. On a phone they become one line under the bar.
+- With reduced motion nothing moves, slides or blinks.
 
 ## Speed
 | Budget | |

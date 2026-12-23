@@ -35,6 +35,9 @@
   --s7: 104px;
   --s8: 168px;
 
+  /* One drawn grain, used wherever something is a sheet of paper. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .58 0 0 0 0 .78 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
+
   --quick: 160ms ease-out;
   --light: 420ms ease-out;
 }

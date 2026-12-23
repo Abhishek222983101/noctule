@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { CHECKS } from "../../../src/canon.ts";
 import type { PageReport } from "../report/data.ts";
-import { byOutcome, count, plural } from "../report/data.ts";
+import { byOutcome, count, NOT_MEASURED, OUTCOME, plural, reachable, shown } from "../report/data.ts";
 import { Counted, Facade } from "./Facade.tsx";
 import { FORK, type Heard, REPO, type Story as Facts } from "./facts.ts";
+import { Portrait } from "./Portrait.tsx";
 import "./story.css";
 
 type Row = { name: string; amount: string; balance: string };
@@ -47,6 +48,20 @@ function Recording({ id, title, lines, note }: { id: string; title: string; line
   );
 }
 
+// The night as a list of places to go. The same hours stand over the sections.
+const HOURS: [string, string, string][] = [
+  ["23:00", "top", "Lights off"],
+  ["23:30", "try", "You try"],
+  ["00:00", "listen", "Listen"],
+  ["01:00", "crew", "The crew"],
+  ["02:00", "checks", "Seven checks"],
+  ["02:40", "refused", "Refused"],
+  ["03:00", "plug", "Pull the plug"],
+  ["04:30", "both", "Both sides"],
+  ["06:00", "lights", "Lights on"],
+  ["07:00", "morning", "Morning"],
+];
+
 const CREW: { name: string; lacks: string; does: string; by: string }[] = [
   { name: "Eye", lacks: "Has only a mouse", does: "Does the job once, so we know it can be done.", by: "Playwright" },
   { name: "Ear", lacks: "Can't see", does: "Tries the same job with keys and a real screen reader, and says where it got stuck.", by: "Omega agent, Orca" },
@@ -84,6 +99,17 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
           Sound <span data-sound-word>off</span>
         </button>
       </header>
+      <nav className="rail" aria-label="Hours of the night">
+        <ol>
+          {HOURS.map(([at, id, name]) => (
+            <li key={id}>
+              <a href={`#${id}`} data-rail={at}>
+                <time>{at}</time> <span>{name}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
       <div className="stage" aria-hidden="true" data-stage data-floors={story.building.map((floor) => floor.windows).join("|")}>
         <Facade floors={story.building} />
       </div>
@@ -182,6 +208,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
           <ul className="crew">
             {CREW.map((one) => (
               <li key={one.name} data-member={one.name.toLowerCase().replace(" ", "-")}>
+                <Portrait of={one.name} />
                 <h3>{one.name}</h3>
                 <p className="lacks">{one.lacks}</p>
                 <p>{one.does}</p>
@@ -221,11 +248,11 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
           </p>
           <div className="gate">
             <p data-state="refused">
-              <b>Refused</b>
+              <b className="stamp">Refused</b>
               <span className="big">17.1%</span> of the new lines were copies. The limit is 3%.
             </p>
             <p data-state="passed">
-              <b>Passed</b>
+              <b className="stamp">Passed</b>
               <span className="big">1.2%</span> after the two copies became one shared part, with tests.
             </p>
           </div>
@@ -317,6 +344,27 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
       </main>
 
       <div className="day">
+        <svg className="torn" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+          <path className="back" d="M0 34 L46 24 L90 33 L150 18 L214 30 L268 21 L330 35 L402 19 L460 28 L531 14 L590 29 L661 22 L720 34 L790 17 L850 27 L918 20 L980 33 L1046 16 L1108 28 L1162 19 L1200 27 V60 H0Z" />
+          <path className="front" d="M0 46 L38 39 L84 48 L139 34 L197 45 L262 37 L318 49 L377 36 L441 46 L502 33 L574 45 L633 38 L702 50 L764 36 L829 44 L896 35 L957 48 L1019 37 L1083 46 L1140 36 L1200 45 V60 H0Z" />
+        </svg>
+        <div className="table">
+          <div className="folded">
+            <h3>{report.trial ? "A trial night" : "Tonight"}</h3>
+            <ul>
+              {report.jobs.slice(0, 7).map((job) => (
+                <li key={job.job}>
+                  <i data-lit={reachable(job)} />
+                  <span>
+                    {shown(job.goal)}
+                    <small>{OUTCOME[job.outcome.value ?? ""] ?? NOT_MEASURED}</small>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
         <section id="morning" data-hour="07:00" aria-labelledby="morning-h">
           <p className="hour">
             <time>07:00</time>

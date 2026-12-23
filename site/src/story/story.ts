@@ -12,6 +12,7 @@ const one = <T extends HTMLElement>(selector: string): T | null => document.quer
 // The clock in the bar shows the hour of the part you are reading.
 const clock = one<HTMLTimeElement>("[data-clock]");
 const hours = [...document.querySelectorAll<HTMLElement>("[data-hour]")];
+const rail = [...document.querySelectorAll<HTMLElement>("[data-rail]")];
 const minutes = (hour: string): number => {
   const [h = 0, m = 0] = hour.split(":").map(Number);
   return (h < 12 ? h + 24 : h) * 60 + m;
@@ -41,6 +42,13 @@ const onScroll = (): void => {
     asked = false;
     const now = Math.floor(nightTime() / 5) * 5;
     const text = `${String(Math.floor(now / 60) % 24).padStart(2, "0")}:${String(now % 60).padStart(2, "0")}`;
+    root.style.setProperty("--night-share", String(Math.min(1, (nightTime() - minutes("23:00")) / 480)));
+    let here: HTMLElement | undefined;
+    for (const place of rail) if (minutes(place.dataset.rail ?? "") <= now) here = place;
+    for (const place of rail) {
+      if (place === here) place.setAttribute("aria-current", "true");
+      else place.removeAttribute("aria-current");
+    }
     root.toggleAttribute("data-morning", now >= minutes("07:00"));
     if (clock !== null && clock.textContent !== text) clock.textContent = text;
   });

@@ -54,12 +54,12 @@
 ## P6 Real app
 - [x] **6.1** 18 job cards · difficulty 3 · the Eye finished all 18 jobs and every variation in the real app with a real mouse ([#37](https://github.com/Abhishek222983101/noctule/pull/37))
 - [x] **6.2** Reset the fork · difficulty 1 · trial pull request closed; the fork's `master` is the original's commit `0873122`
-- [ ] **6.3** Rehearsal with one kill · difficulty 5
-- [ ] **6.4** Reset and doctor · difficulty 1
+- [x] **6.3** Rehearsal with one kill · difficulty 5 · killed inside Tirion's fix and twice more, carried on by itself. Its repair then passed all seven checks and merged ([evidence](../05-judges/evidence/rehearsal/checks.json)). Ten faults of our own found and fixed, in [LIMITS](../05-judges/LIMITS.md)
+- [x] **6.4** Reset and doctor · difficulty 1 · the app back on its untouched commit, doctor says ready
 
 ## P7 Official night
-- [ ] **7.1** Freeze · difficulty 1
-- [ ] **7.2** Start · difficulty 2
+- [x] **7.1** Freeze · difficulty 1 · tag `night-1`, in a folder nobody else works in
+- [x] **7.2** Start · difficulty 2 · 23 Dec 14:57, 19 jobs, 6.5 hours
 - [ ] **7.3** Watch, hands off, 6 h · difficulty 2
 - [ ] **7.4** Close and verify · difficulty 2
 
@@ -82,7 +82,7 @@
 - [x] **10.4** Fuse box · difficulty 3 · hold by mouse or Space, or one plain press; the log in it is from a real cut
 - [x] **10.5** Rooms and Nox · difficulty 4 · seven open rooms and Nox; nothing in them glows
 - [ ] **10.6** Keyboard, phone, no-3D checks · difficulty 3
-- [ ] **10.7** Noctule on its own site · difficulty 2
+- [x] **10.7** Noctule on its own site · difficulty 2 · 21 lit, 4 dark; the four are the example we left broken on purpose
 
 ## P11 Second night
 - [x] **11.1** Replay without a model · difficulty 3 · `noctule replay`; a test follows every file it loads, and none can reach a model
