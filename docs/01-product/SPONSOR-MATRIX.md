@@ -1,5 +1,5 @@
 # What the event asks for, and where we answer it
-> Left: the event's words. Right: the part of Noctule that answers, and how anyone can check. The **Proof** column is filled only when it exists. Until then it says "after build" or "after the night".
+> Left: the event's words. Right: the part of Noctule that answers, and how anyone can check. The **Proof** column is filled only when the proof exists. "After the night" means the night of 23 December has to end first.
 
 ## Tirion + SonarQube (25)
 | Asked | What we built | Proof |
@@ -41,7 +41,7 @@
 |---|---|
 | Will it break things? | Works in a copy. Seven checks. Nothing visible may change |
 | Will it flood us? | It sends nothing. You pick |
-| What will it cost? | Cents per fix, with a cap. Second night replays with no model |
+| What will it cost? | Tonight's crew runs on a free model. The second night replays with no model |
 | Will I have to read a lot? | One page, what needs you first |
 | Can I trust it? | Every number can be recounted; refusals and misses are shown |
 
