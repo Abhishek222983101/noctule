@@ -661,7 +661,11 @@ export function readRules(state: string | null): FenceRules {
     const turn: unknown = JSON.parse(readFileSync(join(state, "turn.json"), "utf8"));
     if (turn === null || typeof turn !== "object") return empty;
     const card = turn as Record<string, unknown>;
-    const app = typeof card.app === "string" ? card.app : "";
+    // Every path is judged by where it really is, so the app folder must be
+    // too: it may be reached through a link. Only this one is followed. A link
+    // inside the app that leads out of it stays outside.
+    const given = typeof card.app === "string" ? card.app : "";
+    const app = given === "" ? "" : resolvePath("/", given);
     const list = Array.isArray(card.allowed) ? card.allowed : [];
     const allowed = list.filter((p): p is string => typeof p === "string");
     return { app, allowed };
