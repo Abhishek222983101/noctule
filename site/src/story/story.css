@@ -8,6 +8,7 @@ body {
 }
 #root {
   position: relative;
+  overflow-x: clip;
 }
 a {
   color: var(--copper-lit);
@@ -139,7 +140,7 @@ button:active {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, var(--night-deep) 30%, rgb(18 23 47 / 0.82) 44%, transparent 64%);
+  background: linear-gradient(90deg, var(--night-deep) 30%, rgb(18 23 47 / 0.9) 45%, transparent 66%);
   opacity: 0.94;
 }
 .facade-flat {
@@ -350,7 +351,7 @@ table :focus-visible {
 }
 .recording li {
   display: grid;
-  grid-template-columns: 5.2rem 1fr;
+  grid-template-columns: 6.4rem 1fr;
   gap: var(--s2);
   padding: 3px var(--s2);
   margin-inline: calc(-1 * var(--s2));
@@ -606,7 +607,8 @@ details p {
 .log,
 .crew li,
 .pair > div {
-  background: var(--grain), linear-gradient(158deg, #262e5c, var(--night) 62%);
+  /* The first layer keeps every word on it above 4.5 to 1, grain and all. */
+  background: linear-gradient(rgb(18 23 47 / 0.42) 0 0), var(--grain), linear-gradient(158deg, #262e5c, var(--night) 62%);
   border: 0;
   border-radius: 3px;
   box-shadow:
@@ -622,14 +624,28 @@ details p {
 .log {
   position: relative;
 }
+:is(.try, .recording, .gate, .log) {
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+}
+:is(.try, .recording, .gate, .log)::before,
 :is(.try, .recording, .gate, .log)::after {
   content: "";
   position: absolute;
-  inset: 5px -5px -6px 6px;
-  z-index: -1;
   border-radius: 3px;
+}
+:is(.try, .recording, .gate, .log)::before {
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(18 23 47 / 0.42) 0 0), var(--grain), linear-gradient(158deg, #262e5c, var(--night) 62%);
+  box-shadow: inset 0 1px 0 rgb(233 236 255 / 0.2), inset 1px 0 0 rgb(233 236 255 / 0.07), 0 1px 1px rgb(5 7 26 / 0.7), 0 6px 12px -4px rgb(5 7 26 / 0.8);
+}
+:is(.try, .recording, .gate, .log)::after {
+  inset: 5px -5px -6px 6px;
+  z-index: -2;
   background: var(--grain), var(--wall);
-  box-shadow: 0 12px 26px -8px rgb(5 7 26 / 0.8);
+  box-shadow: 0 14px 28px -8px rgb(5 7 26 / 0.85);
   rotate: 0.5deg;
 }
 .recording:nth-child(even)::after {
