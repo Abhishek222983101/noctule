@@ -31,7 +31,7 @@
 
 ## P4 Checks and gate
 - [ ] **4.1** Heard, saved, variation, red without · difficulty 4
-- [ ] **4.2** Looks same, own tests, dodges · difficulty 3
+- [x] **4.2** Looks same, own tests, dodges · difficulty 3 · a 1 px shift is found and named; a server that still sends old code never passes; a renamed test is not a new test
 - [x] **4.3** GitHub · difficulty 3 · against a fake GitHub that counts writes: every step done twice gives one branch, one pull request, one merge, also when the answer is lost
 - [x] **4.4** SonarQube and its words · difficulty 3 · against the live server: the commit that passed is passed, an older commit of the same pull request is refused as not ours
 
