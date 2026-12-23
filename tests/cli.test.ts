@@ -23,7 +23,7 @@ function capture(): { lines: string[]; out: (line: string) => void } {
 }
 
 const SECTION_18 = ["doctor", "night", "hear", "map", "demo", "break", "verify", "report"];
-const NOT_BUILT = ["night", "hear", "demo", "break", "report"];
+const NOT_BUILT = ["demo", "break", "report"];
 
 // A small intact night log: each line's hash covers the line before it.
 function chain(count: number): string {
