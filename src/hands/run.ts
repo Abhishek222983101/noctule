@@ -5,7 +5,6 @@
 // model key never leaves this module unredacted: every string that goes out
 // passes redact().
 
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +15,7 @@ import {
   type SubagentSessionRecord,
   SubagentSupervisor,
 } from "@future-agi/omega-core";
+import { uncommittedFiles } from "../bench/git.ts";
 import { LIMITS } from "../canon.ts";
 import { DEFAULT_HOOKS, type HookSpec, writeHome } from "./home.ts";
 import { type Judged, judge, type TirionResultFile } from "./judge.ts";
@@ -153,39 +153,6 @@ function fenceLines(path: string): number {
       .filter((line) => line.trim() !== "").length;
   } catch {
     return 0;
-  }
-}
-
-// Paths of `git status --porcelain -z`: NUL separated, each "XY path". After
-// a rename or copy the old path follows as its own entry, without letters.
-function parsePorcelain(out: string): string[] {
-  const changed: string[] = [];
-  const entries = out.split("\0");
-  for (let i = 0; i < entries.length; i += 1) {
-    const entry = entries[i] ?? "";
-    if (entry.length <= 3) continue;
-    changed.push(entry.slice(3));
-    if (/^[RC]/.test(entry) && (entries[i + 1] ?? "") !== "") {
-      changed.push(entries[i + 1] ?? "");
-      i += 1;
-    }
-  }
-  return changed;
-}
-
-function gitChanged(dir: string): { changed: string[]; error: string | null } {
-  try {
-    const status = spawnSync("git", ["status", "--porcelain", "-z"], {
-      cwd: dir,
-      encoding: "utf8",
-    });
-    if (status.status !== 0) {
-      return { changed: [], error: String(status.stderr ?? "").trim() || "git status failed" };
-    }
-    if (typeof status.stdout !== "string") return { changed: [], error: "git status failed" };
-    return { changed: parsePorcelain(status.stdout), error: null };
-  } catch (error) {
-    return { changed: [], error: error instanceof Error ? error.message : String(error) };
   }
 }
 
@@ -449,7 +416,7 @@ export async function runTirion(options: RunOptions): Promise<HandsResult> {
     fenceRan: fenceLines(join(options.stateDir, "fence.jsonl")) > prepared.fenceBefore,
   });
 
-  const git = gitChanged(options.dir);
+  const git = await uncommittedFiles(options.dir);
   if (git.error !== null) {
     judged.result = "failed";
     judged.sentence = `git status could not be read in ${options.dir}: ${git.error}`;

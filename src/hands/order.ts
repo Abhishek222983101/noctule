@@ -88,9 +88,14 @@ export function workOrder(card: HandsCard): string {
 }
 
 // The reason is our own sentence: line breaks cannot forge headings or lists
-// in it.
+// in it. Split at the breaks, trim each line, drop the empty ones — no
+// backtracking pattern over the text.
 function plain(reason: string): string {
-  return reason.trim().replace(/\s*\n+\s*/g, " ");
+  return reason
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "")
+    .join(" ");
 }
 
 // A send-back to the same session: what failed, in one paragraph, and what
