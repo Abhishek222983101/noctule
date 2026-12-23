@@ -1,0 +1,21 @@
+{
+  "stops": [
+    { "id": "street", "at": 1380, "from": 1380, "to": 1384, "s": 7, "variants": ["", "off"] },
+    { "id": "roofs", "at": 1412, "from": 1402, "to": 1426, "s": 8 },
+    { "id": "ear", "at": 1458, "from": 1438, "to": 1484, "s": 8 },
+    { "id": "crew-eye", "at": 1504.286, "from": 1500, "to": 1507, "s": 6, "act": "eye" },
+    { "id": "crew-ear", "at": 1512.857, "from": 1510.4, "to": 1515.4, "s": 6, "act": "ear" },
+    { "id": "crew-scout", "at": 1521.429, "from": 1519, "to": 1524, "s": 6, "act": "scout" },
+    { "id": "crew-hands", "at": 1530, "from": 1527.5, "to": 1532.5, "s": 6, "act": "hands" },
+    { "id": "crew-referee", "at": 1538.571, "from": 1536, "to": 1541, "s": 6, "act": "referee" },
+    { "id": "crew-gate", "at": 1547.143, "from": 1544.6, "to": 1549.6, "s": 6, "act": "gate" },
+    { "id": "crew-night-desk", "at": 1555.714, "from": 1553.2, "to": 1560, "s": 6, "act": "night-desk" },
+    { "id": "checks", "at": 1582, "from": 1566, "to": 1596, "s": 7 },
+    { "id": "gate", "at": 1609, "from": 1601, "to": 1617, "s": 7 },
+    { "id": "fuse", "at": 1650, "from": 1625, "to": 1692, "s": 7, "variants": ["", "off"] },
+    { "id": "both", "at": 1745, "from": 1706, "to": 1780, "s": 7 },
+    { "id": "dawn", "at": 1824, "from": 1802, "to": 1836, "s": 7 },
+    { "id": "day", "at": 1859, "from": 1852, "to": 1860, "s": 7 }
+  ],
+  "moves": [16, 22, 12, 9, 9, 9, 9, 9, 9, 12, 12, 16, 14, 20, 14]
+}

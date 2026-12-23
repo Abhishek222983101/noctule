@@ -4,6 +4,9 @@
 @import "@fontsource-variable/hanken-grotesk/wght.css";
 @import "@fontsource/commit-mono/400.css";
 
+/* The page has its own night and day. What the reader's computer prefers must not change the borrowed parts. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --night: #15211d;
   --night-deep: #0a110f;

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { CHECKS } from "../../../src/canon.ts";
 import { ServerIsland as Island } from "../lib/ServerIsland.tsx";
-import { Aperture } from "../parts/Aperture.tsx";
 import { Bar } from "../parts/Bar.tsx";
-import { Keyboard } from "../parts/Keyboard.tsx";
+import { Brief } from "./Brief.tsx";
+import { TryIt } from "../parts/TryIt.tsx";
 import { Listen } from "../parts/Listen.tsx";
 import { Loop } from "../parts/Loop.tsx";
 import { Plug } from "../parts/Plug.tsx";
@@ -15,11 +15,11 @@ import { WordReveal } from "../parts/WordReveal.tsx";
 import type { PageReport } from "../report/data.ts";
 import { byOutcome, count, NOT_MEASURED, OUTCOME, plural, reachable, shown } from "../report/data.ts";
 import { CrewFan } from "../parts/CrewFan.tsx";
-import { Facade } from "./Facade.tsx";
 import { countOf, FORK, REPO, type Story as Facts } from "./facts.ts";
 import { Foot } from "./Foot.tsx";
 import { Mistakes } from "./Mistakes.tsx";
 import "./story.css";
+import "./morning.css";
 
 type Row = { name: string; amount: string; balance: string };
 // Four rows of the budget screen, in its order, with the amounts the screen reader read out.
@@ -56,6 +56,7 @@ export function DrawnLink({ href, children }: { href: string; children: ReactNod
 // The night as a list of places to go.
 const HOURS: [string, string, string][] = [
   ["23:00", "top", "Lights off"],
+  ["23:20", "brief", "In one minute"],
   ["23:30", "try", "You try"],
   ["00:00", "listen", "Listen"],
   ["01:00", "crew", "The crew"],
@@ -100,6 +101,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
         props={{
           repo: REPO,
           links: [
+            { label: "For judges", href: "/judges/" },
             { label: "Try it", href: "#try" },
             { label: "The crew", href: "#crew" },
             { label: "Seven checks", href: "#checks" },
@@ -121,7 +123,10 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
         </ol>
       </nav>
       <div className="stage" aria-hidden="true" data-stage data-floors={story.building.map((floor) => floor.windows).join("|")}>
-        <Facade floors={story.building} />
+        <picture className="film-first">
+          <source media="(max-width: 960px)" srcSet="/film/tall/street.webp" />
+          <img src="/film/wide/street.webp" alt="" width="1600" height="900" fetchPriority="high" />
+        </picture>
         <div className="bubble" data-bubble>
           <span />
         </div>
@@ -165,52 +170,14 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
           />
         </section>
 
+        <Brief />
+
         <section id="try" data-hour="23:30" className="scene try-scene" aria-labelledby="try-h">
           <div className="words">
             <h2 id="try-h">Set Gift to 100. No mouse.</h2>
-            <p>Four rows of the real screen. Press Tab until you reach the amount.</p>
-            <Island of={Keyboard} name="keys" props={{}} />
+            <p>This is the job our night crew got stuck on. Try it yourself: with your keyboard, or by clicking these keys.</p>
           </div>
-          <div className="window" data-try="untouched">
-            <div className="window-top">
-              <span>Budget</span>
-              <div className="switch" role="group" aria-label="Which version" hidden data-swap>
-                <button type="button" data-version="untouched" aria-pressed="true">
-                  <span>As it is today</span>
-                </button>
-                <button type="button" data-version="repaired" aria-pressed="false">
-                  <span>Repaired</span>
-                </button>
-              </div>
-            </div>
-            <table>
-              <caption className="unseen">A small copy of the budget table</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Category</th>
-                  <th scope="col">Budgeted</th>
-                  <th scope="col">Balance</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROWS.map((row) => (
-                  <tr key={row.name} data-row={row.name}>
-                    <th scope="row">{row.name}</th>
-                    <td data-amount={row.amount}>{row.amount}</td>
-                    <td data-minus={row.balance.startsWith("-")}>{row.balance}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="window-foot">
-              <p className="said" data-said role="status">
-                Real screen reader, untouched app: {gift.untouched.keys} presses of Tab. The amount was never offered.
-              </p>
-              <button type="button" className="plain" data-why hidden>
-                Why?
-              </button>
-            </div>
-          </div>
+          <Island of={TryIt} name="try" props={{ rows: ROWS, presses: gift.untouched.keys, repairedKeys: gift.repaired.keys }} />
         </section>
 
         <Scene at="00:00" id="listen" title="Nobody sees it. So we listen.">
@@ -325,46 +292,51 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
           </div>
         </section>
 
-        <section data-hour="06:40" data-until="07:00" className="opening">
-          <Island of={Aperture} name="aperture" props={{ start: "And then", end: "it’s morning." }} />
+        <section data-hour="06:40" data-until="07:00" className="opening" data-opening>
+          <span id="morning" className="opening-anchor" />
+          <div className="opening-stage">
+            <p className="opening-line" aria-hidden="true">
+              <span>And then</span> <i data-hole /> <span>it’s morning.</span>
+            </p>
+            <div className="desk" data-desk role="group" aria-labelledby="morning-h">
+              <i className="steam" aria-hidden="true" />
+              <div className="words">
+                <h2 id="morning-h">The report is on the table.</h2>
+                <p>What opened up, what was refused, and what needs a person. Every number leads to a line in the log.</p>
+                {report.trial && <p className="trial">Trial data. The real night isn’t over yet.</p>}
+                <p className="acts">
+                  <a className="go" href="/morning/">
+                    Read the report
+                  </a>
+                </p>
+              </div>
+              <div className="sheet-pile">
+                <div className="sheet">
+                  <p className="sheet-title">{report.trial ? "A trial night" : "Tonight"}</p>
+                  <ul>
+                    {onTheSheet.map((job) => (
+                      <li key={job.job} data-outcome={job.outcome.value ?? ""}>
+                        <i data-lit={reachable(job)} />
+                        <span>{shown(job.goal)}</span>
+                        <small>{OUTCOME[job.outcome.value ?? ""] ?? NOT_MEASURED}</small>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
         </section>
       </main>
 
       <div className="day">
-        <section id="morning" className="desk" data-hour="07:00" aria-labelledby="morning-h">
-          <div className="words">
-            <h2 id="morning-h">The report is on the table.</h2>
-            <p>What opened up, what was refused, and what needs a person. Every number leads to a line in the log.</p>
-            {report.trial && <p className="trial">Trial data. The real night isn’t over yet.</p>}
-            <p className="acts">
-              <a className="go" href="/morning/">
-                Read the report
-              </a>
-            </p>
-          </div>
-          <div className="sheet-pile">
-            <div className="sheet">
-            <p className="sheet-title">{report.trial ? "A trial night" : "Tonight"}</p>
-            <ul>
-              {onTheSheet.map((job) => (
-                <li key={job.job} data-outcome={job.outcome.value ?? ""}>
-                  <i data-lit={reachable(job)} />
-                  <span>{shown(job.goal)}</span>
-                  <small>{OUTCOME[job.outcome.value ?? ""] ?? NOT_MEASURED}</small>
-                </li>
-              ))}
-            </ul>
-            </div>
-          </div>
-        </section>
-
         <section className="wrong" aria-labelledby="wrong-h">
           <div className="aside">
             <h2 id="wrong-h">What we got wrong</h2>
             <p>A night shift you can trust writes down its own mistakes.</p>
             <DrawnLink href={`${REPO}/blob/main/docs/05-judges/LIMITS.md`}>The whole list</DrawnLink>
           </div>
-          <Island of={Mistakes} name="mistakes" props={{}} />
+          <Mistakes />
         </section>
 
         <section className="fan-scene" aria-labelledby="fan-h">

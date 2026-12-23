@@ -1,22 +1,22 @@
 // Everything on this page can be read without JavaScript. This file adds what moves and what you can do.
 import "../tokens.css";
 import "./story.css";
+import "./parts.css";
+import "./morning.css";
 import { wake } from "../lib/island.tsx";
-import { Aperture } from "../parts/Aperture.tsx";
 import { Bar } from "../parts/Bar.tsx";
 import { CrewFan } from "../parts/CrewFan.tsx";
-import { Keyboard } from "../parts/Keyboard.tsx";
 import { Listen } from "../parts/Listen.tsx";
 import { Loop } from "../parts/Loop.tsx";
 import { Plug } from "../parts/Plug.tsx";
 import { PullCord } from "../parts/PullCord.tsx";
 import { Stamp } from "../parts/Stamp.tsx";
 import { TabPath } from "../parts/TabPath.tsx";
+import { TryIt } from "../parts/TryIt.tsx";
 import { WordReveal } from "../parts/WordReveal.tsx";
 import { Foot } from "./Foot.tsx";
-import { Mistakes } from "./Mistakes.tsx";
+import { startFilms } from "./films.ts";
 import { sound } from "./sound.ts";
-import { tryIt } from "./tryIt.ts";
 
 const root = document.documentElement;
 const one = <T extends HTMLElement>(selector: string): T | null => document.querySelector<T>(selector);
@@ -73,6 +73,7 @@ const crew = (now: number): void => {
     words.textContent = member.dataset.says ?? "";
     bubble.dataset.who = member.dataset.member;
     if (!still.matches) bubble.animate([{ scale: 0.7, opacity: 0 }, { scale: 1.04, opacity: 1, offset: 0.7 }, { scale: 1, opacity: 1 }], { duration: 380, easing: "cubic-bezier(.22,1,.36,1)" });
+    sound.crew(at);
     dispatchEvent(new CustomEvent("noctule:act", { detail: { who: member.dataset.member } }));
   }
 };
@@ -97,6 +98,42 @@ const checks = (now: number): void => {
     line.toggleAttribute("data-done", share > (n + 0.6) / 7.4);
   });
 };
+
+// Before the morning a small window stands between two words. It opens, and the desk behind it is the whole screen.
+// After "Aperture scroll hero" by deliverwebsite (21st.dev/@deliverwebsite/components/aperture-scroll-hero).
+const opening = one("[data-opening]");
+const stage = one("[data-stage]");
+const desk = one("[data-desk]");
+const slot = one("[data-hole]");
+const line = one(".opening-line");
+const narrow = matchMedia("(max-width: 960px)");
+let opened = -1;
+const openUp = (): void => {
+  if (opening === null || desk === null || slot === null || line === null) return;
+  const box = opening.getBoundingClientRect();
+  const plain = narrow.matches || still.matches;
+  const way = box.height - innerHeight;
+  const share = plain ? 1 : Math.min(1, Math.max(0, (-box.top / Math.max(1, way) - 0.04) / 0.62));
+  const ease = share < 0.5 ? 8 * share ** 4 : 1 - (-2 * share + 2) ** 4 / 2;
+  if (narrow.matches || still.matches ? box.top < innerHeight / 2 : ease > 0.4) sound.hour("morning");
+  else sound.hour("night");
+  if (ease === opened) return;
+  opened = ease;
+  // Nothing has to play behind a closed picture.
+  stage?.toggleAttribute("data-covered", ease === 1 && !plain);
+  if (ease === 1) desk.style.clipPath = "none";
+  else {
+    const glass = desk.getBoundingClientRect();
+    const hole = slot.getBoundingClientRect();
+    const shut = 1 - ease;
+    desk.style.clipPath = `inset(${((hole.top - glass.top) * shut).toFixed(1)}px ${((glass.right - hole.right) * shut).toFixed(1)}px ${((glass.bottom - hole.bottom) * shut).toFixed(1)}px ${((hole.left - glass.left) * shut).toFixed(1)}px round ${(4 * shut).toFixed(1)}px)`;
+  }
+  line.style.setProperty("--open", ease.toFixed(4));
+};
+// Whoever comes in by keyboard finds the window open: focus must never be out of sight.
+desk?.addEventListener("focusin", () => {
+  if (opening !== null && opened < 1) scrollTo({ top: opening.getBoundingClientRect().top + scrollY + opening.offsetHeight - innerHeight, behavior: "auto" });
+});
 
 const rail = [...document.querySelectorAll<HTMLElement>("[data-rail]")];
 let clock = "";
@@ -123,6 +160,7 @@ const onScroll = (): void => {
     root.toggleAttribute("data-morning", now >= minutes("06:55"));
     crew(now);
     checks(now);
+    openUp();
   });
 };
 addEventListener("scroll", onScroll, { passive: true });
@@ -132,7 +170,7 @@ new ResizeObserver(() => {
 }).observe(document.body);
 measure();
 
-wake({ aperture: Aperture, fan: CrewFan, path: TabPath, bar: Bar, cord: PullCord, reveal: WordReveal, keys: Keyboard, listen: Listen, stamp: Stamp, plug: Plug, loop: Loop, mistakes: Mistakes, foot: Foot } as unknown as Parameters<typeof wake>[0]);
+wake({ fan: CrewFan, path: TabPath, bar: Bar, cord: PullCord, reveal: WordReveal, try: TryIt, listen: Listen, stamp: Stamp, plug: Plug, loop: Loop, foot: Foot } as unknown as Parameters<typeof wake>[0]);
 
 // The lamp. On: what a mouse sees. Off: what is left. Scrolling away turns it off too.
 const tally = one("[data-tally]");
@@ -185,21 +223,23 @@ document.addEventListener("click", (event) => {
   goal.scrollIntoView({ behavior: "smooth" });
 });
 
-// The 3D picture comes after the words, and only where it can run. Without it the flat building stays.
-const stage = one("[data-stage]");
+// Behind the words runs a film of the street. With ?3d in the address the same street is drawn live: that needs a strong graphics card.
 const wish = new URLSearchParams(location.search);
-if (stage !== null && !wish.has("still")) {
+if (stage !== null && wish.has("3d")) {
   const start = async (): Promise<void> => {
     const { startStage } = await import("../night/stage.ts");
-    startStage(stage, (stage.dataset.floors ?? "").split("|"), nightTime, wish.has("3d"));
+    startStage(stage, (stage.dataset.floors ?? "").split("|"), () => (window as { noctuleHour?: number }).noctuleHour ?? nightTime(), true);
   };
   if (document.readyState === "complete") void start();
   else addEventListener("load", () => void start());
-}
+} else if (stage !== null) startFilms(stage, nightTime);
 
 sound.start();
-tryIt();
 onScroll();
+
+// The small drawings of the mistakes stand still until somebody looks.
+const wrong = one(".wrong");
+if (wrong !== null) new IntersectionObserver(([entry]) => wrong.toggleAttribute("data-seen", entry?.isIntersecting === true)).observe(wrong);
 
 const copy = one<HTMLButtonElement>("[data-copy]");
 if (copy !== null && navigator.clipboard !== undefined) {

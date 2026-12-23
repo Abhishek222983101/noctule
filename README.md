@@ -6,7 +6,7 @@
 
 Noctule is a night crew of AI agents. While you sleep, it uses your web app with only a keyboard and a screen reader. When it hits a job nobody can finish without a mouse, it fixes the code, proves the job can now be finished, and leaves a pull request for you to read in the morning.
 
-**[The story, scroll it](https://noctule-night.vercel.app)** · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [What we got wrong](docs/05-judges/LIMITS.md)
+**[The story, scroll it](https://noctule-night.vercel.app)** · **[Five minutes for judges](https://noctule-night.vercel.app/judges/)** · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [What we got wrong](docs/05-judges/LIMITS.md)
 
 [![A tall brick house at night with a bat hanging from the street lamp. Each window is one control of a real budget app. Beside it: Take away the mouse, 454 controls go dark.](docs/05-judges/pictures/story.webp)](https://noctule-night.vercel.app)
 
@@ -17,7 +17,7 @@ Noctule is a night crew of AI agents. While you sleep, it uses your web app with
 |---|---|---|
 | **Tirion + SonarQube** | Tirion writes every fix of the night, behind a [Stop hook](docs/05-judges/evidence/till-price/stop.jsonl) that refuses "done" until the job works by keyboard. SonarQube refused [a fix that worked](https://github.com/Abhishek222983101/actual/pull/1) for 17.1% copied lines; Tirion's next one had 1.2% and passed | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), each passed by SonarQube for its exact commit |
 | **Omega** | Durable steps, a tool journal, a verified task tree, a verdict ledger and a society of seven roles, all in the running night | `node src/cli.ts demo --kill`: killed inside a fix and inside a merge, **0 things happen twice** |
-| **The two together** | SonarQube's refusal becomes Tirion's next instruction, inside Omega's verified tree. Nothing merges without Omega's "promote", and that needs SonarQube's receipt. And it goes on by day: with our finding imported, SonarQube's own gate [refused a pull request](https://github.com/Abhishek222983101/noctule/pull/53) because a job on it can't be finished without a mouse | [The path of one fix](docs/01-product/SPONSOR-MATRIX.md) |
+| **The two together** | SonarQube's refusal becomes Tirion's next instruction, inside Omega's verified tree. No repair of a dead end merges without Omega's "promote", and that needs SonarQube's receipt. And it goes on by day: with our finding imported, SonarQube's own gate [refused a pull request](https://github.com/Abhishek222983101/noctule/pull/53) because a job on it can't be finished without a mouse | [The path of one fix](docs/01-product/SPONSOR-MATRIX.md) |
 | **Would a team leave it running?** | It can only touch its own copy, seven checks must hold, and what it is unsure of comes to you as a question | [The morning report](https://noctule-night.vercel.app/morning/) (trial data until the night has run) |
 
 No keys and five minutes: [JUDGES.md](docs/05-judges/JUDGES.md).
@@ -89,7 +89,7 @@ Anything else is reported as **Fine already**, **Needs a person**, **Refused** o
 - It never merges into someone else's project.
 
 ## Built with
-- **[Tirion](https://www.tirioncode.com/)** writes every fix of the night, and wrote most of the crew: 39 commits on `main` carry the id of the Tirion session that made them. By day it is a [plugin](plugin/README.md): `tirion plugins marketplace add Abhishek222983101/noctule`, then `tirion plugins install noctule@noctule`.
+- **[Tirion](https://www.tirioncode.com/)** writes every fix of the night, and wrote a good part of the crew: 28 commits on `main` carry the id of the Tirion session that made them. By day it is a [plugin](plugin/README.md): `tirion plugins marketplace add Abhishek222983101/noctule`, then `tirion plugins install noctule@noctule`.
 - **[Omega](https://github.com/future-agi/omega)** runs the agents, saves every step, and keeps the verdicts.
 - **[SonarQube Cloud](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule)** gates every change, ours included, with its gate unchanged.
 - [Guidepup](https://www.guidepup.dev) drives Orca.

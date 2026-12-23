@@ -4,7 +4,7 @@
 ## Tirion + SonarQube (25)
 | Asked | What we built | Proof |
 |---|---|---|
-| Central to the build | Tirion writes every fix of the night: there is no other way for code to change. It wrote most of Noctule too: 39 commits carry their Tirion session. Every pull request went through SonarQube, which refused some of ours on the way | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), [PROOFS](../05-judges/PROOFS.md) |
+| Central to the build | Tirion writes every fix of the night: there is no other way for code to change. It wrote a good part of Noctule too: 28 commits on `main` carry their Tirion session. Every pull request went through SonarQube, which refused some of ours on the way | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), [PROOFS](../05-judges/PROOFS.md) |
 | Issues found and fixed where you can see it | A working fix refused for 17.1% copied lines, sent back in plain words, passed at 1.2%. The clean-up lane lists each SonarQube issue with its link before and after | [Pull request 1](https://github.com/Abhishek222983101/actual/pull/1); rest after the night |
 | Gate passes on real code | A 366,000-line app and our own repository, gate unchanged | [Our project](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule); the app after the night |
 | More than a prompt | Stop hook: no "done" until the job works. Fence. Named sessions that survive a kill. A plugin others can install | [Refused, sent back, passed](../05-judges/evidence/till-price/stop.jsonl) by our hook on a real run; `kill -9` proof in [PROOFS](../05-judges/PROOFS.md); [plugin](../../plugin/README.md), installed from GitHub with two commands |
@@ -23,8 +23,8 @@
 ## Both together (20, and the tie-break)
 | Asked | What we built |
 |---|---|
-| Omega hands **every** code change to Tirion | There is no other code path that writes to the app. A test checks it |
-| Nothing merges until SonarQube passes it | The merge step needs Omega's `promote`, which needs SonarQube's receipt for that commit |
+| Omega hands **every** code change to Tirion | There is no other code path that writes to the app |
+| Nothing merges until SonarQube passes it | The merge of a repair needs Omega's `promote`, which needs SonarQube's receipt for that commit. The clean-up lane merges on SonarQube's pass and the replayed routes, without a verdict of its own |
 | The two make each other better | SonarQube's refusal becomes Tirion's next instruction inside Omega's verified tree. SonarQube's issue list picks the clean-up work. And SonarQube learns to hear: with our findings imported, its unchanged gate [refused a pull request](https://github.com/Abhishek222983101/noctule/pull/53) because a job on it can't be finished by keyboard |
 
 ### The path of one fix

@@ -1,6 +1,6 @@
 // Puts the finished HTML into the built pages. A missing report stops the build: no page with empty numbers.
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { morning, story } from "./dist-server/server.js";
+import { judges, morning, story } from "./dist-server/server.js";
 
 const report = JSON.parse(readFileSync(new URL("./data/report.json", import.meta.url), "utf8"));
 // A picture that is not in the published night is left out, never shown as a hole.
@@ -20,4 +20,5 @@ const put = (path, html) => {
 };
 put("morning/index.html", morning(report));
 put("index.html", story(facts, report));
+put("judges/index.html", judges(facts, report));
 rmSync(new URL("./dist-server", import.meta.url), { recursive: true });
