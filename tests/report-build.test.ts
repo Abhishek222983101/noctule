@@ -1,8 +1,9 @@
 // Part 8.1: the morning report is built from the night folder and nothing
 // else. Every number carries its log lines, a missing file stays "not
-// measured", and nothing private is ever written. Fixture: night-small.
+// measured", and nothing private is ever written. The fixture night is run by
+// the real driver (tests/fixtures/night-small.ts).
 
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -22,6 +23,7 @@ import {
   QUESTION,
   REFUSAL,
   REFUSED,
+  SEND_BACK,
   TABLE_CAUSE,
 } from "./fixtures/night-small.ts";
 
@@ -34,52 +36,56 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-function built(): Report {
-  return buildReport({ night: makeNightSmall(dir) });
+async function built(): Promise<Report> {
+  return buildReport({ night: await makeNightSmall(dir) });
 }
 
 describe("buildReport", () => {
-  it("counts the outcomes the night left behind", () => {
-    const report = built();
+  it("counts the outcomes the night left behind", async () => {
+    const report = await built();
     const outcomes = report.jobs.map((job) => [job.job, job.outcome.value]);
     expect(report.night).toBe(NIGHT_ID);
     expect(report.app).toBe(APP);
-    // The order of the log: the first half, the cut, then the resumed night.
+    // Card order: the driver walked the cards one after the other.
     expect(outcomes).toEqual([
       [FIRST_OPENED, "opened_up"],
+      ["merge-two-payees", "opened_up"],
+      ["add-category-row", "opened_up"],
       [FINE, "fine_already"],
       [REFUSED, "refused"],
       [NEEDS_PERSON, "needs_a_person"],
-      ["merge-two-payees", "opened_up"],
-      ["add-category-row", "opened_up"],
     ]);
     const opened = report.jobs.find((job) => job.job === FIRST_OPENED);
     expect(opened?.outcome.from.length).toBeGreaterThan(0);
   });
 
-  it("measures the times, including the wait and the power cut", () => {
-    const report = built();
+  it("measures the times, including the wait and the cut", async () => {
+    const report = await built();
     expect(report.times.start.value).toBe("2026-12-23T21:01:00.000Z");
+    expect(report.times.end.value).not.toBeNull();
     expect(report.times.working.value).not.toBeNull();
-    expect(report.times.waiting.value).not.toBeNull();
-    expect(report.times.cutOff.value).toBe(14 * 60_000);
+    // Waiting: the gate's own step time, in whole log-clock minutes here.
+    expect(report.times.waiting.value).toBeGreaterThanOrEqual(0);
+    expect(report.times.waiting.from.length).toBeGreaterThan(0);
+    // The cut: the gap the restarted night's night.resumed covers.
+    const cut = report.times.cutOff.value;
+    expect(cut).not.toBeNull();
+    expect((cut ?? 0) % 60_000).toBe(0);
+    expect(cut ?? 0).toBeGreaterThan(0);
     const working = report.times.working.value ?? 0;
     const waiting = report.times.waiting.value ?? 0;
-    const cut = report.times.cutOff.value ?? 0;
     const total = Date.parse(report.times.end.value ?? "") - Date.parse(report.times.start.value ?? "");
-    expect(working + waiting + cut).toBe(total);
-    expect(report.times.waiting.from.length).toBeGreaterThanOrEqual(2);
+    expect(working + waiting + (cut ?? 0)).toBe(total);
   });
 
-  it("carries the facts of one job: goal, heard, pictures, checks, pr, gate", () => {
-    const report = built();
+  it("carries the facts of one job: goal, heard, pictures, checks, pr, gate", async () => {
+    const report = await built();
     const job = report.jobs.find((one) => one.job === FIRST_OPENED);
     if (job === undefined) throw new Error("the opened-up job is missing");
     expect(job.goal.value).toBe("Change the budgeted amount for Gift to 100");
     expect(job.heard.before.value).toBe("Gift, 75.00 … View notes, button … an unnamed button");
     expect(job.heard.after.value).toBe("Gift, 75.00 … Edit budgeted amount for Gift, 75.00, button");
     expect(job.heard.control.value).toBe("Edit budgeted amount for Gift, 75.00, button");
-    expect(job.heard.before.from.length).toBe(1);
     expect(job.pictures.before).toEqual([`jobs/${FIRST_OPENED}/before/eye.png`]);
     expect(job.pictures.after).toEqual([`jobs/${FIRST_OPENED}/after/eye.png`]);
     expect(job.checks.saved.sentence.value).toBe("100.00 is still there after a reload.");
@@ -93,12 +99,43 @@ describe("buildReport", () => {
     ]);
   });
 
-  it("groups the causes biggest first, with their controls and jobs", () => {
-    const report = built();
+  it("reads the outcome of the done step from its durable result", async () => {
+    const night = await makeNightSmall(dir);
+    const results = join(night, "state", "result");
+    for (const name of readdirSync(results)) {
+      const path = join(results, name);
+      const value = JSON.parse(readFileSync(path, "utf8")) as { result?: { job?: string; outcome?: string } };
+      if (value.result?.job === FIRST_OPENED && value.result.outcome === "opened_up") {
+        value.result.outcome = "fine_already";
+        writeFileSync(path, JSON.stringify(value));
+      }
+    }
+    expect(() => buildReport({ night })).toThrow(/disagree/);
+  });
+
+  it("refuses a job.done line that names no outcome", async () => {
+    const night = await makeNightSmall(dir);
+    const raw = readFileSync(join(night, "night.jsonl"), "utf8");
+    const fake = JSON.stringify({
+      n: raw.split("\n").filter((one) => one !== "").length + 1,
+      t: "2026-12-23T23:00:00.000Z",
+      job: "fix-the-footer-link",
+      who: "night",
+      did: "job.done",
+      say: "Something else: the job ended.",
+      prev: "0",
+      hash: "0",
+    });
+    writeFileSync(join(night, "night.jsonl"), `${raw}${fake}\n`);
+    expect(() => buildReport({ night })).toThrow(/names no outcome/);
+  });
+
+  it("groups the causes biggest first, with their controls and jobs", async () => {
+    const report = await built();
     expect(report.causes).toEqual([
       {
         cause: TABLE_CAUSE,
-        controls: expect.arrayContaining([`row(Gift) > ${FIRST_OPENED}`]),
+        controls: [`row(Gift) > budget`, `row(Medical) > budget`, `row(Food) > add`],
         jobs: OPENED,
       },
       {
@@ -109,29 +146,32 @@ describe("buildReport", () => {
     ]);
   });
 
-  it("tells who saw what, what was refused, and what needs a person", () => {
-    const report = built();
-    // In log order: the resumed night named the refused job first.
-    expect(report.whoSaw.both).toEqual([FIRST_OPENED, REFUSED, "merge-two-payees", "add-category-row"]);
-    expect(report.whoSaw.onlyEar).toEqual([NEEDS_PERSON]);
+  it("tells who saw what, what was sent back, refused, and who is asked", async () => {
+    const report = await built();
+    expect(report.whoSaw.both).toEqual(OPENED);
+    expect(report.whoSaw.onlyEar).toEqual([REFUSED, NEEDS_PERSON]);
     expect(report.whoSaw.onlySonar).toEqual([]);
     const refused = report.jobs.find((one) => one.job === REFUSED);
-    expect(refused?.saidNo.value).toBe(REFUSAL);
-    expect(refused?.sendBacks).toHaveLength(1);
-    expect(refused?.sendBacks[0]?.reason.value).toBe(REFUSAL);
+    expect(refused?.sendBacks).toHaveLength(3);
+    // The reason is the sentence without its who, field by field.
+    expect(refused?.sendBacks[0]?.reason.value).toBe(`sent it back to Hands: ${REFUSAL}`);
+    expect(refused?.saidNo.value).toContain("shared table");
+    const merge = report.jobs.find((one) => one.job === "merge-two-payees");
+    expect(merge?.sendBacks).toHaveLength(1);
+    expect(merge?.sendBacks[0]?.reason.value).toBe(`sent it back to Hands: ${SEND_BACK}`);
+    expect(merge?.tries.value).toBe(2);
     const person = report.jobs.find((one) => one.job === NEEDS_PERSON);
-    // The sentence's final period is punctuation, not part of the fact.
-    expect(person?.question.value).toBe(QUESTION.replace(/\.$/, ""));
+    expect(person?.question.value).toBe(QUESTION);
   });
 
-  it("adds up the cost and the model requests of every try", () => {
-    const report = built();
-    expect(report.cost.value).toBeCloseTo(4.09, 6);
-    expect(report.requests.value).toBe(25);
+  it("adds up the cost and the model requests of every try", async () => {
+    const report = await built();
+    expect(report.cost.value).toBeCloseTo(4.46, 6);
+    expect(report.requests.value).toBe(34);
   });
 
-  it("holds the maps, the last hash, and a never-empty not-checked list", () => {
-    const report = built();
+  it("holds the maps, the last hash, and a never-empty not-checked list", async () => {
+    const report = await built();
     expect(report.map.before).toEqual(["map/budget-before.json"]);
     expect(report.map.after).toEqual(["map/budget-after.json"]);
     expect(report.lastHash.value).toMatch(/^[0-9a-f]{64}$/);
@@ -140,19 +180,19 @@ describe("buildReport", () => {
     expect(report.notChecked.some((sentence) => sentence.includes("No disabled person"))).toBe(true);
   });
 
-  it("writes report.json and REPORT.md with the same facts", () => {
-    const night = makeNightSmall(dir);
+  it("writes report.json and REPORT.md with the same facts", async () => {
+    const night = await makeNightSmall(dir);
     const report = buildReport({ night });
     const onDisk = JSON.parse(readFileSync(join(night, "report.json"), "utf8")) as Report;
     expect(onDisk.lastHash).toEqual(report.lastHash);
     const markdown = readFileSync(join(night, "REPORT.md"), "utf8");
-    expect(markdown).toContain(`jobs opened up`);
+    expect(markdown).toContain("jobs opened up");
     expect(markdown).toContain(REFUSAL);
     expect(markdown).toContain("noctule verify");
   });
 
-  it("says not measured when a file is missing, never 0 and never a guess", () => {
-    const night = makeNightSmall(dir);
+  it("says not measured when a file is missing, never 0 and never a guess", async () => {
+    const night = await makeNightSmall(dir);
     rmSync(join(night, "jobs", FINE, "card.json"));
     const report = buildReport({ night });
     const fine = report.jobs.find((one) => one.job === FINE);
@@ -160,8 +200,8 @@ describe("buildReport", () => {
     expect(fine?.outcome.value).toBe("fine_already");
   });
 
-  it("refuses to write anything private, in the report or the folder", () => {
-    const night = makeNightSmall(dir);
+  it("refuses to write anything private, in the report or the folder", async () => {
+    const night = await makeNightSmall(dir);
     const card = join(night, "jobs", FINE, "card.json");
     writeFileSync(card, JSON.stringify({ goal: "Look at ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ12345678" }));
     expect(() => buildReport({ night })).toThrow(/private/);
@@ -265,8 +305,8 @@ describe("reportMarkdown", () => {
 });
 
 describe("buildReport refuses what does not fit", () => {
-  it("refuses a folder file that does not fit, and a missing log", () => {
-    const night = makeNightSmall(dir);
+  it("refuses a folder file that does not fit, and a missing log", async () => {
+    const night = await makeNightSmall(dir);
     const checks = join(night, "jobs", FIRST_OPENED, "try-1", "checks.json");
     writeFileSync(checks, JSON.stringify({ results: [{ check: "heard" }] }));
     expect(() => buildReport({ night })).toThrow(/misses its check/);

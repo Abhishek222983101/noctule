@@ -26,11 +26,13 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-function small(): string {
+async function small(): Promise<string> {
   return makeNightSmall(dir);
 }
 
-function built(night: string): string {
+// The fixture night with its report.json built, so the recount has a file.
+async function built(): Promise<string> {
+  const night = await small();
   buildReport({ night });
   return night;
 }
@@ -59,7 +61,7 @@ function rawLines(file: string): string[] {
 
 describe("verifyNight", () => {
   it("answers ok for a healthy night, outside lookups included", async () => {
-    const answers = await verifyNight({ night: built(small()), github: githubOk, sonar: sonarOk });
+    const answers = await verifyNight({ night: await built(), github: githubOk, sonar: sonarOk });
     expect(answers.every((one) => one.ok)).toBe(true);
     expect(answerFor(answers, "the log chain").sentence).toContain("log lines verified");
     expect(answerFor(answers, "the verdicts chain").sentence).toContain("verdict lines verified");
@@ -70,14 +72,14 @@ describe("verifyNight", () => {
   });
 
   it("says not checked for a lookup nobody gave, never ok", async () => {
-    const answers = await verifyNight({ night: built(small()) });
+    const answers = await verifyNight({ night: await built() });
     expect(answerFor(answers, "on GitHub").sentence).toBe("not checked: no GitHub was given");
     expect(answerFor(answers, "SonarQube gate").sentence).toBe("not checked: no SonarQube was given");
     expect(answerFor(answers, "on GitHub").ok).toBe(false);
   });
 
   it("catches one changed number of report.json", async () => {
-    const night = built(small());
+    const night = await built();
     const file = join(night, "report.json");
     const report = JSON.parse(readFileSync(file, "utf8")) as { cost: { value: number } };
     report.cost.value += 1;
@@ -88,13 +90,15 @@ describe("verifyNight", () => {
   });
 
   it("catches one changed log line through the chain", async () => {
-    const night = built(small());
+    const night = await built();
     const file = join(night, "night.jsonl");
     const raw = rawLines(file);
+    // A job.started sentence: no fact of the report comes from it, so only
+    // the chain can catch the edit.
     const edited = raw.map((line) => {
       const parsed = JSON.parse(line) as { did: string; say: string; hash: string };
-      if (parsed.did !== "wait.done") return line;
-      parsed.say = "Night: the fork was analysed after two rounds of waiting.";
+      if (parsed.did !== "job.started" || parsed.say.includes("footer")) return line;
+      parsed.say = "Night: the job began with a different sentence.";
       return JSON.stringify(parsed);
     });
     writeFileSync(file, `${edited.join("\n")}\n`);
@@ -102,12 +106,12 @@ describe("verifyNight", () => {
     const chain = answerFor(answers, "the log chain");
     expect(chain.ok).toBe(false);
     expect(chain.sentence).toContain("edited");
-    // The wait sentence is not a fact of the report, so the recount still holds.
+    // The job.started sentence is not a fact of the report, so the recount still holds.
     expect(answerFor(answers, "the recount").ok).toBe(true);
   });
 
   it("says not checked when a file is missing", async () => {
-    const night = small();
+    const night = await small();
     const answers = await verifyNight({ night });
     expect(answerFor(answers, "the recount").sentence).toBe("not checked: report.json is missing");
     expect(answerFor(answers, "the recount").ok).toBe(false);
@@ -117,7 +121,7 @@ describe("verifyNight", () => {
   });
 
   it("catches a fact that names a log line the log does not hold", async () => {
-    const night = built(small());
+    const night = await built();
     const file = join(night, "report.json");
     const report = JSON.parse(readFileSync(file, "utf8")) as {
       lastHash: { from: number[] };
@@ -130,7 +134,7 @@ describe("verifyNight", () => {
   });
 
   it("finds private text in the night folder", async () => {
-    const night = small();
+    const night = await small();
     writeFileSync(
       join(night, "jobs", FINE, "card.json"),
       JSON.stringify({ goal: "call squ_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }),
@@ -145,13 +149,13 @@ describe("verifyNight", () => {
     const wrongHead: PullRequestReader = {
       state: async () => ({ merged: true, head: `${COMMIT.slice(0, 39)}0` }),
     };
-    const answers = await verifyNight({ night: built(small()), github: wrongHead, sonar: sonarOk });
+    const answers = await verifyNight({ night: await built(), github: wrongHead, sonar: sonarOk });
     expect(answerFor(answers, "on GitHub").ok).toBe(false);
     expect(answerFor(answers, "on GitHub").sentence).toContain("not at the commit");
   });
 
   it("answers for a gate that refused, one that could not say, and a commit nobody measured", async () => {
-    const night = built(small());
+    const night = await built();
     const file = join(night, "report.json");
     const report = JSON.parse(readFileSync(file, "utf8")) as Report;
     const pull = (job: string) =>
@@ -179,6 +183,12 @@ describe("verifyNight", () => {
       url: { value: "https://github.com/actualbudget/actual/pull/5", from: [] },
       number: { value: 5, from: [] },
       merged: { value: true, from: [] },
+    };
+    // The refused job has a gate answer for its try, so the commit is known.
+    refusedJob.sonar = {
+      commit: { value: COMMIT, from: [] },
+      status: { value: "OK", from: [] },
+      conditions: { value: [], from: [] },
     };
     writeFileSync(file, JSON.stringify(report, null, 2));
     const github: PullRequestReader = {
@@ -210,7 +220,7 @@ describe("verifyNight", () => {
   });
 
   it("says not checked when the log or the report cannot be read", async () => {
-    const night = built(small());
+    const night = await built();
     writeFileSync(join(night, "report.json"), "{oops");
     let answers = await verifyNight({ night });
     expect(answerFor(answers, "the recount").sentence).toContain("not valid JSON");

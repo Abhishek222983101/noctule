@@ -127,16 +127,23 @@ function checkKey(key: string): void {
     throw new Error(`the step key ${JSON.stringify(key)} has a line break; a log line is one line`);
 }
 
-function pathsFor(stateDir: string, key: string): KeyPaths {
+// The path of one step's stored result, shared with the report, which reads
+// the same file (DATA-MODEL §8: a fact from disk is re-read from disk).
+export function resultPath(stateDir: string, key: string): string {
   // The hash suffix makes two different keys two different files, whatever
   // characters they hold; the cleaned prefix keeps the folder readable.
   const clean = key.replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 64);
   const digest = createHash("sha256").update(key).digest("hex").slice(0, 32);
-  const name = `${clean}-${digest}`;
+  return join(stateDir, "result", `${clean}-${digest}.json`);
+}
+
+function pathsFor(stateDir: string, key: string): KeyPaths {
+  const result = resultPath(stateDir, key);
+  const name = result.slice(result.lastIndexOf("/") + 1, -5);
   return {
     journal: join(stateDir, "journal", `${name}.jsonl`),
     checkpoint: join(stateDir, "checkpoint", `${name}.json`),
-    result: join(stateDir, "result", `${name}.json`),
+    result,
   };
 }
 

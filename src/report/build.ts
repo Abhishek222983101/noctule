@@ -8,8 +8,9 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
-import { CHECKS, type CheckId, type CheckState, type Outcome } from "../canon.ts";
+import { CHECKS, type CheckId, type CheckState, OUTCOMES, type Outcome, stepKey } from "../canon.ts";
 import { isLogLine, type LogLine } from "../log/line.ts";
+import { resultPath } from "../night/durable.ts";
 import { reportMarkdown } from "./markdown.ts";
 import { findPrivate, findPrivateInFolder } from "./private.ts";
 import type {
@@ -25,20 +26,64 @@ import type {
   WhoSaw,
 } from "./types.ts";
 
-// The outcome of a job.done line. The sentence starts with who, so every
-// outcome sentence starts "Night: <outcome words> <job id>", with the
-// refusal's reason or the question after a colon.
-const OUTCOME_PATTERNS: Array<{ outcome: Outcome; pattern: RegExp }> = [
-  { outcome: "opened_up", pattern: /^Night: opened up ([a-z0-9-]+)$/ },
-  { outcome: "fine_already", pattern: /^Night: fine already ([a-z0-9-]+)$/ },
-  { outcome: "cleaned", pattern: /^Night: cleaned ([a-z0-9-]+)$/ },
-  { outcome: "refused", pattern: /^Night: refused ([a-z0-9-]+)(?:: (.*))?$/ },
-  { outcome: "unclear", pattern: /^Night: unclear ([a-z0-9-]+)(?:: (.*))?$/ },
-  { outcome: "needs_a_person", pattern: /^Night: needs a person for ([a-z0-9-]+)(?:: (.*))?$/ },
-];
+// The outcome of a job.done line: the driver writes say =
+// "<outcomeName(outcome)>: <sentence>" (src/night/driver.ts finish()), and the
+// job comes from line.job, never from the sentence.
+function outcomeOf(line: LogLine): { outcome: Outcome; tail: string } | null {
+  for (const row of OUTCOMES) {
+    if (line.say.startsWith(`${row.name}: `)) {
+      return { outcome: row.id, tail: line.say.slice(row.name.length + 2) };
+    }
+  }
+  return null;
+}
 
-// A send-back's reason sits after "sent <job> back:"; the who comes first.
-const SEND_BACK_PATTERN = /^[^:]+: sent [^:]+ back: (.+)$/;
+interface FinishedFile {
+  job?: unknown;
+  outcome?: unknown;
+  sentence?: unknown;
+}
+
+// The done step's own stored result (src/night/durable.ts), which a restarted
+// night answers from; the newest one wins, like the driver's finishedRecord.
+function finishedOf(night: string, job: string): FinishedFile | null {
+  for (const word of ["dawn-done", "done"]) {
+    const path = resultPath(join(night, "state"), stepKey(job, word, 1));
+    if (!existsSync(path)) continue;
+    // The file holds { key, at, result } (src/night/durable.ts); the result is
+    // the step's own FinishedJob.
+    const file = readJson(path) as { result?: unknown };
+    if (typeof file.result !== "object" || file.result === null) {
+      throw new Error(`${job}: the done step's result file holds no result`);
+    }
+    return file.result as FinishedFile;
+  }
+  return null;
+}
+
+// The outcome: the durable result when the night folder has it, checked
+// against the line; otherwise the line itself. A job.done line that fits no
+// outcome is an error, never skipped.
+function jobDoneOf(night: string, job: string, done: LogLine): { outcome: Outcome; tail: string; n: number } {
+  const stored = finishedOf(night, job);
+  if (stored !== null) {
+    const outcome = textOf(stored.outcome);
+    const sentence = textOf(stored.sentence);
+    if (outcome === null || !OUTCOMES.some((row) => row.id === outcome) || sentence === null) {
+      throw new Error(`${job}: the done step's result does not hold an outcome and a sentence`);
+    }
+    const fromLine = outcomeOf(done);
+    if (fromLine === null || fromLine.outcome !== outcome) {
+      throw new Error(`${job}: the done step's result and the job.done line disagree`);
+    }
+    return { outcome, tail: sentence, n: done.n };
+  }
+  const fromLine = outcomeOf(done);
+  if (fromLine === null) {
+    throw new Error(`line ${done.n} is a job.done line that names no outcome`);
+  }
+  return { outcome: fromLine.outcome, tail: fromLine.tail, n: done.n };
+}
 
 const HEARD_PHRASES = 3;
 const JOINED_PHRASES = " … ";
@@ -126,18 +171,6 @@ function jobIdsOf(night: string, lines: LogLine[]): string[] {
   return ids;
 }
 
-function outcomeOf(rawSay: string): { outcome: Outcome; tail: string | null } | null {
-  // The sentence's final period is punctuation, not part of the fact.
-  const say = rawSay.endsWith(".") ? rawSay.slice(0, -1) : rawSay;
-  for (const one of OUTCOME_PATTERNS) {
-    const match = one.pattern.exec(say);
-    if (match !== null && match[1] !== undefined) {
-      return { outcome: one.outcome, tail: match[2] ?? null };
-    }
-  }
-  return null;
-}
-
 function tryFolders(night: string, job: string): string[] {
   const base = join(night, "jobs", job);
   if (!existsSync(base)) return [];
@@ -155,7 +188,7 @@ function pngPictures(night: string, job: string, when: "before" | "after"): stri
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith(".png"))
-    .sort()
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
     .map((name) => relative(night, join(dir, name)));
 }
 
@@ -246,23 +279,31 @@ function sendBacksOf(lines: LogLine[], job: string): SendBack[] {
   const out: SendBack[] = [];
   for (const line of lines) {
     if (line.did !== "fix.sent_back" || line.job !== job) continue;
-    const match = SEND_BACK_PATTERN.exec(line.say);
-    out.push({ reason: measured(match !== null && match[1] !== undefined ? match[1] : line.say, [line.n]) });
+    // The sentence starts with the who; the reason is what follows the first
+    // ": " without the who (src/night/driver.ts).
+    const cut = line.say.indexOf(": ");
+    const reason = cut === -1 ? line.say : line.say.slice(cut + 2);
+    out.push({ reason: measured(reason, [line.n]) });
   }
   return out;
 }
 
 function pullRequestOf(lines: LogLine[], job: string): JobReport["pullRequest"] {
   const opened = [...lines].reverse().find((line) => line.did === "pr.opened" && line.job === job);
-  if (opened === undefined) return null;
   const merged = [...lines].reverse().find((line) => line.did === "pr.merged" && line.job === job);
-  const url = opened.ref;
+  // Round 2 pushes to the pull request round 1 opened (src/night/driver.ts),
+  // so a job can merge without a pr.opened line of its own.
+  if (opened === undefined && merged === undefined) return null;
+  const url = opened?.ref;
   // The pull request number is the last number of its address.
   const numberMatch = typeof url === "string" ? /(\d+)\/?$/.exec(url) : null;
   return {
-    url: typeof url === "string" ? measured(url, [opened.n]) : notMeasured(),
-    number: numberMatch !== null ? measured(Number(numberMatch[1]), [opened.n]) : notMeasured(),
-    merged: merged !== undefined ? measured(true, [merged.n, opened.n]) : notMeasured(),
+    url: typeof url === "string" ? measured(url, [opened?.n ?? 0]) : notMeasured(),
+    number: numberMatch !== null ? measured(Number(numberMatch[1]), [opened?.n ?? 0]) : notMeasured(),
+    merged:
+      merged !== undefined
+        ? measured(true, opened === undefined ? [merged.n] : [merged.n, opened.n])
+        : notMeasured(),
   };
 }
 
@@ -355,6 +396,23 @@ function waitingOf(lines: LogLine[]): { value: Measured<number>; from: number[] 
   return { value: counted ? measured(ms, from) : notMeasured(), from };
 }
 
+// The gate's step lines carry ms: the time the night spent waiting for
+// SonarQube's analysis (src/night/durable.ts times the step). Waiting is
+// never counted as work.
+function gateWaitingOf(lines: LogLine[]): { value: Measured<number>; from: number[] } {
+  let ms = 0;
+  const from: number[] = [];
+  let counted = false;
+  for (const line of lines) {
+    if ((line.did !== "step.done" && line.did !== "step.reused") || line.who !== "gate") continue;
+    if (typeof line.ms !== "number" || line.ms < 0) continue;
+    counted = true;
+    ms += line.ms;
+    from.push(line.n);
+  }
+  return { value: counted ? measured(ms, from) : notMeasured(), from };
+}
+
 // A power cut: the gap between the last line the night wrote and the
 // night.resumed that followed it.
 function cutOffOf(lines: LogLine[]): { value: Measured<number>; from: number[] } {
@@ -378,7 +436,10 @@ function cutOffOf(lines: LogLine[]): { value: Measured<number>; from: number[] }
 function timesOf(lines: LogLine[]): Times {
   const start = lines.find((line) => line.did === "night.started");
   const end = [...lines].reverse().find((line) => line.did === "night.ended");
-  const waiting = waitingOf(lines);
+  // The night log's own wait lines win; without them, the gate's step time is
+  // the waiting the driver records.
+  const pairs = waitingOf(lines);
+  const waiting = pairs.value.value !== null ? pairs : gateWaitingOf(lines);
   const cutOff = cutOffOf(lines);
   let working = notMeasured<number>();
   if (
@@ -460,8 +521,8 @@ function jobOf(night: string, job: string, lines: LogLine[]): JobReport {
   const card = cardOf(night, job);
   const goal = card === null ? null : textOf(card.goal);
   const done = [...lines].reverse().find((line) => line.did === "job.done" && line.job === job);
-  const outcome = done === undefined ? null : outcomeOf(done.say);
-  const doneLine = done === undefined ? [] : [done.n];
+  const outcome = done === undefined ? null : jobDoneOf(night, job, done);
+  const doneLine = outcome === null ? [] : [outcome.n];
   return {
     job,
     outcome: outcome === null ? notMeasured() : measured(outcome.outcome, doneLine),
@@ -473,18 +534,9 @@ function jobOf(night: string, job: string, lines: LogLine[]): JobReport {
     sendBacks: sendBacksOf(lines, job),
     pullRequest: pullRequestOf(lines, job),
     sonar: sonarOf(night, job),
-    saidNo:
-      outcome?.outcome === "refused" && outcome.tail !== null
-        ? measured(outcome.tail, doneLine)
-        : notMeasured(),
-    question:
-      outcome?.outcome === "needs_a_person" && outcome.tail !== null
-        ? measured(outcome.tail, doneLine)
-        : notMeasured(),
-    reason:
-      outcome?.outcome === "unclear" && outcome.tail !== null
-        ? measured(outcome.tail, doneLine)
-        : notMeasured(),
+    saidNo: outcome?.outcome === "refused" ? measured(outcome.tail, doneLine) : notMeasured(),
+    question: outcome?.outcome === "needs_a_person" ? measured(outcome.tail, doneLine) : notMeasured(),
+    reason: outcome?.outcome === "unclear" ? measured(outcome.tail, doneLine) : notMeasured(),
   };
 }
 
@@ -518,7 +570,7 @@ function mapFiles(night: string, when: "before" | "after"): string[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((name) => name.endsWith(`-${when}.json`) || name.endsWith(`-${when}.png`))
-    .sort()
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
     .map((name) => relative(night, join(dir, name)));
 }
 

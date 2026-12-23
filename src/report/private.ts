@@ -34,8 +34,10 @@ const RULES: Rule[] = [
   { kind: "token", pattern: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
   { kind: "token", pattern: /\bBearer [A-Za-z0-9._~+/=-]{20,}\b/ },
   {
+    // Linear: one name class, one host, one dot, one rest. No nested
+    // quantifiers, so it cannot backtrack (SonarQube S8786).
     kind: "email address",
-    pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b/,
+    pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9-]+\b/,
   },
 ];
 
