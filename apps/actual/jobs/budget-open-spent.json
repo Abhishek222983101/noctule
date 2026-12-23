@@ -1,0 +1,24 @@
+{
+  "id": "budget-open-spent",
+  "goal": "See the purchases behind what was spent on Food",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "row(Food) > category-month-spent"
+    }
+  ],
+  "target": "row(Food) > category-month-spent",
+  "mustHear": ["Food"],
+  "finished": {
+    "screen": "/accounts",
+    "shows": "button(Delete filter)"
+  },
+  "variation": {
+    "row": "Restaurants"
+  },
+  "cause": "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+  "by": "hand"
+}

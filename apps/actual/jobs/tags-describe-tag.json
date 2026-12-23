@@ -1,0 +1,36 @@
+{
+  "id": "tags-describe-tag",
+  "goal": "Change what the tag #clothing stands for to Shoes and coats",
+  "start": "/tags",
+  "ready": {
+    "text": "#clothing"
+  },
+  "mouse": [
+    {
+      "click": "row(#clothing) > description"
+    },
+    {
+      "press": "Control+a"
+    },
+    {
+      "type": "Shoes and coats"
+    },
+    {
+      "press": "Enter"
+    }
+  ],
+  "target": "row(#clothing) > description",
+  "mustHear": ["#clothing"],
+  "finished": {
+    "read": "row(#clothing) > description",
+    "equals": "Shoes and coats",
+    "after": "reload"
+  },
+  "variation": {
+    "row": "#groceries",
+    "value": "Weekly food",
+    "equals": "Weekly food"
+  },
+  "cause": "packages/desktop-client/src/components/table.tsx",
+  "by": "hand"
+}
