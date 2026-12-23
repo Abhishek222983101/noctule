@@ -1,6 +1,5 @@
-// The parts of one night, and what each step answers. Data only: every
-// result is plain JSON, because it is written to disk and read back after a
-// restart. The step runner that calls these is part 5.3's driver.
+// The parts the night driver calls. The real parts are wired in another sheet;
+// the driver and the tests know only these types.
 
 import type { CrewId } from "../canon.ts";
 import type { GateResult } from "../gate/sonar.ts";
@@ -73,4 +72,5 @@ export type NightParts = {
     evidence: string[];
   }) => Promise<void>;
   clean?: (routes: { job: string; route: string[] }[], until: Date) => Promise<void>;
+  finished?: (job: string, says: string) => Promise<void>;
 };
