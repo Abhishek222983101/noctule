@@ -121,7 +121,8 @@ function routeSteps(route: string[]): Step[] {
       continue;
     }
     if (/^\S+$/.test(entry)) {
-      steps.push({ kind: "press", key: entry, count: 1 });
+      // One navigation key alone is still the way there, never the work.
+      steps.push({ kind: NAVIGATION.has(entry) ? "nav" : "press", key: entry, count: 1 });
       continue;
     }
     throw new Error(`the route says "${entry}", and that is not a key, a "Key x n" repeat or "text"`);
@@ -302,11 +303,15 @@ async function listen(
       );
     }
     if (refused !== null) return answer("failed", refused, [file, record]);
+    // No place in the route was the control: nothing was compared, so nothing passes.
+    if (arrivalPhrase === null) {
+      return answer("unclear", "What was said at the control was never compared.", [file, record]);
+    }
     const repeats = input.repeats ?? LIMITS.REPEATS;
     const driver = listener.driver === "tree" ? "the simulated tree listener" : "Orca";
     return answer(
       "passed",
-      `${repeats} of ${repeats} sweeps finished with the same route, and ${driver} heard "${arrivalPhrase ?? ""}" at the control.`,
+      `${repeats} of ${repeats} sweeps finished with the same route, and ${driver} heard "${arrivalPhrase}" at the control.`,
       [file, record],
     );
   } finally {
