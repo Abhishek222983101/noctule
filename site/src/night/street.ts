@@ -75,9 +75,12 @@ export function makeStreet(palette: Palette, stuffs: Stuffs, share: number): Str
   ground.position.set(0, 0, 57);
   group.add(ground);
   let mirrors = true;
+  let turn = 0;
   const draw = ground.onBeforeRender;
   ground.onBeforeRender = (...all) => {
-    if (mirrors) draw.apply(ground, all);
+    // Rippled water: every second picture is enough.
+    turn += 1;
+    if (mirrors && (turn % 2 === 1 || turn < 4)) draw.apply(ground, all);
   };
 
   const c = palette.moon.clone();

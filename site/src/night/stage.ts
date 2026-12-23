@@ -1,6 +1,6 @@
 // The set behind the page, lit like a miniature. It reads where you are in the night and never takes the scroll over.
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RingGeometry, Scene, ShaderMaterial, SphereGeometry, type Texture, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, DoubleSide, Fog, Group, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, RingGeometry, Scene, ShaderMaterial, SphereGeometry, type Texture, Vector3, WebGLRenderer,
 } from "three";
 import { makeCrew, ROOM } from "./crew.ts";
 import { GROUND, makeHouse, type Palette, WIDTH } from "./house.ts";
@@ -56,6 +56,15 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
   const phone = innerWidth <= 960;
   const street = makeStreet(palette, stuffs, phone ? 0.35 : 0.5);
   scene.add(house.group, crew.group, street.group);
+  // Buttons, claws and pencils: from across the street they are smaller than a dot, so they are only drawn near by.
+  const SMALL = 1;
+  crew.group.updateMatrixWorld(true);
+  const scale = new Vector3();
+  crew.group.traverse((one) => {
+    if (!(one instanceof Mesh) || one instanceof InstancedMesh) return;
+    one.geometry.computeBoundingSphere();
+    if ((one.geometry.boundingSphere?.radius ?? 1) * Math.max(...one.getWorldScale(scale).toArray()) < 0.125) one.layers.set(SMALL);
+  });
 
   // Lights: the moon (the one that throws shadows), the sky, the lamps of the rooms that are near.
   const key = new DirectionalLight(0xffffff, 1);
@@ -223,7 +232,7 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
   const ear = crew.members[1];
   const earX = ear?.x ?? 0;
   const refX = roomX(4);
-  const gateX = roomX(5) - 0.35;
+  const gateX = roomX(5) - 0.75;
   const moonKey = (span: number, strong = 1.5): View["key"] => ({ from: [-0.62, 0.72, 0.9], strong, warm: 0, span });
   const inside = (strong = 1.5): View["key"] => ({ from: [-0.16, 0.42, 1.2], strong: strong * 0.72, warm: 0.35, span: 6.5 });
   const crewView = (n: number, at: number): View => ({
@@ -313,6 +322,8 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     // The moon goes down as the night goes on.
     const gone = (now - START) / (END - START);
     moon.position.set(-78 + gone * 130, 62 + 46 * Math.sin(Math.PI * (0.32 + gone * 0.7)), -230);
+    // Far from the middle a lens pulls a disc wide: this keeps the moon round.
+    moon.scale.x = 1 - Math.abs(shot.aside[0]) * 0.7;
     moonlight.position.copy(moon.position).setZ(-232);
     moon.material.opacity = Math.max(0, 1 - day * 1.3);
     moonlight.material.color.copy(palette.moonSoft).multiplyScalar(0.3 * (1 - day));
@@ -358,7 +369,11 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
   let power = true;
   let earned = 0;
   const lampOn = new Spring(3, 0.8, lamp ? 1 : 0);
-  const lights = (instant = false): void => house.set({ lamp, power, earned }, instant || calmly.matches);
+  let stale = true;
+  const lights = (instant = false): void => {
+    house.set({ lamp, power, earned }, instant || calmly.matches);
+    stale = true;
+  };
   addEventListener("noctule:lamp", (event) => {
     lamp = (event as CustomEvent<boolean>).detail;
     lights();
@@ -407,11 +422,12 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
   let pace = 16;
   let now = nightTime();
   const pull = new Spring(2.2, 0.32, 0);
-  const draw = (time: number, ms: number): void => {
-    const still = calmly.matches;
+  /** `at`: a picture of another hour, drawn once so that everything in it is ready. */
+  const draw = (time: number, ms: number, at?: number): void => {
+    const still = calmly.matches || at !== undefined;
     const s = Math.min(0.06, ms / 1000);
     clock = time;
-    const goal = still ? START : nightTime();
+    const goal = at ?? (calmly.matches ? START : nightTime());
     now = still ? goal : now + (goal - now) * Math.min(1, ms / 150);
     if (Math.abs(goal - now) < 0.02) now = goal;
     const share = still ? 0 : between(nightTime(), 1808, 1848);
@@ -420,6 +436,10 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
       lights();
     }
     house.tick(ms);
+    if (still) {
+      on.at(power ? 1 : 0);
+      lampOn.at(lamp && power ? 1 : 0);
+    }
     const bright = on.to(power ? 1 : 0, still ? 1 : s * (power ? 0.5 : 2));
     // The street lamp goes out when the day comes.
     const lit = lampOn.to(lamp && power ? 1 : 0, still ? 1 : s) * (1 - ease(between(now, 1806, 1836)));
@@ -482,10 +502,14 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
       ring.material.opacity = listens * (1 - age) * 0.5;
     }
     const open = shot.from.z > 18;
+    if (shot.from.z > 27) camera.layers.disable(SMALL);
+    else camera.layers.enable(SMALL);
+    house.above(open || shot.to.x > WIDTH / 2 - 3);
+    for (const { bat, x } of crew.members) bat.root.visible = open || Math.abs(x - shot.to.x) < ROOM * (1.4 + shot.from.z * 0.05);
     street.mirror(open);
     street.light({ lamp: lit * hum, ground, sky: fogInk, fog: fogInk, rooms: bright });
     // Shadows: once for a still house, every time where somebody moves.
-    renderer.shadowMap.needsUpdate = !open || Math.abs(seen - now) > 0.001 || frames % 3 === 0;
+    renderer.shadowMap.needsUpdate = at !== undefined || frames % (open ? 4 : 2) === 0;
     renderer.render(scene, camera);
     tellHead(focus);
     seen = now;
@@ -501,34 +525,55 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     }
     const gap = time - last;
     last = time;
-    if (calmly.matches && seen === START && !house.tick(gap) && frames > 3) return;
+    if (calmly.matches && seen === START && !stale && frames > 3) return;
+    stale = false;
     draw(time, Math.min(60, paused ? 16 : gap));
     frames += 1;
-    if (!paused && gap < 400) pace += (gap - pace) * 0.04;
+    if (!paused) pace += (Math.min(gap, 250) - pace) * 0.05;
     paused = false;
     // Too slow for this machine: fewer dots first, then the flat building takes over.
-    if (frames % 90 === 89 && pace > 25 && sharp > 0.8) {
+    if (frames % 45 === 44 && pace > 25 && pace < 90 && sharp > 0.8) {
       sharp = Math.max(0.8, sharp * 0.78);
       size();
-    } else if (!forced && frames > 400 && frames % 90 === 89 && pace > 48) {
+    } else if (!forced && ((frames > 140 && pace > 48) || (frames > 7 && pace > 90))) {
       delete box.dataset.three;
       box.style.background = "";
       canvas.remove();
       renderer.dispose();
     }
   };
-  box.prepend(canvas);
   box.style.background = `linear-gradient(#${palette.deep.getHexString()}, #${palette.night.getHexString()})`;
   size();
   lights(true);
   now = calmly.matches ? START : nightTime();
   // Everything is made ready before the first picture, so the first scroll does not stop.
-  void renderer.compileAsync(scene, camera).then(() => {
+  const ready = async (): Promise<boolean> => {
+    const from = performance.now();
+    await renderer.compileAsync(scene, camera);
+    renderer.setSize(96, 60, false);
+    for (const at of calmly.matches ? [] : [1455, 1505, 1522, 1540, 1584, 1606, 1640, 1740, 1840]) {
+      draw(4000, 16, at);
+      await new Promise(requestAnimationFrame);
+      // No graphics card behind this browser: the flat building is the better picture.
+      if (!forced && performance.now() - from > 9000) return false;
+    }
+    crew.slammed();
+    size();
+    draw(4000, 16, calmly.matches ? START : nightTime());
+    return true;
+  };
+  void ready().then((fine) => {
+    if (!fine) {
+      box.style.background = "";
+      renderer.dispose();
+      return;
+    }
+    box.prepend(canvas);
     box.dataset.three = "";
     requestAnimationFrame((time) => {
       last = time - 16;
       frame(time);
     });
   });
-  if (forced) Object.assign(window, { noctuleStage: { draw, pace: () => pace, info: renderer.info, members: crew.members, GROUND } });
+  if (forced) Object.assign(window, { noctuleStage: { draw, pace: () => pace, info: renderer.info, scene, renderer, camera, crew, house, street, lights: { roomLights, flood, post, alarmLight, key } } });
 }

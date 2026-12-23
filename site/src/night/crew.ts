@@ -783,7 +783,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     ring.position.set(0, -0.05, 0.12);
     one.hands.left.add(ring);
     members.push({
-      who: "gate", bat: one, x: m + 0.55, lampAt,
+      who: "gate", bat: one, x: m + 0.95, lampAt,
       act(t, a, k, { now, s }) {
         const pose = P(one);
         calm(one);
