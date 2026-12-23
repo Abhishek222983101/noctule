@@ -1,6 +1,6 @@
 """Has eSpeak say every recorded line, at the pace Orca uses. It runs inside the Ear's own image, where eSpeak is:
 docker run --rm --network none -v "$PWD/sound":/code:ro -v <folder with lines.json>:/work --entrypoint python3 <image> /code/say.py"""
-import ctypes, json
+import ctypes, json, sys
 
 lib = ctypes.CDLL("libespeak-ng.so.1")
 CALL = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_short), ctypes.c_int, ctypes.c_void_p)
@@ -16,7 +16,7 @@ rate = lib.espeak_Initialize(2, 0, None, 0)
 assert rate > 0, "eSpeak does not start"
 lib.espeak_SetSynthCallback(take)
 assert lib.espeak_SetVoiceByName(b"en-us") == 0
-lib.espeak_SetParameter(1, 215, 0)
+lib.espeak_SetParameter(1, int(sys.argv[1]) if len(sys.argv) > 1 else 215, 0)
 made = []
 for text in json.load(open("/work/lines.json")):
     start = len(pcm) // 2

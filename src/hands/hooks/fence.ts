@@ -361,6 +361,12 @@ export function judge(call: FenceCall, rules: FenceRules): Verdict {
   if (tool === "Write") return judgeWrite(input, rules, call.cwd);
   if (tool === "Edit") return judgeEdit(input, rules, call.cwd);
   if (tool === "Read") return judgePathTool(input, rules, call.cwd, "read");
+  // Now and then the same tool arrives under its own name. One named file only:
+  // a list of requests would hold paths nobody has judged.
+  if (tool === "read_slice") {
+    if (typeof input.path !== "string" || (input.requests ?? null) !== null) return unreadable();
+    return judgePathTool(input, rules, call.cwd, "read");
+  }
   if (tool === "glob" || tool === "grep") {
     // The pattern must stay inside the app folder: no absolute path, and no
     // ".." as a whole part anywhere, not even inside braces.
@@ -424,6 +430,12 @@ function judgeSegment(segment: Segment, rules: FenceRules, cwd: string): Verdict
   }
   const program = basename(first);
   const args = words.slice(1);
+  // Going to the folder it is already in moves nothing, so every later path is
+  // still judged from the right place. Any other cd is refused below.
+  const target = args[0];
+  if (first === "cd" && args.length === 1 && target !== undefined && resolvePath(cwd, target) === cwd) {
+    return OK;
+  }
   if (program === "") return unreadable();
   const lower = program.toLowerCase();
   let verdict: Verdict;

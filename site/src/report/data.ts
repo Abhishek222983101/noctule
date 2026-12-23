@@ -3,7 +3,7 @@
 import type { JobReport, Measured, Report } from "../../../src/report/types.ts";
 
 export type { JobReport, Measured, Report } from "../../../src/report/types.ts";
-export type PageReport = Report & { trial?: boolean; appName?: string };
+export type PageReport = Report & { trial?: boolean; appName?: string; voice?: string };
 
 export const NOT_MEASURED = "not measured";
 

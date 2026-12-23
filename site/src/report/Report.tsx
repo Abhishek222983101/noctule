@@ -4,6 +4,8 @@ import {
   byOutcome, clock, count, day, duration, type JobReport, METRIC, NOT_MEASURED, OUTCOME, type PageReport, phrases, plural, reachable, shown, unit,
 } from "./data.ts";
 import { changeOf, floors, hoursOf, pictureOf, rehearsalChange } from "./night.ts";
+import { bulletin } from "../../../src/report/bulletin.ts";
+import { Comic, handsOn } from "./Comic.tsx";
 import { AgentRoster, type CrewMember } from "./parts/AgentRoster.tsx";
 import { DiffViewer } from "./parts/DiffViewer.tsx";
 import { ImageCompare } from "./parts/ImageCompare.tsx";
@@ -89,6 +91,40 @@ function Top({ report }: { report: PageReport }) {
       </div>
       <Facade jobs={report.jobs} />
     </div>
+  );
+}
+
+/** The report read out, for whoever is still making coffee. The same words stand beside it. */
+function Handover({ report }: { report: PageReport }) {
+  const lines = bulletin(report);
+  const hands = handsOn(report);
+  return (
+    <section className="handover" aria-labelledby="handover-h">
+      <div className="note">
+        <h2 id="handover-h">The handover, read out</h2>
+        {/* biome-ignore lint/a11y/useMediaCaption: the words stand right below it */}
+        {report.voice !== undefined && <audio controls preload="none" src={report.voice} aria-label="The handover, read out" />}
+        <ol>
+          {lines.map((line) => (
+            <li key={line.says}>{line.says}</li>
+          ))}
+        </ol>
+      </div>
+      {hands.length > 0 && (
+        <div className="note note-ours">
+          <h2>What we did to it</h2>
+          <p>The crew can’t know this part, so a person wrote it.</p>
+          <dl>
+            {hands.map((one) => (
+              <div key={one.at}>
+                <dt>{one.at}</dt>
+                <dd>{one.says}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -478,6 +514,8 @@ export function Report({ report }: { report: PageReport }) {
           </p>
         )}
         <Top report={report} />
+        <Comic report={report} />
+        <Handover report={report} />
         <NeedsYou jobs={byOutcome(report, "needs_a_person")} />
         <Part id="jobs" title="Every job" wide>
           <ServerIsland of={JobsTable} name="JobsTable" props={{ jobs: report.jobs.map(rowOf) }} />

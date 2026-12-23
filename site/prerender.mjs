@@ -11,6 +11,8 @@ for (const job of report.jobs) {
     );
   }
 }
+const voice = `/voice/${report.night}.mp3`;
+if (existsSync(new URL(`./public${voice}`, import.meta.url))) report.voice = voice;
 const facts = JSON.parse(readFileSync(new URL("./data/story.json", import.meta.url), "utf8"));
 const put = (path, html) => {
   const file = new URL(`./dist/${path}`, import.meta.url);

@@ -54,6 +54,10 @@ export function DrawnLink({ href, children }: { href: string; children: ReactNod
 }
 
 // The night as a list of places to go.
+/** One word or two for each check. The full question stands beside it. */
+const SHORT: Record<string, string> = {
+  heard: "Heard", saved: "Saved", variation: "Any case", red_without: "Take it out", looks_same: "Same look", own_tests: "Own tests", sonarqube: "SonarQube",
+};
 const HOURS: [string, string, string][] = [
   ["23:00", "top", "Lights off"],
   ["23:20", "brief", "In one minute"],
@@ -228,7 +232,8 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
                         <path d="M2.5 6.4 4.7 8.6 9.5 3.5" />
                       </svg>
                     </i>
-                    {check.question}
+                    <b>{SHORT[check.id]}</b>
+                    <span>{check.question}</span>
                   </li>
                 ))}
               </ol>

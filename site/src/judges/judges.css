@@ -308,6 +308,33 @@ main > section {
   color: #1c1409;
 }
 
+.gate-main {
+  display: grid;
+  grid-template-columns: 1.5fr repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.gate-main div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #1c1409;
+  color: #fbeecd;
+}
+
+.gate-main dd {
+  font: 600 2.5rem / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+
+.gate-main div:first-child {
+  background: #1f4a33;
+}
+
 .points ul {
   margin-top: 40px;
   border-top: 3px solid #1c1409;
@@ -453,6 +480,15 @@ main > section {
   .tools ul,
   .use ol {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gate-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .gate-main div:first-child {
+    grid-column: 1 / -1;
   }
 
   .papers ul {

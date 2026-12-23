@@ -1,0 +1,10 @@
+{
+  "asked": "2026-12-23T13:37:19.357Z",
+  "branch": "main",
+  "gate": "OK",
+  "lines": 22384,
+  "coverage": 90.6,
+  "copied": 0.4,
+  "open": 0,
+  "closed": 13
+}

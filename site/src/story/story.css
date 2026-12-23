@@ -204,6 +204,9 @@ html[data-morning] .bar[data-floating="true"] .bar-shell {
 }
 
 .bar-brand {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
   font: 600 1.375rem / 1 var(--display);
   letter-spacing: -0.03em;
 }

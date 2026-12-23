@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import gate from "../../../docs/05-judges/evidence/gate-main.json";
 import type { PageReport } from "../report/data.ts";
 import { FORK, REPO, type Story as Facts } from "../story/facts.ts";
 
@@ -112,15 +113,39 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
 
         <section id="points" className="points" aria-labelledby="points-h">
           <h2 id="points-h">Your score sheet, with the proof beside it</h2>
+          <dl className="gate-main">
+            <div>
+              <dt>SonarQube’s gate on main</dt>
+              <dd>{gate.gate === "OK" ? "Passed" : "Not passed"}</dd>
+            </div>
+            <div>
+              <dt>Lines of code</dt>
+              <dd>{gate.lines.toLocaleString("en-GB")}</dd>
+            </div>
+            <div>
+              <dt>Run by a test</dt>
+              <dd>{gate.coverage}%</dd>
+            </div>
+            <div>
+              <dt>Issues found and closed</dt>
+              <dd>{gate.closed}</dd>
+            </div>
+            <div>
+              <dt>Issues open</dt>
+              <dd>{gate.open}</dd>
+            </div>
+          </dl>
           <ul>
             <li>
               <b>25</b>
               <h3>Tirion and SonarQube</h3>
-              <p>Every repair of the night is written by Tirion. Our hook refuses its “done” until the job works by keyboard. SonarQube reads each commit, with its own gate unchanged.</p>
+              <p>Tirion built a good part of the crew and writes each repair of the night. Our hook refuses its “done” until the job works by keyboard. SonarQube reads each commit, with its own gate unchanged.</p>
               <p>
                 <Out to={doc("docs/05-judges/evidence/till-price/stop.jsonl")}>“Done” refused, then allowed</Out>
-                <Out to={`${REPO}/pulls?q=is%3Apr+is%3Amerged`}>Our merged pull requests</Out>
-                <Out to="https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule">The gate</Out>
+                <Out to={`${REPO}/commits/main`}>Commits with their Tirion session</Out>
+                <Out to={`${REPO}/pulls?q=is%3Apr+is%3Amerged`}>Every merged pull request</Out>
+                <Out to="https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule">The gate, live</Out>
+                <Out to="https://sonarcloud.io/project/issues?id=Abhishek222983101_noctule&issueStatuses=FIXED">Issues it found, and we fixed</Out>
               </p>
             </li>
             <li>
@@ -139,7 +164,7 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
             <li>
               <b>20</b>
               <h3>Both together</h3>
-              <p>SonarQube’s “no” becomes Tirion’s next instruction, inside Omega’s task tree. No repair is merged without Omega’s “promote”, and that needs SonarQube’s receipt for that commit.</p>
+              <p>Omega’s agents hand every code change to Tirion, and nothing is merged until SonarQube passes that commit. Its “no” becomes Tirion’s next instruction. A repair also needs Omega’s own “promote”.</p>
               <p>
                 <Out to={doc("docs/01-product/SPONSOR-MATRIX.md#the-path-of-one-fix")}>The path of one fix</Out>
                 <Out to={`${REPO}/pull/${deadEndGate.pullRequest}`}>SonarQube learns to hear</Out>

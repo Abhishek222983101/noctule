@@ -525,6 +525,36 @@ describe("the fence judge", () => {
   });
 });
 
+describe("a cd that goes nowhere, and read_slice by its own name", () => {
+  const says = (tool: string, input: Record<string, unknown>): boolean =>
+    judge({ tool_name: tool, tool_input: input, cwd: app }, rules()).ok;
+  const bash = (command: string, workdir = "."): boolean => says("Bash", { command, workdir });
+
+  it("lets a cd to the folder it is already in pass, and judges what follows as before", () => {
+    expect(bash(`cd ${app} && ls`)).toBe(true);
+    expect(bash("cd . && ls")).toBe(true);
+    expect(bash(`cd ${app} && cat ../secret.txt`)).toBe(false);
+    expect(bash(`cd ${app} && curl http://127.0.0.1`)).toBe(false);
+  });
+
+  it("still refuses every cd that would move", () => {
+    for (const to of ["..", "/", "~", "-", "src", "$HOME", `${app}/..`, `${app} /`]) {
+      expect(bash(`cd ${to} && ls`), to).toBe(false);
+    }
+    expect(bash("cd && ls")).toBe(false);
+    expect(bash(`${app}/cd . && ls`)).toBe(false);
+    expect(bash(`cd ${app} > ../out.txt`)).toBe(false);
+  });
+
+  it("reads one named file inside the app, and no list of files", () => {
+    expect(says("read_slice", { path: "package.json", requests: null })).toBe(true);
+    expect(says("read_slice", { path: "../secret.txt", requests: null })).toBe(false);
+    expect(says("read_slice", { path: ".env" })).toBe(false);
+    expect(says("read_slice", { path: "package.json", requests: [{ path: "/etc/passwd" }] })).toBe(false);
+    expect(says("read_slice", {})).toBe(false);
+  });
+});
+
 describe("the fence bookkeeping", () => {
   afterEach(() => {
     for (const made of roots) rmSync(made, { recursive: true, force: true });

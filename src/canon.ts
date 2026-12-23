@@ -84,7 +84,7 @@ export type JobState = (typeof JOB_STATES)[number];
 // Times in milliseconds, sizes in bytes, money in dollars, counts as plain numbers.
 export const LIMITS = {
   TRIES_MAX: 3,
-  TIRION_TIMEOUT: 15 * 60_000,
+  TIRION_TIMEOUT: 25 * 60_000,
   TIRION_REQUESTS: 60,
   STOP_HOOK_REFUSALS: 4,
   SWEEP_TABS: 400,
