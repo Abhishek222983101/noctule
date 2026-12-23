@@ -22,7 +22,7 @@ function capture(): { lines: string[]; out: (line: string) => void } {
   return { lines, out: (line) => lines.push(line) };
 }
 
-const SECTION_18 = ["doctor", "night", "hear", "map", "demo", "break", "verify", "report"];
+const SECTION_18 = ["doctor", "night", "hear", "map", "demo", "break", "plugin", "verify", "report"];
 const NOT_BUILT = ["night", "hear", "demo", "break", "report"];
 
 // A small intact night log: each line's hash covers the line before it.
