@@ -3,11 +3,12 @@
 // never the original, is opened. See docs/02-architecture/SYSTEM-ARCHITECTURE.md §8.
 
 import { randomUUID } from "node:crypto";
-import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
 import { chromium } from "playwright";
+import { isAlive, startTicks } from "../process.ts";
 
 export type Viewport = { width: number; height: number };
 
@@ -53,26 +54,14 @@ export const PROFILE_COPY_PREFIX = "noctule-profile-copy-";
 // Field 22 of /proc/<pid>/stat, in clock ticks after boot. It tells a recycled
 // process id from the process a copy folder was made for. Null without /proc.
 function processStartTime(pid: number): number | null {
-  try {
-    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-    const afterComm = stat.slice(stat.lastIndexOf(")") + 2);
-    const field = afterComm.split(" ")[19];
-    const ticks = field === undefined ? Number.NaN : Number(field);
-    return Number.isNaN(ticks) ? null : ticks;
-  } catch {
-    return null;
-  }
+  const ticks = startTicks(pid);
+  if (ticks === null) return null;
+  const number = Number(ticks);
+  return Number.isNaN(number) ? null : number;
 }
 
-function processIsGone(pid: number, startTicks: number): boolean {
-  const now = processStartTime(pid);
-  if (now !== null) return now !== startTicks;
-  try {
-    process.kill(pid, 0);
-    return false;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "ESRCH";
-  }
+function processIsGone(pid: number, start: number): boolean {
+  return !isAlive(pid, String(start));
 }
 
 // Removes only folders with our prefix whose process is gone; a folder made
