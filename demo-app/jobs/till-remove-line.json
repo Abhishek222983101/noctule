@@ -1,0 +1,12 @@
+{
+  "id": "till-remove-line",
+  "goal": "Remove Oat milk from the basket",
+  "start": "/",
+  "ready": { "text": "Oat milk" },
+  "prepare": [{ "click": "row(Oat milk) > add" }],
+  "mouse": [{ "click": "line(Oat milk) > remove" }],
+  "target": "line(Oat milk) > remove",
+  "mustHear": ["remove"],
+  "finished": { "gone": "line(Oat milk)", "after": "reload" },
+  "variation": { "row": "Basmati rice" }
+}
