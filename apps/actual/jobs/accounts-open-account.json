@@ -1,0 +1,21 @@
+{
+  "id": "accounts-open-account",
+  "goal": "Open the Ally Savings account",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "text(Ally Savings)"
+    }
+  ],
+  "target": "text(Ally Savings)",
+  "mustHear": ["Ally Savings"],
+  "finished": {
+    "screen": "/accounts/",
+    "shows": "account-name",
+    "equals": "Ally Savings"
+  },
+  "by": "hand"
+}

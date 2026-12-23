@@ -11,6 +11,7 @@
 - A `node_modules` that is a link to a folder outside the workspace ends unattended runs, because each read asks. A hard-linked copy works.
 - We put `hooks.json` in the `config` folder of `TIRION_HOME`. It was not read, and nothing said so: only `tirion hooks list` showed "no hooks yet". A line that names the places it looks in would have saved us from a night without a fence. We use `--hooks-config` now, which is exactly right for unattended runs.
 - On screen the tools are called `shell`, `write_file` and `read_slice`; a hook gets `Bash`, `Write` and `Read`. A table of both names in the hook docs would help.
+- Our hook refused `diff_context`, a read-only tool that no list we read had named. A list of all tool names, by version, would help everyone who writes a fence.
 - Under pressure from the duplicate limit, the model reached for a rename. A note in the default instructions, "never change code only to move a metric", might help everyone.
 
 ## Omega 1.9.0
@@ -20,6 +21,7 @@
 - `SubagentSupervisor` stops the whole process group on a time-out or a cancel, which is just right. If our own process dies by `kill -9`, the child lives on, and the session record has no process id to find it by. We write one ourselves.
 - `idempotent: true` on a tool is silently ignored. It has to be inside `annotations`. A warning would save an hour.
 - The default checkpoint store is memory. The first `kill -9` teaches you that. The quickstart could say it.
+- `ChatCompletionsCompatibleProvider` tries a server error four times in about five seconds, and a 429 once. We lost two long runs to that. `createRetryingModelProvider` alone doesn't change it for a 429, even with a budget; it needs `withRefusedRetry`, which we only found in the type file. One line in the provider's docs would do.
 - A recipe for "run an outside coding agent as a durable step" is missing. Ours is in `src/hands/`.
 
 ## SonarQube Cloud

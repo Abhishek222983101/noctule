@@ -4,14 +4,15 @@
 ## Tirion + SonarQube (25)
 | Asked | What we built | Proof |
 |---|---|---|
-| Central to the build | Every part of Noctule is a Tirion session → pull request → SonarQube | after build: `docs/05-judges/PROOFS.md` |
+| Central to the build | Every part of Noctule is a Tirion session → pull request → SonarQube. SonarQube refused six of our own pull requests on the way | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), [PROOFS](../05-judges/PROOFS.md) |
 | Issues found and fixed where you can see it | A working fix refused for 17.1% copied lines, sent back in plain words, passed at 1.2%. The clean-up lane lists each SonarQube issue with its link before and after | [Pull request 1](https://github.com/Abhishek222983101/actual/pull/1); rest after the night |
 | Gate passes on real code | A 366,000-line app and our own repository, gate unchanged | after build |
-| More than a prompt | Stop hook: no "done" until the job works. Fence. Named sessions that survive a kill. A plugin others can install | after build |
+| More than a prompt | Stop hook: no "done" until the job works. Fence. Named sessions that survive a kill. A plugin others can install | [Refused, sent back, passed](../05-judges/evidence/till-price/stop.jsonl) by our hook on a real run; `kill -9` proof in [PROOFS](../05-judges/PROOFS.md); plugin after build |
 
 ## Omega (25)
 | Asked | What we built | Proof |
 |---|---|---|
+| Its parts, not just its name | `SubagentSupervisor` runs Tirion with a clean environment, `LocalSandbox` its workspace, `runAgent` the Ear, `createRetryingModelProvider` with `withRefusedRetry` waits out a busy model service | `src/hands/`, `src/senses/ear/`, `src/brain/` |
 | Clear roles | Seven, each missing something on purpose | [CREW.md](../02-architecture/CREW.md) |
 | Handoffs | A file with evidence, and a receipt in Omega's society ledger | after the night: `crew.jsonl` |
 | Saved progress | Omega checkpoints, written to disk before the next step | kill tests |
