@@ -9,7 +9,7 @@ export default defineConfig({
       include: ["src/**/*.ts"],
       reporter: ["text", "lcov", "json-summary"],
       reportsDirectory: "coverage",
-      thresholds: { lines: 0 },
+      thresholds: { lines: 80, branches: 80, functions: 80, statements: 80 },
     },
   },
 });
