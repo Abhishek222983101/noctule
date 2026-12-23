@@ -1,0 +1,4 @@
+# The image holds nothing but the two npm files.
+*
+!package.json
+!package-lock.json
