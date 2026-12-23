@@ -15,6 +15,7 @@ import { type JobCard, parseCard } from "../src/jobs/card.ts";
 import { openLog } from "../src/log/log.ts";
 import { verifyChain } from "../src/log/verify.ts";
 import { demoParts } from "../src/night/demo.ts";
+import { demoNight, demoResult } from "../src/night/demoNight.ts";
 import { runNight } from "../src/night/driver.ts";
 import { openDurable } from "../src/night/durable.ts";
 import type { Checked, Listened, Opened, Swept } from "../src/night/parts.ts";
@@ -307,30 +308,21 @@ describe("demo night", () => {
 
   it("the whole night: three opened up and one fine already", { timeout: 600_000 }, async () => {
     const folder = freshFolder("noctule-demo-night-");
-    const { parts, cards } = await demoParts({ folder, night: "test-night" });
-    const log = openLog(join(folder, "night.jsonl"));
-    const durable = openDurable({ stateDir: join(folder, "durable"), log });
+    const lines: string[] = [];
     try {
-      const summary = await runNight({
-        cards,
-        parts,
-        durable,
-        log,
-        now: () => new Date(),
-        // A job must fit before the night ends: two hours of runway, while the
-        // whole night still takes only a few minutes when every job passes.
-        until: new Date(Date.now() + 2 * 60 * 60_000),
+      await demoNight({ folder }, (line) => lines.push(line));
+      const result = demoResult(folder);
+      expect(result, lines.join("\n")).toMatchObject({
+        ended: true,
+        openedUp: 3,
+        fineAlready: 1,
+        other: 0,
+        twice: [],
+        chain: "whole",
       });
-      expect(summary.endedBecause).toBe("finished");
-      const byOutcome = (name: string): number =>
-        summary.outcomes.filter((one) => one.outcome === name).length;
-      expect(byOutcome("opened_up"), JSON.stringify(summary.outcomes)).toBe(3);
-      expect(byOutcome("fine_already"), JSON.stringify(summary.outcomes)).toBe(1);
-      // The chain of the log is good: every line verifies against its hash.
-      expect(verifyChain(readFileSync(join(folder, "night.jsonl"), "utf8")).ok).toBe(true);
+      // The stand-in never speaks in SonarQube's name.
+      expect(lines.join("\n")).not.toContain("SonarQube passed");
     } finally {
-      await parts.end();
-      log.close();
       cleanup(folder);
     }
   });
