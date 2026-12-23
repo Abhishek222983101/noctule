@@ -30,7 +30,13 @@ const step = {
   repeatable: repeatable === "yes",
   run: async (context: StepContext): Promise<{ n: number }> => {
     writeEffect(context.resumed);
-    if (mode === "hang") await new Promise<never>(() => undefined);
+    if (mode === "hang") {
+      // A promise that never settles does not keep node alive: the event loop
+      // drains and the process ends by itself before the kill arrives. An
+      // interval holds the loop open until the test kills this process.
+      setInterval(() => undefined, 3_600_000);
+      await new Promise<never>(() => undefined);
+    }
     return { n: 1 };
   },
   say: (): string => "Hands: made one commit.",
