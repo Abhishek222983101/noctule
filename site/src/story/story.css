@@ -959,7 +959,8 @@ td button {
   translate: 10px 9px;
   z-index: -2;
 }
-.folded h3 {
+.folded .title {
+  margin: 0;
   padding-bottom: var(--s2);
   border-bottom: 3px solid var(--ink);
   font-size: 1.6rem;
@@ -1013,7 +1014,7 @@ td button {
 .torn .front {
   fill: var(--paper);
 }
-.day :is(pre, .trial) {
+.day pre {
   box-shadow: 0 10px 24px -12px rgb(26 29 51 / 0.6);
 }
 .wordmark {
