@@ -3,7 +3,8 @@
 // profile path is read from that folder.
 
 import { readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
+import type { BenchSettings } from "../bench/bench.ts";
 
 export type AppShortcut = { key: string; does: string };
 
@@ -16,9 +17,14 @@ export type App = {
   shortcuts: AppShortcut[];
   edit: string[];
   checks: string[][];
+  // The bench of an app that is also changed; an app that is only looked at
+  // has none.
+  bench?: BenchSettings;
 };
 
-const FIELDS = ["id", "name", "url", "profile", "channel", "shortcuts", "edit", "checks"] as const;
+const FIELDS = ["id", "name", "url", "profile", "channel", "shortcuts", "edit", "checks", "bench"] as const;
+
+const BENCH_FIELDS = ["folder", "start", "serves", "root", "ready", "proof", "env"] as const;
 
 // One lower-case word, or words joined by single hyphens. This is not a job
 // id: an app name is short ("till"), a job id needs at least three words.
@@ -97,6 +103,55 @@ function checksAt(value: unknown, problems: string[]): void {
   });
 }
 
+// The optional bench of an app. Every field in it is checked, all problems
+// at once, like the rest of the app. folder and root resolve from the folder
+// of app.json, like a profile. An env name that smells like a credential is
+// refused here, before a server could inherit it.
+function benchAt(value: unknown, problems: string[]): void {
+  if (value === undefined) return;
+  if (!isObject(value)) {
+    problems.push("bench is not an object");
+    return;
+  }
+  for (const key of Object.keys(value)) {
+    if (!(BENCH_FIELDS as readonly string[]).includes(key)) {
+      problems.push(`bench.${key} is not a field of a bench`);
+    }
+  }
+  if (!isText(value.folder)) problems.push("bench.folder is missing or empty");
+  if (!isText(value.root)) problems.push("bench.root is missing or empty");
+  if (!isText(value.ready)) problems.push("bench.ready is missing or empty");
+  if (!isText(value.proof)) {
+    problems.push("bench.proof is missing or empty");
+  } else if (isAbsolute(value.proof)) {
+    problems.push(`bench.proof (${value.proof}) is not a path relative to root`);
+  }
+  if (!Array.isArray(value.start)) {
+    problems.push("bench.start is missing or not a list of words");
+  } else if (value.start.length === 0) {
+    problems.push("bench.start is empty");
+  } else {
+    value.start.forEach((word, index) => {
+      if (!isText(word)) problems.push(`bench.start[${index}] is missing or empty`);
+    });
+  }
+  if (value.serves !== "vite" && value.serves !== "plain") {
+    problems.push('bench.serves must be "vite" or "plain"');
+  }
+  if (value.env !== undefined) {
+    if (!isObject(value.env)) {
+      problems.push("bench.env is not an object");
+    } else {
+      for (const name of Object.keys(value.env)) {
+        if (!isText(value.env[name])) problems.push(`bench.env.${name} is missing or empty`);
+        if (/(TOKEN|KEY|SECRET)/.test(name.toUpperCase())) {
+          problems.push(`bench.env.${name} may not hold a name with TOKEN, KEY or SECRET`);
+        }
+      }
+    }
+  }
+}
+
 export function parseApp(value: unknown, where: string, folder: string): App {
   if (!isObject(value)) {
     throw new Error(`${where}: an app is an object, not ${JSON.stringify(value)}`);
@@ -125,12 +180,17 @@ export function parseApp(value: unknown, where: string, folder: string): App {
   }
   editAt(value.edit, problems);
   checksAt(value.checks, problems);
+  benchAt(value.bench, problems);
   if (problems.length > 0) {
     throw new Error(`${where}: ${problems.join("; ")}`);
   }
   const app = value as unknown as App;
   if (app.profile !== undefined) {
     app.profile = resolve(folder, app.profile);
+  }
+  if (app.bench !== undefined) {
+    app.bench.folder = resolve(folder, app.bench.folder);
+    app.bench.root = resolve(folder, app.bench.root);
   }
   return app;
 }

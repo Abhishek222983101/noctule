@@ -62,6 +62,42 @@ describe("the demo app.json", () => {
   it("keeps an absolute profile path as it is", () => {
     expect(app({ profile: "/profiles/actual" }).profile).toBe("/profiles/actual");
   });
+
+  it("loads the demo app's bench, folder and root resolved from its folder", () => {
+    expect(loadApp(DEMO).bench).toEqual({
+      folder: DEMO,
+      start: ["node", "server.ts", "4173"],
+      serves: "plain",
+      root: DEMO,
+      ready: "Corner Till",
+      proof: "till.js",
+    });
+  });
+});
+
+// A bench to bend in one field at a time.
+function goodBench(over: Record<string, unknown>): Record<string, unknown> {
+  return {
+    folder: ".",
+    start: ["node", "server.ts"],
+    serves: "plain",
+    root: ".",
+    ready: "Corner Till",
+    proof: "till.js",
+    ...over,
+  };
+}
+
+describe("the optional bench", () => {
+  it("is absent when the app does not name one", () => {
+    expect(app({}).bench).toBeUndefined();
+  });
+
+  it("resolves folder and root from the app's folder, like a profile", () => {
+    const loaded = app({ bench: goodBench({}) });
+    expect(loaded.bench?.folder).toBe("/repo/apps/x");
+    expect(loaded.bench?.root).toBe("/repo/apps/x");
+  });
 });
 
 describe("parseApp rejects, all problems at once", () => {
@@ -101,6 +137,58 @@ describe("parseApp rejects, all problems at once", () => {
     ["empty check word", { checks: [["prices", ""]] }, /checks\[0\]\[1\] is missing or empty/],
     ["empty profile", { profile: "  " }, /profile is missing or empty/],
   ];
+
+  const badBench: [string, Record<string, unknown>, RegExp][] = [
+    ["unknown bench field", { extra: 1 }, /bench\.extra is not a field of a bench/],
+    ["no bench folder", { folder: "" }, /bench\.folder is missing or empty/],
+    ["no bench root", { root: "" }, /bench\.root is missing or empty/],
+    ["no bench ready", { ready: "" }, /bench\.ready is missing or empty/],
+    ["no bench proof", { proof: "" }, /bench\.proof is missing or empty/],
+    [
+      "absolute bench proof",
+      { proof: "/etc/app.ts" },
+      /bench\.proof \(\/etc\/app\.ts\) is not a path relative to root/,
+    ],
+    ["no bench start list", { start: "node" }, /bench\.start is missing or not a list of words/],
+    ["empty bench start", { start: [] }, /bench\.start is empty/],
+    ["empty start word", { start: ["node", ""] }, /bench\.start\[1\] is missing or empty/],
+    ["bad bench serves", { serves: "nginx" }, /bench\.serves must be "vite" or "plain"/],
+    ["env not an object", { env: "x" }, /bench\.env is not an object/],
+    ["empty env value", { env: { A: "" } }, /bench\.env\.A is missing or empty/],
+    [
+      "token env name",
+      { env: { GITHUB_TOKEN: "x" } },
+      /bench\.env\.GITHUB_TOKEN may not hold a name with TOKEN, KEY or SECRET/,
+    ],
+    [
+      "key env name",
+      { env: { API_KEY: "x" } },
+      /bench\.env\.API_KEY may not hold a name with TOKEN, KEY or SECRET/,
+    ],
+    [
+      "secret env name",
+      { env: { SECRET: "x" } },
+      /bench\.env\.SECRET may not hold a name with TOKEN, KEY or SECRET/,
+    ],
+  ];
+  it("a bench that is not an object", () => {
+    expect(problems(goodApp({ bench: "plain" }))).toMatch(/bench is not an object/);
+  });
+
+  for (const [name, over, pattern] of badBench) {
+    it(`a bench with a ${name}`, () => {
+      expect(problems(goodApp({ bench: goodBench(over) }))).toMatch(pattern);
+    });
+  }
+
+  it("several bad bench fields in one message", () => {
+    const message = problems(
+      goodApp({ bench: goodBench({ serves: "nginx", start: [], env: { TOKEN: "x" } }) }),
+    );
+    expect(message).toContain('bench.serves must be "vite" or "plain"');
+    expect(message).toContain("bench.start is empty");
+    expect(message).toContain("bench.env.TOKEN may not hold");
+  });
   for (const [name, over, pattern] of bad) {
     it(`a ${name}`, () => {
       expect(problems(goodApp(over))).toMatch(pattern);
