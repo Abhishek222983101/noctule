@@ -374,6 +374,27 @@ describe("handsParts commit", () => {
     expect(patch).toContain("price.js");
   });
 
+  it("commits on a machine that has no git identity at all", async () => {
+    const global = process.env.GIT_CONFIG_GLOBAL;
+    const system = process.env.GIT_CONFIG_SYSTEM;
+    process.env.GIT_CONFIG_GLOBAL = "/dev/null";
+    process.env.GIT_CONFIG_SYSTEM = "/dev/null";
+    try {
+      mkdirSync(join(place.work, "src"), { recursive: true });
+      writeFileSync(join(place.work, "src", "price.js"), "2.10\n");
+      const done = await handsParts(place).commit(CARD, 1, 1);
+      if (done.commit === null) throw new Error("expected a commit");
+      const author = git(place.work, ["log", "-1", "--format=%an <%ae>"]);
+      expect(author).toContain("Noctule <noctule@localhost>");
+      expect(git(place.work, ["log", "-1", "--format=%B"])).toContain(`Noctule-Try: ${JOB}/1.1`);
+    } finally {
+      if (global === undefined) delete process.env.GIT_CONFIG_GLOBAL;
+      else process.env.GIT_CONFIG_GLOBAL = global;
+      if (system === undefined) delete process.env.GIT_CONFIG_SYSTEM;
+      else process.env.GIT_CONFIG_SYSTEM = system;
+    }
+  });
+
   it("looks first and answers the commit it already made", async () => {
     mkdirSync(join(place.work, "src"), { recursive: true });
     writeFileSync(join(place.work, "src", "price.js"), "2.10\n");
