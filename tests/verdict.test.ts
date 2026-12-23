@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -14,6 +14,13 @@ let dir = "";
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "noctule-verdict-"));
+  // Every pass names its proof file under the night folder; the folder gets
+  // the real files, so a healthy verdict stays a pass.
+  for (const check of SEVEN) {
+    const file = join(dir, "jobs", "budget-set-gift", "shots", `${check}.txt`);
+    mkdirSync(join(file, ".."), { recursive: true });
+    writeFileSync(file, "proof\n");
+  }
 });
 afterEach(() => {
   rmSync(dir, { recursive: true, force: true });
@@ -41,6 +48,7 @@ function decideSeven(over: Partial<JudgedResult> = {}) {
     job: "budget-set-gift",
     commit: "c0ffee1",
     results: seven(over),
+    root: dir,
     ledgerFile: ledgerFile(),
     now,
   });
@@ -95,6 +103,30 @@ describe("the verdict on one commit", () => {
     expect(verdict.reasons).toContain("oracle_insufficient");
   });
 
+  it("never passes a check whose proof file is not on the disk", () => {
+    const gone = seven().map((one) =>
+      one.check === "saved" ? { ...one, evidence: ["jobs/budget-set-gift/shots/gone.txt"] } : one,
+    );
+    const verdict = decide({ ...sevenArgs(), results: gone });
+    expect(verdict.word).toBe("needs_human");
+    expect(rawLines(ledgerFile()).join("\n")).toContain(
+      "saved: its proof jobs/budget-set-gift/shots/gone.txt is not there",
+    );
+  });
+
+  it("never passes a check that answers a pass with no proof at all", () => {
+    const none = seven().map((one) => (one.check === "heard" ? { ...one, evidence: [] } : one));
+    expect(decide({ ...sevenArgs(), results: none }).word).toBe("needs_human");
+  });
+
+  it("an empty proof file is no proof", () => {
+    writeFileSync(join(dir, "jobs", "budget-set-gift", "shots", "heard.txt"), "");
+    const empty = seven().map((one) =>
+      one.check === "heard" ? { ...one, evidence: ["jobs/budget-set-gift/shots/heard.txt"] } : one,
+    );
+    expect(decide({ ...sevenArgs(), results: empty }).word).toBe("needs_human");
+  });
+
   it("still rejects when one check failed and another is unclear", () => {
     const mixed = seven().map((one) => {
       if (one.check === "sonarqube") return { ...one, state: "failed" as const };
@@ -107,7 +139,7 @@ describe("the verdict on one commit", () => {
 });
 
 function sevenArgs() {
-  return { job: "budget-set-gift", commit: "c0ffee1", ledgerFile: ledgerFile(), now };
+  return { job: "budget-set-gift", commit: "c0ffee1", root: dir, ledgerFile: ledgerFile(), now };
 }
 
 describe("decide refuses bad input", () => {
@@ -148,6 +180,7 @@ describe("the verdict ledger", () => {
       job: "budget-set-gift",
       commit: "c0ffee2",
       results: seven(),
+      root: dir,
       ledgerFile: ledgerFile(),
       now,
     });

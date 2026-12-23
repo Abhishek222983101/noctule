@@ -69,8 +69,8 @@ Anything else is reported as **Fine already**, **Needs a person**, **Refused** o
 - It never merges into someone else's project.
 
 ## Built with
-Tirion writes the code. Omega runs the agents. SonarQube Cloud gates every change. [Guidepup](https://www.guidepup.dev) drives Orca.
-**Other AI tools used:** Claude Code, for research, planning, documents and review.
+Tirion wrote nearly all of the tool's code and writes every fix of the night. Omega runs the agents. SonarQube Cloud gates every change. [Guidepup](https://www.guidepup.dev) drives Orca.
+**Other AI tools used:** Claude Code, for research, planning, documents and review, for the website, and from midday on 23 December for finishing and tidying code. Those pull requests say so.
 
 ## More
 [In plain words](docs/01-product/OVERVIEW.md) · [How it works](docs/02-architecture/SYSTEM-ARCHITECTURE.md) · [For judges](docs/05-judges/JUDGES.md) · [What we got wrong](docs/05-judges/LIMITS.md) · [All documents](docs/CONTEXT.md) · [MIT licence](LICENSE)
