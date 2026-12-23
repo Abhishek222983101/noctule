@@ -353,7 +353,9 @@ export function judge(call: FenceCall, rules: FenceRules): Verdict {
   const input = call.tool_input;
   if (typeof tool !== "string" || input === null || typeof input !== "object" || Array.isArray(input))
     return unreadable();
-  if (tool === "resolve_edit_failure" || tool === "load_tool_schema") return OK;
+  if (tool === "resolve_edit_failure" || tool === "load_tool_schema" || tool === "diff_context") {
+    return OK;
+  }
   if (tool === "Bash") return judgeBash(input, rules, call);
   if (tool === "Write") return judgeWrite(input, rules, call.cwd);
   if (tool === "Edit") return judgeEdit(input, rules, call.cwd);

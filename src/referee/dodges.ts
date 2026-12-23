@@ -70,7 +70,7 @@ const TABINDEX_RULE: AddedRule = {
   why: "puts itself ahead of the keyboard tab order",
   test: (text) => {
     const match = TABINDEX.exec(text);
-    const value = Number(match?.[1] ?? NaN);
+    const value = Number(match?.[1] ?? Number.NaN);
     if (!Number.isFinite(value) || value <= 0) return undefined;
     return match?.[0] ?? "";
   },
