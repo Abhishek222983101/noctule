@@ -33,6 +33,8 @@ export type EarResult = {
   tokens: number;
   ms: number;
   driver: Listener["driver"];
+  // True when the agent said DONE and the finished check said no.
+  wrongDone?: boolean;
 };
 
 export type EarArgs = {
@@ -47,6 +49,8 @@ export type EarArgs = {
   finished: () => Promise<boolean>;
   // How long the whole listening may take. Left out, it is EAR_TIMEOUT.
   maxMs?: number;
+  // True when an earlier listening of this job said DONE and it was not.
+  doneBefore?: boolean;
 };
 
 // The instructions that worked in the trial, CREW.md section Ear. The rules
@@ -69,6 +73,14 @@ const SAYS_STUCK = /\bSTUCK\b/;
 // The second attempt knows it is one: this is a second listening, and the
 // focus is wherever the first one left it.
 const SECOND_LISTENING = " This is your second listening; the focus is wherever the first listening left it.";
+
+// Told to a fresh listening after one that was wrong about DONE. It holds
+// nothing the first one did not know: only that its answer was wrong.
+const WRONG_BEFORE =
+  " An earlier listening said DONE, but after a reload nothing had changed. " +
+  "What you type counts only when you heard the control it goes into.";
+
+const WRONG_WHY = "The listener said it was done, and after a reload it was not.";
 
 // Why both runs ended with no answer from the agent.
 const KEYS_WHY = "The listener used all its keys and came to no answer.";
@@ -191,13 +203,16 @@ export async function listen(args: EarArgs): Promise<EarResult> {
   };
 
   try {
-    let outcome = await attempt(prompt);
+    let outcome = await attempt(args.doneBefore === true ? prompt + WRONG_BEFORE : prompt);
     // Whether the first run ended inside Omega with no answer.
     const firstByTurns = outcome.result === "gave_up" && outcome.byTurns === true;
     let secondByTurns = false;
     // A second run with no key left could only guess.
     const spent = outcome.result === "gave_up" && set.keysSpent();
-    if (outcome.result === "gave_up" && !spent) {
+    // The finished check was the listener's last act: no key goes to it after
+    // that. Only a fresh listener can try again.
+    const wrongDone = outcome.result === "gave_up" && outcome.settled;
+    if (outcome.result === "gave_up" && !spent && !wrongDone) {
       set.listenAgain();
       let second = await attempt(prompt + SECOND_LISTENING);
       secondByTurns = second.result === "gave_up" && second.byTurns === true;
@@ -227,11 +242,14 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       why:
         failed !== undefined
           ? plainReason(undefined, failed)
-          : spent
-            ? KEYS_WHY
-            : bothByTurns
-              ? TURNS_WHY
-              : "",
+          : wrongDone || (outcome.result === "gave_up" && SAYS_DONE.test(claim))
+            ? WRONG_WHY
+            : spent
+              ? KEYS_WHY
+              : bothByTurns
+                ? TURNS_WHY
+                : "",
+      wrongDone: result === "unclear" && SAYS_DONE.test(claim),
       keys: record.length,
       phrases: record.map((one) => one.said),
       turns,

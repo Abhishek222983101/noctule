@@ -361,6 +361,24 @@ describe("the ear part", () => {
     expect(opened).toHaveLength(1);
   });
 
+  it("tells the second listener that the first one was wrong about DONE", async () => {
+    const { place, opened } = earPlace();
+    const told: (boolean | undefined)[] = [];
+    const parts = lookParts(place, bench, {
+      ...earTools({ opened, listeners: [] }, () => earSaid()),
+      listen: async (args) => {
+        told.push(args.doneBefore);
+        return told.length === 1
+          ? earSaid({ result: "unclear", agreed: false, wrongDone: true, why: "it was not done" })
+          : earSaid();
+      },
+    });
+    const heard = await parts.ear(demoCard("till-add-item"));
+    expect(heard.result).toBe("finished");
+    expect(told).toEqual([false, true]);
+    expect(opened).toHaveLength(2);
+  });
+
   it("gives a dead box one new box, and keeps the listening", async () => {
     const { place, opened } = earPlace();
     const parts = lookParts(

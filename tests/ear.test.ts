@@ -230,10 +230,58 @@ describe("the Ear's listen", () => {
   it("not finish when the agent says DONE and nothing was saved", async () => {
     const run = setup(["one"], [{ content: "DONE" }], false);
     const result = await run.listen();
+    expect(result).toMatchObject({ result: "unclear", agreed: false, keys: 0, wrongDone: true });
+    expect(result.why).toContain("after a reload it was not");
+    // The check is the listener's last act, so it runs once.
+    expect(run.finishedCalls()).toBe(1);
+  });
+
+  it("press no key on a listener whose last check has run", async () => {
+    // The night of 23 December: DONE was wrong, and the next key was refused.
+    let ended = false;
+    const page = fakeListener(join(folder, "ear.jsonl"), ["one", "two"]);
+    const strict: Listener = {
+      ...page,
+      press: async (key) => {
+        if (ended) throw new Error("no key may be pressed after finished() ran");
+        return page.press(key);
+      },
+    };
+    const capture: Capture[] = [];
+    const result = await listen({
+      card: CARD,
+      listener: strict,
+      provider: scriptedProvider(
+        [
+          { content: "DONE" },
+          { toolCalls: [call("press", { keys: ["Tab"], why: "look again" })] },
+          { content: "DONE" },
+        ],
+        capture,
+      ),
+      shortcuts: [],
+      finished: async () => {
+        ended = true;
+        return false;
+      },
+    });
     expect(result.result).toBe("unclear");
-    expect(result.agreed).toBe(false);
-    expect(result.keys).toBe(0);
-    expect(run.finishedCalls()).toBe(2);
+    expect(result.why).not.toContain("no key may be pressed");
+    expect(capture).toHaveLength(1);
+  });
+
+  it("tell a fresh listening that DONE was wrong before", async () => {
+    const run = setup(["one"], [{ content: "DONE" }], true);
+    const result = await listen({
+      card: CARD,
+      listener: fakeListener(join(folder, "ear.jsonl"), ["one"]),
+      provider: run.provider,
+      shortcuts: [],
+      finished: async () => true,
+      doneBefore: true,
+    });
+    expect(result).toMatchObject({ result: "finished", wrongDone: false });
+    expect(firstUser(run.capture[0]?.messages)).toContain("An earlier listening said DONE");
   });
 
   it("run an agent that gives up early once more, then unclear", async () => {

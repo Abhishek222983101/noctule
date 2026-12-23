@@ -284,6 +284,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
   // What this run heard, attempt by attempt; each attempt's record was
   // moved aside before the next, so none of it mixes in.
   const phrases: string[] = [];
+  let doneBefore = false;
   for (let attempt = 0; attempt < EAR_ATTEMPTS; attempt += 1) {
     try {
       // Every attempt has its own record file: what an earlier listening
@@ -298,7 +299,9 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
           provider: tools.provider(card),
           shortcuts: place.app.shortcuts.map((shortcut) => shortcut.key),
           finished: async () => (await listener.finished()).ok,
+          doneBefore,
         });
+        doneBefore = said.wrongDone === true;
       } finally {
         await listener.close();
       }
