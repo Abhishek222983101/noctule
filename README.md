@@ -6,9 +6,9 @@
 
 Noctule is a night crew of AI agents. While you sleep, it uses your web app with only a keyboard and a screen reader. When it hits a job nobody can finish without a mouse, it fixes the code, proves the job can now be finished, and leaves a pull request for you to read in the morning.
 
-**[Morning report](https://noctule-night.vercel.app/morning/)** · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [What we got wrong](docs/05-judges/LIMITS.md)
+**[The story, scroll it](https://noctule-night.vercel.app)** · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [What we got wrong](docs/05-judges/LIMITS.md)
 
-> **Status: being built** for the WeMakeDevs Night Shift hackathon (17 to 23 December 2026). Results are added here only after a run has produced them.
+> Built for the WeMakeDevs Night Shift hackathon (17 to 23 December 2026). **The unattended night on the real app is running.** Its results are added here only once it has produced them.
 
 ## For judges
 | You score | Start here | Check it yourself |
@@ -59,6 +59,7 @@ Every agent is missing a sense, so none can mark its own work.
 | An agent that only hears | On the untouched app it gives up and says why. On the repaired one it types 100 and hears "Gift. entry. 100.00" |
 | No false alarms | Three other jobs on the same screens finish by keyboard |
 | Tirion behind our hooks | Said it was done after adding a label. Refused, sent back, then built a real button |
+| A repair on the real app | In the rehearsal, Tirion made the budget groups fold by keyboard: seven checks passed, not one pixel changed, [merged on the fork](https://github.com/Abhishek222983101/actual/pull/2) ([evidence](docs/05-judges/evidence/rehearsal/checks.json)) |
 | Checks | Label-only, one-row and renamed-copy fixes are refused. The real fix passes |
 | SonarQube hears it too | Its unchanged gate [refused a new dead end](https://github.com/Abhishek222983101/noctule/pull/53). That finding was the only issue on the pull request |
 | SonarQube's gate | Reads the verdict for one exact commit. It refused six of our own pull requests |
@@ -66,7 +67,7 @@ Every agent is missing a sense, so none can mark its own work.
 | Planted dead ends | Three of three found, no false alarm; [each sense alone misses or can't say some](docs/05-judges/evidence/score.json) |
 | Pulling the plug | 20 nights killed 26 times, inside every kind of step: **20 of 20 finished, nothing twice** ([every cut](docs/05-judges/evidence/kills.json)) |
 
-Evidence for each line: [PROOFS](docs/05-judges/PROOFS.md). Still to come: the unattended night on the real app, and the story page. Live list: [CURRENT-STATE](docs/04-build/CURRENT-STATE.md).
+Evidence for each line: [PROOFS](docs/05-judges/PROOFS.md). Still to come: the results of the unattended night on the real app. Live list: [CURRENT-STATE](docs/04-build/CURRENT-STATE.md).
 
 ## When does a fix count?
 All seven must hold:

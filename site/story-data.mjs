@@ -31,13 +31,39 @@ const resumed = log.findIndex((line, at) => at > cut && line.includes("was resum
 const told = (line) => /^\d\d:\d\d /.test(line);
 
 const NAMES = { root: "Start", accounts: "Accounts", budget: "Budget", payees: "Payees", tags: "Tags", reports: "Reports", schedules: "Schedules" };
+// How much two boxes are the same place: 1 is the same box, 0 is apart.
+function samePlace(a, b) {
+  const wide = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const high = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  if (wide <= 0 || high <= 0) return 0;
+  const shared = wide * high;
+  return shared / (a.width * a.height + b.width * b.height - shared);
+}
+
+// The dark parts a keyboard reaches now. Matched by place, because a repair
+// turns a box into a button, and some of the app's names are new on every
+// load. A lit part that was lit before counts for nobody.
+function openedUp(before, after) {
+  const same = (a, b) => samePlace(a.box, b.box) >= 0.6;
+  const wasLit = before.filter((part) => part.lit);
+  const fresh = after.filter((part) => part.lit && !wasLit.some((old) => same(old, part)));
+  const opened = new Set();
+  for (const part of fresh) {
+    const [best] = before
+      .filter((old) => !old.lit && !opened.has(old) && same(old, part))
+      .sort((a, b) => samePlace(b.box, part.box) - samePlace(a.box, part.box));
+    if (best !== undefined) opened.add(best);
+  }
+  return opened;
+}
+
 function floors(folder) {
   return readdirSync(folder)
     .filter((name) => name.endsWith("-before.json"))
     .map((name) => {
       const map = json(join(folder, name));
       const after = join(folder, name.replace("-before.json", "-after.json"));
-      const later = existsSync(after) ? new Map(json(after).parts.map((part) => [part.example, part.lit])) : null;
+      const opened = existsSync(after) ? openedUp(map.parts, json(after).parts) : new Set();
       const groups = [...new Set(map.parts.map((part) => part.group))];
       const bays = groups.map((group) => map.parts.filter((part) => part.group === group));
       return {
@@ -50,7 +76,7 @@ function floors(folder) {
             bay
               .map((part) => {
                 if (part.lit) return "l";
-                if (later?.get(part.example) === true) return "o";
+                if (opened.has(part)) return "o";
                 return part.does === "yes" ? "d" : "u";
               })
               .join(""),

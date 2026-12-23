@@ -1,6 +1,8 @@
 # For judges
 Everything here runs from a fresh clone, with no key and no account. You need Node 22 and git.
 
+No time to run it? [GitHub runs these same commands on a clean machine](https://github.com/Abhishek222983101/noctule/actions/workflows/judges.yml) after every change.
+
 ```bash
 git clone https://github.com/Abhishek222983101/noctule && cd noctule
 npm ci && npx playwright install chromium
