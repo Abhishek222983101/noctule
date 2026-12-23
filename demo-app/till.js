@@ -172,6 +172,14 @@ function removeLine(name) {
   render(rememberFocus());
 }
 
+function emptyBasket() {
+  for (const line of state.basket) findItem(line.name).stock += line.qty;
+  state.basket = [];
+  save();
+  render(rememberFocus());
+  announce("Basket emptied.");
+}
+
 function takePayment() {
   if (state.basket.length === 0) return;
   const total = basketTotal();
@@ -347,6 +355,7 @@ document.getElementById("open-sales").addEventListener("click", () => {
   renderDay();
 });
 
+document.getElementById("empty-basket").addEventListener("click", emptyBasket);
 document.getElementById("take-payment").addEventListener("click", takePayment);
 
 render();

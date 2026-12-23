@@ -296,3 +296,9 @@ input:focus-visible,
     flex-wrap: wrap;
   }
 }
+
+.empty-basket {
+  cursor: pointer;
+  margin-bottom: 8px;
+  text-decoration: underline;
+}
