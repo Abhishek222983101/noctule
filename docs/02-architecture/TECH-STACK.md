@@ -24,7 +24,7 @@ Any OpenAI-style provider works. Set in `noctule.config.json`, key in the enviro
 |---|---|---|
 | Tirion, tries 1 and 2; Ear | GLM-5.3 Flash ✓ | $0.15 / $0.50 |
 | Tirion, try 3 | GLM-5.4 ✓ answered | see provider |
-| When the first is down | DeepSeek V4.1 Flash ✓ | $0.15 / $0.60 |
+| When the first is down | DeepSeek V4.1 Flash ✓ | $0.15 / $0.60, cached counted at $0.03 (our usage page: about $0.01 a million over all) |
 
 The provider wants one session header per conversation, so `run.ts` sets it to our session name.
 

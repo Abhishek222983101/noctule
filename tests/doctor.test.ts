@@ -200,7 +200,7 @@ describe("doctor", () => {
             ? { status: 403, text: "forbidden" }
             : { status: 500, text: "down" },
         ),
-      diskFree: () => Promise.resolve(1 * GB),
+      diskFree: () => Promise.resolve(0.5 * GB),
       memoryFree: () => Promise.resolve(0.5 * GB),
       openChromium: () => Promise.reject(new Error("chromium is not installed")),
       nightRunning: () => true,
@@ -327,12 +327,12 @@ describe("doctor", () => {
     const findings = await doctor({
       ...(await readyOptions(app)),
       memoryFree: () => Promise.resolve(3 * GB),
-      diskFree: () => Promise.resolve(1 * GB),
+      diskFree: () => Promise.resolve(0.5 * GB),
     });
     expect(byWhat(findings, "memory").state).toBe("warning");
     expect(byWhat(findings, "memory").fix).toContain("5 GB");
     expect(byWhat(findings, "disk").state).toBe("missing");
-    expect(byWhat(findings, "disk").fix).toBe("Free at least 2 GB of disk space.");
+    expect(byWhat(findings, "disk").fix).toBe("Free at least 1 GB of disk space.");
   });
 
   it("the Orca image and sleep can only warn, never stop the night", async () => {

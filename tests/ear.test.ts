@@ -495,6 +495,43 @@ describe("the Ear's listen", () => {
     expect(run.capture.length).toBe(2);
   });
 
+  // The page is heard to its end with the first answer; after it the agent
+  // never gives one, and Omega stops the run at the turn it says.
+  const afterWholePage = async (done: boolean, turn: number) => {
+    const run = setup(
+      ["one", "two", "three"],
+      [{ toolCalls: [call("explore", { key: "Tab", times: 4 })] }],
+      done,
+    );
+    const provider = run.provider as unknown as { generate: (request: unknown) => Promise<unknown> };
+    const first = provider.generate.bind(provider);
+    let asked = 0;
+    provider.generate = async (request) => {
+      asked += 1;
+      if (asked === 1) return first(request);
+      throw new OmegaFinalResponseRequiredError("tool_call_during_finalization", turn);
+    };
+    return { result: await run.listen(), asked: () => asked };
+  };
+
+  it("is stuck when the whole page was heard and every turn was used without reaching the goal", async () => {
+    const { result, asked } = await afterWholePage(false, 30);
+    expect(result).toMatchObject({ result: "stuck", agreed: true, heardAll: true });
+    expect(result.claim).toContain("until its turns were used up");
+    // No second run: there is nothing left on the page to hear.
+    expect(asked()).toBe(2);
+  });
+
+  it("is finished, never stuck, when the goal was reached with the last turn", async () => {
+    const { result } = await afterWholePage(true, 30);
+    expect(result.result).toBe("finished");
+  });
+
+  it("is not stuck when the agent went silent with turns left", async () => {
+    const { result } = await afterWholePage(false, 3);
+    expect(result.result).toBe("unclear");
+  });
+
   it("give the turns reason when both runs end without an answer", async () => {
     const run = setup(["one"], [], false);
     const provider = run.provider as unknown as {

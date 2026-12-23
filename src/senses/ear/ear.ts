@@ -38,6 +38,8 @@ export type EarResult = {
   // True when a fault cut the listening off: the box, Orca or the model. It
   // says nothing about the page.
   broken?: boolean;
+  // True when the whole page was heard at least once.
+  heardAll?: boolean;
 };
 
 export type EarArgs = {
@@ -87,6 +89,10 @@ const WRONG_WHY = "The listener said it was done, and after a reload it was not.
 
 // Why both runs ended with no answer from the agent.
 const KEYS_WHY = "The listener used all its keys and came to no answer.";
+// What is written down when a listener heard the whole page, went on trying and
+// used its last turn. Our words, not the agent's: it gave no answer.
+const RAN_OUT =
+  "The listener heard the whole page, tried until its turns were used up, and the goal was not reached.";
 const TURNS_WHY = "The listener's agent gave no answer within its turns.";
 
 // The prompt may hold only the blind card: it throws when a field the Ear
@@ -166,6 +172,9 @@ export async function listen(args: EarArgs): Promise<EarResult> {
   let claimedDone = false;
   let claimedStuck = false;
 
+  // True when a run used its last turn after the whole page was heard.
+  let ranOut = false;
+
   // One run of the agent. The finished check runs only when the claim or an
   // accepted stuck call can settle the outcome, so the listener stays alive
   // for a run once more from the start.
@@ -187,6 +196,15 @@ export async function listen(args: EarArgs): Promise<EarResult> {
         // Settled like today: the finished check decides, else it is stuck.
         const ok = await args.finished();
         if (ok) return { result: "finished", settled: false };
+        return { result: "stuck", settled: true };
+      }
+      // Everything the page says was heard, and the goal was not reached with
+      // all the turns there are: that is stuck. Part of a page proves nothing.
+      const usedUp = error.turn >= LIMITS.EAR_TURNS - 1;
+      if (usedUp && set.pageHeard() && set.listenerFailed() === undefined) {
+        if (await args.finished()) return { result: "finished", settled: false };
+        ranOut = true;
+        claim = RAN_OUT;
         return { result: "stuck", settled: true };
       }
       return { result: "gave_up", settled: false, byTurns: true };
@@ -235,7 +253,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
     const bothByTurns = firstByTurns && secondByTurns === true;
     const agreed =
       (result === "finished" && SAYS_DONE.test(claim)) ||
-      (result === "stuck" && SAYS_STUCK.test(claim)) ||
+      (result === "stuck" && (ranOut || SAYS_STUCK.test(claim))) ||
       (result === "unclear" && !claimedDone && !claimedStuck);
     const record = set.record();
     return {
@@ -254,6 +272,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
                 : "",
       wrongDone: result === "unclear" && SAYS_DONE.test(claim),
       broken: failed !== undefined,
+      heardAll: set.pageHeard(),
       keys: record.length,
       phrases: record.map((one) => one.said),
       turns,

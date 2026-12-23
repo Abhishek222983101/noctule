@@ -467,7 +467,7 @@ const FIXES = {
   github: 'Run "gh auth login", or set GH_TOKEN, then run "noctule doctor" again.',
   sonar:
     'Open the project to anonymous readers in its SonarQube permissions, or name another project in noctule.config.json, then run "noctule doctor" again.',
-  disk: "Free at least 2 GB of disk space.",
+  disk: "Free at least 1 GB of disk space.",
   memory: "Free memory (close big programs); a night cannot run without it.",
   settings:
     "Create or fix noctule.config.json at the root; it names the model keys, the SonarQube project and the base branch.",

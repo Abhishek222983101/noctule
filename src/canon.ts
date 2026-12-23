@@ -95,7 +95,7 @@ export const LIMITS = {
   GATE_WAIT: 10 * 60_000,
   JOB_MAX: 60 * 60_000,
   NIGHT_USD_MAX: 8,
-  DISK_MIN: 2 * 1024 ** 3,
+  DISK_MIN: 1 * 1024 ** 3,
   RAM_MIN: 1.5 * 1024 ** 3,
 } as const;
 
