@@ -213,6 +213,12 @@ export async function cleanUp(input: CleanInput, routes: Route[], until: Date): 
     until,
     now: input.now,
     max: tools.maxIssues ?? ISSUES_MAX,
+  }).catch(async (error: unknown) => {
+    // Whatever broke, dawn must look at the merged code.
+    await runGit(place.work, ["reset", "--hard"]);
+    await runGit(place.work, ["clean", "-fd"]);
+    await switchTo(place.work, safeRef("clean", place.config.base));
+    throw error;
   });
   const cleaned = lane.cleaned.filter((one) => one.outcome === "cleaned").length;
   log.say(

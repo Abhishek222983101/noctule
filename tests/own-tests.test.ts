@@ -94,6 +94,11 @@ describe("ownTests", () => {
     expect(result.check).toBe("own_tests");
     expect(result.state).toBe("passed");
     expect(result.sentence).toMatch(/all 1 own checks passed/);
+    // A pass without its proof on the disk is no pass for the verdict.
+    expect(result.evidence).toHaveLength(1);
+    expect(readFileSync(result.evidence[0] ?? "", "utf8")).toMatch(
+      /^\$ node pass\.js\n[\s\S]*ended with 0\n$/,
+    );
   });
 
   it("the first failing check stops and is reported cleaned", async () => {

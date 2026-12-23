@@ -14,7 +14,7 @@ import type { GateResult } from "../gate/sonar.ts";
 import type { JobCard } from "../jobs/card.ts";
 import type { Did, LogLine, NightLog, SayExtra, Who } from "../log/log.ts";
 import { causeOf, type NightRow, orderDeadEnds } from "./order.ts";
-import type { Checked, Decided, Fixed, Listened, NightParts, Opened, Swept } from "./parts.ts";
+import type { Checked, Decided, Fixed, Listened, NightParts, Opened, Seen, Swept } from "./parts.ts";
 import type { Durable, Step, StepContext } from "./types.ts";
 
 export type JobOutcome = { job: string; outcome: Outcome; sentence: string; openedBy?: string };
@@ -468,10 +468,28 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
     await finish(row, "unclear", reasonOf(error));
   }
 
+  // Work beside the jobs: the map after, the clean-up. When it breaks, the log says so
+  // and the night goes on; it never costs the jobs or the dawn.
+  async function beside(what: string, work: () => Promise<unknown>): Promise<void> {
+    try {
+      await work();
+    } catch (error) {
+      if (error instanceof CutRun) throw error;
+      logLine(
+        log,
+        "night",
+        "step.failed",
+        said("night", `${what} could not be finished: ${reasonOf(error)}`),
+      );
+    }
+  }
+
   // Watch 1, listening: the map before, then per card eye, sweep, ear. A
   // thrown error of one job never ends the night.
   async function watchListening(): Promise<void> {
     await watchLine("listening", "every job was tried on the untouched app");
+    // Without this one nothing goes on: it opens every screen, so when it fails
+    // the app is not standing.
     await durable.once(
       nightKey("map-before"),
       plain(
@@ -1099,15 +1117,17 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
     if (list.length === 0) return;
     if (until.getTime() - now().getTime() < 30 * 60_000) return;
     const sentence = said("desk", `cleaned along ${list.length} ${list.length === 1 ? "route" : "routes"}.`);
-    await durable.once(
-      nightKey("clean"),
-      plain(
-        "desk",
-        async () => {
-          await clean(list, until);
-          return null;
-        },
-        () => sentence,
+    await beside("the clean-up", () =>
+      durable.once(
+        nightKey("clean"),
+        plain(
+          "desk",
+          async () => {
+            await clean(list, until);
+            return null;
+          },
+          () => sentence,
+        ),
       ),
     );
   }
@@ -1160,15 +1180,24 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
     for (const [job, route] of [...routes]) {
       const row = cardById.get(job);
       if (row === undefined) continue;
-      const seen = await call(
-        "referee",
-        job,
-        "dawn",
-        1,
-        () => parts.replay(row, route),
-        (s) => said("referee", `replayed the route at dawn: ${s.sentence}`),
-        (s) => s.evidence[0],
-      );
+      let seen: Seen;
+      try {
+        seen = await call(
+          "referee",
+          job,
+          "dawn",
+          1,
+          () => parts.replay(row, route),
+          (s) => said("referee", `replayed the route at dawn: ${s.sentence}`),
+          (s) => s.evidence[0],
+        );
+      } catch (error) {
+        if (error instanceof CutRun) throw error;
+        // Nobody saw it work at dawn, and nobody saw it fail.
+        routes.delete(job);
+        await finish(row, "unclear", `could not be replayed at dawn: ${reasonOf(error)}`, "dawn-done");
+        continue;
+      }
       if (!seen.ok) {
         routes.delete(job);
         const fineBefore = outcomes.get(job)?.outcome === "fine_already";
@@ -1183,12 +1212,14 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
         );
       }
     }
-    await durable.once(
-      nightKey("map-after"),
-      plain(
-        "eye",
-        () => parts.map("after"),
-        (m) => said("eye", `drew the lights-off map again: ${m.lit} lit, ${m.dark} dark.`),
+    await beside("the map after", () =>
+      durable.once(
+        nightKey("map-after"),
+        plain(
+          "eye",
+          () => parts.map("after"),
+          (m) => said("eye", `drew the lights-off map again: ${m.lit} lit, ${m.dark} dark.`),
+        ),
       ),
     );
   }

@@ -1012,6 +1012,40 @@ describe("the edges of watch 2", () => {
 });
 
 describe("dawn", () => {
+  it("a broken clean-up or last map is logged, and the jobs and the dawn go on", async () => {
+    const broken = async (): Promise<never> => {
+      throw new Error("no answer.");
+    };
+    let maps = 0;
+    const w = world({
+      map: async () => {
+        maps += 1;
+        return maps === 1 ? { lit: 1, dark: 1, evidence: [] } : broken();
+      },
+      clean: broken,
+    });
+    const { summary, lines } = await night({ cards: [card("budget-set-amount")], parts: w.parts });
+    expect(summary.outcomes[0]?.outcome).toBe("opened_up");
+    const failed = linesOf(lines, "step.failed").map((line) => line.say);
+    expect(failed.some((say) => say.includes("the clean-up could not be finished"))).toBe(true);
+    expect(failed.some((say) => say.includes("the map after could not be finished"))).toBe(true);
+    expect(lines.some((line) => line.say.includes("replayed the route at dawn"))).toBe(true);
+  });
+
+  it("a dawn replay that cannot run makes that job unclear, and the next is still looked at", async () => {
+    const w = world({
+      replay: async (c) => {
+        if (c.id === "budget-set-amount") throw new Error("the page never came up.");
+        return { ok: true, sentence: "still works.", evidence: [] };
+      },
+    });
+    const { summary } = await night({
+      cards: [card("budget-set-amount"), card("payees-add-rule")],
+      parts: w.parts,
+    });
+    expect(summary.outcomes.map((one) => one.outcome)).toEqual(["unclear", "opened_up"]);
+  });
+
   it("a route that broke by dawn refuses the job", async () => {
     const w = world({ replay: async () => ({ ok: false, sentence: "the route is broken.", evidence: [] }) });
     const { summary, lines } = await night({ cards: [card("budget-set-amount")], parts: w.parts });

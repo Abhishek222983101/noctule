@@ -187,6 +187,9 @@ const BENCH_FAULT_MARKS = [
   "net::ERR_NETWORK_IO_SUSPENDED",
   "Target page, context or browser has been closed",
   "Browser closed",
+  // The dev server reloads the old page by itself when the code under it is
+  // swapped, and that can cross our own load.
+  "is interrupted by another navigation",
 ] as const;
 
 export function isBenchFault(error: unknown): boolean {

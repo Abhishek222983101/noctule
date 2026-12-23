@@ -105,10 +105,13 @@ function openedJob(job: JobReport): string[] {
   return out;
 }
 
-function causesTable(causes: Cause[]): string[] {
+// A cause was named by a card before the night; only a job that opened counts
+// as opened.
+function causesTable(causes: Cause[], opened: Set<string>): string[] {
   const rows = causes.map(
     (one) =>
-      `| ${page(one.cause)} | ${one.controls.map((control) => page(control)).join(", ")} | ${one.jobs.length} |`,
+      `| ${page(one.cause)} | ${one.controls.map((control) => page(control)).join(", ")} | ` +
+      `${one.jobs.filter((job) => opened.has(job)).length} of ${one.jobs.length} |`,
   );
   return ["| Cause | Controls | Jobs opened |", "| --- | --- | --- |", ...rows];
 }
@@ -148,13 +151,27 @@ export function reportMarkdown(report: Report): string {
   out.push("## One fix, many doors");
   out.push("");
   if (report.causes.length === 0) out.push("(none this night)");
-  else out.push(...causesTable(report.causes));
+  else out.push(...causesTable(report.causes, new Set(opened.map((job) => job.job))));
   out.push("");
 
   const refused = report.jobs.filter((job) => job.outcome.value === "refused");
   out.push("## Refused");
   out.push("");
   out.push(...(refused.length === 0 ? ["(none this night)"] : refused.map(refusal)));
+  out.push("");
+
+  const unclear = report.jobs.filter((job) => job.outcome.value === "unclear");
+  out.push("## Unclear: the night could not say");
+  out.push("");
+  if (unclear.length === 0) out.push("(none this night)");
+  for (const job of unclear) out.push(`- ${page(job.job)}: ${orNotMeasured(job.reason)}`);
+  out.push("");
+
+  const person = report.jobs.filter((job) => job.outcome.value === "needs_a_person");
+  out.push("## Needs a person");
+  out.push("");
+  if (person.length === 0) out.push("(none this night)");
+  for (const job of person) out.push(`- ${page(job.job)}: ${orNotMeasured(job.question)}`);
   out.push("");
 
   const cleaned = report.jobs.filter((job) => job.outcome.value === "cleaned");

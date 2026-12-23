@@ -341,15 +341,7 @@ function writeTirion(night: string, job: string, tryNumber: number): void {
   writeMkdir(
     join(night, "jobs", job, `try-${tryNumber}`, "tirion.json"),
     JSON.stringify({
-      usage: {
-        turn: {
-          input_tokens: 10,
-          output_tokens: 5,
-          cached_input_tokens: 0,
-          provider_request_attempts: costs.requests,
-          estimated_usd_micros: costs.micros,
-        },
-      },
+      total: { requests: costs.requests, costUsd: costs.micros / 1_000_000 },
     }),
   );
 }
