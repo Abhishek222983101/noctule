@@ -132,11 +132,11 @@ function dropStop(state: string | null): void {
   }
 }
 
-// Run when Node starts this file directly, not when a test imports it.
-async function main(): Promise<void> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-  const state = process.env.NOCTULE_STATE ?? null;
+// The whole decision, testable in one process: read the turn, run the check,
+// write stop.json, stop.jsonl and the count, and build the paragraph. `say`
+// carries the send-back; it is empty whenever the turn may end. It never
+// throws: every failure inside is a verdict, not a crash.
+export async function decideStop(state: string | null): Promise<{ code: 0 | 2; say: string }> {
   const turn = readTurn(state);
   if (turn === null) {
     // Without turn.json the check cannot be run. It is not a pass and not the
@@ -148,7 +148,7 @@ async function main(): Promise<void> {
       result: "unclear",
       sentence: "turn.json could not be read",
     });
-    process.exit(0);
+    return { code: 0, say: "" };
   }
   let checked: Checked | null = null;
   dropStop(state);
@@ -168,26 +168,26 @@ async function main(): Promise<void> {
       result: "bench",
       sentence: "the check crashed twice",
     });
-    process.exit(0);
+    return { code: 0, say: "" };
   }
   const { card, result } = checked;
   const time = new Date().toISOString();
   if (result.result === "finished") {
     letGo(state, "works");
     record(state, { time, job: card.id, result: "works", sentence: result.sentence });
-    process.exit(0);
+    return { code: 0, say: "" };
   }
   if (result.result === "unclear") {
     // The sweep could not tell: never sent back as if the fix were wrong.
     letGo(state, "unclear");
     record(state, { time, job: card.id, result: "unclear", sentence: result.sentence });
-    process.exit(0);
+    return { code: 0, say: "" };
   }
   if (turn.refusals >= LIMITS.STOP_HOOK_REFUSALS) {
     // The cap: let the turn end without a pass; the try counts as failed.
     letGo(state, "limit");
     record(state, { time, job: card.id, result: "limit", sentence: "stopped without a pass" });
-    process.exit(0);
+    return { code: 0, say: "" };
   }
   if (!saveRefusal(state, turn)) {
     // A count that cannot be written never rises, so Tirion would be sent
@@ -199,12 +199,22 @@ async function main(): Promise<void> {
       result: "bench",
       sentence: "the refusal could not be written down",
     });
-    process.exit(0);
+    return { code: 0, say: "" };
   }
   const reason = paragraph(card, result);
   record(state, { time, job: card.id, result: "refused", sentence: reason });
-  process.stderr.write(`${reason}\n`);
-  process.exit(2);
+  // The send-back carries its own line break: main writes say as it is.
+  return { code: 2, say: `${reason}\n` };
+}
+
+// Run when Node starts this file directly, not when a test imports it.
+async function main(): Promise<void> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+  const { code, say } = await decideStop(process.env.NOCTULE_STATE ?? null);
+  // An empty say writes nothing: only a refusal has words for Tirion.
+  process.stderr.write(say);
+  process.exit(code);
 }
 
 if (isMain(import.meta.url)) await main();
