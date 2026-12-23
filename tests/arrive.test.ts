@@ -155,6 +155,39 @@ describe("the Ear's arrival", () => {
     }
   });
 
+  it("an address the start page changed by itself is not the click's doing", async () => {
+    // The page moves its own address as it loads, before any step runs; the
+    // button only uncovers the ready text 300 ms later. The wait must take
+    // its address after the welcome text showed, and then hold out for what
+    // the click does, or the app is opened before it was entered.
+    const moving = `<!doctype html>
+<html>
+<head><title>welcome</title></head>
+<body>
+  <h1>WELCOME</h1>
+  <button id="demo">Try the demo</button>
+  <section id="app" hidden><span>${READY}</span></section>
+  <script>
+    history.replaceState(null, "", "/moved");
+    document.getElementById("demo").addEventListener("click", () => {
+      setTimeout(() => {
+        localStorage.setItem("entered", "entered");
+        document.getElementById("app").hidden = false;
+      }, 300);
+    });
+  </script>
+</body>
+</html>`;
+    const site = await startSite({ "/": moving, "/app": APP_PAGE });
+    try {
+      await withTree(site, { card: screenCard(), fresh: FRESH }, async (listener) => {
+        expect(await listener.finished()).toEqual({ ok: false, found: "entered" });
+      });
+    } finally {
+      await site.close();
+    }
+  });
+
   it("refuses to start when the job is already done after the arrival", async () => {
     const site = await startSite({ "/": welcomePage("navigate"), "/app": APP_PAGE });
     try {

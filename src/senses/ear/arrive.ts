@@ -62,8 +62,12 @@ export async function arrive(page: Page, options: ArriveOptions): Promise<void> 
     // A path on the app's own site, or a whole URL the app named itself.
     const startUrl = new URL(fresh.start, options.url).toString();
     await openPage(page, startUrl, { text: fresh.ready.text }, options.waitMs);
+    // The app may change its address by itself while the welcome page loads,
+    // before any step has run; what counts is leaving after the steps, so
+    // the address the steps start from is read here, not the start path.
+    const welcomeUrl = page.url();
     await runMouse(page, fresh.prepare);
-    await waitForMove(page, startUrl, options.ready, options.moveMs ?? MOVE_WAIT_MS);
+    await waitForMove(page, welcomeUrl, options.ready, options.moveMs ?? MOVE_WAIT_MS);
   }
   await openPage(page, options.url, { text: options.ready }, options.waitMs);
   await runMouse(page, options.prepare);
