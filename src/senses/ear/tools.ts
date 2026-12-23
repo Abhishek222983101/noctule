@@ -32,12 +32,41 @@ export type ToolAnswer = {
   heard: Heard[];
   readonly refused?: string;
   readonly accepted?: boolean;
+  // One plain sentence about where the focus is, when something happened the
+  // agent cannot otherwise know. A note only tells what any listener could
+  // know: never whether the job is done or where a target is.
+  readonly note?: string;
 };
 
 // CREW.md: explore presses one key at most 40 times, press carries at most
 // 12 keys.
 const EXPLORE_MAX = 40;
 const PRESS_MAX = 12;
+// Tab presses after the focus left the page, at most, before the tool gives
+// up on walking it back in. The keys count in the budget either way.
+const RETURN_MAX = 15;
+// Arrow presses that said the same or nothing in a row before an explore
+// stops: the key does nothing more here.
+const STALL_REPEATS = 3;
+// The keys the stall rule watches: the arrows are what moves inside lists
+// and tables, where three identical answers mean the end of what they hold.
+const ARROW_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"] as const;
+
+// The notes that say where the focus went. They only tell what any listener
+// could know, never whether the job is done or where a target is.
+const LEFT_END_NOTE = "You left the end of the page and are at its first stop again.";
+const LEFT_TOP_NOTE = "You were at the top of the page. You are at its first stop.";
+const STALL_NOTE = "This key does nothing more here.";
+
+// The note when the walk with Tab came round: the whole page was heard.
+const roundNote = (stops: number): string =>
+  `You have heard the whole page by Tab, ${stops} stops. ` +
+  "Lists and tables may have more inside, with the arrow keys. " +
+  "If nothing you heard fits the goal, call stuck.";
+
+// The note when Tab did not bring the focus back inside the cap.
+const noReturnNote = (keysSpent: boolean): string =>
+  `The page did not come back within ${RETURN_MAX} Tab presses${keysSpent ? ", and the keys are spent" : ""}.`;
 
 function fieldText(input: JsonObject, field: string): string | undefined {
   const value = input[field];
@@ -63,17 +92,27 @@ export function earTools(
 ): EarToolSet {
   const records: Heard[] = [];
   let keysUsed = 0;
-  // Where the focus is in the round it is walking: on the first stop, moved
-  // forward from it with Tab alone, or void after a Shift+Tab, when a new
-  // round has to start at the first stop again.
-  let phase: "atFirst" | "forward" | "void" = "atFirst";
-  // True when the focus left the page since the round started.
-  let leftPage = false;
+  // Where the walk stands: fresh on the first stop, walking forward through
+  // the page, or void, when it starts anew at the first stop.
+  let phase: "fresh" | "walking" | "void" = "fresh";
+  // The position in the walk: 0 on the first stop, one more for every Tab,
+  // one less for every Shift+Tab. Going back and forward inside the page
+  // keeps the round, so the position when Tab leaves the end is the number
+  // of different stops the round heard, not the count of presses.
+  let position = 0;
+  // True when a Tab has left the page's end since the walk started.
+  let leftEnd = false;
+  // True when the last Tab or Shift+Tab ended outside the page: a Shift+Tab
+  // that comes in from there lands on the end of the page, not its start.
+  let lastOutside = false;
   // True once the first stop was met a second time: the whole page was
   // heard, the same rule as the sweep.
   let cameRound = false;
   let acceptedStuck = false;
   let failed: string | undefined;
+  // The number of stops in the round that just came round, kept until its
+  // note is read.
+  let roundCompleteStops = 0;
 
   const keysLeft = (): number => limits.keys - keysUsed;
 
@@ -116,69 +155,141 @@ export function earTools(
     }
   };
 
-  // After a key that can move focus. A round counts only when, since the
-  // last time on the first stop, the focus moved forward with Tab alone,
-  // left the page (outside), and Tab brings it back. A Shift+Tab voids the
-  // round: a new one has to start at the first stop.
-  const noteFocus = async (key: string, heard: Heard): Promise<void> => {
+  // After a key that can move focus. A round counts when the walk started on
+  // the first stop, went forward to the end, and a Tab brings the focus back
+  // to the first stop. Going back and forward inside the page keeps it; the
+  // round is void when the focus comes into the page by Shift+Tab (that is
+  // the end of the page, not its start) or leaves by Shift+Tab at the top,
+  // and then it starts anew at the first stop. Returns what atStart said, or
+  // undefined when the listener failed.
+  const noteFocus = async (key: string, heard: Heard): Promise<boolean | undefined> => {
     if (heard.outside === true) {
-      // Shift+Tab out of the page went back: the round is void. Tab out of
-      // the page moved forward from the first stop and left it, even on a
-      // page whose first stop is its last.
-      if (key === "Shift+Tab") {
+      if (key === "Tab") {
+        position += 1;
+        if (phase !== "void") {
+          // The first press that leaves the end is one past the page's last
+          // stop: its position is the number of stops the round heard.
+          if (!leftEnd) roundCompleteStops = position;
+          leftEnd = true;
+          if (phase === "fresh") phase = "walking";
+        }
+      } else {
+        // Shift+Tab out at the top: the round is void.
         phase = "void";
-        leftPage = false;
-        return;
+        position = 0;
+        leftEnd = false;
       }
-      if (phase !== "void") {
-        leftPage = true;
-        if (phase === "atFirst") phase = "forward";
-      }
-      return;
+      lastOutside = true;
+      return undefined;
     }
     let at: boolean;
     try {
       at = await listener.atStart();
     } catch (error) {
       listenerFailure(error);
-      return;
+      return undefined;
     }
     if (at) {
-      if (key === "Tab" && phase === "forward" && leftPage) cameRound = true;
-      phase = "atFirst";
-      leftPage = false;
-    } else if (key === "Shift+Tab") {
+      if (key === "Tab" && phase === "walking" && leftEnd) cameRound = true;
+      phase = "fresh";
+      position = 0;
+      leftEnd = false;
+    } else if (key === "Shift+Tab" && lastOutside) {
+      // Coming into the page by Shift+Tab: the round is void.
       phase = "void";
-      leftPage = false;
-    } else if (phase === "atFirst") {
-      phase = "forward";
+      position = 0;
+      leftEnd = false;
+    } else if (key === "Tab") {
+      position += 1;
+      if (phase === "fresh") phase = "walking";
+    } else {
+      // Shift+Tab back inside the page: going back keeps the round.
+      position -= 1;
     }
+    lastOutside = false;
+    return at;
   };
 
-  // Presses what the budget still allows of the wanted keys and records
-  // every phrase. A focus-moving key updates the round state.
-  const runPresses = async (keys: readonly string[]): Promise<Heard[]> => {
+  // After the focus left the page: presses Tab alone, at most RETURN_MAX
+  // times, until it is back on the page's first stop. These presses count in
+  // the budget and are recorded, but are not in heard. Returns the note for
+  // the answer, or undefined when the listener failed.
+  const tabBackIntoPage = async (leave: "end" | "top"): Promise<string | undefined> => {
+    for (let n = 0; n < RETURN_MAX; n += 1) {
+      if (keysLeft() === 0) return "The page did not come back: the keys ran out first.";
+      const one = await pressOnce("Tab");
+      if (one === undefined) return undefined;
+      records.push(one);
+      keysUsed += 1;
+      if (one.outside === true) continue;
+      const wasRound = cameRound;
+      const at = await noteFocus("Tab", one);
+      if (!wasRound && cameRound) {
+        return roundNote(roundCompleteStops);
+      }
+      if (at === true) return leave === "end" ? LEFT_END_NOTE : LEFT_TOP_NOTE;
+    }
+    return noReturnNote(keysLeft() === 0);
+  };
+
+  // Presses the wanted keys in order and records every phrase. A
+  // focus-moving key updates the round state. A Tab or Shift+Tab that leaves
+  // the page stops the call: the rest is dropped and Tab alone walks the
+  // focus back in, and a round that comes round stops the call at once. When
+  // arrowStall is true, an arrow key that said the same or nothing three
+  // times in a row stops the call.
+  const runKeys = async (
+    keys: readonly string[],
+    arrowStall: boolean,
+  ): Promise<{ heard: Heard[]; note?: string }> => {
     const heard: Heard[] = [];
+    let lastSaid: string | undefined;
+    let stall = 0;
     for (const key of keys) {
       const one = await pressOnce(key);
       if (one === undefined) break;
       records.push(one);
       keysUsed += 1;
-      if (key === "Tab" || key === "Shift+Tab") await noteFocus(key, one);
       heard.push(one);
+      if (key !== "Tab" && key !== "Shift+Tab") {
+        if (arrowStall && (ARROW_KEYS as readonly string[]).includes(key)) {
+          // Three presses in a row: this one and the two before it said the
+          // same, or said nothing.
+          if (one.said === "" || one.said === lastSaid) stall += 1;
+          else stall = 1;
+          lastSaid = one.said;
+          if (stall >= STALL_REPEATS) return { heard, note: STALL_NOTE };
+        }
+        continue;
+      }
+      if (one.outside === true) {
+        // The leaving press still updates the round state.
+        await noteFocus(key, one);
+        const note = await tabBackIntoPage(key === "Tab" ? "end" : "top");
+        return note === undefined ? { heard } : { heard, note };
+      }
+      const wasRound = cameRound;
+      await noteFocus(key, one);
+      if (!wasRound && cameRound) {
+        return { heard, note: roundNote(roundCompleteStops) };
+      }
     }
-    return heard;
+    return { heard };
   };
 
   // One key, many times: explore and back both run through here.
-  const pressOneKey = async (key: string, times: number): Promise<ToolAnswer> => {
+  const pressOneKey = async (key: string, times: number, arrowStall: boolean): Promise<ToolAnswer> => {
     const badKey = allowedKey(key);
     if (badKey !== undefined) return { heard: [], refused: badKey };
     if (keysLeft() === 0) return { heard: [], refused: usedUp() };
     const count = Math.min(times, keysLeft());
-    const heard = await runPresses(Array.from({ length: count }, () => key));
-    if (failed !== undefined) return { heard, refused: failed };
-    return count < times ? { heard, refused: usedUp() } : { heard };
+    const ran = await runKeys(
+      Array.from({ length: count }, () => key),
+      arrowStall,
+    );
+    if (failed !== undefined) return { heard: ran.heard, refused: failed };
+    if (ran.note !== undefined) return { heard: ran.heard, note: ran.note };
+    return count < times ? { heard: ran.heard, refused: usedUp() } : { heard: ran.heard };
   };
 
   const explore = tool({
@@ -194,7 +305,7 @@ export function earTools(
       if (times === undefined || times < 1 || times > EXPLORE_MAX) {
         return { heard: [], refused: `times must be a whole number from 1 to ${EXPLORE_MAX}` };
       }
-      return pressOneKey(key, times);
+      return pressOneKey(key, times, (ARROW_KEYS as readonly string[]).includes(key));
     },
   });
 
@@ -209,7 +320,9 @@ export function earTools(
       if (times === undefined || times < 1 || times > EXPLORE_MAX) {
         return { heard: [], refused: `times must be a whole number from 1 to ${EXPLORE_MAX}` };
       }
-      return pressOneKey("Shift+Tab", times);
+      // Back walks like explore: a Shift+Tab at the top leaves the page, and
+      // the tool walks the focus back to the first stop with LEFT_TOP_NOTE.
+      return pressOneKey("Shift+Tab", times, false);
     },
   });
 
@@ -234,9 +347,10 @@ export function earTools(
       }
       if (keysLeft() === 0) return { heard: [], refused: usedUp() };
       const count = Math.min(keys.length, keysLeft());
-      const heard = await runPresses(keys.slice(0, count));
-      if (failed !== undefined) return { heard, refused: failed };
-      return count < keys.length ? { heard, refused: usedUp() } : { heard };
+      const ran = await runKeys(keys.slice(0, count), false);
+      if (failed !== undefined) return { heard: ran.heard, refused: failed };
+      if (ran.note !== undefined) return { heard: ran.heard, note: ran.note };
+      return count < keys.length ? { heard: ran.heard, refused: usedUp() } : { heard: ran.heard };
     },
   });
 
@@ -278,7 +392,7 @@ export function earTools(
       if (!cameRound && keysLeft() > 0) {
         return {
           heard: [],
-          refused: `stuck is refused until you go once through the page with Tab, from the first stop to the first stop, without going back; ${keysUsed} of ${limits.keys} keys are spent`,
+          refused: `stuck is refused until you go once through the page with Tab, from the first stop to the first stop; ${keysUsed} of ${limits.keys} keys are spent`,
         };
       }
       acceptedStuck = true;
