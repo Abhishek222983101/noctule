@@ -577,3 +577,13 @@ describe("a real child process", () => {
     expect(run.stderr).toBe("");
   });
 });
+
+describe("a path of this computer", () => {
+  it("never gets into a line", () => {
+    const log = openLog(logFile(), now);
+    const line = log.say("ear", "step.done", "Unclear: no file /home/someone/app/x");
+    log.close();
+    expect(line.say).toBe("Unclear: no file ~/app/x");
+    expect(verifyChain(readFileSync(logFile(), "utf8")).ok).toBe(true);
+  });
+});

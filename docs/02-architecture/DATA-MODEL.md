@@ -74,7 +74,8 @@ SonarQube's answer as it came, plus our reading of it.
 ## 7. Omega's own files
 | File | Holds | Committed? |
 |---|---|---|
-| `verdicts.jsonl` | Promotion ledger, hash-chained | Yes |
+| `verdicts.jsonl` | Promotion ledger, hash-chained. Missing when no repair came as far as a verdict; `verify` then asks the log for the same | Yes |
+| `allowed-paths.json` | Only when a chained file names a folder of the computer: the file, the path's SHA-256 and why it stands. Never a token or an address | Yes |
 | `crew.jsonl` | Society ledger | Yes |
 | `state/<workflow>.checkpoint.json` | Last checkpoint, written to a temp file then renamed | No |
 | `state/<workflow>.journal/` | Tool journal | No |

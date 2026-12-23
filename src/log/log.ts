@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { basename, dirname } from "node:path";
 import { CREW } from "../canon.ts";
+import { withoutHome } from "../homePath.ts";
 import { acquireLock, releaseLock } from "../lock.ts";
 import { DID, type Did, hashLine, isLogLine, type LogLine, lineText, type Who, ZERO_HASH } from "./line.ts";
 
@@ -198,7 +199,8 @@ function writeLine(state: LogState, who: Who, did: Did, sentence: string, extra:
   checkWho(who);
   checkDid(did);
   checkSentence(sentence);
-  const line = buildLine(state, who, did, sentence, extra);
+  // An error can carry a path of this computer: it never gets into a line.
+  const line = buildLine(state, who, did, withoutHome(sentence), extra);
   persist(state, `${lineText(line)}\n`);
   remember(state, line);
   return { ...line };
