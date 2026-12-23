@@ -21,7 +21,11 @@ const early = new Map<string, Promise<ArrayBuffer>>();
 const bytes = (name: string): Promise<ArrayBuffer> => {
   let one = early.get(name);
   if (one === undefined) {
-    one = fetch(`/sound/${name}.mp3`).then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(String(answer.status)))));
+    // The films wait while a sound is on its way.
+    dispatchEvent(new CustomEvent("noctule:first", { detail: 1 }));
+    one = fetch(`/sound/${name}.mp3`, { priority: "high" })
+      .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(String(answer.status)))))
+      .finally(() => dispatchEvent(new CustomEvent("noctule:first", { detail: -1 })));
     early.set(name, one);
     one.catch(() => early.delete(name));
   }

@@ -197,6 +197,8 @@ export function startFilms(box: HTMLElement, nightTime: () => number): void {
     return answer;
   };
   let coming = 0;
+  /** Sounds that go first. */
+  let ahead = 0;
   /** What is still on its way, so that it can step aside for the scene somebody has jumped to. */
   const onTheWay = new Map<string, AbortController>();
   const makeRoom = (path: string): void => {
@@ -244,7 +246,7 @@ export function startFilms(box: HTMLElement, nightTime: () => number): void {
   const namesOf = (stop: Stop): string[] => (stop.variants ?? [""]).map((variant) => (variant === "" ? stop.id : `${stop.id}-${variant}`));
   let middle = 0;
   const fetchNext = (): void => {
-    if (config === null || calmly.matches || thrifty) return;
+    if (ahead > 0 || config === null || calmly.matches || thrifty) return;
     const order = STOPS.flatMap((stop, n) => [
       ...namesOf(stop).map((name) => ({ name, far: Math.abs(n - middle) })),
       ...(n < STOPS.length - 1 ? [{ name: String(n), far: Math.abs(n + 0.4 - middle) }] : []),
@@ -254,6 +256,10 @@ export function startFilms(box: HTMLElement, nightTime: () => number): void {
       if (!files.has(`/film/${set}/${name}.film`)) filmFile(name, "low");
     }
   };
+  addEventListener("noctule:first", (event) => {
+    ahead += (event as CustomEvent<number>).detail;
+    if (ahead === 0) fetchNext();
+  });
   const tidy = (names: Set<string>): void => {
     for (const [path, picture] of stills) {
       if (names.has(path)) continue;

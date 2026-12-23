@@ -18,6 +18,7 @@ export function Listen({ takes }: ListenProps) {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [round, setRound] = useState(0);
+  const [coming, setComing] = useState(false);
   const loud = useSound();
   const started = useRef(false);
   const box = useRef<HTMLDivElement>(null);
@@ -29,12 +30,6 @@ export function Listen({ takes }: ListenProps) {
     setReady(true);
     const node = box.current;
     if (node === null || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const near = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting !== true) return;
-      sound.soon();
-      near.disconnect();
-    }, { rootMargin: "60% 0px" });
-    near.observe(node);
     // It starts by itself once, when it comes into view, and stops when it leaves.
     const seen = new IntersectionObserver(
       ([entry]) => {
@@ -46,10 +41,7 @@ export function Listen({ takes }: ListenProps) {
       { threshold: 0.6 },
     );
     seen.observe(node);
-    return () => {
-      near.disconnect();
-      seen.disconnect();
-    };
+    return () => seen.disconnect();
   }, []);
   useEffect(() => {
     if (!playing || line === undefined) return;
@@ -68,7 +60,9 @@ export function Listen({ takes }: ListenProps) {
     setPlaying(false);
     setAt(0);
     askSound(true);
+    setComing(true);
     void sound.ready().then(() => {
+      setComing(false);
       setRound((old) => old + 1);
       setPlaying(true);
     });
@@ -119,7 +113,9 @@ export function Listen({ takes }: ListenProps) {
           </div>
         </div>
         {ready && !loud && <HearIt label="Hear its voice" onClick={hear} />}
-        <p className="note">{take.note}</p>
+        <p className="note" role="status">
+          {coming ? "One moment, its voice is coming." : take.note}
+        </p>
         <details className="transcript">
           <summary>Read every line</summary>
           <ol>
