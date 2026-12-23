@@ -1,0 +1,25 @@
+{
+  "repo": "Abhishek222983101/actual",
+  "base": "master",
+  "sonar": {
+    "project": "Abhishek222983101_actual",
+    "organization": "abhishek222983101"
+  },
+  "models": {
+    "hands": {
+      "model": "z-ai/glm-5.3-flash",
+      "baseUrl": "https://api.commandcode.ai/provider/v1",
+      "keyEnv": "NOCTULE_MODEL_KEY"
+    },
+    "handsStrong": {
+      "model": "zai-org/GLM-5.4",
+      "baseUrl": "https://api.commandcode.ai/provider/v1",
+      "keyEnv": "NOCTULE_MODEL_KEY"
+    },
+    "ear": {
+      "model": "z-ai/glm-5.3-flash",
+      "baseUrl": "https://api.commandcode.ai/provider/v1",
+      "keyEnv": "NOCTULE_MODEL_KEY"
+    }
+  }
+}
