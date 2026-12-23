@@ -1,18 +1,18 @@
 // The checks part, with every outside call replaced, and one test against the
 // demo till in a real browser: the fresh pages it opens are real, the ear is
 // replaced.
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
 import { afterEach, describe, expect, it } from "vitest";
 import { startDemo } from "../demo-app/server.ts";
 import type { Bench } from "../src/bench/bench.ts";
-import { BenchFault } from "../src/bench/browser.ts";
+import { type BenchBrowser, BenchFault } from "../src/bench/browser.ts";
 import { type JobCard, parseCard } from "../src/jobs/card.ts";
 import type { Checked } from "../src/night/parts.ts";
 import type { Place } from "../src/night/place.ts";
-import { type CheckTools, checkParts } from "../src/night/real/checks.ts";
+import { type CheckTools, checkParts, readRoutes, writeRoute } from "../src/night/real/checks.ts";
 import type { Dodge } from "../src/referee/dodges.ts";
 import type { FirstFour, FirstFourInput } from "../src/referee/first.ts";
 import type { CheckResult } from "../src/referee/result.ts";
@@ -57,11 +57,26 @@ function makePlace(over: Partial<Place> = {}): Place {
   };
 }
 
-function fakeBench(): Bench {
+// The bench stands on the commit to check; the checks never switch it with
+// at(), so at() refuses here.
+function fakeBench(commit = "b2222"): Bench {
   return {
-    at: async (_commit: string, fn: (seen: { unchecked: string[] }) => unknown) => fn({ unchecked: [] }),
-    serves: async () => ({ fresh: true, files: [] }),
-    current: async () => ({ commit: "x", branch: null }),
+    at: async () => {
+      throw new Error("the checks must not switch the bench with at()");
+    },
+    serves: async () => ({ fresh: true, stale: [], unchecked: [] }),
+    current: async () => ({ commit, branch: null }),
+    close: async () => undefined,
+  } as unknown as Bench;
+}
+
+function staleBench(): Bench {
+  return {
+    at: async () => {
+      throw new Error("the checks must not switch the bench with at()");
+    },
+    serves: async () => ({ fresh: false, stale: ["src/app.ts"], unchecked: [] }),
+    current: async () => ({ commit: "b2222", branch: null }),
     close: async () => undefined,
   } as unknown as Bench;
 }
@@ -92,20 +107,28 @@ function baseTools(over: CheckTools = {}): CheckTools & { gitArgs: string[][] } 
   const fail = async () => {
     throw new Error("no check was supposed to run");
   };
-  return {
+  // Only the tools the test gives are set: one left out falls back to the
+  // real default inside checkParts, which is what some tests watch.
+  const tools: CheckTools & { gitArgs: string[][] } = {
     gitArgs,
     git:
       over.git ??
       (async (args: string[]) => {
         gitArgs.push(args);
-        return args[0] === "merge-base" ? "aaa111\n" : DIFF;
+        if (args[0] === "log") return "fix the till\n";
+        if (args[0] === "merge-base") return "aaa111\n";
+        if (args[1] === "--name-only") return "src/app.ts\n";
+        return DIFF;
       }),
     dodges: over.dodges ?? ((): Dodge[] => []),
     firstFour: over.firstFour ?? fail,
     looksSame: over.looksSame ?? fail,
     ownTests: over.ownTests ?? fail,
-    replayRoute: over.replayRoute ?? fail,
   };
+  if (over.browser !== undefined) tools.browser = over.browser;
+  if (over.openListener !== undefined) tools.openListener = over.openListener;
+  if (over.replayRoute !== undefined) tools.replayRoute = over.replayRoute;
+  return tools;
 }
 
 const firstFourPassed =
@@ -117,6 +140,17 @@ const firstFourPassed =
 const failIf = (message: string) => async () => {
   throw new Error(message);
 };
+
+function fakePage(visited?: string[]): Page {
+  return {
+    goto: async (url: string) => {
+      visited?.push(url);
+      return null;
+    },
+    getByText: () => ({ first: () => ({ waitFor: async () => undefined }) }),
+    evaluate: async () => true,
+  } as unknown as Page;
+}
 
 afterEach(() => {
   for (const made of folders.splice(0)) rmSync(made, { recursive: true, force: true });
@@ -135,7 +169,7 @@ describe("the checks part", () => {
         },
       ],
     });
-    const seen = await checkParts(place, fakeBench(), [], tools).check(demoCard("till-add-item"), "b2222", {
+    const seen = await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
       route: [],
     });
     expect(seen.verdict).toBe("failed");
@@ -143,13 +177,59 @@ describe("the checks part", () => {
     expect(seen.reason).toContain("a control is hidden from the keyboard");
     expect(seen.reason).toContain("src/a.ts:3");
     expect(tools.gitArgs).toEqual([
+      ["log", "-1", "--format=%B", "b2222"],
       ["merge-base", "main", "b2222"],
+      ["diff", "--name-only", "aaa111..b2222"],
       ["diff", "aaa111..b2222"],
     ]);
     const file = JSON.parse(
       readFileSync(join(place.night, "jobs", "till-add-item", "try-1", "checks.json"), "utf8"),
     );
     expect(file.commit).toBe("b2222");
+    expect(file.route).toEqual([]);
+  });
+
+  it("takes the try number from the commit's Noctule-Try trailer", async () => {
+    const place = makePlace();
+    const tools = baseTools({
+      git: async (args: string[]) => {
+        if (args[0] === "log") return "fix the till\n\nNoctule-Try: till-add-item/3.1\n";
+        if (args[0] === "merge-base") return "aaa111\n";
+        if (args[1] === "--name-only") return "src/app.ts\n";
+        return DIFF;
+      },
+      firstFour: async () => ({
+        results: [outcome("saved", "failed", "the value is gone after a reload")],
+        notRun: [],
+        verdict: "failed",
+      }),
+    });
+    const seen = await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
+      route: ["Enter"],
+    });
+    expect(seen.verdict).toBe("failed");
+    expect(existsSync(join(place.night, "jobs", "till-add-item", "try-3", "checks.json"))).toBe(true);
+  });
+
+  it("throws when the bench stands on another commit", async () => {
+    const place = makePlace();
+    await expect(
+      checkParts(place, fakeBench("dead111"), baseTools()).check(demoCard("till-add-item"), "b2222", {
+        route: [],
+      }),
+    ).rejects.toThrow("dead111");
+  });
+
+  it("comes back unclear when the bench does not serve the changed files", async () => {
+    const place = makePlace();
+    const seen = await checkParts(place, staleBench(), baseTools()).check(
+      demoCard("till-add-item"),
+      "b2222",
+      { route: [] },
+    );
+    expect(seen.verdict).toBe("unclear");
+    expect(seen.reason).toContain("does not serve the changed files");
+    expect(seen.reason).toContain("src/app.ts");
   });
 
   it("passes a first-four failure on, with what was left out", async () => {
@@ -161,13 +241,14 @@ describe("the checks part", () => {
         verdict: "failed",
       }),
     });
-    const seen = await checkParts(place, fakeBench(), [], tools).check(demoCard("till-add-item"), "b2222", {
+    const seen = await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
       route: ["Enter"],
     });
     expect(seen.verdict).toBe("failed");
     expect(seen.results.map((result) => result.check)).toEqual(["saved"]);
-    expect(seen.reason).toContain("saved: the value is gone after a reload");
-    expect(seen.reason).toContain("not run: heard, variation, red_without");
+    expect(seen.reason).toContain("After a reload, is the new value really there?");
+    expect(seen.reason).toContain("the value is gone after a reload");
+    expect(seen.reason).toContain("these were not run");
   });
 
   it("is unclear when a check is missing or unclear", async () => {
@@ -175,18 +256,16 @@ describe("the checks part", () => {
     const missing = await checkParts(
       place,
       fakeBench(),
-      [],
       baseTools({
         firstFour: async () => ({ results: [], notRun: ["saved"], verdict: "unclear" }),
       }),
     ).check(demoCard("till-add-item"), "b2222", { route: [] });
     expect(missing.verdict).toBe("unclear");
-    expect(missing.reason).toContain("not run: saved");
+    expect(missing.reason).toContain("these were not run");
 
     const unclear = await checkParts(
       makePlace(),
       fakeBench(),
-      [],
       baseTools({
         firstFour: firstFourPassed(),
         looksSame: async () => outcome("looks_same", "unclear", "the page is not steady against itself"),
@@ -194,41 +273,35 @@ describe("the checks part", () => {
       }),
     ).check(demoCard("till-add-item"), "b2222", { route: [] });
     expect(unclear.verdict).toBe("unclear");
-    expect(unclear.reason).toContain("looks_same: the page is not steady against itself");
+    expect(unclear.reason).toContain("the page is not steady against itself");
   });
 
   it("passes when every check passed", async () => {
     const place = makePlace();
-    const routes = [{ job: "till-add-item", route: "Tab Enter" }];
-    const seen: CheckResult[][] = [];
     const tools = baseTools({
       firstFour: firstFourPassed([
         outcome("saved", "passed", "the value came back"),
         outcome("heard", "passed", "the job finished by keyboard"),
       ]),
       looksSame: async () => outcome("looks_same", "passed", "the screens differ under the share limit"),
-      ownTests: async (input) => {
-        seen.push([outcome("own_tests", "passed", input.routes.length.toString())]);
-        return seen[0] !== undefined
-          ? seen[0][0] !== undefined
-            ? outcome("own_tests", "passed", "own")
-            : outcome("own_tests", "failed", "x")
-          : outcome("own_tests", "failed", "x");
-      },
+      ownTests: async () => outcome("own_tests", "passed", "own"),
     });
-    const said = await checkParts(place, fakeBench(), routes, tools).check(
-      demoCard("till-add-item"),
-      "b2222",
-      { route: ["Enter"] },
-    );
+    const said = await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
+      route: ["Tab", "Enter"],
+    });
     expect(said.verdict).toBe("passed");
     expect(said.reason).toBe("every check passed");
     expect(said.results.map((result) => result.check)).toEqual(["saved", "heard", "looks_same", "own_tests"]);
+    const file = JSON.parse(
+      readFileSync(join(place.night, "jobs", "till-add-item", "try-1", "checks.json"), "utf8"),
+    );
+    expect(file.route).toEqual(["Tab", "Enter"]);
   });
 
-  it("gives the app's own checks the routes opened earlier, and this folder", async () => {
+  it("gives the app's own checks the routes read from the night folder, not this job's", async () => {
     const place = makePlace();
-    const routes = [{ job: "till-add-item", route: "Tab Enter" }];
+    writeRoute(place, "till-add-item", ["Tab", "Enter"], "aaa111");
+    writeRoute(place, "other-job", ['"Corner Shop"', "Tab x 3"], "aaa111");
     let asked: { dir: string; routes: { job: string; route: string }[] } | undefined;
     const tools = baseTools({
       firstFour: firstFourPassed(),
@@ -238,11 +311,122 @@ describe("the checks part", () => {
         return outcome("own_tests", "passed", "own");
       },
     });
-    await checkParts(place, fakeBench(), routes, tools).check(demoCard("till-add-item"), "b2222", {
+    await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
       route: ["Enter"],
     });
     expect(asked?.dir).toBe(place.work);
-    expect(asked?.routes).toEqual(routes);
+    expect(asked?.routes).toEqual([
+      {
+        job: "other-job",
+        route: JSON.stringify({ job: "other-job", keys: ['"Corner Shop"', "Tab x 3"] }),
+      },
+    ]);
+  });
+
+  it("keeps a route's spaces through the night folder", () => {
+    const place = makePlace();
+    const keys = ['"Corner Shop"', "Tab x 3", "Enter"];
+    writeRoute(place, "other-job", keys, "aaa111");
+    const saved = readRoutes(place);
+    expect(saved).toEqual([
+      { job: "other-job", route: JSON.stringify({ job: "other-job", keys }), commit: "aaa111" },
+    ]);
+    expect(JSON.parse(saved[0]?.route ?? "{}").keys).toEqual(keys);
+  });
+
+  it("replays an earlier route through the job's own card", async () => {
+    const place = makePlace();
+    writeRoute(place, "other-job", ["Tab", "Enter"], "aaa111");
+    const { variation: _leftOut, ...withoutVariation } = demoCard("till-add-item");
+    mkdirSync(join(place.night, "jobs", "other-job"), { recursive: true });
+    writeFileSync(join(place.night, "jobs", "other-job", "card.json"), JSON.stringify(withoutVariation));
+    const tools = baseTools({
+      browser: async (): Promise<BenchBrowser> => ({
+        page: fakePage(),
+        dialogs: [],
+        close: async () => undefined,
+      }),
+      firstFour: firstFourPassed(),
+      looksSame: async () => outcome("looks_same", "passed", "the screens agree"),
+      ownTests: async (input) => {
+        try {
+          const said = await input.replay(input.routes[0]?.route ?? "not a route");
+          return outcome("own_tests", said.ok ? "passed" : "unclear", said.sentence);
+        } catch (error) {
+          return outcome("own_tests", "unclear", error instanceof Error ? error.message : String(error));
+        }
+      },
+    });
+    const seen = await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
+      route: ["Enter"],
+    });
+    expect(seen.verdict).toBe("unclear");
+    expect(seen.results.map((result) => result.check)).toContain("own_tests");
+  });
+
+  it("replays the right job when two jobs share the same keys", async () => {
+    const place = makePlace();
+    const visited: string[] = [];
+    const refused: string[] = [];
+    writeRoute(place, "first-job", ["Tab", "Enter"], "aaa111");
+    writeRoute(place, "second-job", ["Tab", "Enter"], "aaa111");
+    const base = demoCard("till-add-item");
+    const { variation: _leftOut, ...firstCard } = base;
+    const { variation: _alsoLeftOut, ...secondCard } = base;
+    mkdirSync(join(place.night, "jobs", "first-job"), { recursive: true });
+    writeFileSync(join(place.night, "jobs", "first-job", "card.json"), JSON.stringify(firstCard));
+    mkdirSync(join(place.night, "jobs", "second-job"), { recursive: true });
+    writeFileSync(
+      join(place.night, "jobs", "second-job", "card.json"),
+      JSON.stringify({ ...secondCard, start: "/gift" }),
+    );
+    const tools = baseTools({
+      browser: async (): Promise<BenchBrowser> => ({
+        page: fakePage(visited),
+        dialogs: [],
+        close: async () => undefined,
+      }),
+      firstFour: firstFourPassed(),
+      looksSame: async () => outcome("looks_same", "passed", "the screens agree"),
+      ownTests: async (input) => {
+        for (const entry of input.routes) {
+          try {
+            await input.replay(entry.route);
+          } catch (error) {
+            // The fake page cannot press keys; which page was opened is what
+            // this test watches.
+            refused.push(error instanceof Error ? error.message : String(error));
+          }
+        }
+        return outcome("own_tests", "passed", "own");
+      },
+    });
+    const seen = await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
+      route: ["Enter"],
+    });
+    expect(seen.verdict).toBe("passed");
+    expect(refused).toHaveLength(2);
+    expect(visited).toHaveLength(2);
+    expect(visited.every((url) => url.startsWith("http://127.0.0.1:9"))).toBe(true);
+    expect(visited.filter((url) => url.endsWith("/gift"))).toHaveLength(1);
+  });
+
+  it("comes back unclear, naming the file, when a route.json cannot be read", async () => {
+    const place = makePlace();
+    mkdirSync(join(place.night, "jobs", "other-job"), { recursive: true });
+    writeFileSync(join(place.night, "jobs", "other-job", "route.json"), "not json");
+    const seen = await checkParts(
+      place,
+      fakeBench(),
+      baseTools({
+        firstFour: firstFourPassed(),
+        looksSame: async () => outcome("looks_same", "passed", "the screens agree"),
+        ownTests: failIf("own tests must not run on an unreadable route"),
+      }),
+    ).check(demoCard("till-add-item"), "b2222", { route: ["Enter"] });
+    expect(seen.verdict).toBe("unclear");
+    expect(seen.reason).toContain("route.json");
+    expect(seen.reason).toContain("other-job");
   });
 
   it("keeps the variation's row and value out of the send-back", async () => {
@@ -259,7 +443,7 @@ describe("the checks part", () => {
         verdict: "failed",
       }),
     });
-    const seen = await checkParts(place, fakeBench(), [], tools).check(demoCard("till-add-item"), "b2222", {
+    const seen = await checkParts(place, fakeBench(), tools).check(demoCard("till-add-item"), "b2222", {
       route: ["Enter"],
     });
     expect(seen.verdict).toBe("failed");
@@ -273,7 +457,6 @@ describe("the checks part", () => {
     const unclear = await checkParts(
       place,
       fakeBench(),
-      [],
       baseTools({
         git: failIf("no such commit"),
       }),
@@ -285,7 +468,6 @@ describe("the checks part", () => {
       checkParts(
         makePlace(),
         fakeBench(),
-        [],
         baseTools({
           git: async () => {
             throw new BenchFault("net::ERR_NETWORK_CHANGED");
@@ -331,16 +513,15 @@ describe("the demo till, for real", () => {
         looksSame: async () => outcome("looks_same", "passed", "the screens agree"),
         ownTests: async () => outcome("own_tests", "passed", "own"),
       });
-      const said: Checked = await checkParts(place, fakeBench(), [], tools).check(
+      const said: Checked = await checkParts(place, fakeBench(), tools).check(
         demoCard("till-add-item"),
         "b2222",
         { route: ["Tab", "Enter"] },
-        2,
       );
       expect(said.verdict, said.reason).toBe("failed");
       expect(said.results.map((result) => result.check)).toEqual(["variation"]);
       expect(closed).toBe(2);
-      expect(existsSync(join(place.night, "jobs", "till-add-item", "try-2", "checks.json"))).toBe(true);
+      expect(existsSync(join(place.night, "jobs", "till-add-item", "try-1", "checks.json"))).toBe(true);
     } finally {
       await demo.close();
     }

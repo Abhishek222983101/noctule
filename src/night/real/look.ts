@@ -31,6 +31,7 @@ import { replay } from "../../senses/replay.ts";
 import { type Stop, SWEEP_LIMITS } from "../../senses/sweep.ts";
 import type { Listened, NightParts, Seen, Swept } from "../parts.ts";
 import type { Place } from "../place.ts";
+import { writeRoute } from "./checks.ts";
 
 // A fault of the bench itself is tried again; anything else is the app's doing
 // and is thrown at once. At most three attempts in all.
@@ -193,7 +194,12 @@ async function eyePart(place: Place, tools: Required<LookTools>, card: JobCard):
 // the senses' sweep, and the whole answer written to before/sweep.json.
 // reached_but_silent is said as "silent"; the route is the sweep's own, and
 // empty when it never finished the job.
-async function sweepPart(place: Place, tools: Required<LookTools>, card: JobCard): Promise<Swept> {
+async function sweepPart(
+  place: Place,
+  bench: Bench,
+  tools: Required<LookTools>,
+  card: JobCard,
+): Promise<Swept> {
   return retryBench(async () => {
     const url = new URL(card.start, place.app.url).toString();
     const browser = await tools.browser(profileOf(place.app));
@@ -206,6 +212,17 @@ async function sweepPart(place: Place, tools: Required<LookTools>, card: JobCard
     }
     const file = evidenceFile(place, card, "sweep.json");
     writeJson(file, walked);
+    // The first sweep of a job, on the untouched app, writes the card the
+    // earlier routes replay with (without the variation), and, when the job
+    // was finished by keys, the route the app's own checks replay later.
+    const untouched = file === join(place.night, "jobs", card.id, "before", "sweep.json");
+    if (untouched) {
+      const { variation: _leftOut, ...withoutVariation } = card;
+      writeJson(join(place.night, "jobs", card.id, "card.json"), withoutVariation);
+    }
+    if (untouched && walked.result === "finished") {
+      writeRoute(place, card.id, walked.route ?? [], (await bench.current()).commit);
+    }
     return {
       result: walked.result === "reached_but_silent" ? "silent" : walked.result,
       sentence: walked.sentence,
@@ -405,7 +422,7 @@ async function replayPart(
 // The parts that only look. `bench` is accepted so every part of the night is
 // made the same way; looking runs on the app's own address, never on a
 // checked-out commit.
-export function lookParts(place: Place, _bench: Bench, tools: LookTools = {}): LookParts {
+export function lookParts(place: Place, bench: Bench, tools: LookTools = {}): LookParts {
   const all: Required<LookTools> = {
     browser: tools.browser ?? openBrowser,
     look: tools.look ?? look,
@@ -418,7 +435,7 @@ export function lookParts(place: Place, _bench: Bench, tools: LookTools = {}): L
   };
   return {
     eye: (card: JobCard) => eyePart(place, all, card),
-    sweep: (card: JobCard) => sweepPart(place, all, card),
+    sweep: (card: JobCard) => sweepPart(place, bench, all, card),
     ear: (card: JobCard) => earPart(place, all, card),
     map: (when: "before" | "after") => mapPart(place, all, when),
     replay: (card: JobCard, route: string[]) => replayPart(place, all, card, route),

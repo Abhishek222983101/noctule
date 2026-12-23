@@ -137,7 +137,7 @@ function earSaid(over: Partial<EarResult> = {}): EarResult {
 const stops = (count: number): Stop[] =>
   Array.from({ length: count }, (_, i) => ({ i, key: "Tab", name: `n${i}`, role: "button" }));
 
-const bench = {} as Bench;
+const bench = { current: async () => ({ commit: "aaa111", branch: null }) } as unknown as Bench;
 const provider = (): ModelProvider => ({}) as ModelProvider;
 
 afterEach(() => {
@@ -262,6 +262,18 @@ describe("the sweep part", () => {
     const swept = await parts.sweep(demoCard("till-add-item"));
     expect(swept.result).toBe("finished");
     expect(calls).toBe(3);
+    // A job the untouched app finished by keys leaves its route for the app's
+    // own checks, and the card to replay it with, without the variation.
+    const routeFile = JSON.parse(
+      readFileSync(join(place.night, "jobs", "till-add-item", "route.json"), "utf8"),
+    );
+    expect(routeFile.keys).toEqual(["Enter"]);
+    expect(routeFile.commit).toBe("aaa111");
+    const cardFile = JSON.parse(
+      readFileSync(join(place.night, "jobs", "till-add-item", "card.json"), "utf8"),
+    );
+    expect(cardFile.id).toBe("till-add-item");
+    expect(cardFile.variation).toBeUndefined();
     await expect(
       lookParts(place, bench, {
         ...browserTool,
