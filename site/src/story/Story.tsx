@@ -313,6 +313,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
         </Scene>
 
         <section id="lights" data-hour="06:00" className="dawn" aria-labelledby="lights-h">
+          <div className="dawn-words">
           <h2 id="lights-h">Lights on. Only the ones we earned.</h2>
           {report.trial ? (
             <p>The real night isn’t over yet, so the house stays as dark as we measured it.</p>
@@ -321,6 +322,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
               {count(opened)} {plural(opened, "job", "jobs")} opened up in one night. What is still dark is still broken.
             </p>
           )}
+          </div>
         </section>
 
         <section data-hour="06:40" data-until="07:00" className="opening">

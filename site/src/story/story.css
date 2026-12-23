@@ -150,6 +150,22 @@ b {
   pointer-events: none;
 }
 
+/* The words of the bar stay readable over lit windows. */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 120px;
+  background: linear-gradient(rgb(6 11 9 / 0.8), transparent);
+  transition: opacity 0.3s;
+}
+
+.bar[data-floating="true"]::before,
+html[data-morning] .bar::before {
+  opacity: 0;
+}
+
 .bar-shell {
   pointer-events: auto;
   display: flex;
@@ -1036,6 +1052,7 @@ section {
 
 .bubble {
   position: absolute;
+  width: max-content;
   z-index: 3;
   left: var(--head-x, 50%);
   top: var(--head-y, 34%);
@@ -1404,6 +1421,10 @@ section {
 }
 
 /* ---------- 04:30 ---------- */
+#both::before {
+  background: linear-gradient(90deg, rgb(8 14 12 / 0.94) 45%, rgb(8 14 12 / 0.6) 72%, transparent);
+}
+
 .loop {
   position: relative;
   margin-top: 32px;
@@ -1452,27 +1473,30 @@ section {
 /* ---------- 06:00 ---------- */
 .dawn {
   min-height: 190svh;
-  padding: 18svh 40px 0;
-  text-align: center;
+  padding: 18svh max(40px, calc((100vw - 1360px) / 2)) 0;
+}
+
+.dawn-words {
+  position: sticky;
+  top: 18svh;
+  width: min(27vw, 400px);
+}
+
+.dawn-words::before {
+  content: "";
+  position: absolute;
+  inset: -40% -35% -45% -60%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(18 24 22 / 0.72), transparent);
 }
 
 .dawn h2 {
-  position: sticky;
-  top: 14svh;
-  max-width: 11em;
-  margin: 0 auto;
+  font-size: clamp(2.25rem, 3.7vw, 3.75rem);
 }
 
 .dawn p {
-  position: sticky;
-  top: calc(14svh + 2 * clamp(2.25rem, 4.4vw, 4.25rem) + 24px);
-  max-width: 28em;
-  margin: 24px auto 0;
+  margin-top: 24px;
   font-size: 1.125rem;
-}
-
-.dawn :is(h2, p) {
-  text-shadow: 0 2px 28px rgb(10 17 15 / 0.75);
 }
 
 /* ---------- day ---------- */
@@ -1482,7 +1506,8 @@ section {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(transparent, rgb(8 14 12 / 0.72) 22% 78%, transparent);
+  background: linear-gradient(90deg, rgb(8 14 12 / 0.8), rgb(8 14 12 / 0.5) 60%, transparent);
+  mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
 }
 
 .path-layer {
@@ -1541,7 +1566,11 @@ section {
   gap: 0.3em;
   padding-top: 15svh;
   white-space: nowrap;
-  text-shadow: 0 2px 28px rgb(10 17 15 / 0.75);
+}
+
+/* The sky is light by now. Without the picture the page behind is still dark. */
+.stage[data-three] ~ main .aperture h2 {
+  color: var(--ink);
 }
 
 .aperture-slot {
@@ -1919,6 +1948,12 @@ section {
     gap: 12px;
   }
 
+  .bar[data-floating="false"] .bar-shell {
+    margin-top: 12px;
+    height: 56px;
+    background: color-mix(in srgb, var(--night-deep) 82%, transparent);
+  }
+
   .bar nav,
   .bar-code {
     display: none;
@@ -1953,7 +1988,28 @@ section {
   }
 
   .cord button {
-    text-shadow: 0 1px 4px var(--night-deep), 0 0 16px var(--night-deep), 0 0 16px var(--night-deep);
+    background: linear-gradient(90deg, transparent 15%, rgb(8 14 12 / 0.82) 35% 72%, transparent 78%) 0 50% / 100% 34px no-repeat;
+  }
+
+  .dawn {
+    padding-inline: 20px;
+  }
+
+  .dawn-words {
+    top: auto;
+    width: auto;
+    margin-top: 42svh;
+  }
+
+  .dawn-words::before {
+    inset: -30% -20px -40%;
+    background: linear-gradient(transparent, rgb(18 24 22 / 0.82) 28% 80%, transparent);
+  }
+
+  .stage[data-three] ~ main .aperture h2 {
+    padding-top: 60svh;
+    color: var(--moon);
+    text-shadow: 0 1px 12px rgb(10 17 15 / 0.9);
   }
 
   .tally {
@@ -2016,9 +2072,11 @@ section {
   }
 
   .crew-scene h2 {
-    top: 80px;
+    top: auto;
+    bottom: 256px;
     left: 20px;
     right: 20px;
+    font-size: 1.75rem;
   }
 
   .strip {

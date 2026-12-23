@@ -15,17 +15,17 @@ A normal page would say "we make dead ends reachable". Here you see a dark build
 | Around it | Sky dome that changes with the hour, a street, one lamp post, a fuse box |
 | The seven | Bats with fur, springs in ears and wings, one missing sense drawn on each. The one in front breathes, looks and acts |
 
-## Paper
-Everything in the picture is cut from paper, and every sheet is drawn by code in `site/src/night/paper.ts`: fibres, folds, brick, wallpaper, floorboards, wet stones, the moon. No picture file is loaded.
+## The set
+The picture is a lit film set at the size of a dolls' house, drawn by code in `site/src/night/`: brick, knitwear, fur, wood, wet cobbles. No model or picture file is loaded for it.
 
 | Detail | Why it is there |
 |---|---|
-| Frame, sill and rain marks on each window | One window is one control. Up close it has to be a thing, not a pixel |
-| Curtains, blinds, a plant | So a lit front is a house and not a chart. They never change what is lit |
-| Light on the wall and in the wet street | It comes only from lit windows and the lamp. No other source |
-| Rows of roofs behind | All dark: nobody measured them |
-| Rings of sound at midnight | The bat listens to one dark window |
-| The folded note, the seven stamps, the gate | They act out 02:00 to 02:40 as you scroll, forwards and back |
+| One window for each control | Lit only when a keyboard gets there |
+| Seven open rooms, one bat in each | What each one lacks is something it wears: glasses and only a mouse, a blindfold and headphones, tape on the mouth |
+| A habit and a turn | Each bat does something small when nobody looks, and acts when it is its turn |
+| Light on the wall and in the street | It comes from lit windows and lamps, and goes out with them |
+| Rows of houses behind | All dark: nobody measured them |
+| Seven sheets on the Referee's wall | They fill as you scroll, forwards and back |
 | Moon down, sun up | The hour, without reading the clock |
 
 ## The hours
@@ -71,7 +71,7 @@ Native scrolling. No library that takes it over. Sections are normal HTML in ord
 | Budget | |
 |---|---|
 | First text on screen | under 1.5 s on a mid phone |
-| JavaScript before 3D | under 130 KB compressed |
+| JavaScript before 3D | about 140 KB compressed, most of it React and Motion |
 | 3D | loaded after first paint, under 250 KB, no model over 150 KB |
 | Frames | 60 on the build laptop, 30 on a mid phone. Below 30 the still picture takes over |
 | Pixel ratio | at most 2 |

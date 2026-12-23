@@ -53,4 +53,4 @@ Where no licence is shown at the source, the author and the link are given here 
 Three.js (picture), Motion (movement), Lucide (icons), Tailwind CSS (borrowed parts). All MIT or ISC. The picture is loaded after the words, and the page is complete without it.
 
 ## Type and pictures
-Familjen Grotesk, Hanken Grotesk and Commit Mono: SIL Open Font Licence. The house, the seven bats and the rooms are drawn by code in this repository. No picture or model was bought or generated.
+Familjen Grotesk, Hanken Grotesk and Commit Mono: SIL Open Font Licence. The house, the seven bats and the rooms are drawn by code in this repository. The seven portraits on the cards are photographs of that scene. No picture or model was bought or generated.
