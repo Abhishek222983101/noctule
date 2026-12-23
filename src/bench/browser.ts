@@ -3,7 +3,7 @@
 // never the original, is opened. See docs/02-architecture/SYSTEM-ARCHITECTURE.md §8.
 
 import { randomUUID } from "node:crypto";
-import { cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import type { Browser, BrowserContext, Page } from "playwright";
@@ -92,10 +92,14 @@ function newCopyName(): string {
 }
 
 function copyProfile(source: string, target: string): void {
+  // A saved profile may be reached through a symbolic link: copied as itself,
+  // cpSync would try to place the link on the target folder that was just
+  // made, which fails with EEXIST. Copy the folder the link names instead.
+  const folder = realpathSync(source);
   mkdirSync(target);
-  cpSync(source, target, {
+  cpSync(folder, target, {
     recursive: true,
-    filter: (from) => from === source || !basename(from).startsWith("Singleton"),
+    filter: (from) => from === folder || !basename(from).startsWith("Singleton"),
   });
 }
 
