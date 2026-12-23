@@ -333,6 +333,11 @@ function sonarCheckOf(night: string, job: string, last: string): CheckFact {
   return { state: notMeasured(), sentence: notMeasured() };
 }
 
+// A log sentence stops at 25 words. One that was cut shows it.
+export function whole(text: string): string {
+  return /[\p{L}\p{N},;:]$/u.test(text) && text.split(/\s+/).length >= 15 ? `${text}…` : text;
+}
+
 function sendBacksOf(lines: LogLine[], job: string): SendBack[] {
   const out: SendBack[] = [];
   for (const line of lines) {
@@ -341,7 +346,7 @@ function sendBacksOf(lines: LogLine[], job: string): SendBack[] {
     // ": " without the who (src/night/driver.ts).
     const cut = line.say.indexOf(": ");
     const reason = cut === -1 ? line.say : line.say.slice(cut + 2);
-    out.push({ reason: measured(reason, [line.n]) });
+    out.push({ reason: measured(whole(reason), [line.n]) });
   }
   return out;
 }
@@ -596,9 +601,9 @@ function jobOf(night: string, job: string, lines: LogLine[]): JobReport {
     sendBacks: sendBacksOf(lines, job),
     pullRequest: pullRequestOf(lines, job),
     sonar: sonarOf(night, job),
-    saidNo: outcome?.outcome === "refused" ? measured(outcome.tail, doneLine) : notMeasured(),
-    question: outcome?.outcome === "needs_a_person" ? measured(outcome.tail, doneLine) : notMeasured(),
-    reason: outcome?.outcome === "unclear" ? measured(outcome.tail, doneLine) : notMeasured(),
+    saidNo: outcome?.outcome === "refused" ? measured(whole(outcome.tail), doneLine) : notMeasured(),
+    question: outcome?.outcome === "needs_a_person" ? measured(whole(outcome.tail), doneLine) : notMeasured(),
+    reason: outcome?.outcome === "unclear" ? measured(whole(outcome.tail), doneLine) : notMeasured(),
   };
 }
 
