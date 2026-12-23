@@ -30,14 +30,19 @@ export type Pressable = {
 
 type MapStore = { parts: Element[] };
 
-type Held = { __noctuleMap?: MapStore };
+type WatchStore = {
+  pressed: EventTarget | null;
+  focus: EventTarget | null;
+  dom: boolean;
+  observer?: MutationObserver;
+};
 
-// The keys whose property holds React's props, fiber and root container on an
-// element. The key ends in a run-specific suffix, so it is found by prefix,
-// never by name.
-export const PROPS_PREFIX = "__reactProps$";
-export const FIBER_PREFIX = "__reactFiber$";
-export const CONTAINER_PREFIX = "__reactContainer$";
+type Held = { __noctuleMap?: MapStore; __noctuleMapWatch?: WatchStore };
+
+type FocusHeld = { last?: Element | null };
+
+// React's props, fiber and root container live in element properties whose key
+// ends in a run-specific suffix, so they are found by prefix, never by name.
 
 export async function install(page: Page): Promise<void> {
   await page.evaluate(
@@ -180,13 +185,19 @@ export async function collect(page: Page): Promise<Pressable[]> {
 // when the innermost has none the outer one with a handler wins. A React root
 // container's own listeners are delegation, so it never hides a native control
 // inside it, and two candidates with no handler at all may not do the same
-// thing, so both stay. Kept indices and their own-handler flags come from the
-// caller, which is where the CDP listener reads happened.
-export async function keepInnermost(page: Page, kept: number[], own: boolean[]): Promise<number[]> {
+// thing, so both stay. Kept indices, their own-handler flags and their
+// React-root flags come from the caller, which is where the CDP listener reads
+// happened.
+export async function keepInnermost(
+  page: Page,
+  kept: number[],
+  own: boolean[],
+  root: boolean[],
+): Promise<number[]> {
   return page.evaluate(
     /* v8 ignore start -- this runs inside the browser, which Node's coverage
        cannot see; the map tests exercise it for real. */
-    ({ kept, own }: { kept: number[]; own: boolean[] }): number[] => {
+    ({ kept, own, root }: { kept: number[]; own: boolean[]; root: boolean[] }): number[] => {
       const store = (window as unknown as Held).__noctuleMap;
       if (store === undefined) throw new Error("the map store was not installed");
       const parts = store.parts;
@@ -206,7 +217,7 @@ export async function keepInnermost(page: Page, kept: number[], own: boolean[]):
             node = node.parentElement;
             continue;
           }
-          if (own[i] === true) {
+          if (own[i] === true || root[over] === true) {
             alive.delete(over);
             node = node.parentElement;
             continue;
@@ -218,7 +229,107 @@ export async function keepInnermost(page: Page, kept: number[], own: boolean[]):
       return kept.filter((_, i) => alive.has(i));
     },
     /* v8 ignore stop */
-    { kept, own },
+    { kept, own, root },
+  );
+}
+
+export type Change = { dom: boolean; focus: boolean };
+
+// Observes what a press changes, without taking part in it: any DOM move, what
+// was pressed, and where focus went. watch installs it, watched reads the
+// result and takes the observers away again.
+export async function watch(page: Page): Promise<void> {
+  await page.evaluate(
+    /* v8 ignore start -- this runs inside the browser, which Node's coverage
+       cannot see; the map tests exercise it for real. */
+    () => {
+      const held: WatchStore = { pressed: null, focus: null, dom: false };
+      held.observer = new MutationObserver(() => {
+        held.dom = true;
+      });
+      held.observer.observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      });
+      document.addEventListener(
+        "click",
+        (event) => {
+          held.pressed = event.target;
+        },
+        true,
+      );
+      document.addEventListener(
+        "focusin",
+        (event) => {
+          held.focus = event.target;
+        },
+        true,
+      );
+      (window as unknown as Held).__noctuleMapWatch = held;
+    },
+    /* v8 ignore stop */
+  );
+}
+
+export async function watched(page: Page): Promise<Change> {
+  return page.evaluate(
+    /* v8 ignore start -- see watch. */
+    (): Change => {
+      const held = (window as unknown as Held).__noctuleMapWatch;
+      const change: Change = { dom: false, focus: false };
+      if (held === undefined) return change;
+      change.dom = held.dom;
+      if (held.pressed !== null && held.focus !== null) change.focus = held.focus !== held.pressed;
+      held.observer?.disconnect();
+      delete (window as unknown as Held).__noctuleMapWatch;
+      return change;
+    },
+    /* v8 ignore stop */
+  );
+}
+
+// Which parts the focus of the moment lights: the focus is on the part, inside
+// it, or on the thing around it that holds focus and no other part. The
+// element that holds focus is the focus walk's last read, which resolves
+// aria-activedescendant; without a walk the active element stands in.
+export async function litBy(page: Page, kept: number[]): Promise<number[]> {
+  return page.evaluate(
+    /* v8 ignore start -- this runs inside the browser, which Node's coverage
+       cannot see; the map tests exercise it for real. */
+    ({ kept }: { kept: number[] }): number[] => {
+      const store = (window as unknown as Held).__noctuleMap;
+      if (store === undefined) throw new Error("the map store was not installed");
+      const held = (window as unknown as { __noctuleFocus?: FocusHeld }).__noctuleFocus;
+      const active =
+        held !== undefined && held.last !== undefined && held.last !== null
+          ? held.last
+          : document.activeElement;
+      if (!(active instanceof Element) || active === document.body || active === document.documentElement) {
+        return [];
+      }
+      const lit: number[] = [];
+      for (let j = 0; j < kept.length; j += 1) {
+        const el = store.parts[kept[j] as number];
+        if (el === undefined) continue;
+        if (el === active || el.contains(active)) {
+          lit.push(j);
+          continue;
+        }
+        if (!active.contains(el)) continue;
+        let holdsAnother = false;
+        for (let k = 0; k < kept.length && holdsAnother === false; k += 1) {
+          if (k === j) continue;
+          const other = store.parts[kept[k] as number];
+          if (other !== undefined && other !== el && active.contains(other)) holdsAnother = true;
+        }
+        if (holdsAnother === false) lit.push(j);
+      }
+      return lit;
+    },
+    /* v8 ignore stop */
+    { kept },
   );
 }
 

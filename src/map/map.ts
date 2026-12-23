@@ -140,6 +140,7 @@ export async function findParts(page: Page): Promise<Part[]> {
     const objectIds = await partObjectIds(cdp);
     const kept: number[] = [];
     const own: boolean[] = [];
+    const root: boolean[] = [];
     for (let i = 0; i < candidates.length; i += 1) {
       const info = candidates[i] as Pressable;
       // A React root container's CDP listeners are React's delegation, so they
@@ -148,8 +149,9 @@ export async function findParts(page: Page): Promise<Part[]> {
       if (!info.native && !info.handled && !listened) continue;
       kept.push(i);
       own.push(info.handled || (listened && !info.reactRoot));
+      root.push(info.reactRoot);
     }
-    const inner = await keepInnermost(page, kept, own);
+    const inner = await keepInnermost(page, kept, own, root);
     const parts: Part[] = [];
     for (const i of inner) {
       const info = candidates[i] as Pressable;
