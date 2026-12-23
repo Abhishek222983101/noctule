@@ -229,6 +229,17 @@ function refuseUnproven(files: string[], root: string, seen: Freshness): void {
   }
 }
 
+// What fn is told was left unchecked. A file the change adds does not exist at
+// the commit before it, so there is nothing to serve or to compare: it is left
+// out, but only when another source file of the same change is proven fresh.
+// A file that is there and could not be compared always stays in.
+function leftUnchecked(files: string[], root: string, seen: Freshness): string[] {
+  const proven = proofCandidates(root, files).some(
+    (file) => !seen.stale.includes(file) && !seen.unchecked.includes(file),
+  );
+  return proven ? seen.unchecked.filter((file) => existsSync(file)) : seen.unchecked;
+}
+
 // The git top level of the folder this module runs from, as real paths, or
 // null when it is not inside a repository (a copied-out bench has none).
 async function runningFrom(): Promise<string | null> {
@@ -372,7 +383,7 @@ export async function openBench(app: BenchApp, options: BenchOptions = {}): Prom
       files = (await changedFiles(folder, from.commit, commit)).map(asFile);
       seen = await ensureFresh(serve, files, freshTimeoutMs, restartOwn);
       refuseUnproven(files, root, seen);
-      result = await fn({ unchecked: seen.unchecked });
+      result = await fn({ unchecked: leftUnchecked(files, root, seen) });
     } catch (error) {
       failure = { error };
     }

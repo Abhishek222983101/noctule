@@ -735,3 +735,31 @@ it("loadApp and openBench run the demo till on a clone, at() into another till.j
   expect(await bench.current()).toEqual({ commit: mainHead, branch: "main" });
   expect(await (await fetch(`${app.url}/till.js`)).text()).toBe(original);
 }, 30_000);
+
+it("a file the change adds is not there before it, so at() does not call it unchecked", async () => {
+  const repo = await newRepo();
+  const first = await commit(repo, "app.ts", "one\n", "First");
+  writeFileSync(join(repo, "app.test.ts"), "a new test\n");
+  await commit(repo, "app.ts", "two\n", "A repair with a new test");
+  const { bench } = await openPlainBench(repo);
+  let seen: string[] | null = null;
+  await bench.at(first, (at) => {
+    expect(existsSync(join(repo, "app.test.ts"))).toBe(false);
+    seen = at.unchecked;
+  });
+  expect(seen).toEqual([]);
+  expect(existsSync(join(repo, "app.test.ts"))).toBe(true);
+}, 20_000);
+
+it("a change that only adds files proves nothing, so they stay unchecked", async () => {
+  const repo = await newRepo();
+  const first = await commit(repo, "app.ts", "one\n", "First");
+  await commit(repo, "added.ts", "new\n", "Only a new file");
+  const { bench } = await openPlainBench(repo);
+  let seen: string[] = [];
+  await bench.at(first, (at) => {
+    seen = at.unchecked;
+  });
+  expect(seen).toHaveLength(1);
+  expect(seen[0]?.endsWith("added.ts")).toBe(true);
+}, 20_000);
