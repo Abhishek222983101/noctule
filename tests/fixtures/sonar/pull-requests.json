@@ -1,0 +1,33 @@
+{
+  "pullRequests": [
+    {
+      "key": "1",
+      "title": "Spike: make the budgeted amount reachable by keyboard",
+      "branch": "spike/budget-cell",
+      "base": "master",
+      "status": { "qualityGateStatus": "OK", "bugs": 0, "vulnerabilities": 0, "codeSmells": 0 },
+      "analysisDate": "2026-12-22T22:33:05+0000",
+      "url": "https://github.com/Abhishek222983101/actual/pull/1",
+      "target": "master",
+      "commit": {
+        "sha": "1c118526519491d83d9e49d1612fc4c4377c90a9",
+        "author": {
+          "name": "Abhishek Tiwari",
+          "login": "Abhishek222983101-nkq49@github",
+          "avatar": "6abba270610b26b3185906fd843f9fd9"
+        },
+        "date": "2026-12-22T22:32:18+0000",
+        "message": "Share the budgeted amount label and test it for both budget types"
+      },
+      "contributors": [
+        {
+          "name": "Abhishek Tiwari",
+          "login": "Abhishek222983101-nkq49@github",
+          "avatar": "6abba270610b26b3185906fd843f9fd9"
+        }
+      ],
+      "pullRequestUuidV1": "AaKfy77lTz0itevCALuy",
+      "pullRequestId": "d75c9aa4-441a-45b3-8a3f-d5efc9c573ca"
+    }
+  ]
+}

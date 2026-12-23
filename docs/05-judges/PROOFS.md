@@ -12,6 +12,7 @@
 | Nobody can push to our `main` directly, the owner included | GitHub: "Protected branch update failed" | 23 Dec |
 | SonarQube refused our own workflow twice, for real risks | [Pull request 3](https://github.com/Abhishek222983101/noctule/pull/3): packages could run code while installing. [Pull request 6](https://github.com/Abhishek222983101/noctule/pull/6): `npx` could fetch other code | 23 Dec |
 | Omega's supervisor keeps our tokens from Tirion | A planted `GITHUB_TOKEN` was not in the child's environment | 23 Dec |
+| Our gate reads SonarQube for one exact commit, and you can repeat it without any account | `node tests/gate.real.ts abhishek222983101 Abhishek222983101_noctule 12 d4f7d607e42b0238fd1dfdc11d346e63f312cf52` prints the six conditions of the untouched "Sonar way" gate | 23 Dec |
 | 6 h unattended | | |
 | Dead ends opened up | | |
 | Nothing done twice in Noctule itself | | |

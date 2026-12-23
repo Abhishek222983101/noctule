@@ -15,7 +15,7 @@ export type Finished =
   | { read: string; equals: string; after: "reload" }
   | { there: string; after: "reload" }
   | { gone: string; after: "reload" }
-  | { screen: string; shows: string };
+  | { screen: string; shows: string; equals?: string };
 
 export type Variation = { row?: string; value?: string; equals?: string };
 
@@ -54,10 +54,12 @@ const FINISHED_KEYS = ["read", "equals", "after", "there", "gone", "screen", "sh
 
 // Each kind of finished, with the fields it and only it may hold.
 const FINISHED_RULES = [
-  { head: "read", fields: ["read", "equals", "after"] },
-  { head: "there", fields: ["there", "after"] },
-  { head: "gone", fields: ["gone", "after"] },
-  { head: "screen", fields: ["screen", "shows"] },
+  { head: "read", fields: ["read", "equals", "after"], optional: [] },
+  { head: "there", fields: ["there", "after"], optional: [] },
+  { head: "gone", fields: ["gone", "after"], optional: [] },
+  // With equals, what the screen shows must not only be there: it must say
+  // the right thing, or any account's page would look done.
+  { head: "screen", fields: ["screen", "shows"], optional: ["equals"] },
 ] as const;
 
 type Object = Record<string, unknown>;
@@ -156,8 +158,9 @@ function finishedAt(value: unknown, problems: string[]): void {
   const rule = heads[0];
   if (rule === undefined) return;
   const fields = rule.fields as readonly string[];
+  const allowed = [...fields, ...(rule.optional as readonly string[])];
   for (const key of keys) {
-    if (!fields.includes(key)) {
+    if (!allowed.includes(key)) {
       problems.push(`finished.${key} is not allowed with finished.${rule.head}`);
     }
   }
@@ -167,6 +170,9 @@ function finishedAt(value: unknown, problems: string[]): void {
     } else {
       finishedField(field, value[field], problems);
     }
+  }
+  for (const field of rule.optional as readonly string[]) {
+    if (keys.includes(field)) finishedField(field, value[field], problems);
   }
 }
 
