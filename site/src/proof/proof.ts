@@ -182,11 +182,19 @@ const drawRoll = (): ((at: number) => void) => {
     mark.style.left = `${share(at).toFixed(2)}%`;
     hours.append(mark);
   }
-  // A start after a stop is shown, not hidden.
-  for (const { line } of entries) {
-    if (line.did !== "night.resumed" || !line.say.includes("was resumed")) continue;
-    const mark = make("em", "", `Started again ${clock(line.t)}`);
-    mark.style.left = `${share(line.t).toFixed(2)}%`;
+  // A start after a stop is shown, not hidden. Two that are close share one label, so that both can be read.
+  const again = entries.filter(({ line }) => line.did === "night.resumed" && line.say.includes("was resumed")).map(({ line }) => line.t);
+  const labels: { from: string; to: string; times: string[] }[] = [];
+  for (const at of again) {
+    const near = labels.at(-1);
+    if (near && share(at) - share(near.from) < 25) {
+      near.to = at;
+      near.times.push(clock(at));
+    } else labels.push({ from: at, to: at, times: [clock(at)] });
+  }
+  for (const { from, to, times } of labels) {
+    const mark = make("em", "", `Started again ${times.join(" and ")}`);
+    mark.style.left = `${((share(from) + share(to)) / 2).toFixed(2)}%`;
     hours.append(mark);
   }
   const hand = make("div", "hand");
