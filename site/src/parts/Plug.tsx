@@ -45,7 +45,12 @@ export function Plug({ before, after }: PlugProps) {
   }, []);
   return (
     <div className="plug">
-      <button type="button" className="breaker" hidden={!ready} data-phase={hold.phase} style={{ "--held": hold.progress } as React.CSSProperties} aria-describedby="hold-hint" {...hold.bind}>
+      <button type="button" className="breaker" hidden={!ready} data-phase={hold.phase} style={{ "--held": hold.progress } as React.CSSProperties} aria-describedby="hold-hint" {...hold.bind}
+        onClick={(event) => {
+          // A screen reader presses without holding. That counts too.
+          if (event.detail === 0 && !dark) cut();
+        }}
+      >
         <span className="breaker-fill" aria-hidden="true" />
         <span className="breaker-lever" aria-hidden="true" />
         <span className="breaker-word">{dark ? "Power is out" : "Hold to cut the power"}</span>

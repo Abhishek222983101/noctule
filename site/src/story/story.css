@@ -1,6 +1,5 @@
 /* The story page. Colours, type and distances come from tokens.css. */
 html {
-  scroll-behavior: smooth;
   background: var(--night-deep);
 }
 

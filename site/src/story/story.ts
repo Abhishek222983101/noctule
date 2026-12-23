@@ -175,6 +175,16 @@ addEventListener(
   { passive: true },
 );
 
+// A click on an hour glides there. The keyboard arrives at once: focus must never be out of sight.
+document.addEventListener("click", (event) => {
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="#"]');
+  const goal = link === null ? null : document.querySelector(link.hash);
+  if (goal === null || event.detail === 0 || still.matches) return;
+  event.preventDefault();
+  history.pushState(null, "", link?.hash);
+  goal.scrollIntoView({ behavior: "smooth" });
+});
+
 // The 3D picture comes after the words, and only where it can run. Without it the flat building stays.
 const stage = one("[data-stage]");
 const wish = new URLSearchParams(location.search);

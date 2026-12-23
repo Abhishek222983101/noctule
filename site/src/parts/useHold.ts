@@ -1,4 +1,4 @@
-// Hold a button until it counts, let go early and it runs back. By ddoemonn (21st.dev 23527), the hook as published.
+// Hold a button until it counts, let go early and it runs back. By ddoemonn (21st.dev 23527), the hook as published, except that a slow computer no longer makes the hold longer.
 import { type KeyboardEvent, type MouseEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
 
 export type HoldPhase = "idle" | "holding" | "releasing" | "committed";
@@ -69,7 +69,7 @@ export function useHold({
       last.current = performance.now();
 
       const loop = (now: number) => {
-        const dt = Math.min(64, now - last.current);
+        const dt = Math.min(400, now - last.current);
         last.current = now;
         elapsed.current += down.current ? dt : -dt * releaseRate;
 
