@@ -1,6 +1,6 @@
 // Part 5.3d: the demo night's parts. The whole crew runs on the small till
 // with no key, no model, no Docker and no network: Hands applies a recorded
-// patch, the gate answers from a recording, the listening is the tree
+// patch, the gate answers as a demo stand-in, the listening is the tree
 // driver's words taken from the sweep, and every side effect (patch applied,
 // commit, push, pull request opened, merge) is appended to effects.jsonl, so
 // a kill test can count what happened and nothing happens twice unseen.
@@ -10,36 +10,38 @@ import {
   appendFileSync,
   existsSync,
   mkdirSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
+  rmSync,
   statfsSync,
   writeFileSync,
 } from "node:fs";
-import { freemem } from "node:os";
 import { createServer } from "node:net";
-import { dirname, join } from "node:path";
+import { freemem } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "playwright";
-import { LIMITS, branchName, sessionName } from "../canon.ts";
-import { openBench, type Bench } from "../bench/bench.ts";
+import { type Bench, openBench } from "../bench/bench.ts";
 import { openBrowser, openPage } from "../bench/browser.ts";
 import { copyApp } from "../bench/copy.ts";
+import { answers, fileIsFresh } from "../bench/fresh.ts";
 import { branchOf, commitAll, diff, git } from "../bench/git.ts";
-import { SONAR_WAY, type GateResult } from "../gate/sonar.ts";
+import { branchName, LIMITS, sessionName } from "../canon.ts";
+import type { GateResult } from "../gate/sonar.ts";
 import { parseAddress } from "../jobs/address.ts";
-import { loadApp, type App } from "../jobs/app.ts";
-import { parseCard, type JobCard, type MouseStep } from "../jobs/card.ts";
+import { type App, loadApp } from "../jobs/app.ts";
+import { type JobCard, type MouseStep, parseCard } from "../jobs/card.ts";
 import { mapScreen } from "../map/map.ts";
 import { dodges } from "../referee/dodges.ts";
 import { heard } from "../referee/heard.ts";
 import { looksSame } from "../referee/looksSame.ts";
 import { redWithout } from "../referee/redWithout.ts";
 import {
-  runCheck,
-  saveEvidence,
   type CheckId,
   type CheckResult,
   type CheckState,
+  runCheck,
+  saveEvidence,
 } from "../referee/result.ts";
 import { saved } from "../referee/saved.ts";
 import { variation } from "../referee/variation.ts";
@@ -47,18 +49,11 @@ import { openTree } from "../senses/ear/tree.ts";
 import { look } from "../senses/eye.ts";
 import { sweep } from "../senses/job.ts";
 import { replay } from "../senses/replay.ts";
-import { SWEEP_LIMITS, type Stop } from "../senses/sweep.ts";
-import type {
-  Checked,
-  Decided,
-  Fixed,
-  Listened,
-  NightParts,
-  Opened,
-  Seen,
-  Swept,
-} from "./parts.ts";
+import { type Stop, SWEEP_LIMITS } from "../senses/sweep.ts";
+import { type Crew, openCrew } from "./crew.ts";
+import type { Checked, Decided, Fixed, Listened, NightParts, Opened, Seen, Swept } from "./parts.ts";
 import type { StepContext } from "./types.ts";
+import { decide, type JudgedResult } from "./verdict.ts";
 
 export type DemoOptions = { folder: string; night: string; slow?: number };
 
@@ -67,6 +62,10 @@ const sleep = (ms: number): Promise<void> => new Promise((settle) => setTimeout(
 const plain = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 const gb = (bytes: number): string => `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+
+// The gate's stand-in, named the same way everywhere it is written down: the
+// pull request file, the gate answer and the seventh result.
+const GATE_WORDS = "demo stand-in, SonarQube was not asked";
 
 // A port nothing answers on yet; the bench server takes it for this night.
 function freePort(): Promise<number> {
@@ -95,6 +94,46 @@ function rewriteApp(folder: string, port: number): App {
   return loadApp(folder);
 }
 
+// What the finished set-up records, written last: a restart reuses the copy,
+// the bare repository and the port instead of making them again.
+type Setup = { port: number; base: string };
+
+function readSetup(folder: string): Setup {
+  const saved = JSON.parse(readFileSync(join(folder, "setup.json"), "utf8")) as Partial<Setup>;
+  if (typeof saved.port !== "number" || typeof saved.base !== "string" || saved.base === "") {
+    throw new Error(`${join(folder, "setup.json")} does not name a port and a base commit`);
+  }
+  return { port: saved.port, base: saved.base };
+}
+
+// The half-made leftovers of a set-up that never finished; an act could never
+// have run without a finished set-up, so none of it is worth keeping.
+function clearHalfMade(folder: string): void {
+  for (const name of ["till", "origin.git", "sweeps", "ear", "checks", "eye"]) {
+    rmSync(join(folder, name), { recursive: true, force: true });
+  }
+  for (const name of [
+    "effects.jsonl",
+    "merged.json",
+    "verdicts.jsonl",
+    "handoffs.jsonl",
+    "map-before.json",
+    "map-after.json",
+    "till.lock",
+    "till.bench-return",
+  ]) {
+    rmSync(join(folder, name), { force: true });
+  }
+}
+
+// A port rewrite touches only app.json, wherever the copy stands: a half
+// applied patch on a job branch is never swept into the commit.
+async function commitPort(till: string): Promise<void> {
+  if ((await git(till, ["status", "--porcelain", "app.json"])).trim() === "") return;
+  await git(till, ["add", "app.json"]);
+  await git(till, ["commit", "-m", "The demo night's port"]);
+}
+
 // A pull request of the local bare repository, shaped like GitHub's first.
 type PullRecord = {
   number: number;
@@ -106,7 +145,109 @@ type PullRecord = {
   merged: boolean;
   merge_commit_sha: string | null;
   body: string;
+  // The gate's stand-in words, the same sentence the seventh result carries.
+  gate: string;
 };
+
+// One side effect, as the kill tests count it: the "start" line is written
+// before the act, the "done" line after it. An act is counted twice only when
+// two "done" lines without found: true name the same what, job and commit.
+type Effect = {
+  at: string;
+  what: string;
+  job: string;
+  state: "start" | "done";
+  found?: true;
+  commit?: string;
+  number?: number;
+  trailer?: string;
+  branch?: string;
+  files?: string[];
+  url?: string;
+};
+
+function readEffects(file: string): Effect[] {
+  if (!existsSync(file)) return [];
+  const rows: Effect[] = [];
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (line.trim() === "") continue;
+    try {
+      rows.push(JSON.parse(line) as Effect);
+    } catch {
+      // A line torn by a kill is lost bookkeeping, not a lost act: the acts
+      // are looked up on disk.
+    }
+  }
+  return rows;
+}
+
+// True when the ref exists in the repository at dir.
+async function refExists(dir: string, ref: string): Promise<boolean> {
+  try {
+    await git(dir, ["rev-parse", "--verify", ref]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The first commit on the branch whose message carries the trailer, and the
+// files it changed; none when the branch or the commit is missing.
+async function commitWithTrailer(
+  till: string,
+  branch: string,
+  trailer: string,
+): Promise<{ ok: true; commit: string; files: string[] } | { ok: false }> {
+  if (!(await refExists(till, `refs/heads/${branch}`))) return { ok: false };
+  const sha = (await git(till, ["log", "--format=%H", "--fixed-strings", "--grep", trailer, branch]))
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line !== "");
+  if (sha === undefined) return { ok: false };
+  const files = (await git(till, ["show", "--name-only", "--format=", sha]))
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+  return { ok: true, commit: sha, files };
+}
+
+function pullFile(bare: string, number: number): string {
+  return join(bare, "pulls", `${number}.json`);
+}
+
+function readPull(bare: string, number: number): PullRecord | undefined {
+  const file = pullFile(bare, number);
+  if (!existsSync(file)) return undefined;
+  try {
+    return JSON.parse(readFileSync(file, "utf8")) as PullRecord;
+  } catch {
+    return undefined;
+  }
+}
+
+// The pull request whose head is this commit, or none.
+function readPullByHead(bare: string, sha: string): PullRecord | undefined {
+  const pulls = join(bare, "pulls");
+  if (!existsSync(pulls)) return undefined;
+  for (const name of readdirSync(pulls)
+    .filter((one) => one.endsWith(".json"))
+    .sort()) {
+    const pull = readPull(bare, Number(name.replace(/\.json$/, "")));
+    if (pull !== undefined && pull.head.sha === sha) return pull;
+  }
+  return undefined;
+}
+
+function nextPullNumber(bare: string): number {
+  const pulls = join(bare, "pulls");
+  if (!existsSync(pulls)) return 1;
+  let highest = 0;
+  for (const name of readdirSync(pulls)) {
+    const match = /^(\d+)\.json$/.exec(name);
+    if (match !== null) highest = Math.max(highest, Number(match[1]));
+  }
+  return highest + 1;
+}
 
 export async function demoParts({
   folder,
@@ -118,51 +259,202 @@ export async function demoParts({
   const patches = join(demoApp, "patches");
   mkdirSync(folder, { recursive: true });
   const effects = join(folder, "effects.jsonl");
-  const till = await copyApp(demoApp, join(folder, "till"));
-  const bare = join(folder, "origin.git");
-  await git(folder, ["init", "--bare", bare]);
-  const port = await freePort();
-  const app = rewriteApp(till, port);
-  // The rewritten app.json belongs to the copy's first commit: the commit the
-  // first fix is measured against.
-  await git(till, ["add", "-A"]);
-  await git(till, ["commit", "--amend", "--no-edit"]);
-  await git(till, ["remote", "add", "origin", bare]);
-  await git(till, ["push", "origin", "main"]);
+  const marker = join(folder, "setup.json");
+  let till: string;
+  let bare: string;
+  let port: number;
+  let app: App;
+  if (existsSync(marker)) {
+    // The set-up finished before: the copy, the bare repository and the port
+    // are reused. A server that still answers on the port is kept only when
+    // it is ours and serves this folder, the bench's own leftover rule; a
+    // stranger's server makes the copy take a new port instead.
+    const setup = readSetup(folder);
+    till = join(folder, "till");
+    bare = join(folder, "origin.git");
+    port = setup.port;
+    app = loadApp(till);
+    const bench = app.bench;
+    if (bench === undefined) throw new Error("the demo app has no bench");
+    const url = `http://127.0.0.1:${port}`;
+    if (
+      (await answers(url)) &&
+      (await fileIsFresh(bench.root, "plain", url, join(till, "till.js"))) !== "fresh"
+    ) {
+      port = await freePort();
+      app = rewriteApp(till, port);
+      await commitPort(till);
+      writeFileSync(marker, `${JSON.stringify({ ...setup, port }, null, 2)}\n`);
+    }
+  } else {
+    clearHalfMade(folder);
+    till = await copyApp(demoApp, join(folder, "till"));
+    bare = join(folder, "origin.git");
+    await git(folder, ["init", "--bare", bare]);
+    port = await freePort();
+    app = rewriteApp(till, port);
+    // The rewritten app.json belongs to the copy's first commit: the commit
+    // the first fix is measured against.
+    await git(till, ["add", "-A"]);
+    await git(till, ["commit", "--amend", "--no-edit"]);
+    await git(till, ["remote", "add", "origin", bare]);
+    await git(till, ["push", "origin", "main"]);
+    // The marker is written last: it exists only when everything above held.
+    const base = (await git(till, ["rev-parse", "HEAD"])).trim();
+    writeFileSync(marker, `${JSON.stringify({ port, base }, null, 2)}\n`);
+  }
 
   const cards = readdirSync(join(till, "jobs"))
     .filter((name) => name.endsWith(".json"))
     .sort()
-    .map((name) =>
-      parseCard(JSON.parse(readFileSync(join(till, "jobs", name), "utf8")), join("jobs", name)),
-    );
+    .map((name) => parseCard(JSON.parse(readFileSync(join(till, "jobs", name), "utf8")), join("jobs", name)));
 
   const benchSettings = app.bench;
   if (benchSettings === undefined) throw new Error("the demo app has no bench");
 
   let bench: Bench | null = null;
+  let crew: Crew | null = null;
   const walks = new Map<string, { swept: Swept; stops: Stop[] }>();
   const routes = new Map<string, string[]>();
   const mergedJobs = new Set<string>();
+
+  // Nothing lives only in memory: a restart reads the walks, the routes and
+  // the merges of the earlier process back from the night's folder.
+  const readSweepRecord = (job: string): { swept: Swept; stops: Stop[] } | undefined => {
+    const file = join(folder, "sweeps", `${job}.json`);
+    if (!existsSync(file)) return undefined;
+    let record: {
+      result?: Swept["result"];
+      sentence?: string;
+      heard?: string[];
+      route?: string[];
+      stops?: Stop[];
+    };
+    try {
+      record = JSON.parse(readFileSync(file, "utf8")) as typeof record;
+    } catch {
+      return undefined;
+    }
+    if (record.result === undefined || record.sentence === undefined || record.stops === undefined) {
+      return undefined;
+    }
+    const swept: Swept = {
+      result: record.result,
+      sentence: record.sentence,
+      heard: record.heard ?? [],
+      route: record.route ?? [],
+      evidence: [relative(folder, join(folder, "sweeps", `${job}.txt`))],
+    };
+    walks.set(job, { swept, stops: record.stops });
+    routes.set(job, record.route ?? []);
+    return { swept, stops: record.stops };
+  };
+  for (const name of existsSync(join(folder, "sweeps")) ? readdirSync(join(folder, "sweeps")) : []) {
+    if (name.endsWith(".json")) readSweepRecord(name.replace(/\.json$/, ""));
+  }
+  if (existsSync(join(folder, "merged.json"))) {
+    for (const job of JSON.parse(readFileSync(join(folder, "merged.json"), "utf8")) as string[]) {
+      mergedJobs.add(job);
+    }
+  }
 
   const requireBench = (): Bench => {
     if (bench === null) throw new Error("the bench is not open: begin() must run first");
     return bench;
   };
 
-  // One line per side effect, for the kill tests to count.
-  const recordEffect = (what: string, job: string, extra: Record<string, unknown> = {}): void => {
+  // The "start" line goes down before the act, the "done" line after it; a
+  // restart whose act is on disk but whose "done" line was lost writes the
+  // line with found: true.
+  const startEffect = (what: string, job: string, extra: Partial<Effect> = {}): void => {
     appendFileSync(
       effects,
-      `${JSON.stringify({ at: new Date().toISOString(), what, job, ...extra })}\n`,
+      `${JSON.stringify({ at: new Date().toISOString(), what, job, state: "start", ...extra })}\n`,
+    );
+  };
+  const doneEffect = (what: string, job: string, extra: Partial<Effect> = {}): void => {
+    appendFileSync(
+      effects,
+      `${JSON.stringify({ at: new Date().toISOString(), what, job, state: "done", ...extra })}\n`,
     );
   };
 
+  // The job's branch, made from main first; a restart finds it and stands on it.
+  const ensureBranch = async (card: JobCard): Promise<void> => {
+    const branch = branchName(card.id);
+    if ((await branchOf(till)) === branch) return;
+    if (await refExists(till, `refs/heads/${branch}`)) {
+      await git(till, ["switch", branch]);
+      return;
+    }
+    await git(till, ["fetch", "origin"]);
+    await git(till, ["switch", "main"]);
+    await git(till, ["merge", "--ff-only", "origin/main"]);
+    await git(till, ["switch", "-c", branch]);
+  };
+
+  const writeMerged = (): void => {
+    writeFileSync(join(folder, "merged.json"), `${JSON.stringify([...mergedJobs], null, 2)}\n`);
+  };
+
+  // True when the act a start line names really happened, looked up on disk.
+  const actDone = async (one: Effect): Promise<boolean> => {
+    if (one.what === "patch applied") {
+      const branch = branchName(one.job);
+      if (!(await refExists(till, `refs/heads/${branch}`))) return false;
+      try {
+        await git(till, ["apply", "--reverse", "--check", join(patches, `${one.job}.patch`)]);
+        return true;
+      } catch {
+        return (await commitWithTrailer(till, branch, `${one.job}/`)).ok;
+      }
+    }
+    if (one.what === "commit" && one.trailer !== undefined) {
+      return (await commitWithTrailer(till, branchName(one.job), one.trailer)).ok;
+    }
+    if (one.what === "push" && one.branch !== undefined) {
+      return refExists(bare, `refs/heads/${one.branch}`);
+    }
+    if (one.what === "pull request opened" && one.number !== undefined) {
+      const pull = readPull(bare, one.number);
+      return pull !== undefined && pull.head.sha === one.commit;
+    }
+    if (one.what === "merge" && one.number !== undefined) {
+      return readPull(bare, one.number)?.merged === true;
+    }
+    return false;
+  };
+
+  // A start whose act happened but whose done line was lost gets its line now.
+  const reconcileEffects = async (): Promise<void> => {
+    const rows = readEffects(effects);
+    const answered = (one: Effect): boolean =>
+      rows.some(
+        (other) =>
+          other.state === "done" &&
+          other.what === one.what &&
+          other.job === one.job &&
+          (one.commit === undefined || other.commit === one.commit) &&
+          (one.number === undefined || other.number === one.number) &&
+          (one.trailer === undefined || other.trailer === one.trailer),
+      );
+    for (const one of rows.filter((row) => row.state === "start")) {
+      if (answered(one)) continue;
+      if (await actDone(one)) {
+        doneEffect(one.what, one.job, {
+          found: true,
+          ...(one.commit === undefined ? {} : { commit: one.commit }),
+          ...(one.number === undefined ? {} : { number: one.number }),
+          ...(one.trailer === undefined ? {} : { trailer: one.trailer }),
+        });
+      }
+    }
+  };
+  await reconcileEffects();
+
   // One fresh page on untouched starting data: a new browser copy, ready text
   // waited for. The card's prepare is the caller's.
-  const openFresh = async (
-    card: JobCard,
-  ): Promise<{ page: Page; close: () => Promise<void> }> => {
+  const openFresh = async (card: JobCard): Promise<{ page: Page; close: () => Promise<void> }> => {
     const browser = await openBrowser();
     try {
       await openPage(browser.page, new URL(card.start, app.url).toString(), card.ready);
@@ -191,8 +483,13 @@ export async function demoParts({
         sentence: walked.sentence,
         heard: walked.heard.map((stop) => stop.name),
         route: walked.route ?? [],
-        evidence: [evidence],
+        evidence: [relative(folder, evidence)],
       };
+      // The walk is on disk before anything reads it back after a restart.
+      writeFileSync(
+        join(folder, "sweeps", `${card.id}.json`),
+        `${JSON.stringify({ ...swept, stops: walked.heard }, null, 2)}\n`,
+      );
       walks.set(card.id, { swept, stops: walked.heard });
       routes.set(card.id, walked.route ?? []);
       return swept;
@@ -211,11 +508,20 @@ export async function demoParts({
     end: async () => {
       const open = bench;
       bench = null;
+      const folks = crew;
+      crew = null;
+      if (folks !== null) {
+        try {
+          await folks.close();
+        } catch {
+          // end() never throws.
+        }
+      }
       if (open === null) return;
       try {
         await open.close();
       } catch {
-        // end() never throws: a half-stopped bench is reported, not raised.
+        // end() never throws.
       }
     },
 
@@ -235,13 +541,18 @@ export async function demoParts({
 
     eye: async (card): Promise<Seen> => {
       const outcome = await look(card, app, { shots: join(folder, "eye", card.id) });
-      return { ok: outcome.result === "finished", sentence: outcome.sentence, evidence: outcome.shots };
+      return {
+        ok: outcome.result === "finished",
+        sentence: outcome.sentence,
+        evidence: outcome.shots.map((one) => relative(folder, one)),
+      };
     },
 
     sweep: sweepNow,
 
     ear: async (card): Promise<Listened> => {
-      const walk = walks.get(card.id);
+      // After a restart the walk comes from the sweep's record on disk.
+      const walk = walks.get(card.id) ?? readSweepRecord(card.id);
       if (walk === undefined) {
         throw new Error(`ear: the sweep of ${card.id} has not run, so there is nothing to hear`);
       }
@@ -266,10 +577,15 @@ export async function demoParts({
       );
       const last = walk.swept.heard[walk.swept.heard.length - 1] ?? "";
       return {
-        result: walk.swept.result === "finished" ? "finished" : walk.swept.result === "unclear" ? "unclear" : "stuck",
+        result:
+          walk.swept.result === "finished"
+            ? "finished"
+            : walk.swept.result === "unclear"
+              ? "unclear"
+              : "stuck",
         says: `${last} (simulated)`,
         heard: walk.swept.heard,
-        evidence: [record],
+        evidence: [relative(folder, record)],
       };
     },
 
@@ -287,6 +603,30 @@ export async function demoParts({
           session,
         };
       }
+      await ensureBranch(card);
+      const branch = branchName(card.id);
+      // Look first: applied or committed, the fix is already there, and no
+      // second side effect line is written.
+      let already = (await commitWithTrailer(till, branch, `${card.id}/`)).ok;
+      if (!already) {
+        try {
+          await git(till, ["apply", "--reverse", "--check", patch]);
+          already = true;
+        } catch {
+          already = false;
+        }
+      }
+      if (already) {
+        return {
+          result: "finished",
+          stop: "works",
+          sentence: "looked first: the recorded fix was already there.",
+          changed: [],
+          costUsd: 0,
+          session,
+        };
+      }
+      startEffect("patch applied", card.id, { trailer: `${card.id}/` });
       try {
         await git(till, ["apply", patch]);
       } catch (error) {
@@ -299,7 +639,7 @@ export async function demoParts({
           session,
         };
       }
-      recordEffect("patch applied", card.id, { patch: `${card.id}.patch` });
+      doneEffect("patch applied", card.id, { trailer: `${card.id}/` });
       const changed = (await git(till, ["status", "--porcelain"]))
         .trim()
         .split("\n")
@@ -315,26 +655,23 @@ export async function demoParts({
       };
     },
 
-    commit: async (card) => {
+    commit: async (card, tryNumber, round) => {
+      await ensureBranch(card);
       const branch = branchName(card.id);
-      let exists = true;
-      try {
-        await git(till, ["rev-parse", "--verify", `refs/heads/${branch}`]);
-      } catch {
-        exists = false;
-      }
-      if ((await branchOf(till)) !== branch) {
-        await git(till, exists ? ["switch", branch] : ["switch", "-c", branch]);
-      }
+      const trailer = `${card.id}/${tryNumber}.${round}`;
+      // Look first: the commit may already stand on the branch.
+      const already = await commitWithTrailer(till, branch, trailer);
+      if (already.ok) return { commit: already.commit, files: already.files };
       if ((await git(till, ["status", "--porcelain"])).trim() === "") {
         return { commit: null, files: [] };
       }
-      const sha = await commitAll(till, `Fix ${card.id}: ${card.goal}`);
-      const files = (await git(till, ["show", "--name-only", "--format=", "HEAD"]))
+      startEffect("commit", card.id, { trailer, branch });
+      const sha = await commitAll(till, `Fix ${card.id}: ${card.goal}`, { "Noctule-Try": trailer });
+      const files = (await git(till, ["show", "--name-only", "--format=", sha]))
         .split("\n")
         .map((line) => line.trim())
         .filter((line) => line !== "");
-      recordEffect("commit", card.id, { commit: sha, files });
+      doneEffect("commit", card.id, { trailer, branch, commit: sha, files });
       return { commit: sha, files };
     },
 
@@ -354,6 +691,11 @@ export async function demoParts({
       // A dead end's own sweep brought no route; the fix is what opens one, so
       // the route the checks replay is swept now, on the fixed code.
       const route = swept.route.length > 0 ? swept.route : (await sweepNow(card)).route;
+      // Evidence paths are named relative to the night's folder.
+      const relativeEvidence = (one: CheckResult): CheckResult => ({
+        ...one,
+        evidence: one.evidence.map((path) => relative(folder, path)),
+      });
       const plan: { id: CheckId; run: (() => Promise<CheckResult>) | null }[] = [
         { id: "saved", run: () => saved({ card, route, open, shots }) },
         {
@@ -362,9 +704,16 @@ export async function demoParts({
         },
         {
           id: "variation",
-          run: card.variation === undefined ? null : () => variation({ card, shortcuts: app.shortcuts, open, shots }),
+          run:
+            card.variation === undefined
+              ? null
+              : () => variation({ card, shortcuts: app.shortcuts, open, shots }),
         },
-        { id: "red_without", run: () => redWithout({ card, open, bench: requireBench(), before, shortcuts: app.shortcuts, shots }) },
+        {
+          id: "red_without",
+          run: () =>
+            redWithout({ card, open, bench: requireBench(), before, shortcuts: app.shortcuts, shots }),
+        },
       ];
       const results: CheckResult[] = [];
       const notRun: CheckId[] = [];
@@ -381,7 +730,7 @@ export async function demoParts({
       if (firstBad !== null) {
         const last = results[results.length - 1];
         return {
-          results,
+          results: results.map(relativeEvidence),
           verdict: firstBad,
           reason: `${firstBad}: ${last?.sentence ?? ""} Left out: ${notRun.join(", ") || "nothing"}.`,
         };
@@ -441,37 +790,40 @@ export async function demoParts({
       const all = [...results, same, own];
       const failed = all.find((one) => one.state === "failed");
       const unclear = all.find((one) => one.state === "unclear");
-      const unexplained = notRun.filter((id) => id !== "variation");
       if (failed !== undefined) {
-        return { results: all, verdict: "failed", reason: failed.sentence };
+        return { results: all.map(relativeEvidence), verdict: "failed", reason: failed.sentence };
       }
-      if (unclear !== undefined || unexplained.length > 0) {
+      if (unclear !== undefined || notRun.length > 0) {
+        // A check that did not run is never a pass: with no variation on the
+        // card the verdict is unclear, as it is for the real crew.
         return {
-          results: all,
+          results: all.map(relativeEvidence),
           verdict: "unclear",
-          reason: `${unclear?.sentence ?? "Some checks did not run"} Left out: ${[...notRun].join(", ")}.`,
+          reason: `${unclear?.sentence ?? "Checks did not run"} Left out: ${notRun.join(", ")}.`,
         };
       }
-      return {
-        results: all,
-        verdict: "passed",
-        reason: notRun.includes("variation")
-          ? "Every check that ran passed; the card names no variation case, so check 3 had nothing to run."
-          : "Every check passed.",
-      };
+      return { results: all.map(relativeEvidence), verdict: "passed", reason: "Every check passed." };
     },
 
     open: async (card, commit, checked): Promise<Opened> => {
       if (slow !== undefined) await sleep(slow);
       const branch = branchName(card.id);
-      await git(till, ["push", "origin", branch]);
-      recordEffect("push", card.id, { branch, commit });
-      const pulls = join(bare, "pulls");
-      const number =
-        (existsSync(pulls) ? readdirSync(pulls).filter((name) => name.endsWith(".json")).length : 0) + 1;
-      mkdirSync(pulls, { recursive: true });
-      const file = join(pulls, `${number}.json`);
-      const url = `file://${file}`;
+      // Look first: the branch may already be pushed, and a pull request for
+      // this head may already exist.
+      const pushed =
+        (await refExists(bare, `refs/heads/${branch}`)) &&
+        (await git(bare, ["rev-parse", `refs/heads/${branch}`])).trim() === commit;
+      const existing = readPullByHead(bare, commit);
+      if (pushed && existing !== undefined) return { number: existing.number, url: existing.url };
+      if (!pushed) {
+        startEffect("push", card.id, { branch, commit });
+        await git(till, ["push", "origin", branch]);
+        doneEffect("push", card.id, { branch, commit });
+      }
+      if (existing !== undefined) return { number: existing.number, url: existing.url };
+      const number = nextPullNumber(bare);
+      mkdirSync(join(bare, "pulls"), { recursive: true });
+      const url = `file://${pullFile(bare, number)}`;
       const pull: PullRecord = {
         number,
         title: `Fix ${card.id}: ${card.goal}`,
@@ -482,54 +834,63 @@ export async function demoParts({
         merged: false,
         merge_commit_sha: null,
         body: checked.reason,
+        gate: GATE_WORDS,
       };
-      writeFileSync(file, `${JSON.stringify(pull, null, 2)}\n`);
-      recordEffect("pull request opened", card.id, { number, url });
+      startEffect("pull request opened", card.id, { number, commit });
+      writeFileSync(pullFile(bare, number), `${JSON.stringify(pull, null, 2)}\n`);
+      doneEffect("pull request opened", card.id, { number, commit, url });
       return { number, url };
     },
 
     gate: async (opened, commit): Promise<GateResult> => {
       if (slow !== undefined) await sleep(slow);
+      // The stand-in answers at once and invents nothing: no conditions, no
+      // server status, and its words say plainly that SonarQube was not asked.
       return {
         commit,
         pullRequest: String(opened.number),
-        status: "OK",
+        status: null,
         state: "passed",
-        reason: "recorded answer, SonarQube was not asked",
-        conditions: SONAR_WAY.map((one) => ({
-          metric: one.metric,
-          status: "OK",
-          comparator: one.op,
-          actual: "",
-          limit: one.error,
-        })),
+        reason: GATE_WORDS,
+        conditions: [],
         words: [],
         checkedAt: new Date().toISOString(),
       };
     },
 
-    decide: async (_card, _commit, checked, gate): Promise<Decided> => {
-      if (gate.state === "refused") {
-        return {
-          word: "reject",
-          sentence: `The gate refused the change: ${gate.reason ?? "no reason given"}.`,
-        };
-      }
-      if (checked.verdict === "passed" && gate.state === "passed") {
-        return {
-          word: "promote",
-          sentence: "The checks passed and the gate passed; the gate is a recorded answer, SonarQube was not asked.",
-        };
-      }
-      const why = gate.state === "unclear" ? "the gate could not be read" : `the checks said ${checked.verdict}`;
-      return {
-        word: "needs_human",
-        sentence: `A person must look: ${why}. ${checked.reason}`,
+    decide: async (card, commit, checked, gate): Promise<Decided> => {
+      // The real last word: all seven results go through the promotion
+      // kernel, the seventh made from the gate's stand-in answer, and every
+      // answer, refusals too, lands in the night's verdict ledger.
+      const state = gate.state === "passed" ? "passed" : gate.state === "refused" ? "failed" : "unclear";
+      const seventh: JudgedResult = {
+        check: "sonarqube",
+        state,
+        sentence: GATE_WORDS,
+        evidence: [],
+        ms: 0,
+        who: "gate",
+        commit,
       };
+      const verdict = decide({
+        job: card.id,
+        commit,
+        results: [...checked.results.map((one) => ({ ...one, commit })), seventh],
+        ledgerFile: join(folder, "verdicts.jsonl"),
+      });
+      return { word: verdict.word, sentence: verdict.sentence };
     },
 
     merge: async (card, opened, commit) => {
       if (slow !== undefined) await sleep(slow);
+      // Look first: the pull request may already be merged.
+      const existing = readPull(bare, opened.number);
+      if (existing?.merged && existing.merge_commit_sha !== null) {
+        mergedJobs.add(card.id);
+        writeMerged();
+        return { commit: existing.merge_commit_sha };
+      }
+      startEffect("merge", card.id, { number: opened.number, commit });
       const main = (await git(bare, ["rev-parse", "refs/heads/main"])).trim();
       const tree = (await git(bare, ["rev-parse", `${commit}^{tree}`])).trim();
       const merged = (
@@ -549,14 +910,15 @@ export async function demoParts({
         ])
       ).trim();
       await git(bare, ["update-ref", "refs/heads/main", merged]);
-      const file = join(bare, "pulls", `${opened.number}.json`);
-      const pull = JSON.parse(readFileSync(file, "utf8")) as PullRecord;
+      const pull = readPull(bare, opened.number);
+      if (pull === undefined) throw new Error(`pull request #${opened.number} vanished before the merge`);
       pull.state = "closed";
       pull.merged = true;
       pull.merge_commit_sha = merged;
-      writeFileSync(file, `${JSON.stringify(pull, null, 2)}\n`);
-      recordEffect("merge", card.id, { number: opened.number, commit: merged });
+      writeFileSync(pullFile(bare, opened.number), `${JSON.stringify(pull, null, 2)}\n`);
+      doneEffect("merge", card.id, { number: opened.number, commit: merged });
       mergedJobs.add(card.id);
+      writeMerged();
       return { commit: merged };
     },
 
@@ -576,7 +938,7 @@ export async function demoParts({
       );
       const file = join(folder, `map-${when}.json`);
       writeFileSync(file, `${JSON.stringify(mapped, null, 2)}\n`);
-      return { lit: mapped.lit, dark: mapped.dark, evidence: [file] };
+      return { lit: mapped.lit, dark: mapped.dark, evidence: [relative(folder, file)] };
     },
 
     replay: async (card, route): Promise<Seen> => {
@@ -589,11 +951,24 @@ export async function demoParts({
       }
     },
 
-    handoff: async (note) => {
-      appendFileSync(
-        join(folder, "handoffs.jsonl"),
-        `${JSON.stringify({ at: new Date().toISOString(), ...note })}\n`,
-      );
+    handoff: async (note): Promise<void> => {
+      // The crew's own ledger: who holds the work survives a restart.
+      if (crew === null) {
+        crew = await openCrew({
+          folder,
+          // Hands is never shown a variation, so its words are hidden from it.
+          hidden: (job) => {
+            const variation = cards.find((one) => one.id === job)?.variation;
+            if (variation === undefined) return [];
+            return [variation.row, variation.value].filter((one) => one !== undefined);
+          },
+        });
+      }
+      crew.handoff({ ...note, evidence: note.evidence });
+    },
+
+    finished: async (job, says): Promise<void> => {
+      crew?.finish(job, says);
     },
   };
 

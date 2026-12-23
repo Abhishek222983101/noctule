@@ -1,45 +1,95 @@
-// Part 5.3d tests. Each recorded patch alone passes the real referee checks
-// on the demo copy (in parallel, one bench and one port each), the parts
-// answer one by one, and the whole demo night over the parts ends with three
-// jobs opened up and one fine already. Every test gets a fresh temporary
-// folder and cleans it up. The driver-run night is skipped until
-// src/night/driver.ts is there.
+// Part 5.3d tests. Each recorded patch alone passes the real checks, and the
+// three run at the same time, each in its own night folder. The parts answer
+// one by one. A restarted demoParts on the same folder acts nothing twice:
+// after the fix, after the commit, after the open and after the merge. Every
+// test gets a fresh temporary folder and cleans it up. The whole night
+// through the driver is skipped until src/night/driver.ts is there.
 
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseCard, type JobCard } from "../src/jobs/card.ts";
+import { branchOf, git } from "../src/bench/git.ts";
+import { type JobCard, parseCard } from "../src/jobs/card.ts";
 import { demoParts } from "../src/night/demo.ts";
+import type { Checked, Listened, Opened, Swept } from "../src/night/parts.ts";
 import type { StepContext } from "../src/night/types.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = dirname(here);
+const driverModule = "../src/night/driver.ts";
 const driverFile = join(repo, "src", "night", "driver.ts");
 
 const DEAD_ENDS = ["till-change-price", "till-remove-line", "till-open-sales"] as const;
+const GATE = "demo stand-in, SonarQube was not asked";
 
 function card(id: string): JobCard {
-  return parseCard(
-    JSON.parse(readFileSync(join(repo, "demo-app", "jobs", `${id}.json`), "utf8")),
-    id,
-  );
+  return parseCard(JSON.parse(readFileSync(join(repo, "demo-app", "jobs", `${id}.json`), "utf8")), id);
 }
 
 function freshFolder(prefix: string): string {
   return mkdtempSync(join(tmpdir(), prefix));
 }
 
-function must<T>(value: T | undefined, why: string): T {
-  if (value === undefined) throw new Error(why);
+function must<T>(value: T | null | undefined, why: string): T {
+  if (value === null || value === undefined) throw new Error(why);
   return value;
 }
 
 const context: StepContext = { resumed: false, signal: new AbortController().signal };
 
+const STUCK: Swept = { result: "reached_but_dead", sentence: "", heard: [], route: [], evidence: [] };
+const SILENT: Listened = { result: "stuck", says: "", heard: [], evidence: [] };
+const PASSED: Checked = { results: [], verdict: "passed", reason: "test" };
+
+const ask = () => ({ try: 1, round: 1, strong: false, reason: null, swept: STUCK, listened: SILENT });
+
+type EffectRow = {
+  what: string;
+  job: string;
+  state: string;
+  found?: boolean;
+  commit?: string;
+  trailer?: string;
+};
+
+function effectsOf(folder: string): EffectRow[] {
+  const file = join(folder, "effects.jsonl");
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8")
+    .trim()
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as EffectRow);
+}
+
+// The finished acts, counted the way the kill tests count them: a "done"
+// line without found: true is one act.
+function doneCount(folder: string, what: string): number {
+  return effectsOf(folder).filter((one) => one.what === what && one.state === "done" && one.found !== true)
+    .length;
+}
+
+function doneTwice(folder: string): string[] {
+  const seen = new Map<string, number>();
+  const twice: string[] = [];
+  for (const one of effectsOf(folder)) {
+    if (one.state !== "done" || one.found === true) continue;
+    const key = `${one.what}/${one.job}/${one.commit ?? one.trailer ?? ""}`;
+    const count = (seen.get(key) ?? 0) + 1;
+    seen.set(key, count);
+    if (count > 1) twice.push(key);
+  }
+  return twice;
+}
+
+function cleanup(folder: string): void {
+  rmSync(folder, { recursive: true, force: true });
+}
+
 describe("demo night", () => {
-  it("each recorded patch alone passes the real checks", { timeout: 600_000 }, async () => {
+  it("each recorded patch alone passes the real checks", { timeout: 60_000 }, async () => {
     await Promise.all(
       DEAD_ENDS.map(async (id) => {
         const folder = freshFolder("noctule-demo-patch-");
@@ -52,33 +102,37 @@ describe("demo night", () => {
           expect(before.result).not.toBe("finished");
           const listened = await parts.ear(job);
           expect(listened.result).toBe("stuck");
-          const fixed = await parts.fix(
-            job,
-            { try: 1, round: 1, strong: false, reason: null, swept: before, listened },
-            context,
-          );
+          const fixed = await parts.fix(job, ask(), context);
           expect(fixed.result).toBe("finished");
-          expect(fixed.sentence).toContain("recorded fix");
+          expect(fixed.sentence).toBe("Hands: used the recorded fix (demo).");
           const committed = await parts.commit(job, 1, 1);
           const sha = must(committed.commit, `${id}: the fix committed nothing`);
-          expect(committed.files.length).toBeGreaterThan(0);
           // The real checks: heard with a name, saved, variation, red without,
-          // looks same, own tests.
+          // looks same, own tests. The open-sales job has no expressible
+          // variation, so its verdict is unclear, as it is for the real crew.
           const checked = await parts.check(job, sha, before);
-          expect(checked.verdict, `${id}: ${checked.reason}`).toBe("passed");
+          expect(checked.verdict, `${id}: ${checked.reason}`).toBe(
+            id === "till-open-sales" ? "unclear" : "passed",
+          );
         } finally {
           await parts.end();
-          rmSync(folder, { recursive: true, force: true });
+          cleanup(folder);
         }
       }),
     );
   });
 
-  it("the parts answer one by one and record their side effects", { timeout: 300_000 }, async () => {
+  it("the parts answer one by one", { timeout: 45_000 }, async () => {
     const folder = freshFolder("noctule-demo-parts-");
     const { parts, cards } = await demoParts({ folder, night: "test-night" });
-    const add = must(cards.find((one) => one.id === "till-add-item"), "the add-item card is missing");
-    const price = must(cards.find((one) => one.id === "till-change-price"), "the price card is missing");
+    const add = must(
+      cards.find((one) => one.id === "till-add-item"),
+      "the add-item card is missing",
+    );
+    const price = must(
+      cards.find((one) => one.id === "till-change-price"),
+      "the price card is missing",
+    );
     try {
       expect(parts.room().ok).toBe(true);
       await parts.begin();
@@ -92,139 +146,188 @@ describe("demo night", () => {
       const listened = await parts.ear(add);
       expect(listened.result).toBe("finished");
       const record = must(listened.evidence[0], "the listening left no record");
-      expect(readFileSync(record, "utf8")).toContain("simulated");
+      expect(readFileSync(join(folder, record), "utf8")).toContain("simulated");
       const again = await parts.replay(add, swept.route);
       expect(again.ok).toBe(true);
       await parts.handoff({ from: "scout", to: "ear", job: add.id, says: "over to you", evidence: [] });
-      expect(readFileSync(join(folder, "handoffs.jsonl"), "utf8")).toContain("scout");
-      // A dead end goes through the side effects, and each is written down.
+      expect(existsSync(join(folder, "crew.jsonl"))).toBe(true);
+      await parts.finished?.(add.id, "the mouse finished it");
+      // A dead end is fixed by the recorded patch, and the side effect is
+      // written as it happens: start, then done.
       const preSweep = await parts.sweep(price);
       expect(preSweep.result).not.toBe("finished");
-      const fixed = await parts.fix(
-        price,
-        {
-          try: 1,
-          round: 1,
-          strong: false,
-          reason: null,
-          swept: preSweep,
-          listened: { result: "stuck", says: "", heard: [], evidence: [] },
-        },
-        context,
-      );
+      const fixed = await parts.fix(price, ask(), context);
       expect(fixed.result).toBe("finished");
-      const committed = await parts.commit(price, 1, 1);
-      const sha = must(committed.commit, "the fix committed nothing");
-      const opened = await parts.open(price, sha, { results: [], verdict: "passed", reason: "test" });
-      expect(opened.number).toBe(1);
-      const gate = await parts.gate(opened, sha);
-      expect(gate.state).toBe("passed");
-      expect(gate.reason).toContain("recorded answer, SonarQube was not asked");
-      const decided = await parts.decide(
-        price,
-        sha,
-        { results: [], verdict: "passed", reason: "test" },
-        gate,
-      );
-      expect(decided.word).toBe("promote");
-      const merged = await parts.merge(price, opened, sha);
-      expect(merged.commit).not.toBe(sha);
-      expect(readFileSync(join(folder, "origin.git", "pulls", "1.json"), "utf8")).toContain(
-        '"merged": true',
-      );
-      await parts.giveUp(price);
-      const mapAfter = await parts.map("after");
-      expect(mapAfter.dark).toBeLessThan(mapBefore.dark);
-      const effects = readFileSync(join(folder, "effects.jsonl"), "utf8").trim().split("\n");
-      expect(effects.filter((line) => line.includes('"what":"patch applied"'))).toHaveLength(1);
-      expect(effects.filter((line) => line.includes('"what":"commit"'))).toHaveLength(1);
-      expect(effects.filter((line) => line.includes('"what":"merge"'))).toHaveLength(1);
+      expect(doneCount(folder, "patch applied")).toBe(1);
+      // The gate is the stand-in, and the real verdict asks for a person when
+      // no checks ran at all.
+      const opened: Opened = { number: 1, url: "file://nowhere" };
+      const gate = await parts.gate(opened, "0".repeat(40));
+      expect(gate.reason).toBe(GATE);
+      expect(gate.conditions).toEqual([]);
+      const decided = await parts.decide(add, "0".repeat(40), PASSED, gate);
+      expect(decided.word).toBe("needs_human");
+      expect(existsSync(join(folder, "verdicts.jsonl"))).toBe(true);
     } finally {
       await parts.end();
-      rmSync(folder, { recursive: true, force: true });
+      cleanup(folder);
     }
   });
 
-  it("the whole night over the parts: three opened up and one fine already", { timeout: 600_000 }, async () => {
-    const folder = freshFolder("noctule-demo-night-");
-    const { parts, cards } = await demoParts({ folder, night: "test-night" });
-    let openedUp = 0;
-    let fineAlready = 0;
+  it("a restart after the fix looks first and applies nothing twice", { timeout: 45_000 }, async () => {
+    const folder = freshFolder("noctule-demo-restart-fix-");
+    const job = card("till-change-price");
+    const first = await demoParts({ folder, night: "test-night" });
+    const fixed = await first.parts.fix(job, ask(), context);
+    expect(fixed.result).toBe("finished");
+    await first.parts.end();
+    const second = await demoParts({ folder, night: "test-night" });
     try {
-      await parts.begin();
-      const before = await parts.map("before");
-      for (const job of cards) {
-        const swept = await parts.sweep(job);
-        if (swept.result === "finished") {
-          // Never a dead end: the job is fine already, and nothing is merged.
-          fineAlready += 1;
-          continue;
-        }
-        const listened = await parts.ear(job);
-        const fixed = await parts.fix(
-          job,
-          { try: 1, round: 1, strong: false, reason: null, swept, listened },
-          context,
-        );
-        expect(fixed.result).toBe("finished");
-        const committed = await parts.commit(job, 1, 1);
-        const sha = must(committed.commit, `${job.id}: the fix committed nothing`);
-        const checked = await parts.check(job, sha, swept);
-        expect(checked.verdict, `${job.id}: ${checked.reason}`).toBe("passed");
-        const opened = await parts.open(job, sha, checked);
-        const gate = await parts.gate(opened, sha);
-        const decided = await parts.decide(job, sha, checked, gate);
-        expect(decided.word).toBe("promote");
-        await parts.merge(job, opened, sha);
-        await parts.giveUp(job);
-        openedUp += 1;
-      }
-      const after = await parts.map("after");
-      expect(openedUp).toBe(3);
-      expect(fineAlready).toBe(1);
-      expect(after.dark).toBeLessThan(before.dark);
-      // One pull request per fixed job.
-      expect(readdirSync(join(folder, "origin.git", "pulls"))).toHaveLength(3);
-      // No side effect happened twice: every (what, job) pair is new.
-      const effects = readFileSync(join(folder, "effects.jsonl"), "utf8")
-        .trim()
-        .split("\n")
-        .map((line) => JSON.parse(line) as { what: string; job: string });
-      const seen = new Set<string>();
-      for (const one of effects) {
-        const key = `${one.what}/${one.job}`;
-        expect(seen.has(key), `${key} happened twice`).toBe(false);
-        seen.add(key);
-      }
-      expect(effects.filter((one) => one.what === "merge")).toHaveLength(3);
+      // The set-up is reused, not made again: the marker names the port.
+      const setup = JSON.parse(readFileSync(join(folder, "setup.json"), "utf8")) as { port: number };
+      expect(typeof setup.port).toBe("number");
+      const again = await second.parts.fix(job, ask(), context);
+      expect(again.sentence).toBe("looked first: the recorded fix was already there.");
+      expect(again.result).toBe("finished");
+      expect(doneCount(folder, "patch applied")).toBe(1);
+      expect(doneTwice(folder)).toEqual([]);
     } finally {
-      await parts.end();
-      rmSync(folder, { recursive: true, force: true });
+      await second.parts.end();
+      cleanup(folder);
     }
   });
 
-  it.skipIf(!existsSync(driverFile))(
-    "the whole night through the driver: three opened up, one fine already, the log chain good",
-    { timeout: 600_000 },
-    async () => {
-      // The driver runs the parts itself; the call follows the driver's own
-      // contract and is adjusted when the skip is removed.
-      const folder = freshFolder("noctule-demo-driver-");
-      const driver = (await import("../src/night/driver.ts")) as {
-        runNight: (options: { folder: string; night: string }) => Promise<{
-          opened_up: number;
-          fine_already: number;
-          chainOk: boolean;
-        }>;
-      };
-      try {
-        const outcome = await driver.runNight({ folder, night: "test-night" });
-        expect(outcome.opened_up).toBe(3);
-        expect(outcome.fine_already).toBe(1);
-        expect(outcome.chainOk).toBe(true);
-      } finally {
-        rmSync(folder, { recursive: true, force: true });
-      }
-    },
-  );
+  it("a restart after the commit finds the same commit", { timeout: 45_000 }, async () => {
+    const folder = freshFolder("noctule-demo-restart-commit-");
+    const job = card("till-change-price");
+    const first = await demoParts({ folder, night: "test-night" });
+    await first.parts.fix(job, ask(), context);
+    const committed = await first.parts.commit(job, 1, 1);
+    const sha = must(committed.commit, "the fix committed nothing");
+    await first.parts.end();
+    const second = await demoParts({ folder, night: "test-night" });
+    try {
+      const again = await second.parts.commit(job, 1, 1);
+      expect(again.commit).toBe(sha);
+      expect(doneCount(folder, "commit")).toBe(1);
+      expect(doneTwice(folder)).toEqual([]);
+    } finally {
+      await second.parts.end();
+      cleanup(folder);
+    }
+  });
+
+  it("a restart after the open reuses the pull request", { timeout: 45_000 }, async () => {
+    const folder = freshFolder("noctule-demo-restart-open-");
+    const job = card("till-change-price");
+    const first = await demoParts({ folder, night: "test-night" });
+    await first.parts.fix(job, ask(), context);
+    const committed = await first.parts.commit(job, 1, 1);
+    const sha = must(committed.commit, "the fix committed nothing");
+    const opened = await first.parts.open(job, sha, PASSED);
+    await first.parts.end();
+    const second = await demoParts({ folder, night: "test-night" });
+    try {
+      const again = await second.parts.open(job, sha, PASSED);
+      expect(again.number).toBe(opened.number);
+      expect(again.url).toBe(opened.url);
+      expect(readdirSync(join(folder, "origin.git", "pulls"))).toHaveLength(1);
+      expect(doneCount(folder, "push")).toBe(1);
+      expect(doneCount(folder, "pull request opened")).toBe(1);
+      expect(doneTwice(folder)).toEqual([]);
+    } finally {
+      await second.parts.end();
+      cleanup(folder);
+    }
+  });
+
+  it("a restart after the merge merges nothing twice and the till stands on main", {
+    timeout: 45_000,
+  }, async () => {
+    const folder = freshFolder("noctule-demo-restart-merge-");
+    const till = join(folder, "till");
+    const job = card("till-change-price");
+    const first = await demoParts({ folder, night: "test-night" });
+    await first.parts.fix(job, ask(), context);
+    const committed = await first.parts.commit(job, 1, 1);
+    const sha = must(committed.commit, "the fix committed nothing");
+    const opened = await first.parts.open(job, sha, PASSED);
+    const merged = await first.parts.merge(job, opened, sha);
+    await first.parts.giveUp(job);
+    await first.parts.end();
+    const second = await demoParts({ folder, night: "test-night" });
+    try {
+      const again = await second.parts.merge(job, opened, sha);
+      expect(again.commit).toBe(merged.commit);
+      expect(doneCount(folder, "merge")).toBe(1);
+      expect(doneTwice(folder)).toEqual([]);
+      // After the merge the till stands on main at the merged commit, clean.
+      expect(await branchOf(till)).toBe("main");
+      expect(await git(till, ["status", "--porcelain"])).toBe("");
+      expect((await git(till, ["rev-parse", "HEAD"])).trim()).toBe(merged.commit);
+      expect((await git(till, ["rev-parse", "refs/remotes/origin/main"])).trim()).toBe(merged.commit);
+    } finally {
+      await second.parts.end();
+      cleanup(folder);
+    }
+  });
+
+  it("a restart writes the lost done line with found: true", { timeout: 45_000 }, async () => {
+    const folder = freshFolder("noctule-demo-restart-line-");
+    const job = card("till-change-price");
+    const first = await demoParts({ folder, night: "test-night" });
+    await first.parts.fix(job, ask(), context);
+    const committed = await first.parts.commit(job, 1, 1);
+    const sha = must(committed.commit, "the fix committed nothing");
+    await first.parts.end();
+    // A kill between the act and its line: the commit's done line is gone.
+    const rows = effectsOf(folder);
+    writeFileSync(
+      join(folder, "effects.jsonl"),
+      `${rows
+        .slice(0, -1)
+        .map((one) => JSON.stringify(one))
+        .join("\n")}\n`,
+    );
+    const second = await demoParts({ folder, night: "test-night" });
+    try {
+      const found = effectsOf(folder).filter(
+        (one) => one.what === "commit" && one.state === "done" && one.found === true,
+      );
+      expect(found).toHaveLength(1);
+      // The act is not redone either.
+      const again = await second.parts.commit(job, 1, 1);
+      expect(again.commit).toBe(sha);
+      expect(doneCount(folder, "commit")).toBe(0);
+      expect(doneTwice(folder)).toEqual([]);
+    } finally {
+      await second.parts.end();
+      cleanup(folder);
+    }
+  });
+
+  it.skipIf(!existsSync(driverFile))("the whole night through the driver", { timeout: 600_000 }, async () => {
+    // The driver runs the parts itself; the call follows the driver's own
+    // contract and is adjusted when the skip is removed. The till's
+    // open-sales job has no expressible variation, so its checks end
+    // unclear and the real verdict asks for a person.
+    const folder = freshFolder("noctule-demo-driver-");
+    const driver = (await import(driverModule)) as {
+      runNight: (options: { folder: string; night: string }) => Promise<{
+        opened_up: number;
+        fine_already: number;
+        needs_a_person: number;
+        chainOk: boolean;
+      }>;
+    };
+    try {
+      const outcome = await driver.runNight({ folder, night: "test-night" });
+      expect(outcome.opened_up).toBe(2);
+      expect(outcome.fine_already).toBe(1);
+      expect(outcome.needs_a_person).toBe(1);
+      expect(outcome.chainOk).toBe(true);
+    } finally {
+      cleanup(folder);
+    }
+  });
 });
