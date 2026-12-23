@@ -21,3 +21,6 @@
 - Our first answer to a SonarQube refusal was a rename that fooled the duplicate check. We refused it.
 - Our first count of unreachable controls was too high: a list was reachable with arrow keys.
 - Our first kill test missed the real Tirion process.
+- Our own build workflow had two supply-chain risks. SonarQube found both; we had not.
+- Our first address reader wrote marks into the page it was judging. Caught in review: a judge must not touch the evidence.
+- The first demo app had a fourth dead end that nobody planted: after pressing Add with a key, the redraw lost the keyboard's place.
