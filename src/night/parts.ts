@@ -1,4 +1,6 @@
-// What each part of the night owes the night driver. Types only.
+// The parts the night driver calls. The real parts are wired in another sheet;
+// the driver and the tests know only these types.
+
 import type { CrewId } from "../canon.ts";
 import type { GateResult } from "../gate/sonar.ts";
 import type { JobCard } from "../jobs/card.ts";
@@ -70,4 +72,5 @@ export type NightParts = {
     evidence: string[];
   }) => Promise<void>;
   clean?: (routes: { job: string; route: string[] }[], until: Date) => Promise<void>;
+  finished?: (job: string, says: string) => Promise<void>;
 };
