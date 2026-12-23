@@ -1,8 +1,8 @@
 # Borrowed parts
-> Where each interface part comes from and what we changed. Everything is re-tokened to our colours and type. Credit is also in the site's footer. A part that can't be used by keyboard is fixed or dropped.
+> Which published parts we studied, and for what. On the story page and in the report no component code was copied: every part there was written here, smaller and usable by keyboard. The ideas below came from these authors, and this page is linked from the footer.
 
 ## 21st.dev
-| Id | Part | Used in |
+| Id | Part | The idea is behind |
 |---|---|---|
 | 55600 | Lantern Hero | 23:00 |
 | 37614 | Pull Lamp | 23:00, light switch |
@@ -31,13 +31,16 @@
 | 35508 | Giant Wordmark Footer | Footer |
 | 12461 | Story scroll | Pattern only |
 
-## Skiper UI (free parts, credit required)
-| Part | Used in |
+## Skiper UI
+| Part | The idea is behind |
 |---|---|
 | 19, path that follows scroll | Nox's flight line |
 | 25, sound switch | Top bar |
 
-A part is used because a section needs it. If two do the same job, one goes.
+Not every idea made it: an idea stays only where a section needs it.
+
+## Library
+Three.js, MIT licence, draws the building. It is loaded after the words, and the page is complete without it.
 
 ## Type and pictures
 Atkinson Hyperlegible Next and Mono: Braille Institute, SIL Open Font Licence. The building, Nox and the rooms are drawn by code in this repository.

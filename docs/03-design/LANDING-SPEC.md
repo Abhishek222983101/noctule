@@ -36,7 +36,7 @@ The clock in the top bar shows the hour of the section you are in.
 If the real number is small, the building stays partly dark at 07:00. **We never light a window that wasn't opened.** A half-dark building with an honest caption is better than a full one that lies.
 
 ## Before the night has run
-The page builds with trial data and a visible line: "Trial data. The real night is still running."
+The page builds with trial data and a visible line: "Trial data. The real night isn’t over yet."
 
 ## Scroll
 Native scrolling. No library that takes it over. Sections are normal HTML in order; the 3D picture is one fixed layer behind them that reads the scroll position. Turn 3D off and nothing is lost but the picture.
