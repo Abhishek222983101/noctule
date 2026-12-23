@@ -133,7 +133,8 @@ export function resolveApp(
     names = readdirSync(join(root, "apps"), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
-      .sort();
+      // Code-unit order, the same on every machine.
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   } catch {
     return { problem: `no app named "${given}"; there is no apps folder at the root` };
   }
