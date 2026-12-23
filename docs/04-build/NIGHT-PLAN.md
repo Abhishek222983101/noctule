@@ -20,6 +20,14 @@
 
 Left out, and why: starting a payee's rule and describing a tag. A keyboard gets into those tables with Enter, but with the real screen reader in Firefox Enter does not go in (tried by us at 02:02). A name on the cell alone can't repair that. Deleting a payee, deleting a tag and merging two payees need two repairs each, because the menu they end in never says which choice is lit. Seeing the purchases of one tag inside an account: the row turns into fields when it is entered, and the tag is gone. That needs a new design, not a repair.
 
+## Two starts
+| Start | Tag | What happened |
+|---|---|---|
+| 24 December, 02:07 | `night-4` | Stopped by hand at 02:39. On the first job that needs a repair, the listener heard the whole page twice and used up its 12 minutes both times, so the job ended "unclear" and never reached Tirion. Four jobs that already work ended "fine". No repair had started |
+| 24 December, 02:39 | `night-5` | The official one. When the whole page was heard, the time or the keys are used up and a last look finds the job not done, that now counts as a dead end. A listening takes at most 8 minutes |
+
+The first start counts for nothing but this lesson. Its hours are not added to the second.
+
 ## Rules
 - At least 6 hours, one log, from a tag nobody changes afterwards. Nobody touches the folder, the app or its port.
 - If something breaks, it stays in the log and goes into LIMITS.
