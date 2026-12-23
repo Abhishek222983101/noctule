@@ -52,13 +52,16 @@ Example:
 Runs jobs on one app until the end time, from a queue of job cards.
 
 Options:
-  --app <folder>  the app to work on
+  --app <name>      the app to work on
+  --until 23:00     the clock time the night runs until
+  --hours 7         or how long it runs, from now
+  --jobs a,b        only these jobs
+  --base <branch>   the branch the fixes are merged into
+  --new             never carry on a cut-off night
 
 Example:
-  noctule night --app demo-app
-
-Not built yet.`,
-    run: notBuilt("night"),
+  noctule night --app demo-app`,
+    run: async (argv, out) => (await import("./commands/night.ts")).run(argv, out),
   },
   {
     name: "hear",
@@ -68,13 +71,13 @@ Not built yet.`,
 Listens to one goal on one page and prints what was heard. No job card is written.
 
 Options:
-  --url <url>  the page to listen to
+  --url <url>    the page to listen to
+  --ready <text> the text the page shows when it is up
+  --orca         the real Orca box; without it the tree driver listens
 
 Example:
-  noctule hear "Open the sales list" --url http://127.0.0.1:4173
-
-Not built yet.`,
-    run: notBuilt("hear"),
+  noctule hear "Open the sales list" --url http://127.0.0.1:4173`,
+    run: async (argv, out) => (await import("./commands/hear.ts")).run(argv, out),
   },
   {
     name: "map",
