@@ -15,6 +15,7 @@ import { finished } from "../../../jobs/finished.ts";
 import { arrive } from "../arrive.ts";
 import { checkKey, focusIsOutside } from "../listener.ts";
 import { answerLine, parseRequest, stripKeyPrefix } from "./protocol.ts";
+import { reenter } from "./reenter.ts";
 
 /* v8 ignore start -- the box runs in its container: the protocol around it is
    tested with a fake docker (tests/ear-orca.test.ts) and the real box is our
@@ -33,6 +34,10 @@ type BoxState = {
   // The element the first Tab reached, kept as a handle; the page is never
   // touched to find it, and there is none before that first Tab.
   firstStop: ElementHandle<Element> | undefined;
+  // True when the last Tab or Shift+Tab ended outside the page: Firefox
+  // stops moving the focus once it went out and came back, so the press
+  // that is inside again needs the reentry.
+  leftOutside: boolean;
 };
 
 function write(json: string): Promise<void> {
@@ -100,6 +105,14 @@ async function pressBox(state: BoxState, key: string): Promise<{ said: string; o
     if (key === "Tab" && state.firstStop === undefined && !outside) {
       state.firstStop = await focusedHandle(page);
     }
+    if (key === "Tab" || key === "Shift+Tab") {
+      // Back inside after a press that ended outside: Firefox would not move
+      // the focus any more. One invisible click in the page and the focus
+      // again brings it back; a failing one is an error, so the press
+      // refuses instead of a deaf listener being trusted.
+      if (!outside && state.leftOutside) await reenter(page);
+      state.leftOutside = outside;
+    }
   }
   return { said: stripKeyPrefix(key, phrase), outside };
 }
@@ -139,6 +152,7 @@ async function closeBox(state: BoxState): Promise<void> {
   state.browser = undefined;
   state.page = undefined;
   state.firstStop = undefined;
+  state.leftOutside = false;
   if (browser !== undefined) await browser.close();
 }
 
@@ -209,6 +223,7 @@ const state: BoxState = {
   ready: "",
   card: undefined,
   firstStop: undefined,
+  leftOutside: false,
 };
 const lines = createInterface({ input: process.stdin });
 lines.on("line", (line) => {

@@ -57,7 +57,6 @@ const ARROW_KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"] as const;
 const LEFT_END_NOTE = "You left the end of the page and are at its first stop again.";
 const LEFT_TOP_NOTE = "You were at the top of the page. You are at its first stop.";
 const STALL_NOTE = "This key does nothing more here.";
-const BACK_NOTE = "Going back starts the round again.";
 
 // The note when the walk with Tab came round: the whole page was heard.
 const roundNote = (stops: number): string =>
@@ -93,22 +92,26 @@ export function earTools(
 ): EarToolSet {
   const records: Heard[] = [];
   let keysUsed = 0;
-  // Where the focus is in the round it is walking: on the first stop, moved
-  // forward from it with Tab alone, or void after a Shift+Tab, when a new
-  // round has to start at the first stop again.
-  let phase: "atFirst" | "forward" | "void" = "atFirst";
-  // True when the focus left the page since the round started.
-  let leftPage = false;
+  // Where the walk stands: fresh on the first stop, walking forward through
+  // the page, or void, when it starts anew at the first stop.
+  let phase: "fresh" | "walking" | "void" = "fresh";
+  // The position in the walk: 0 on the first stop, one more for every Tab,
+  // one less for every Shift+Tab. Going back and forward inside the page
+  // keeps the round, so the position when Tab leaves the end is the number
+  // of different stops the round heard, not the count of presses.
+  let position = 0;
+  // True when a Tab has left the page's end since the walk started.
+  let leftEnd = false;
+  // True when the last Tab or Shift+Tab ended outside the page: a Shift+Tab
+  // that comes in from there lands on the end of the page, not its start.
+  let lastOutside = false;
   // True once the first stop was met a second time: the whole page was
   // heard, the same rule as the sweep.
   let cameRound = false;
   let acceptedStuck = false;
   let failed: string | undefined;
-  // Tab presses that said a stop of the page since the round started; the
-  // round-complete note names their number.
-  let roundStops = 0;
-  // The stop count of the round that just came round, kept until its note
-  // is read.
+  // The number of stops in the round that just came round, kept until its
+  // note is read.
   let roundCompleteStops = 0;
 
   const keysLeft = (): number => limits.keys - keysUsed;
@@ -152,26 +155,31 @@ export function earTools(
     }
   };
 
-  // After a key that can move focus. A round counts only when, since the
-  // last time on the first stop, the focus moved forward with Tab alone,
-  // left the page (outside), and Tab brings it back. A Shift+Tab voids the
-  // round: a new one has to start at the first stop. Returns what atStart
-  // said, or undefined when the listener failed.
+  // After a key that can move focus. A round counts when the walk started on
+  // the first stop, went forward to the end, and a Tab brings the focus back
+  // to the first stop. Going back and forward inside the page keeps it; the
+  // round is void when the focus comes into the page by Shift+Tab (that is
+  // the end of the page, not its start) or leaves by Shift+Tab at the top,
+  // and then it starts anew at the first stop. Returns what atStart said, or
+  // undefined when the listener failed.
   const noteFocus = async (key: string, heard: Heard): Promise<boolean | undefined> => {
     if (heard.outside === true) {
-      // Shift+Tab out of the page went back: the round is void. Tab out of
-      // the page moved forward from the first stop and left it, even on a
-      // page whose first stop is its last.
-      if (key === "Shift+Tab") {
+      if (key === "Tab") {
+        position += 1;
+        if (phase !== "void") {
+          // The first press that leaves the end is one past the page's last
+          // stop: its position is the number of stops the round heard.
+          if (!leftEnd) roundCompleteStops = position;
+          leftEnd = true;
+          if (phase === "fresh") phase = "walking";
+        }
+      } else {
+        // Shift+Tab out at the top: the round is void.
         phase = "void";
-        leftPage = false;
-        roundStops = 0;
-        return undefined;
+        position = 0;
+        leftEnd = false;
       }
-      if (phase !== "void") {
-        leftPage = true;
-        if (phase === "atFirst") phase = "forward";
-      }
+      lastOutside = true;
       return undefined;
     }
     let at: boolean;
@@ -182,22 +190,23 @@ export function earTools(
       return undefined;
     }
     if (at) {
-      if (key === "Tab" && phase === "forward" && leftPage) {
-        cameRound = true;
-        // The landing press is the round's last stop; name its number in the
-        // note before the counter starts again.
-        roundCompleteStops = roundStops;
-      }
-      phase = "atFirst";
-      leftPage = false;
-      roundStops = 0;
-    } else if (key === "Shift+Tab") {
+      if (key === "Tab" && phase === "walking" && leftEnd) cameRound = true;
+      phase = "fresh";
+      position = 0;
+      leftEnd = false;
+    } else if (key === "Shift+Tab" && lastOutside) {
+      // Coming into the page by Shift+Tab: the round is void.
       phase = "void";
-      leftPage = false;
-      roundStops = 0;
-    } else if (phase === "atFirst") {
-      phase = "forward";
+      position = 0;
+      leftEnd = false;
+    } else if (key === "Tab") {
+      position += 1;
+      if (phase === "fresh") phase = "walking";
+    } else {
+      // Shift+Tab back inside the page: going back keeps the round.
+      position -= 1;
     }
+    lastOutside = false;
     return at;
   };
 
@@ -213,13 +222,10 @@ export function earTools(
       records.push(one);
       keysUsed += 1;
       if (one.outside === true) continue;
-      roundStops += 1;
       const wasRound = cameRound;
       const at = await noteFocus("Tab", one);
       if (!wasRound && cameRound) {
-        const note = roundNote(roundCompleteStops);
-        roundStops = 0;
-        return note;
+        return roundNote(roundCompleteStops);
       }
       if (at === true) return leave === "end" ? LEFT_END_NOTE : LEFT_TOP_NOTE;
     }
@@ -227,15 +233,13 @@ export function earTools(
   };
 
   // Presses the wanted keys in order and records every phrase. A
-  // focus-moving key updates the round state. When walk is true, a Tab or
-  // Shift+Tab that leaves the page stops the call: the rest is dropped and
-  // Tab alone walks the focus back in, and a round that comes round stops
-  // the call at once. Back runs with walk false: it presses on through the
-  // browser's own stops. When arrowStall is true, an arrow key that said the
-  // same or nothing three times in a row stops the call.
+  // focus-moving key updates the round state. A Tab or Shift+Tab that leaves
+  // the page stops the call: the rest is dropped and Tab alone walks the
+  // focus back in, and a round that comes round stops the call at once. When
+  // arrowStall is true, an arrow key that said the same or nothing three
+  // times in a row stops the call.
   const runKeys = async (
     keys: readonly string[],
-    walk: boolean,
     arrowStall: boolean,
   ): Promise<{ heard: Heard[]; note?: string }> => {
     const heard: Heard[] = [];
@@ -259,17 +263,14 @@ export function earTools(
         continue;
       }
       if (one.outside === true) {
-        // The leaving press still updates the round state, walk or not.
+        // The leaving press still updates the round state.
         await noteFocus(key, one);
-        if (!walk) continue;
         const note = await tabBackIntoPage(key === "Tab" ? "end" : "top");
         return note === undefined ? { heard } : { heard, note };
       }
-      if (key === "Tab") roundStops += 1;
       const wasRound = cameRound;
       await noteFocus(key, one);
-      if (walk && !wasRound && cameRound) {
-        roundStops = 0;
+      if (!wasRound && cameRound) {
         return { heard, note: roundNote(roundCompleteStops) };
       }
     }
@@ -277,19 +278,13 @@ export function earTools(
   };
 
   // One key, many times: explore and back both run through here.
-  const pressOneKey = async (
-    key: string,
-    times: number,
-    walk: boolean,
-    arrowStall: boolean,
-  ): Promise<ToolAnswer> => {
+  const pressOneKey = async (key: string, times: number, arrowStall: boolean): Promise<ToolAnswer> => {
     const badKey = allowedKey(key);
     if (badKey !== undefined) return { heard: [], refused: badKey };
     if (keysLeft() === 0) return { heard: [], refused: usedUp() };
     const count = Math.min(times, keysLeft());
     const ran = await runKeys(
       Array.from({ length: count }, () => key),
-      walk,
       arrowStall,
     );
     if (failed !== undefined) return { heard: ran.heard, refused: failed };
@@ -310,7 +305,7 @@ export function earTools(
       if (times === undefined || times < 1 || times > EXPLORE_MAX) {
         return { heard: [], refused: `times must be a whole number from 1 to ${EXPLORE_MAX}` };
       }
-      return pressOneKey(key, times, true, (ARROW_KEYS as readonly string[]).includes(key));
+      return pressOneKey(key, times, (ARROW_KEYS as readonly string[]).includes(key));
     },
   });
 
@@ -325,9 +320,9 @@ export function earTools(
       if (times === undefined || times < 1 || times > EXPLORE_MAX) {
         return { heard: [], refused: `times must be a whole number from 1 to ${EXPLORE_MAX}` };
       }
-      const answer = await pressOneKey("Shift+Tab", times, false, false);
-      // Back stays free, but the agent pays with the round it was walking.
-      return answer.refused === undefined ? { ...answer, note: BACK_NOTE } : answer;
+      // Back walks like explore: a Shift+Tab at the top leaves the page, and
+      // the tool walks the focus back to the first stop with LEFT_TOP_NOTE.
+      return pressOneKey("Shift+Tab", times, false);
     },
   });
 
@@ -352,7 +347,7 @@ export function earTools(
       }
       if (keysLeft() === 0) return { heard: [], refused: usedUp() };
       const count = Math.min(keys.length, keysLeft());
-      const ran = await runKeys(keys.slice(0, count), true, false);
+      const ran = await runKeys(keys.slice(0, count), false);
       if (failed !== undefined) return { heard: ran.heard, refused: failed };
       if (ran.note !== undefined) return { heard: ran.heard, note: ran.note };
       return count < keys.length ? { heard: ran.heard, refused: usedUp() } : { heard: ran.heard };
@@ -397,7 +392,7 @@ export function earTools(
       if (!cameRound && keysLeft() > 0) {
         return {
           heard: [],
-          refused: `stuck is refused until you go once through the page with Tab, from the first stop to the first stop, without going back; ${keysUsed} of ${limits.keys} keys are spent`,
+          refused: `stuck is refused until you go once through the page with Tab, from the first stop to the first stop; ${keysUsed} of ${limits.keys} keys are spent`,
         };
       }
       acceptedStuck = true;

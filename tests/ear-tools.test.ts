@@ -68,8 +68,9 @@ function fakeListener(record: string, stops: readonly string[]): Listener {
 // A page wrapped in Firefox's own stops: four of them sit outside the page.
 // A Tab past the last stop walks into them, a Tab past the last of them
 // comes back to the page's first stop, and a Shift+Tab at the first stop
-// walks out the same way. With neverBack, a Tab from outside never comes
-// back: the browser keeps the focus for good.
+// walks out the same way. With neverBack, a Tab from outside holds its stop
+// until a Shift+Tab is pressed: Firefox no longer moves the focus once it
+// went out and came back.
 function browserListener(
   record: string,
   stops: readonly string[],
@@ -78,6 +79,7 @@ function browserListener(
 ): Listener {
   // The browser's stops sit just above the page: positions -4 to -1.
   let at = 0;
+  let hold = neverBack;
   const heard = async (key: string): Promise<Heard> =>
     appendHeard(record, {
       key,
@@ -90,8 +92,10 @@ function browserListener(
     driver: "tree",
     press: async (key: string): Promise<Heard> => {
       if (key === "Tab") {
-        at = at === stops.length - 1 || (neverBack && at === -1) ? -4 : at + 1;
+        if (at === stops.length - 1) at = -4;
+        else if (!(hold && at < 0)) at += 1;
       } else if (key === "Shift+Tab") {
+        hold = false;
         at = at === -4 ? stops.length - 1 : at - 1;
       }
       return heard(key);
@@ -139,25 +143,18 @@ describe("the Ear's tools", () => {
     await call(set, "type_text", { text: "hello" });
     const record = set.record();
     // The third Tab left the page; the tool's own fourth Tab walked the
-    // focus back to the first stop. Back then walked out and in again, and
-    // the typing heard the stop the focus had come to rest on.
-    expect(record.map((one) => one.key)).toEqual([
-      "Tab",
-      "Tab",
-      "Tab",
-      "Tab",
-      "Shift+Tab",
-      "Shift+Tab",
-      "hello",
-    ]);
+    // focus back to the first stop. Back then left at the top and its own
+    // Tab walked back in, and the typing heard the stop the focus had come
+    // to rest on.
+    expect(record.map((one) => one.key)).toEqual(["Tab", "Tab", "Tab", "Tab", "Shift+Tab", "Tab", "hello"]);
     expect(record.map((one) => one.said)).toEqual([
       "Price, edit text",
       "Save, button",
       "",
       "Amount for Gift, button",
       "",
-      "Save, button",
-      "Save, button",
+      "Amount for Gift, button",
+      "Amount for Gift, button",
     ]);
     expect(record.map((one) => one.i)).toEqual([0, 1, 2, 3, 4, 5, 6]);
   });
@@ -304,20 +301,45 @@ describe("the Ear's tools", () => {
     expect(top.heard[0]?.outside).toBe(true);
     expect(top.note).toBe("You were at the top of the page. You are at its first stop.");
     expect((await call(set, "stuck", { what_was_missing: "nothing" })).refused).toContain("refused");
-  });
-
-  it("break the round when a Shift+Tab comes in the middle of it", async () => {
-    const listener = fakeListener(join(folder, "ear.jsonl"), ["one", "two", "three"]);
-    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
-    await call(set, "explore", { key: "Tab", times: 2 });
-    await call(set, "back", { times: 1 });
-    expect((await call(set, "stuck", { what_was_missing: "nothing" })).refused).toContain(
-      "without going back",
-    );
-    // From the void: around to the first stop, then one full round again.
-    await call(set, "explore", { key: "Tab", times: 6 });
+    // Out at the top and back in is no round, but a full walk afterwards is.
     await call(set, "explore", { key: "Tab", times: 4 });
     expect((await call(set, "stuck", { what_was_missing: "nothing" })).accepted).toBe(true);
+  });
+
+  it("keep the round through going back and name the stops, not the presses", async () => {
+    const stops = Array.from({ length: 86 }, (_, one) => `stop ${one + 1}`);
+    const listener = fakeListener(join(folder, "ear.jsonl"), stops);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    await call(set, "explore", { key: "Tab", times: 20 });
+    await call(set, "explore", { key: "Shift+Tab", times: 14 });
+    // Back and forward inside the page keeps the walk, but the round is not
+    // done until the end was left and the first stop met again.
+    expect((await call(set, "stuck", { what_was_missing: "nothing" })).refused).toContain("refused");
+    await call(set, "explore", { key: "Tab", times: 40 });
+    const last = await call(set, "explore", { key: "Tab", times: 40 });
+    // 114 presses were spent, but the round heard 86 different stops.
+    expect(last.note).toContain("You have heard the whole page by Tab, 86 stops");
+    expect(set.record().length).toBe(115);
+    expect((await call(set, "stuck", { what_was_missing: "nothing" })).accepted).toBe(true);
+  });
+
+  it("not complete when Shift+Tab brings the focus into the end of the page", async () => {
+    const stops = ["one", "two", "three"];
+    const browser = ["Reload, button", "Home, button", "Back, button", "Forward, button"];
+    const listener = browserListener(join(folder, "ear.jsonl"), stops, browser, true);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    // Tab out at the end; the walk back never comes in, so the focus stays
+    // on the browser's own stops.
+    await call(set, "explore", { key: "Tab", times: 3 });
+    // Shift+Tab from the browser lands on the end of the page, not its
+    // start: the round is void before it began.
+    const entered = await call(set, "back", { times: 1 });
+    expect(entered.refused).toBeUndefined();
+    // Tab out and in again is still no round.
+    const out = await call(set, "explore", { key: "Tab", times: 40 });
+    expect(out.heard.length).toBe(1);
+    expect(out.note).toBe("You left the end of the page and are at its first stop again.");
+    expect((await call(set, "stuck", { what_was_missing: "nothing" })).refused).toContain("refused");
   });
 
   it("hear the 86-stop page in at most 5 explore calls, come round, and accept stuck", async () => {
@@ -365,11 +387,14 @@ describe("the Ear's tools", () => {
     expect(set.record().length).toBe(3);
   });
 
-  it("tell the price of going back", async () => {
+  it("walk back into the page when back leaves it at the top", async () => {
     const listener = fakeListener(join(folder, "ear.jsonl"), ["one", "two", "three"]);
     const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
     const answer = await call(set, "back", { times: 1 });
-    expect(answer.note).toBe("Going back starts the round again.");
+    // The Shift+Tab left the page at the top; the tool's own Tab walked the
+    // focus back to the first stop.
+    expect(answer.note).toBe("You were at the top of the page. You are at its first stop.");
+    expect(set.record().map((one) => one.key)).toEqual(["Shift+Tab", "Tab"]);
     expect((await call(set, "back", { times: 41 })).refused).toContain("40");
   });
 
