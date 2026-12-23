@@ -1880,6 +1880,16 @@ section {
   color: var(--muted-foreground);
 }
 
+.foot .foot-sound {
+  position: absolute;
+  inset: 0;
+}
+
+.foot footer {
+  position: relative;
+  background: none;
+}
+
 .foot {
   position: relative;
   z-index: 3;

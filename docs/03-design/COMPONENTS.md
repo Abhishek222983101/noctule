@@ -1,49 +1,56 @@
 # Borrowed parts
-> Which published parts we studied, and for what. On the story page and in the report no component code was copied: every part there was written here, smaller and usable by keyboard. The ideas below came from these authors, and this page is linked from the footer.
+> Which published parts stand on the two pages, who made them, and what we changed. Three lists: code that is on the page, parts that only gave an idea, and parts we looked at and left out.
 
-## 21st.dev
-| Id | Part | The idea is behind |
-|---|---|---|
-| 55600 | Lantern Hero | 23:00 |
-| 37614 | Pull Lamp | 23:00, light switch |
-| 28262 | Keyboard UI | 23:30 |
-| 44846 | Read Along Text | 23:30, captions |
-| 52925 | Waveform player | 00:00, bulletin |
-| 45555 | Transcript | 00:00 |
-| 46372 | Team Fan | 01:00 |
-| 45577 | Agent Roster | Report, crew |
-| 36683 | Build Pipeline | 02:00 |
-| 45490 | Image Compare | 02:00, report |
-| 52971 | Rubber stamp | 02:40 |
-| 45484 | Diff viewer | 02:40, report |
-| 23527 | Hold to confirm | 03:00 |
-| 45482 | Terminal | 03:00, run it |
-| 28327 | Data Table | 04:30 |
-| 35029 | Scroll timeline | 06:00 |
-| 46503 | Contribution Skyline | 06:00, small screens |
-| 23410 | Torch Reveal | Lights-off map |
-| 54228 | Dot Matrix Clock | Clock in the top bar |
-| 26237 | Sonar Grid | Behind the Ear's room |
-| 27428 | Morphing Scroll Navbar | Top bar |
-| 24525 | Scroll word reveal | Problem text |
-| 47169 | Animated Beam | How it works |
-| 45609 | Accordion | Questions |
-| 35508 | Giant Wordmark Footer | Footer |
-| 12461 | Story scroll | Pattern only |
+## On the page, as code
+Each was taken from its author's published source and fitted: our colours and type, works by keyboard, quiet with reduced motion. The file names its author at the top.
 
-## Skiper UI
-| Part | The idea is behind |
+### Story page (`site/src/parts/`)
+| Part | Author and source | Where | Changed |
+|---|---|---|---|
+| Pull Lamp | [aqualang89](https://21st.dev/@aqualang89/components/pull-lamp), Ship Notes, MIT | 23:00, the light cord | Kept the cord physics and the metal; the lamp is the street lamp in the picture |
+| Scroll word reveal | [motiondotdev](https://21st.dev/@motiondotdev/components/motion-scroll-word-reveal) | 23:12 | One sentence, read out whole to a screen reader |
+| Path that follows scroll | Skiper 19, Gurvinder Singh · [skiper-ui.com](https://skiper-ui.com) | 23:12, the way of the Tab key | Colour, width, place |
+| Keyboard UI | [satoriui](https://21st.dev/@satoriui/components/keyboard) | 23:30 | Goes down with your own keys |
+| Waveform player | [xevrion](https://21st.dev/@xevrion/components/xevrion-waveform-player), MIT | 00:00 | One bar for each line Orca said |
+| Rubber stamp | [xevrion](https://21st.dev/@xevrion/components/xevrion-rubber-stamp), Yash Bavadiya, MIT | 02:40 | Stamps by scroll, with our two answers |
+| Hold to Confirm | [ddoemonn](https://21st.dev/@ddoemonn/components/hold-to-confirm) | 03:00, the switch | The hold drives a breaker |
+| Animated Beam | [vamsiy78](https://21st.dev/@vamsiy78/components/animated-beam), after Magic UI, MIT | 04:30 | Four beams around Omega |
+| Aperture scroll hero | [deliverwebsite](https://21st.dev/@deliverwebsite/components/aperture-scroll-hero) | 06:40, night into day | Opens onto the next section, no text of its own |
+| Prestige stacking cards | [vora-aryan](https://21st.dev/@vora-aryan/components/prestige-stacking-cards), Prestige UI, MIT | What we got wrong | "Then" and "Now" in place of a photo; it leaves the wheel alone |
+| Team Fan | [vovalopuh13](https://21st.dev/@vovalopuh13/components/cd-team-fan) | Nobody marks their own work | What each may and may not do, in place of skill bars |
+| Dot Matrix Clock | [dharunkumar290](https://21st.dev/@dharunkumar290/components/dot-clock) | Clock in the bar | Only its dot font |
+| Morphing Scroll Navbar | [laziekiki](https://21st.dev/@laziekiki/components/morphing-scroll-navbar) | The bar | One capsule, three widths |
+| Giant Wordmark Footer | [dhxwhy](https://21st.dev/@dhxwhy/components/wordmark-reveal-footer) | Footer | Columns and letters only |
+| Sonar Grid | [n1m4mz](https://21st.dev/@n1m4mz/components/sonar-grid) | Footer | Colour, slower |
+
+### Morning report (`site/src/report/parts/`)
+| Part | Author and source | Where | Changed |
+|---|---|---|---|
+| Agent Roster | [vamsiy78](https://21st.dev/@vamsiy78/components/agent-roster) | The crew | Says what each did; choosing one lists the jobs |
+| Table 05 | [ephraimduncan](https://21st.dev/@ephraimduncan/components/table-05) | All jobs | No pages, no tick boxes, prints |
+| Image Compare | [aadixc0de](https://21st.dev/@aadixc0de/components/image-compare) | Before and after | Side by side on paper |
+| Diff Viewer | [aadixc0de](https://21st.dev/@aadixc0de/components/diff-viewer) | What Tirion changed | No accept or reject: SonarQube decides |
+| Contribution Skyline | [support_596fe4b8](https://21st.dev/@support_596fe4b8/components/contribution-skyline) | The night in one picture | One row for each of the crew |
+| Torch Reveal | rmahammad, [Motiq](https://motiq.dev/components/torch-reveal), MIT | Lights-off map | Two buttons do the same without a mouse |
+
+Where no licence is shown at the source, the author and the link are given here and in the file.
+
+## Only the idea
+| Part | What it gave us |
 |---|---|
-| 19, path that follows scroll | Nox's flight line |
-| 25, sound switch | Top bar |
+| Skiper 40, links · Skiper 25, sound switch | The line that redraws under a link; the bars of the sound switch |
+| [Read Along Text](https://21st.dev/@dhxwhy/components/read-along-text) · [Transcript](https://21st.dev/@aadixc0de/components/transcript) | Current line large, whole list one click away |
+| [Terminal](https://21st.dev/@aadixc0de/components/terminal) | The frame around the log |
+| [Build Pipeline](https://21st.dev/@ibrandify/components/build-pipeline) | Checks that fill in one by one |
+| [Accordion](https://21st.dev/@boardui/components/accordion) | The questions. Ours is the browser's own `details`, so it works without JavaScript |
+| [Scroll timeline](https://21st.dev/@ibrandify/components/scroll-timeline) | The hours at the side |
+| [Lantern Hero](https://21st.dev/@nikhiljainsam/components/lantern-hero) | The lamp that shows the house |
 
-Not every idea made it: an idea stays only where a section needs it.
+## Looked at and left out
+[Story scroll](https://21st.dev/@boudjadjasamira/components/story-scroll) tips whole sections over, [Sticky stack](https://21st.dev/@xevrion/components/xevrion-sticky-stack) and [Scroll horizontal](https://21st.dev/@motiondotdev/components/motion-scroll-horizontal) do what the stacking cards and the crew already do. A second effect for the same job makes a page harder to read, not better.
 
-## Library
-Three.js, MIT licence, draws the building. It is loaded after the words, and the page is complete without it.
+## Libraries
+Three.js (picture), Motion (movement), Lucide (icons), Tailwind CSS (borrowed parts). All MIT or ISC. The picture is loaded after the words, and the page is complete without it.
 
 ## Type and pictures
-Atkinson Hyperlegible Next and Mono: Braille Institute, SIL Open Font Licence. The building, Nox and the rooms are drawn by code in this repository.
-
-## Looked at for ideas, nothing copied
-jellico.vercel.app (its licence does not allow reuse), illoca.unseen.co, designspells.com.
+Familjen Grotesk, Hanken Grotesk and Commit Mono: SIL Open Font Licence. The house, the seven bats and the rooms are drawn by code in this repository. No picture or model was bought or generated.
