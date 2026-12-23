@@ -3,6 +3,7 @@
 
 | # | Decision | Why | Gave up |
 |---|---|---|---|
+| 18 | Every part that talks to an outside tool has a check with the real tool, `tests/*.real.ts`, run by hand | Our own stand-ins agreed with our mistakes: four wrong SonarQube calls, hooks that never ran, wrong tool names. All tests were green each time | The check needs the real tool, so it isn't in CI |
 | 17 | Omega's supervisor runs Tirion, through a small launcher that writes the process id to disk first | Omega gives the clean environment, the time limit and the stop of the whole group. The launcher covers the one case it can't: our own sudden death | A few lines more than a plain child process |
 | 16 | Setup files (package.json, lock file, compiler, linter and test settings, workflows) are written by Claude Code; Tirion writes the code and its tests | Tirion treats such files as protected and asks a person for each edit. We run it so that it stops instead of approving itself | Not every file is Tirion's; the readme says so |
 | 15 | Documents follow the Interpretable Context Methodology: one entry file that only points, a CONTEXT.md in each folder, shared rules once in `docs/_shared` | A person or an agent finds the right page in two steps and loads about 5,000 tokens for one build step | Numbers keep a hyphen (`01-product`): they are a reading order, not pipeline stages |

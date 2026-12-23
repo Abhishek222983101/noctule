@@ -19,19 +19,19 @@
 ## P2 Senses
 - [x] **2.1** Browser with fixed starting data · difficulty 2 · two runs from one saved profile start the same and the original stays untouched; bench faults are told apart from app faults
 - [x] **2.2** Eye · difficulty 2 · finishes the four demo jobs by mouse, and four jobs of the untouched budget app; a job already done proves nothing
-- [ ] **2.3** Sweep · difficulty 3
+- [x] **2.3** Sweep · difficulty 3 · untouched budget app: Gift's budget is never reached in 86 Tabs, all the way round; three control jobs finish by keyboard
 - [x] **2.4** Ear box, real Orca · difficulty 5 · real Orca, keys only: adding oat milk is finished, changing its price is not, after every stop of the page
-- [ ] **2.5** Ear brain · difficulty 4
+- [x] **2.5** Ear brain · difficulty 4 · hears only words: adds oat milk and says DONE; says STUCK for the price after a full round; the code agrees both times
 - [ ] **2.6** Lights-off map · difficulty 3
 
 ## P3 Hands and bench
 - [x] **3.1** Bench · difficulty 3 · the budget app went to another version and back in 7.6 s, every changed file proven fresh
-- [ ] **3.2** Tirion runner · difficulty 4
+- [x] **3.2** Tirion runner · difficulty 4 · kill -9 on our driver after 2 of 6 files: the next start stopped the leftover Tirion, went on in the same session, wrote the other 4, none twice
 - [ ] **3.3** Stop hook and fence · difficulty 3
 
 ## P4 Checks and gate
-- [ ] **4.1** Heard, saved, variation, red without · difficulty 4
-- [ ] **4.2** Looks same, own tests, dodges · difficulty 3
+- [x] **4.1** Heard, saved, variation, red without · difficulty 4 · a real fix by Tirion passed all four in 13.4 s; label only, no name and one-row fixes refused, each by the expected check
+- [x] **4.2** Looks same, own tests, dodges · difficulty 3 · a 1 px shift is found and named; a server that still sends old code never passes; a renamed test is not a new test
 - [x] **4.3** GitHub · difficulty 3 · against a fake GitHub that counts writes: every step done twice gives one branch, one pull request, one merge, also when the answer is lost
 - [x] **4.4** SonarQube and its words · difficulty 3 · against the live server: the commit that passed is passed, an older commit of the same pull request is refused as not ours
 

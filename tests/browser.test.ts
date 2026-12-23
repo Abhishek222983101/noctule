@@ -1,6 +1,6 @@
 // Tests for src/bench/browser.ts with real headless Chromium. Every test gets
 // its own site and its own temporary folder, and cleans both up.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
@@ -93,6 +93,24 @@ describe("bench browser", () => {
       await inBrowser({ profile }, async (browser) => {
         await openPage(browser.page, `${site.origin}/keys`, { text: "token" });
         expect(await browser.page.locator("#keys").textContent()).toBe("token");
+      });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+      await site.close();
+    }
+  });
+
+  it("a profile folder that is a symbolic link is copied and opened", async () => {
+    const site = await startSite({ "/": READY });
+    const root = mkdtempSync(join(tmpdir(), "noctule-browser-test-"));
+    const profile = join(root, "profile");
+    try {
+      await seedProfile(profile, `${site.origin}/`);
+      const link = join(root, "linked");
+      symlinkSync(profile, link);
+      await inBrowser({ profile: link }, async (browser) => {
+        await openPage(browser.page, `${site.origin}/`, { text: "READY" });
+        expect(await browser.page.locator("span").textContent()).toBe("READY");
       });
     } finally {
       rmSync(root, { recursive: true, force: true });
