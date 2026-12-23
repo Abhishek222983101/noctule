@@ -30,6 +30,7 @@
 | **SonarQube's own gate can refuse a dead end** | [Pull request 53](https://github.com/Abhishek222983101/noctule/pull/53), never merged: a new control that works with a mouse and that no key reaches. Noctule walked it and wrote the finding in SonarQube's import format. The unchanged gate said no, and that finding was the only issue: "A keyboard can't finish: Empty the basket." Reliability D, A is asked ([its answer](evidence/heard-by-sonarqube/answer.json)) | 23 Dec |
 | Three planted dead ends, all found, nothing imagined | `noctule score`: the map alone finds 2 of 3, the keyboard walks 3 of 3 but can't speak for four other controls; both together 3 of 3, no false alarm ([numbers](evidence/score.json)) | 23 Dec |
 | Our check can fail | `noctule break till-change-price`: finishes with the fix, stops without it, finishes again | 23 Dec |
+| The second night needs no model | `noctule replay` on a finished demo night: 3 of 3 routes work, 7 s. One fix taken out on a scratch branch: that job is "locked out again", with the last good commit; the two others still work by a shorter way and raise no alarm, 22 s. A test follows every file the command loads: none can reach a model or Tirion | 23 Dec |
 | The plugin installs from GitHub | `tirion plugins marketplace add Abhishek222983101/noctule`, then `install`, in an empty Tirion home. On the demo till it names all eight prices no key reaches | 23 Dec |
 | 6 h unattended | | |
 | Dead ends opened up | | |

@@ -1,0 +1,652 @@
+/* One night, top to bottom. The page is dark until the morning. Only what a keyboard reaches may glow. */
+html {
+  background: var(--night-deep);
+  scroll-padding-top: 5rem;
+}
+body {
+  color: var(--moon);
+}
+#root {
+  position: relative;
+}
+a {
+  color: var(--copper-lit);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+a:hover {
+  text-decoration-thickness: 3px;
+}
+.skip {
+  position: fixed;
+  left: var(--s3);
+  top: var(--s2);
+  z-index: 9;
+  padding: var(--s2) var(--s3);
+  background: var(--sheet);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+.skip:focus-visible {
+  transform: none;
+}
+:focus-visible {
+  outline-color: var(--copper-lit);
+  box-shadow: 0 0 0 3px var(--night-deep);
+}
+
+/* The bar: name, the hour, three places to go. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding: var(--s3) clamp(var(--s3), 4vw, var(--s6));
+  background: linear-gradient(var(--night-deep) 70%, transparent);
+}
+[data-morning] .bar {
+  background: linear-gradient(var(--paper) 70%, transparent);
+}
+[data-morning] .bar :is(.mark, nav a, button) {
+  color: var(--ink);
+}
+[data-morning] .bar .now {
+  color: var(--copper-dark);
+}
+[data-morning] .bar button {
+  border-color: var(--ink-soft);
+}
+[data-morning] .bar button:hover {
+  background: var(--sheet);
+}
+.mark {
+  color: var(--moon);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.now {
+  font: 400 1rem var(--mono);
+  color: var(--copper-lit);
+}
+.bar nav {
+  display: flex;
+  gap: var(--s4);
+  margin-left: auto;
+}
+.bar nav a {
+  color: var(--moon);
+  padding-block: var(--s2);
+}
+.sound {
+  min-width: 7rem;
+}
+
+button,
+.go {
+  min-height: 2.75rem;
+  padding: var(--s2) var(--s4);
+  border: 1.5px solid var(--moon-soft);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--moon);
+  font: 600 1rem/1.4 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--quick), color var(--quick), border-color var(--quick);
+}
+button:hover,
+.go:hover {
+  background: var(--wall);
+}
+button:active {
+  transform: translateY(1px);
+}
+.go {
+  display: inline-block;
+  background: var(--moon);
+  border-color: var(--moon);
+  color: var(--ink);
+}
+.go:hover {
+  background: var(--sheet);
+}
+[hidden] {
+  display: none !important;
+}
+
+/* The building stands on the right the whole night, behind the text. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  padding-left: 54vw;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* A veil on the side of the words, so that nothing behind them can make them hard to read. */
+.stage[data-three]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--night-deep) 34%, transparent 60%);
+  opacity: 0.94;
+}
+.facade-flat {
+  height: min(86vh, 100%);
+  max-width: 88%;
+}
+.facade-flat .wall {
+  fill: var(--wall);
+}
+.facade-flat text {
+  fill: var(--moon-soft);
+  font: 700 9px var(--sans);
+}
+.facade-flat rect {
+  transition: fill var(--light);
+}
+.l,
+.o {
+  fill: var(--lamp);
+  background: var(--lamp);
+}
+.d,
+.u {
+  fill: var(--night-deep);
+  background: var(--night-deep);
+}
+.u {
+  opacity: 0.45;
+}
+[data-lamp-on] .facade-flat .d,
+[data-lamp-on] .facade-flat .u,
+[data-lamp-on] .facade-flat .o {
+  fill: var(--lamp);
+  opacity: 1;
+}
+[data-power="off"] .facade-flat rect:not(.wall) {
+  fill: var(--night-deep);
+  transition: none;
+}
+[data-stage][data-three] .facade-flat {
+  visibility: hidden;
+}
+
+main > section {
+  width: min(100% - 2 * var(--s3), 34rem);
+  margin-left: clamp(var(--s3), 6vw, var(--s7));
+  padding-block: var(--s7);
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--s4);
+}
+main > .wide > p {
+  max-width: 34rem;
+}
+main > .wide {
+  width: min(100% - 2 * var(--s3), 46rem);
+}
+.hero {
+  padding-top: var(--s5) !important;
+}
+h1 {
+  max-width: 12ch;
+  font-size: clamp(2.75rem, min(6.6vw, 10.4vh), 6.5rem);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: clamp(2rem, 4.4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+h3 {
+  font-size: 1.25rem;
+}
+.hour time {
+  font: 400 1.125rem var(--mono);
+  color: var(--copper-lit);
+}
+.lead {
+  font-size: 1.3rem;
+}
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+.counted,
+.note,
+.key {
+  color: var(--moon-soft);
+}
+.counted strong {
+  color: var(--moon);
+}
+.chip {
+  display: inline-block;
+  width: 11px;
+  height: 14px;
+  margin-right: var(--s1);
+  vertical-align: -1px;
+  outline: 1px solid var(--moon-soft);
+}
+.chip.d {
+  margin-left: var(--s3);
+}
+
+/* Things that stand on the night need a wall behind them, or the building shows through. */
+.try,
+.recording,
+.gate,
+.log,
+.crew li,
+.pair > div {
+  background: var(--night);
+  border: 1px solid var(--wall);
+  border-radius: 4px;
+}
+
+.try {
+  width: 100%;
+  padding: var(--s4);
+  display: grid;
+  gap: var(--s3);
+}
+.swap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.swap [aria-pressed="true"] {
+  background: var(--moon);
+  color: var(--ink);
+  border-color: var(--moon);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--sheet);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: var(--s2) var(--s3);
+  height: 3.25rem;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+tr > :first-child {
+  text-align: left;
+}
+thead th {
+  height: auto;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+td button,
+td .mouse-only,
+td input {
+  display: inline-block;
+  min-height: 2.25rem;
+  min-width: 5.5rem;
+  padding: var(--s1) var(--s2);
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+td button:hover,
+td .mouse-only:hover {
+  background: var(--paper);
+}
+td input {
+  width: 7rem;
+  background: var(--sheet);
+  outline: 2px solid var(--copper-dark);
+}
+table :focus-visible {
+  outline: 3px solid var(--copper-dark);
+  box-shadow: none;
+}
+.said {
+  min-height: 3.4em;
+  font: 400 1rem/1.6 var(--mono);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--s4);
+  width: 100%;
+}
+.pair > div,
+.recording {
+  padding: var(--s4);
+}
+.recording ol {
+  margin-block: var(--s3);
+  font: 400 1rem/1.5 var(--mono);
+}
+.recording li {
+  display: grid;
+  grid-template-columns: 5.2rem 1fr;
+  gap: var(--s2);
+  padding: 3px var(--s2);
+  margin-inline: calc(-1 * var(--s2));
+}
+.recording kbd {
+  color: var(--moon-soft);
+}
+.recording li[data-found="true"] {
+  background: var(--lamp);
+  color: var(--ink);
+}
+.recording li[data-found="true"] kbd {
+  color: var(--ink);
+}
+.recording li[data-now] {
+  outline: 2px solid var(--copper-lit);
+}
+
+.crew {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--s3);
+  width: 100%;
+}
+.crew li {
+  padding: var(--s4) var(--s3) var(--s3);
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+}
+.crew .lacks {
+  color: var(--copper-lit);
+  font-weight: 700;
+}
+.crew .by {
+  color: var(--moon-soft);
+  font-size: 1rem;
+}
+.crew li p {
+  line-height: 1.4;
+}
+
+.hook li {
+  padding: var(--s3) 0 var(--s3) var(--s4);
+  border-left: 3px solid var(--wall);
+}
+[data-state="refused"] b {
+  color: var(--refuse-night);
+}
+[data-state="passed"] b {
+  color: var(--pass-night);
+}
+.seven {
+  counter-reset: n;
+  display: grid;
+  gap: var(--s2);
+}
+.seven li {
+  counter-increment: n;
+  padding-left: 2.2rem;
+  position: relative;
+}
+.seven li::before {
+  content: counter(n);
+  position: absolute;
+  left: 0;
+  color: var(--copper-lit);
+  font: 400 1.1rem/1.5 var(--mono);
+}
+.gate {
+  width: 100%;
+}
+.gate p {
+  padding: var(--s4);
+}
+.gate p + p {
+  border-top: 1px solid var(--wall);
+}
+.gate b {
+  display: block;
+}
+.big {
+  display: block;
+  font-size: clamp(3rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.fuse {
+  width: 100%;
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+.hold {
+  position: relative;
+  min-height: 4rem;
+  padding-inline: var(--s5);
+  overflow: hidden;
+  border-color: var(--refuse-night);
+  touch-action: none;
+  user-select: none;
+}
+.hold span {
+  position: relative;
+}
+.hold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--refuse-paper);
+  transform: scaleX(var(--held, 0));
+  transform-origin: left;
+}
+.plain {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding-inline: 0;
+}
+.log {
+  width: 100%;
+  padding: var(--s3);
+  font: 400 0.95rem/1.55 var(--mono);
+  overflow-wrap: anywhere;
+}
+.log .cut {
+  margin-block: var(--s2);
+  color: var(--refuse-night);
+  font-weight: 700;
+}
+.log[data-at] li {
+  visibility: hidden;
+}
+.log li[data-shown] {
+  visibility: visible;
+}
+/* No power: the page goes black, and only the log on the disk can still be read. */
+.stage,
+.bar,
+main > section > *:not(.fuse),
+.fuse > *:not(.log):not(.hold) {
+  transition: opacity 60ms;
+}
+[data-power="off"] :is(.stage, .bar, main > section > *:not(.fuse), .fuse > .plain) {
+  opacity: 0.04;
+}
+[data-power="off"] {
+  background: #05070f;
+}
+
+.plain-list {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.plain-list li {
+  padding-left: var(--s4);
+  text-indent: calc(-1 * var(--s4));
+}
+.plain-list li::before {
+  content: "– ";
+}
+
+/* Morning: paper covers the building. */
+.day {
+  position: relative;
+  background: linear-gradient(transparent, var(--dawn) 9rem, var(--paper) 22rem);
+  color: var(--ink);
+  padding-top: 20rem;
+}
+.day a:not(.go) {
+  color: var(--copper-dark);
+}
+.day :focus-visible {
+  outline-color: var(--copper-dark);
+  box-shadow: 0 0 0 3px var(--sheet);
+}
+.day section,
+.day footer {
+  width: min(100% - 2 * var(--s3), 46rem);
+  margin-left: clamp(var(--s3), 6vw, var(--s7));
+  padding-block: var(--s6);
+  display: grid;
+  justify-items: start;
+  gap: var(--s4);
+}
+.day .hour time {
+  color: var(--copper-dark);
+}
+.day .go,
+.day button {
+  background: var(--ink);
+  color: var(--sheet);
+  border-color: var(--ink);
+}
+.day .go:hover,
+.day button:hover {
+  background: var(--wall);
+}
+.trial {
+  padding: var(--s2) var(--s3);
+  border: 2px dashed var(--copper-dark);
+}
+.run {
+  width: 100%;
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+pre {
+  width: 100%;
+  margin: 0;
+  padding: var(--s4);
+  overflow-x: auto;
+  background: var(--ink);
+  color: var(--moon);
+  border-radius: 4px;
+  line-height: 1.7;
+}
+.questions {
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+details {
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  padding-block: var(--s3);
+  font-weight: 700;
+  cursor: pointer;
+}
+details p {
+  padding-bottom: var(--s4);
+}
+.day footer {
+  width: auto;
+  margin-right: clamp(var(--s3), 6vw, var(--s7));
+}
+.wordmark {
+  font-size: clamp(4.5rem, 21vw, 20rem);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.055em;
+  color: var(--copper);
+}
+
+/* Narrow: the building is a picture under the headline, not a layer behind the words. */
+@media (max-width: 60rem) {
+  .stage {
+    position: absolute;
+    padding-left: 0;
+    inset: 0 0 auto;
+    height: 100svh;
+    opacity: 0.32;
+  }
+  .stage[data-three] {
+    position: fixed;
+    height: 100%;
+    opacity: 1;
+  }
+  .stage[data-three]::after {
+    background: var(--night-deep);
+    opacity: 0.8;
+  }
+  .facade-flat {
+    height: 92%;
+  }
+  main > section,
+  main > .wide,
+  .day section,
+  .day footer {
+    margin-inline: var(--s3);
+  }
+  .bar {
+    flex-wrap: wrap;
+  }
+  .bar nav {
+    gap: var(--s3);
+  }
+}
+@media (max-width: 34rem) {
+  .bar .now {
+    order: 3;
+    width: 100%;
+  }
+  .sound {
+    display: none;
+  }
+  th,
+  td {
+    padding-inline: var(--s2);
+  }
+  .try,
+  .recording {
+    padding: var(--s3);
+  }
+}

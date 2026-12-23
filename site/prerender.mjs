@@ -1,6 +1,6 @@
 // Puts the finished HTML into the built pages. A missing report stops the build: no page with empty numbers.
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { morning } from "./dist-server/server.js";
+import { morning, story } from "./dist-server/server.js";
 
 const report = JSON.parse(readFileSync(new URL("./data/report.json", import.meta.url), "utf8"));
 // A picture that is not in the published night is left out, never shown as a hole.
@@ -11,8 +11,13 @@ for (const job of report.jobs) {
     );
   }
 }
-const file = new URL("./dist/morning/index.html", import.meta.url);
-const page = readFileSync(file, "utf8");
-if (!page.includes("<!--page-->")) throw new Error("morning/index.html has no place for the report");
-writeFileSync(file, page.replace("<!--page-->", () => morning(report)));
+const facts = JSON.parse(readFileSync(new URL("./data/story.json", import.meta.url), "utf8"));
+const put = (path, html) => {
+  const file = new URL(`./dist/${path}`, import.meta.url);
+  const page = readFileSync(file, "utf8");
+  if (!page.includes("<!--page-->")) throw new Error(`${path} has no place for the page`);
+  writeFileSync(file, page.replace("<!--page-->", () => html));
+};
+put("morning/index.html", morning(report));
+put("index.html", story(facts, report));
 rmSync(new URL("./dist-server", import.meta.url), { recursive: true });
