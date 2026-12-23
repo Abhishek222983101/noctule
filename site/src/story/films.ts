@@ -1,12 +1,14 @@
-// The street behind the page, as film. Every stop of the night is a short loop, and the camera's way between two stops is a row of
-// pictures that follows the scroll. The computer only shows pictures: no 3D is drawn here. film/record.mjs makes them.
+// The street behind the page, as film. Every stop of the night is a short loop, and the camera's way between two stops is a film that
+// follows the scroll. No 3D is drawn here. film/record.mjs makes the films.
+// The page decodes them itself, picture by picture, and not with a <video>: on some computers the video chip gives up on them, and then
+// the whole street stands still.
 import plan from "../../film/stops.json";
 import wideHeads from "../../public/film/wide/heads.json";
 import tallHeads from "../../public/film/tall/heads.json";
 
 type Stop = { id: string; at: number; from: number; to: number; variants?: string[] };
 const STOPS: Stop[] = plan.stops;
-const SIZE = { wide: [1600, 900], tall: [720, 1560] } as const;
+const SIZE = { wide: [1760, 900], tall: [720, 1560] } as const;
 type Heads = Record<string, number[]>;
 
 /** Where we are: at a stop, or a share of the way from stop `n` to the next one. */
@@ -21,53 +23,146 @@ export const whereAt = (now: number): { n: number; share: number } => {
   return { n: STOPS.length - 1, share: 0 };
 };
 
-/** Pictures decoded a moment ago. A handful stays, the rest is let go: a decoded picture is a hundred times its file. */
-class Shelf {
-  private readonly held = new Map<string, ImageBitmap | null>();
-  private readonly room: number;
-  private readonly onReady: () => void;
-  constructor(room: number, onReady: () => void) {
-    this.room = room;
-    this.onReady = onReady;
+const FPS = 24;
+/** All films have the same shape. The colours are said out loud, so that a film and its still look the same. */
+const PLAIN: VideoDecoderConfig = { codec: "vp09.00.40.08", optimizeForLatency: true, colorSpace: { primaries: "bt709", transfer: "bt709", matrix: "smpte170m", fullRange: false } };
+/** The processor first: it plays them everywhere. The chip only where there is no other way. */
+const findDecoder = async (): Promise<VideoDecoderConfig | null> => {
+  if (!("VideoDecoder" in window)) return null;
+  for (const hardwareAcceleration of ["prefer-software", "no-preference"] as const) {
+    const config = { ...PLAIN, hardwareAcceleration };
+    if ((await VideoDecoder.isConfigSupported(config).catch(() => null))?.supported === true) return config;
   }
-  get(key: string): ImageBitmap | null {
-    const one = this.held.get(key) ?? null;
-    if (one !== null) {
-      this.held.delete(key);
-      this.held.set(key, one);
+  return null;
+};
+
+/**
+ * A .film file: how many pictures, how long each one is, then the pictures. Only the first one stands on its own.
+ * It is played while it is still coming: a scene moves after its first pictures, not after a whole megabyte.
+ */
+type Reel = { count: number; parts: Uint8Array[]; failed: boolean };
+const receive = async (answer: Response, onStart: (reel: Reel) => void, onMore: () => void): Promise<void> => {
+  const reader = answer.body?.getReader();
+  if (reader === undefined) throw new Error("no body");
+  let file = new Uint8Array(0);
+  let filled = 0;
+  let sizes = new Uint32Array(0);
+  let at = 0;
+  const reel: Reel = { count: 0, parts: [], failed: false };
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (filled + value.length > file.length) {
+        const wider = new Uint8Array(filled + value.length);
+        wider.set(file.subarray(0, filled));
+        file = wider;
+      }
+      file.set(value, filled);
+      filled += value.length;
+      if (reel.count === 0) {
+        if (filled < 4) continue;
+        const count = new DataView(file.buffer).getUint32(0, true);
+        at = 4 + count * 4;
+        if (filled < at) continue;
+        sizes = new Uint32Array(file.slice(4, at).buffer);
+        reel.count = count;
+        // From here on the length is known: one piece of memory, and nothing is copied again.
+        const whole = new Uint8Array(sizes.reduce((sum, size) => sum + size, at));
+        whole.set(file.subarray(0, filled));
+        file = whole;
+        onStart(reel);
+      }
+      for (let size = sizes[reel.parts.length]; size !== undefined && at + size <= filled; size = sizes[reel.parts.length]) {
+        reel.parts.push(file.subarray(at, at + size));
+        at += size;
+      }
+      onMore();
     }
-    return one;
+    if (reel.count === 0 || reel.parts.length < reel.count) throw new Error("the film is cut short");
+  } catch (error) {
+    reel.failed = true;
+    throw error;
   }
-  ask(key: string, file: Blob): void {
-    if (this.held.has(key)) return;
-    this.held.set(key, null);
-    createImageBitmap(file).then(
-      (picture) => {
-        this.held.set(key, picture);
-        for (const [old, kept] of this.held) {
-          if (this.held.size <= this.room) break;
-          if (old === key) continue;
-          kept?.close();
-          this.held.delete(old);
-        }
-        this.onReady();
+};
+
+/** One film with its decoder. `loop` keeps a few pictures ahead, a camera's way keeps all of its pictures while it is near. */
+class Film {
+  readonly key: string;
+  broken = false;
+  readonly reel: Reel;
+  private readonly ready = new Map<number, VideoFrame>();
+  private readonly loop: boolean;
+  private readonly decoder: VideoDecoder;
+  private fed = 0;
+  private start = -1;
+  private at = -1;
+  constructor(key: string, reel: Reel, loop: boolean, config: VideoDecoderConfig, onPicture: () => void) {
+    this.key = key;
+    this.reel = reel;
+    this.loop = loop;
+    this.decoder = new VideoDecoder({
+      output: (picture) => {
+        this.ready.set(picture.timestamp, picture);
+        onPicture();
       },
-      () => this.held.delete(key),
-    );
+      error: () => {
+        this.broken = true;
+        onPicture();
+      },
+    });
+    this.decoder.configure(config);
+    this.feed(loop ? 3 : reel.count);
+  }
+  private feed(upTo: number): void {
+    while (!this.broken && this.fed < upTo) {
+      const n = this.fed % this.reel.count;
+      const data = this.reel.parts[n];
+      if (data === undefined) return;
+      this.decoder.decode(new EncodedVideoChunk({ type: n === 0 ? "key" : "delta", timestamp: this.fed, data }));
+      this.fed += 1;
+    }
+  }
+  /** The next picture of a loop, if its time has come and it is ready. */
+  play(time: number): VideoFrame | null {
+    this.feed(this.at + 5);
+    if (this.start < 0) {
+      if (!this.ready.has(0)) return null;
+      this.start = time;
+    }
+    let due = Math.floor(((time - this.start) * FPS) / 1000);
+    // After a pause it goes on where it was. It never runs to catch up.
+    if (due > this.at + 3) {
+      this.start = time - ((this.at + 1) * 1000) / FPS;
+      due = this.at + 1;
+    }
+    if (due <= this.at) return null;
+    const next = this.at + 1;
+    const picture = this.ready.get(next);
+    if (picture === undefined) return null;
+    this.ready.get(this.at)?.close();
+    this.ready.delete(this.at);
+    this.at = next;
+    return picture;
+  }
+  /** The picture at a share of the way, or the nearest one that is ready. */
+  pick(share: number): [number, VideoFrame] | null {
+    this.feed(this.reel.count);
+    const want = Math.min(this.reel.count - 1, Math.floor(share * this.reel.count));
+    for (let far = 0; far < 8; far += 1) {
+      for (const at of [want - far, want + far]) {
+        const picture = this.ready.get(at);
+        if (picture !== undefined) return [at, picture];
+      }
+    }
+    return null;
+  }
+  end(): void {
+    if (this.decoder.state !== "closed") this.decoder.close();
+    for (const picture of this.ready.values()) picture.close();
+    this.ready.clear();
   }
 }
-
-/** One file for one way of the camera: a list of lengths, then the pictures. */
-const unpack = (file: ArrayBuffer): Blob[] => {
-  const count = new DataView(file).getUint32(0, true);
-  const sizes = new Uint32Array(file, 4, count);
-  let at = 4 + count * 4;
-  return [...sizes].map((size) => {
-    const one = new Blob([new Uint8Array(file, at, size)], { type: "image/webp" });
-    at += size;
-    return one;
-  });
-};
 
 export function startFilms(box: HTMLElement, nightTime: () => number): void {
   const root = document.documentElement;
@@ -78,156 +173,208 @@ export function startFilms(box: HTMLElement, nightTime: () => number): void {
   const canvas = document.createElement("canvas");
   canvas.className = "film-still";
   const pen = canvas.getContext("2d", { alpha: false });
+  const before = document.createElement("canvas");
+  const beforePen = before.getContext("2d", { alpha: false });
   const first = box.querySelector(".film-first");
-  if (pen === null || first === null) return;
-  const reel = document.createElement("div");
-  reel.className = "film-reel";
-  first.after(canvas, reel);
+  if (pen === null || beforePen === null || first === null) return;
+  first.after(canvas);
+  const fit = (): void => {
+    for (const one of [canvas, before]) [one.width, one.height] = SIZE[set];
+  };
+  fit();
 
+  let config: VideoDecoderConfig | null = null;
   let lamp = root.hasAttribute("data-lamp-on");
   let power = true;
   const nameOf = (stop: Stop): string => (stop.id === "street" && !lamp) || (stop.id === "fuse" && !power) ? `${stop.id}-off` : stop.id;
-  const url = (name: string): string => `/film/${set}/${name}`;
 
-  // Files: asked for once, kept as they came.
-  const files = new Map<string, Blob[] | null>();
-  const load = (name: string): Blob[] | null => {
-    const path = url(name);
+  // Files: the one on the screen at once, the others two at a time, the nearest first. They stay: all of them together are smaller than
+  // three decoded pictures. The stills are decoded, so the far ones are let go.
+  const files = new Map<string, Reel | null>();
+  const stills = new Map<string, ImageBitmap | null>();
+  const good = (answer: Response): Response => {
+    if (!answer.ok) throw new Error(String(answer.status));
+    return answer;
+  };
+  let coming = 0;
+  /** What is still on its way, so that it can step aside for the scene somebody has jumped to. */
+  const onTheWay = new Map<string, AbortController>();
+  const makeRoom = (path: string): void => {
+    if (files.get(path) !== undefined && files.get(path) !== null) return;
+    for (const [other, stop] of onTheWay) if (other !== path) stop.abort();
+  };
+  const filmFile = (name: string, priority: RequestPriority = "high"): Reel | null => {
+    if (config === null) return null;
+    const path = `/film/${set}/${name}.film`;
     const held = files.get(path);
     if (held !== undefined) return held;
     files.set(path, null);
-    fetch(path)
-      .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(String(answer.status)))))
-      .then((file) => {
-        files.set(path, name.endsWith(".pack") ? unpack(file) : [new Blob([file], { type: "image/webp" })]);
-        wake();
+    coming += 1;
+    const stop = new AbortController();
+    onTheWay.set(path, stop);
+    fetch(path, { priority, signal: stop.signal })
+      .then((answer) => receive(good(answer), (reel) => files.set(path, reel), () => wake()))
+      .catch(() => {
+        if (stop.signal.aborted) files.delete(path);
+        else setTimeout(() => files.delete(path), 4000);
       })
-      .catch(() => setTimeout(() => files.delete(path), 4000));
+      .finally(() => {
+        coming -= 1;
+        onTheWay.delete(path);
+        fetchNext();
+      });
     return null;
   };
-  const shelf = new Shelf(14, () => wake());
-
-  // Only the loop on the screen and the next one exist.
-  const loops = new Map<string, HTMLVideoElement>();
-  const loopOf = (name: string): HTMLVideoElement => {
-    const path = url(`${name}.webm`);
-    let one = loops.get(path);
-    if (one === undefined) {
-      one = document.createElement("video");
-      Object.assign(one, { muted: true, loop: true, playsInline: true, preload: "auto", src: path });
-      one.setAttribute("muted", "");
-      one.addEventListener("playing", () => wake());
-      reel.append(one);
-      loops.set(path, one);
-    }
-    return one;
+  const stillFile = (name: string): ImageBitmap | null => {
+    const path = `/film/${set}/${name}.webp`;
+    const held = stills.get(path);
+    if (held !== undefined) return held;
+    stills.set(path, null);
+    fetch(path)
+      .then((answer) => good(answer).blob())
+      .then((file) => createImageBitmap(file))
+      .then((picture) => {
+        if (stills.has(path)) stills.set(path, picture);
+        else picture.close();
+        wake();
+      })
+      .catch(() => setTimeout(() => stills.delete(path), 4000));
+    return null;
   };
-  const keepLoops = (names: string[]): void => {
-    const paths = new Set(names.map((name) => url(`${name}.webm`)));
-    for (const [path, one] of loops) {
-      if (paths.has(path)) continue;
-      one.pause();
-      one.removeAttribute("src");
-      one.load();
-      one.remove();
-      loops.delete(path);
+  const namesOf = (stop: Stop): string[] => (stop.variants ?? [""]).map((variant) => (variant === "" ? stop.id : `${stop.id}-${variant}`));
+  let middle = 0;
+  const fetchNext = (): void => {
+    if (config === null || calmly.matches || thrifty) return;
+    const order = STOPS.flatMap((stop, n) => [
+      ...namesOf(stop).map((name) => ({ name, far: Math.abs(n - middle) })),
+      ...(n < STOPS.length - 1 ? [{ name: String(n), far: Math.abs(n + 0.4 - middle) }] : []),
+    ]).sort((a, b) => a.far - b.far);
+    for (const { name } of order) {
+      if (coming >= 2) return;
+      if (!files.has(`/film/${set}/${name}.film`)) filmFile(name, "low");
+    }
+  };
+  const tidy = (names: Set<string>): void => {
+    for (const [path, picture] of stills) {
+      if (names.has(path)) continue;
+      picture?.close();
+      stills.delete(path);
     }
   };
 
+  // Two decoders at most: the loop on the screen, and the camera's way that is near.
+  let loop: Film | null = null;
+  let way: Film | null = null;
+  const open = (old: Film | null, name: string, isLoop: boolean): Film | null => {
+    const key = `${set}/${name}`;
+    if (old?.key === key && !old.broken && !old.reel.failed) return old;
+    const broke = old?.broken === true;
+    old?.end();
+    if (broke) config = config?.hardwareAcceleration === "prefer-software" ? { ...PLAIN, hardwareAcceleration: "no-preference" } : null;
+    const reel = filmFile(name);
+    return reel === null || reel.failed || config === null ? null : new Film(key, reel, isLoop, config, () => wake());
+  };
+
+  // One canvas. When the film changes, the last picture fades into the new one.
   let shown = "";
-  const paint = (key: string, picture: ImageBitmap): void => {
-    if (shown === key) return;
-    if (canvas.width !== picture.width || canvas.height !== picture.height) {
-      canvas.width = picture.width;
-      canvas.height = picture.height;
+  let source = "";
+  let fadeFrom = -1000;
+  let latest: CanvasImageSource | null = null;
+  const FADE = 260;
+  const paint = (from: string, key: string, picture: CanvasImageSource, time: number): void => {
+    if (from !== source) {
+      if (source !== "" && !calmly.matches) {
+        beforePen.drawImage(canvas, 0, 0);
+        fadeFrom = time;
+      }
+      source = from;
     }
-    pen.drawImage(picture, 0, 0);
+    const age = (time - fadeFrom) / FADE;
+    if (key === shown && age > 1.2) return;
     shown = key;
-    if (box.dataset.film === undefined) box.dataset.film = "";
-  };
-  const still = (stop: Stop): boolean => {
-    const name = `${nameOf(stop)}.webp`;
-    const file = load(name)?.[0];
-    if (file === undefined) return false;
-    const key = url(name);
-    const picture = shelf.get(key);
-    if (picture === null) {
-      shelf.ask(key, file);
-      return false;
+    latest = picture;
+    pen.globalAlpha = 1;
+    pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    if (age < 1) {
+      pen.globalAlpha = 1 - age;
+      pen.drawImage(before, 0, 0);
     }
-    paint(key, picture);
-    return true;
+    if (box.dataset.film === undefined) box.dataset.film = "";
   };
 
   let now = nightTime();
+  let speed = 0;
   let last = 0;
   let asleep = true;
-  let here = -1;
+  let here = "";
+  let scrolled = 0;
   const step = (time: number): void => {
-    const goal = nightTime();
-    const ms = Math.min(50, time - last);
+    let goal = nightTime();
+    // Nobody stops between two rooms: when the scroll rests, the camera walks on to the nearer one.
+    const target = whereAt(goal);
+    const resting = time - scrolled > 110;
+    if (target.share > 0 && (resting || calmly.matches)) goal = (target.share > 0.5 ? STOPS[target.n + 1]?.from : STOPS[target.n]?.to) ?? goal;
+    const seconds = Math.min(0.05, (time - last) / 1000);
     last = time;
-    // A jump is a cut. A scroll is followed softly.
-    now = calmly.matches || Math.abs(goal - now) > 90 ? goal : now + (goal - now) * (1 - Math.exp(-ms / 90));
-    if (Math.abs(goal - now) < 0.01) now = goal;
-    let { n, share } = whereAt(now);
-    if (calmly.matches && share > 0) {
-      n += share > 0.5 ? 1 : 0;
-      share = 0;
+    // A jump is a cut. A scroll is followed like by a hand that holds the camera: it leaves softly and arrives softly.
+    if (calmly.matches || Math.abs(goal - now) > 90) {
+      now = goal;
+      speed = 0;
+    } else {
+      for (let n = 0; n < 4; n += 1) {
+        speed += ((goal - now) * 150 - speed * 24.5) * (seconds / 4);
+        now += speed * (seconds / 4);
+      }
+      if (Math.abs(goal - now) < 0.004 && Math.abs(speed) < 0.05) {
+        now = goal;
+        speed = 0;
+      }
     }
+    const { n, share } = whereAt(now);
     const stop = STOPS[n];
     const next = STOPS[n + 1];
     if (stop === undefined) return;
-    if (n !== here) {
-      here = n;
-      if (next !== undefined) load(`${nameOf(next)}.webp`);
-      if (!calmly.matches) for (const way of [n, n - 1, n + 1]) if (way >= 0 && way < STOPS.length - 1) load(`${way}.pack`);
+    const name = nameOf(stop);
+    const moves = !calmly.matches && !thrifty && config !== null;
+    const nearer = share > 0.5 && next !== undefined ? next : stop;
+    // The way that is near: the one we are on, or the one at the closer end of this stop.
+    const early = now - stop.from < stop.to - now;
+    const wayAt = share > 0 ? n : early ? n - 1 : n;
+    if (`${set}${name}${wayAt}${config === null}` !== here) {
+      here = `${set}${name}${wayAt}${config === null}`;
+      middle = n;
+      const near = STOPS.slice(Math.max(0, n - 1), n + 2).flatMap(namesOf);
+      tidy(new Set(near.map((one) => `/film/${set}/${one}.webp`)));
+      for (const one of near) stillFile(one);
+      if (moves) {
+        const first = share > 0 ? String(n) : name;
+        makeRoom(`/film/${set}/${first}.film`);
+        filmFile(first);
+        fetchNext();
+      }
     }
-    let name = "";
+    const covered = box.hasAttribute("data-covered");
+    if (moves && !covered && wayAt >= 0 && wayAt < STOPS.length - 1) way = open(way, String(wayAt), false);
+    let playing = false;
     if (share === 0) {
-      name = nameOf(stop);
-      still(stop);
+      loop = moves && !covered ? open(loop, name, true) : loop;
+      if (!covered) {
+        playing = moves;
+        const picture = loop?.key === `${set}/${name}` && moves ? loop.play(time) : null;
+        const still = source === name && moves ? null : stillFile(name);
+        if (picture !== null) paint(name, `${name}${time}`, picture, time);
+        else if (still !== null) paint(name, name, still, time);
+        else if (latest !== null && source === name && time - fadeFrom < FADE && loop?.key !== `${set}/${name}`) paint(name, "", latest, time);
+      }
     } else {
-      const pictures = load(`${n}.pack`);
-      if (pictures === null) {
-        const near = share > 0.5 ? next : stop;
-        if (near !== undefined) still(near);
-      } else {
-        const want = Math.min(pictures.length - 1, Math.floor(share * pictures.length));
-        const key = (at: number): string => `${set}/${n}/${at}`;
-        for (const at of [want, want + 1, want - 1, want + 2, want + 3, want - 2]) {
-          const file = pictures[at];
-          if (file !== undefined) shelf.ask(key(at), file);
-        }
-        // The nearest one that is ready. There is always a picture.
-        for (let far = 0; far < pictures.length; far += 1) {
-          const at = [want - far, want + far].find((one) => shelf.get(key(one)) !== null);
-          const picture = at === undefined ? null : shelf.get(key(at));
-          if (at !== undefined && picture !== null) {
-            paint(key(at), picture);
-            break;
-          }
-        }
-      }
+      const picture = moves && way?.key === `${set}/${n}` ? way.pick(share) : null;
+      const still = picture === null ? stillFile(nameOf(nearer)) : null;
+      if (picture !== null) paint(`way${n}`, `way${n}/${picture[0]}`, picture[1], time);
+      else if (still !== null && !source.startsWith("way")) paint(nameOf(nearer), nameOf(nearer), still, time);
     }
-    if (!calmly.matches && !thrifty) {
-      const ahead = share > 0.5 && next !== undefined ? nameOf(next) : "";
-      const names = [name, ahead].filter((one) => one !== "");
-      if (names.length > 0) keepLoops([...names, ...(stop.variants ?? []).map((variant) => (variant === "" ? stop.id : `${stop.id}-${variant}`))]);
-      for (const one of names) loopOf(one);
-      for (const [path, one] of loops) {
-        const front = name !== "" && path === url(`${name}.webm`) && !box.hasAttribute("data-covered");
-        if (front && one.paused) void one.play().catch(() => undefined);
-        // It is shown once it moves and the still under it is the same picture.
-        one.toggleAttribute("data-on", front && !one.paused && one.readyState >= 2 && one.currentTime > 0.02);
-        if (!front && !one.paused && getComputedStyle(one).opacity === "0") one.pause();
-      }
-    }
-    // A slow push towards the picture while you read.
-    const push = share === 0 && !calmly.matches ? 1 + 0.03 * Math.min(1, Math.max(0, (now - stop.from) / Math.max(1, stop.to - stop.from))) : 1 + (share > 0 ? 0.03 * (1 - share) : 0);
-    box.style.setProperty("--push", push.toFixed(4));
-    tellHead(stop, push);
-    const busy = now !== goal || !box.hasAttribute("data-covered") && [...loops].some(([path, one]) => name !== "" && path === url(`${name}.webm`) && !one.hasAttribute("data-on"));
+    box.toggleAttribute("data-walking", share > 0);
+    tellHead(nearer);
+    const busy = playing || now !== goal || (target.share > 0 && !resting) || time - fadeFrom < FADE * 1.3;
     if (busy && !document.hidden) requestAnimationFrame(step);
     else asleep = true;
   };
@@ -239,32 +386,39 @@ export function startFilms(box: HTMLElement, nightTime: () => number): void {
   };
 
   /** Where the head of the one who speaks is on the screen: the picture covers the screen, so its edges may be cut off. */
-  const tellHead = (stop: Stop, push: number): void => {
+  let told = "";
+  const tellHead = (stop: Stop): void => {
     const head = ((set === "wide" ? wideHeads : tallHeads) as Heads)[stop.id];
-    if (head === undefined) return;
+    const key = `${set}${stop.id}${innerWidth}x${innerHeight}`;
+    if (head === undefined || key === told) return;
+    told = key;
     const [w, h] = SIZE[set];
-    const zoom = Math.max(box.clientWidth / w, box.clientHeight / h) * push;
+    const zoom = Math.max(box.clientWidth / w, box.clientHeight / h);
     box.style.setProperty("--head-x", `${(box.clientWidth / 2 + ((head[0] ?? 0.5) - 0.5) * w * zoom).toFixed(1)}px`);
     box.style.setProperty("--head-y", `${(box.clientHeight / 2 + ((head[1] ?? 0.3) - 0.5) * h * zoom).toFixed(1)}px`);
   };
 
-  addEventListener("scroll", wake, { passive: true });
+  addEventListener(
+    "scroll",
+    () => {
+      scrolled = performance.now();
+      wake();
+    },
+    { passive: true },
+  );
   addEventListener("resize", wake);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) for (const one of loops.values()) one.pause();
-    else wake();
+    if (!document.hidden) wake();
   });
   narrow.addEventListener("change", () => {
     set = narrow.matches ? "tall" : "wide";
-    here = -1;
+    files.clear();
+    fit();
+    source = "";
     shown = "";
-    keepLoops([]);
     wake();
   });
-  calmly.addEventListener("change", () => {
-    keepLoops([]);
-    wake();
-  });
+  calmly.addEventListener("change", wake);
   addEventListener("noctule:lamp", (event) => {
     lamp = (event as CustomEvent<boolean>).detail;
     wake();
@@ -273,21 +427,10 @@ export function startFilms(box: HTMLElement, nightTime: () => number): void {
     power = (event as CustomEvent<boolean>).detail;
     wake();
   });
-  // The report lies over the picture at the end of the page: nothing has to play behind it.
-  const day = document.querySelector(".day");
-  if (day !== null) {
-    new IntersectionObserver(
-      ([entry]) => {
-        if (entry === undefined) return;
-        const covered = entry.boundingClientRect.top <= 0;
-        if (covered) for (const one of loops.values()) one.pause();
-        else wake();
-      },
-      { threshold: [0, 0.01, 0.05] },
-    ).observe(day);
-  }
-  // The pull of the cord and the power cut have to answer at once.
-  load("street-off.webp");
-  load("fuse-off.webp");
+  // The first loop waits until the page itself is there.
+  void findDecoder().then((found) => {
+    config = found;
+    wake();
+  });
   wake();
 }

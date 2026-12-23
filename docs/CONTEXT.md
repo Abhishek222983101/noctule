@@ -6,7 +6,7 @@
 | [02-architecture](02-architecture/CONTEXT.md) | How it works. The plan of record |
 | [03-design](03-design/CONTEXT.md) | How it looks, sounds and reads |
 | [04-build](04-build/CONTEXT.md) | In what order it is built, and where we are |
-| [05-judges](05-judges/CONTEXT.md) | How to check us, and what we got wrong |
+| [05-judges](05-judges/CONTEXT.md) | How to check us, and what it can’t do yet |
 | [_shared](_shared/CANON.md) | [CANON](_shared/CANON.md): every name and number. [HOUSE-RULES](_shared/HOUSE-RULES.md): what always holds |
 | [_templates](_templates/task.md) | The blank task sheet |
 

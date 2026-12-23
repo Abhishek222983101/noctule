@@ -17,7 +17,7 @@ import { byOutcome, count, NOT_MEASURED, OUTCOME, plural, reachable, shown } fro
 import { CrewFan } from "../parts/CrewFan.tsx";
 import { countOf, FORK, REPO, type Story as Facts } from "./facts.ts";
 import { Foot } from "./Foot.tsx";
-import { Mistakes } from "./Mistakes.tsx";
+import { Strong } from "./Strong.tsx";
 import "./story.css";
 import "./morning.css";
 
@@ -129,7 +129,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
       <div className="stage" aria-hidden="true" data-stage data-floors={story.building.map((floor) => floor.windows).join("|")}>
         <picture className="film-first">
           <source media="(max-width: 960px)" srcSet="/film/tall/street.webp" />
-          <img src="/film/wide/street.webp" alt="" width="1600" height="900" fetchPriority="high" />
+          <img src="/film/wide/street.webp" alt="" width="1760" height="900" fetchPriority="high" />
         </picture>
         <div className="bubble" data-bubble>
           <span />
@@ -337,11 +337,11 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
       <div className="day">
         <section className="wrong" aria-labelledby="wrong-h">
           <div className="aside">
-            <h2 id="wrong-h">What we got wrong</h2>
-            <p>A night shift you can trust writes down its own mistakes.</p>
-            <DrawnLink href={`${REPO}/blob/main/docs/05-judges/LIMITS.md`}>The whole list</DrawnLink>
+            <h2 id="wrong-h">Hard to fool. Hard to stop.</h2>
+            <p>What it took to make a night shift you can trust.</p>
+            <DrawnLink href={`${REPO}/blob/main/docs/05-judges/LIMITS.md`}>What it can’t do yet</DrawnLink>
           </div>
-          <Mistakes />
+          <Strong />
         </section>
 
         <section className="fan-scene" aria-labelledby="fan-h">

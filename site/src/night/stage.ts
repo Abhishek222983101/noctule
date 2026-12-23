@@ -238,28 +238,28 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
   const moonKey = (span: number, strong = 1.5): View["key"] => ({ from: [-0.62, 0.72, 0.9], strong, warm: 0, span });
   const inside = (strong = 1.5): View["key"] => ({ from: [-0.16, 0.42, 1.2], strong: strong * 0.72, warm: 0.35, span: 6.5 });
   const crewView = (n: number, at: number): View => ({
-    at, from: [roomX(n) + 0.3, FLOOR_EYE, 8.6], to: [roomX(n), 2.35, -1.7], aside: [0, -0.085], fov: 31, key: inside(), tallFrom: [roomX(n), 2.9, 10.6], tallTo: [roomX(n), 2.3, -1.7],
+    at, from: [roomX(n) + 0.3, FLOOR_EYE, 8.6], to: [roomX(n), 2.35, -1.7], aside: [0, -0.085], fov: 38, key: inside(), tallFrom: [roomX(n), 2.9, 10.6], tallTo: [roomX(n), 2.3, -1.7],
   });
 
   const views: View[] = [
-    { at: 1380, from: [-46, 9, 92], to: [0, 26.5, -4], aside: [0.205, 0], fov: 34, key: moonKey(48), tallFrom: [-50, 9, 104], tallTo: [-6, 27, 0] },
-    { at: 1393, from: [-43, 11, 90], to: [0, 27, -4], aside: [0.205, 0], fov: 34, key: moonKey(48), tallFrom: [-48, 10, 102], tallTo: [-6, 27, 0] },
-    { at: 1410, from: [-26, 24, 84], to: [-3, 29, 0], aside: [-0.24, 0], fov: 33, key: moonKey(48, 1), tallFrom: [-20, 24, 100], tallTo: [0, 28, 0] },
-    { at: 1426, from: [-20, 25, 80], to: [-2, 29, 0], aside: [-0.24, 0], fov: 33, key: moonKey(48, 1), tallFrom: [-14, 24, 96], tallTo: [0, 28, 0] },
-    { at: 1440, from: [earX - 1.2, 2.9, 6.3], to: [earX, 2.55, -1.8], aside: [0.22, 0], fov: 31, key: inside(1.6), tallFrom: [earX - 0.6, 3, 8.2], tallTo: [earX, 2.6, -1.8] },
-    { at: 1478, from: [earX + 0.6, 2.8, 5.8], to: [earX, 2.6, -1.8], aside: [0.22, 0], fov: 31, key: inside(1.6), tallFrom: [earX + 0.4, 2.9, 7.8], tallTo: [earX, 2.6, -1.8] },
+    { at: 1380, from: [-46, 9, 92], to: [0, 26.5, -4], aside: [0.205, 0], fov: 38, key: moonKey(48), tallFrom: [-50, 9, 104], tallTo: [-6, 27, 0] },
+    { at: 1393, from: [-43, 11, 90], to: [0, 27, -4], aside: [0.205, 0], fov: 38, key: moonKey(48), tallFrom: [-48, 10, 102], tallTo: [-6, 27, 0] },
+    { at: 1410, from: [-26, 24, 84], to: [-3, 29, 0], aside: [-0.24, 0], fov: 38, key: moonKey(48, 1), tallFrom: [-20, 24, 100], tallTo: [0, 28, 0] },
+    { at: 1426, from: [-20, 25, 80], to: [-2, 29, 0], aside: [-0.24, 0], fov: 38, key: moonKey(48, 1), tallFrom: [-14, 24, 96], tallTo: [0, 28, 0] },
+    { at: 1440, from: [earX - 1.2, 2.9, 6.3], to: [earX, 2.55, -1.8], aside: [0.22, 0], fov: 38, key: inside(1.6), tallFrom: [earX - 0.6, 3, 8.2], tallTo: [earX, 2.6, -1.8] },
+    { at: 1478, from: [earX + 0.6, 2.8, 5.8], to: [earX, 2.6, -1.8], aside: [0.22, 0], fov: 38, key: inside(1.6), tallFrom: [earX + 0.4, 2.9, 7.8], tallTo: [earX, 2.6, -1.8] },
     crewView(0, 1499),
     crewView(6, 1561),
-    { at: 1569, from: [refX - 1.6, 3.4, 7.1], to: [refX + 0.1, 3.25, -2.2], aside: [0.215, 0], fov: 33, key: inside(1.7), tallFrom: [refX, 3.4, 10], tallTo: [refX, 3.1, -2.2] },
-    { at: 1596, from: [refX - 0.4, 3.3, 6.5], to: [refX + 0.1, 3.25, -2.2], aside: [0.215, 0], fov: 33, key: inside(1.7), tallFrom: [refX, 3.4, 9.6], tallTo: [refX, 3.1, -2.2] },
-    { at: 1602, from: [gateX - 1.4, 3.1, 7.6], to: [gateX, 2.9, -1.6], aside: [0.215, 0], fov: 33, key: inside(1.6), tallFrom: [gateX, 3.1, 10.8], tallTo: [gateX, 2.8, -1.6] },
-    { at: 1617, from: [gateX + 0.2, 3, 7.2], to: [gateX, 2.9, -1.6], aside: [0.215, 0], fov: 33, key: inside(1.6), tallFrom: [gateX, 3.1, 10.4], tallTo: [gateX, 2.8, -1.6] },
-    { at: 1627, from: [fuseAt.x - 1.6, 3.1, 11.8], to: [fuseAt.x - 0.9, 3.3, 0], aside: [0.22, 0], fov: 32, key: { from: [-0.4, 0.7, 1.1], strong: 1.3, warm: 0.1, span: 9 }, tallFrom: [fuseAt.x - 0.6, 3.2, 14], tallTo: [fuseAt.x - 0.6, 3.1, 0] },
-    { at: 1690, from: [fuseAt.x - 4.6, 4.2, 22], to: [fuseAt.x - 5.4, 4.6, 0], aside: [0.22, 0], fov: 32, key: { from: [-0.4, 0.7, 1.1], strong: 1.3, warm: 0.1, span: 15 }, tallFrom: [fuseAt.x - 4, 4.4, 26], tallTo: [fuseAt.x - 5, 4.4, 0] },
-    { at: 1712, from: [-19, 5.2, 33], to: [-2.4, 6.2, -1], aside: [0.215, 0], fov: 34, key: moonKey(24, 1.5), tallFrom: [-16, 5.4, 42], tallTo: [-2, 6.6, 0] },
-    { at: 1778, from: [-8, 6, 35], to: [1, 6.6, -1], aside: [0.215, 0], fov: 34, key: moonKey(24, 1.5), tallFrom: [-8, 6, 44], tallTo: [1, 6.6, 0] },
-    { at: 1804, from: [22, 14, 116], to: [0, 37, 0], aside: [0, 0], fov: 36, key: { from: [-0.9, 0.42, 0.75], strong: 1.7, warm: 0.5, span: 48 }, tallFrom: [16, 14, 122], tallTo: [0, 29, 0] },
-    { at: END, from: [-6, 17, 122], to: [0, 38, 0], aside: [0, 0], fov: 36, key: { from: [-0.95, 0.34, 0.7], strong: 2.6, warm: 0.9, span: 48 }, tallFrom: [-4, 16, 126], tallTo: [0, 30, 0] },
+    { at: 1569, from: [refX - 1.6, 3.4, 7.1], to: [refX + 0.1, 3.25, -2.2], aside: [0.215, 0], fov: 38, key: inside(1.7), tallFrom: [refX, 3.4, 10], tallTo: [refX, 3.1, -2.2] },
+    { at: 1596, from: [refX - 0.4, 3.3, 6.5], to: [refX + 0.1, 3.25, -2.2], aside: [0.215, 0], fov: 38, key: inside(1.7), tallFrom: [refX, 3.4, 9.6], tallTo: [refX, 3.1, -2.2] },
+    { at: 1602, from: [gateX - 1.4, 3.1, 7.6], to: [gateX, 2.9, -1.6], aside: [0.215, 0], fov: 38, key: inside(1.6), tallFrom: [gateX, 3.1, 10.8], tallTo: [gateX, 2.8, -1.6] },
+    { at: 1617, from: [gateX + 0.2, 3, 7.2], to: [gateX, 2.9, -1.6], aside: [0.215, 0], fov: 38, key: inside(1.6), tallFrom: [gateX, 3.1, 10.4], tallTo: [gateX, 2.8, -1.6] },
+    { at: 1627, from: [fuseAt.x - 1.6, 3.1, 11.8], to: [fuseAt.x - 0.9, 3.3, 0], aside: [0.22, 0], fov: 37, key: { from: [-0.4, 0.7, 1.1], strong: 1.3, warm: 0.1, span: 9 }, tallFrom: [fuseAt.x - 0.6, 3.2, 14], tallTo: [fuseAt.x - 0.6, 3.1, 0] },
+    { at: 1690, from: [fuseAt.x - 4.6, 4.2, 22], to: [fuseAt.x - 5.4, 4.6, 0], aside: [0.22, 0], fov: 37, key: { from: [-0.4, 0.7, 1.1], strong: 1.3, warm: 0.1, span: 15 }, tallFrom: [fuseAt.x - 4, 4.4, 26], tallTo: [fuseAt.x - 5, 4.4, 0] },
+    { at: 1712, from: [-19, 5.2, 33], to: [-2.4, 6.2, -1], aside: [0.215, 0], fov: 38, key: moonKey(24, 1.5), tallFrom: [-16, 5.4, 42], tallTo: [-2, 6.6, 0] },
+    { at: 1778, from: [-8, 6, 35], to: [1, 6.6, -1], aside: [0.215, 0], fov: 38, key: moonKey(24, 1.5), tallFrom: [-8, 6, 44], tallTo: [1, 6.6, 0] },
+    { at: 1804, from: [22, 14, 116], to: [0, 37, 0], aside: [0, 0], fov: 39, key: { from: [-0.9, 0.42, 0.75], strong: 1.7, warm: 0.5, span: 48 }, tallFrom: [16, 14, 122], tallTo: [0, 29, 0] },
+    { at: END, from: [-6, 17, 122], to: [0, 38, 0], aside: [0, 0], fov: 39, key: { from: [-0.95, 0.34, 0.7], strong: 2.6, warm: 0.9, span: 48 }, tallFrom: [-4, 16, 126], tallTo: [0, 30, 0] },
   ];
   type Shot = { from: Vector3; to: Vector3; aside: [number, number]; fov: number; keyFrom: Vector3; strong: number; warm: number; span: number };
   const shot: Shot = { from: new Vector3(), to: new Vector3(), aside: [0, 0], fov: 32, keyFrom: new Vector3(), strong: 1, warm: 0, span: 40 };
@@ -287,7 +287,7 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     point(shot.from, wide ? a.from : (a.tallFrom ?? a.from), wide ? b.from : (b.tallFrom ?? b.from), share);
     point(shot.to, wide ? a.to : (a.tallTo ?? a.to), wide ? b.to : (b.tallTo ?? b.to), share);
     shot.aside = wide ? [mix(a.aside[0], b.aside[0], share), mix(a.aside[1], b.aside[1], share)] : [0, -0.22];
-    shot.fov = wide ? mix(a.fov, b.fov, share) : 44;
+    shot.fov = wide ? mix(a.fov, b.fov, share) : 48;
     point(shot.keyFrom, a.key.from, b.key.from, share);
     shot.strong = mix(a.key.strong, b.key.strong, share);
     shot.warm = mix(a.key.warm, b.key.warm, share);

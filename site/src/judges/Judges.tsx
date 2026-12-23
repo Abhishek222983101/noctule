@@ -83,6 +83,30 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
           </dl>
         </section>
 
+        <section id="need" className="need" aria-labelledby="need-h">
+          <h2 id="need-h">Who needs this, and why now</h2>
+          <ul>
+            <li>
+              <b>28 June 2025</b>
+              <h3>Shops, banks and ticket sites have to</h3>
+              <p>Since that day EU law asks them for sites that also work with assistive tools. Only very small service firms are exempt.</p>
+              <Out to="https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/european-accessibility-act-eaa_en">The European Accessibility Act</Out>
+            </li>
+            <li>
+              <b>12 of 13</b>
+              <h3>Checkers miss exactly this</h3>
+              <p>The UK government put a fake button on a page that no key can reach. Of 13 automatic checkers, 12 did not find it (2018).</p>
+              <Out to="https://alphagov.github.io/accessibility-tool-audit/results.html">Their table of results</Out>
+            </li>
+            <li>
+              <b>Every release</b>
+              <h3>So a person has to try each job</h3>
+              <p>By keyboard, with a screen reader, again after each change. That is the chore Noctule takes over at night. A team wakes up to pull requests, not to a list of faults.</p>
+              <Out to="/morning/">What the team wakes up to</Out>
+            </li>
+          </ul>
+        </section>
+
         <section id="tour" className="tour" aria-labelledby="tour-h">
           <h2 id="tour-h">The tour</h2>
           <ol>
@@ -176,7 +200,7 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
               <p>It works in a copy, may not move one pixel, and asks when it is unsure. What went wrong for us is written down, including the night we had to start again by hand.</p>
               <p>
                 <Out to={doc("docs/02-architecture/THREAT-MODEL.md")}>What it may not touch</Out>
-                <Out to={doc("docs/05-judges/LIMITS.md")}>What we got wrong</Out>
+                <Out to={doc("docs/05-judges/LIMITS.md")}>Limits, said straight</Out>
               </p>
             </li>
             <li>
@@ -249,7 +273,7 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
                 ["The crew", "docs/02-architecture/CREW.md", "Who may do what, and what each is never given"],
                 ["The seven checks", "docs/02-architecture/CHECKS.md", "How each one can say no"],
                 ["Every claim", "docs/05-judges/PROOFS.md", "One line each, with its proof. Empty means not proven"],
-                ["What we got wrong", "docs/05-judges/LIMITS.md", "And what we still don’t know"],
+                ["Limits", "docs/05-judges/LIMITS.md", "What it can’t do yet, and what we don’t know"],
                 ["Notes to the makers", "docs/05-judges/FEEDBACK.md", "What surprised us in Tirion and Omega"],
                 ["Where we are", "docs/04-build/CURRENT-STATE.md", "The live list of the build"],
               ] as const
