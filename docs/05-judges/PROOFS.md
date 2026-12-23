@@ -10,9 +10,15 @@
 | Tirion continues after `kill -9` | 2 of 6 edits kept, 4 finished, none twice | 23 Dec |
 | Our own gate refuses untested code and passes the same code with a test | [Pull request 4](https://github.com/Abhishek222983101/noctule/pull/4): new coverage 0.0%, limit 80%; then passed. Closed, never merged | 23 Dec |
 | Nobody can push to our `main` directly, the owner included | GitHub: "Protected branch update failed" | 23 Dec |
-| SonarQube refused our own workflow twice, for real risks | [Pull request 3](https://github.com/Abhishek222983101/noctule/pull/3): packages could run code while installing. [Pull request 6](https://github.com/Abhishek222983101/noctule/pull/6): `npx` could fetch other code | 23 Dec |
+| SonarQube refused our own work three times, for real risks | [Pull request 3](https://github.com/Abhishek222983101/noctule/pull/3): packages could run code while installing. [Pull request 6](https://github.com/Abhishek222983101/noctule/pull/6): `npx` could fetch other code. [Pull request 17](https://github.com/Abhishek222983101/noctule/pull/17): the screen reader's box opened web pages as root. It runs without root and without extra rights now | 23 Dec |
 | Omega's supervisor keeps our tokens from Tirion | A planted `GITHUB_TOKEN` was not in the child's environment | 23 Dec |
 | Our gate reads SonarQube for one exact commit, and you can repeat it without any account | `node tests/gate.real.ts abhishek222983101 Abhishek222983101_noctule 12 d4f7d607e42b0238fd1dfdc11d346e63f312cf52` prints the six conditions of the untouched "Sonar way" gate | 23 Dec |
+| A safety hook that is broken blocks Tirion instead of letting it through | Real runs: exit 1, a missing file, a hang. The command never ran | 23 Dec |
+| Omega keeps the model's key off the disk | A planted key was in none of its session files | 23 Dec |
+| Our driver hears what Orca says, key by key | `node tests/orca.real.ts` on the demo till: "complementary content. BASKET. List with 1 item. Decrease Oat milk quantity. button" | 23 Dec |
+| Two versions of the budget app are swapped and proven fresh | There and back in 7.6 s with `node tests/bench.real.ts`: every changed file is compared with what the server sends | 23 Dec |
+| Noctule itself can die in the middle of a Tirion run | `kill -9` on our driver after 2 of 6 files, with Tirion still running. The next start stopped the leftover, went on in the same session and wrote the other 4. No file was written twice | 23 Dec |
+| The screen reader decides, on two real jobs | Real Orca, keyboard only: "add Oat milk" is finished; "change its price" is not, after every stop on the page | 23 Dec |
 | 6 h unattended | | |
 | Dead ends opened up | | |
 | Nothing done twice in Noctule itself | | |

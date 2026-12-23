@@ -2,13 +2,15 @@
 > From real use, 22 and 23 December 2026. Kind, exact, and only what we saw.
 
 ## Tirion 0.6.0
-**Loved:** `--session-id` with `--resume-existing`. One command that starts or continues made a crash-safe step trivial. The Stop hook works headless and Tirion really does go back and fix. When the fence said no, Tirion told us instead of working around it.
+**Loved:** `--session-id` with `--resume-existing`. One command that starts or continues made a crash-safe step trivial. The Stop hook works headless and Tirion really does go back and fix. With `"onFailure": "block"` a hook that crashes, is missing or hangs blocks the tool: we tried all three, and that is the safe way round. When the fence said no, Tirion told us instead of working around it.
 
 **Tripped over**
 - A provider that only speaks chat completions fails until `wire_api = "chat"` is set. The error could name that setting.
 - A session still open in another process is refused, which is right. A flag to wait for it or take it over would help after a crash.
 - With `--prompt-permission-mode fail-on-ask`, one refused request ends the whole turn. We would like "refuse this one, tell the model, go on". Today we teach the task sheet which commands to avoid.
 - A `node_modules` that is a link to a folder outside the workspace ends unattended runs, because each read asks. A hard-linked copy works.
+- We put `hooks.json` in the `config` folder of `TIRION_HOME`. It was not read, and nothing said so: only `tirion hooks list` showed "no hooks yet". A line that names the places it looks in would have saved us from a night without a fence. We use `--hooks-config` now, which is exactly right for unattended runs.
+- On screen the tools are called `shell`, `write_file` and `read_slice`; a hook gets `Bash`, `Write` and `Read`. A table of both names in the hook docs would help.
 - Under pressure from the duplicate limit, the model reached for a rename. A note in the default instructions, "never change code only to move a metric", might help everyone.
 
 ## Omega 1.9.0
