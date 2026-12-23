@@ -174,7 +174,9 @@ export function variationCard(card: JobCard): JobCard {
     }
     if ("there" in finished) return { there: swapText(finished.there), after: "reload" };
     if ("gone" in finished) return { gone: swapText(finished.gone), after: "reload" };
-    return { screen: finished.screen, shows: swapText(finished.shows) };
+    const screen = { screen: finished.screen, shows: swapText(finished.shows) };
+    if (finished.equals === undefined) return screen;
+    return { ...screen, equals: swapEquals(finished.equals) };
   };
   const swapHeard = (word: string): string => {
     if (from === undefined || to === undefined) return word;
