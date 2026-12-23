@@ -194,8 +194,8 @@ export function writeRoute(place: Place, job: string, route: string[], commit: s
 
 // The card of an earlier job: the sweep part writes jobs/<job>/card.json at
 // its first call, without the variation; when it is not there, the app's
-// folder has the card.
-function cardFor(place: Place, job: string): JobCard | undefined {
+// folder has the card. The clean-up lane's coverage replay uses it too.
+export function cardFor(place: Place, job: string): JobCard | undefined {
   const file = join(place.night, "jobs", job, "card.json");
   if (existsSync(file)) {
     return parseCard(JSON.parse(readFileSync(file, "utf8")), `jobs/${job}/card.json`);
