@@ -209,6 +209,12 @@ function gitAuthEnv(remoteUrl: string, token: string): GitEnv {
   };
 }
 
+function withoutEndSlashes(address: string): string {
+  let end = address.length;
+  while (address[end - 1] === "/") end -= 1;
+  return address.slice(0, end);
+}
+
 export function createGitHub(options: GitHubOptions): GitHub {
   // Split, not a regex that backtracks its way through a long name.
   const parts = options.repo.split("/");
@@ -222,7 +228,7 @@ export function createGitHub(options: GitHubOptions): GitHub {
   const api = options.api ?? DEFAULT_API;
   const owner = repo.slice(0, repo.indexOf("/"));
   // Where git may send: an address built here, never the folder's own remote.
-  const gitBase = (options.gitBase ?? DEFAULT_GIT_BASE).replace(/\/+$/, "");
+  const gitBase = withoutEndSlashes(options.gitBase ?? DEFAULT_GIT_BASE);
   let gitBaseOrigin: URL;
   try {
     gitBaseOrigin = new URL(`${gitBase}/`);

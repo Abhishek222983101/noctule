@@ -128,13 +128,15 @@ Not built yet.`,
     name: "verify",
     summary:
       "Check the log's chain, the report's numbers, and the pull requests against GitHub and SonarQube",
-    help: `noctule verify: check the log's chain
+    help: `noctule verify: is what we say still what the files say?
 
-For now it checks the log's chain: every line's hash, in order, nothing changed. The report's numbers and the pull requests against GitHub and SonarQube are wired later.
+A log: every line's hash, in order, nothing changed.
+A night folder: also the verdicts' chain, every number of the report counted again, nothing private, and each merged pull request against GitHub and SonarQube. No key is needed for a public repository. What could not be checked counts as a no.
 
 Options: none
 
-Example:
+Examples:
+  noctule verify runs/2026-12-23-actual
   noctule verify runs/2026-12-23-actual/night.jsonl`,
     run: async (argv, out) => (await import("./commands/verify.ts")).run(argv, out),
   },
@@ -143,15 +145,14 @@ Example:
     summary: "Build the morning report",
     help: `noctule report: build the morning report
 
-Builds report.json for one night: what needs a person first, then what changed, then how we know.
+Writes four files into the night's folder: report.json, REPORT.md, the words of the spoken bulletin, and the open dead ends in SonarQube's own import format.
 
-Options: none
+Options:
+  --sonar  only the file for SonarQube, and what was left out of it
 
 Example:
-  noctule report 2026-12-23-actual
-
-Not built yet.`,
-    run: notBuilt("report"),
+  noctule report runs/2026-12-23-actual`,
+    run: async (argv, out) => (await import("./commands/report.ts")).run(argv, out),
   },
 ];
 
