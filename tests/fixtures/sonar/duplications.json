@@ -1,0 +1,30 @@
+{
+  "duplications": [
+    { "blocks": [{ "from": 64, "size": 25, "_ref": "1" }, { "from": 60, "size": 25, "_ref": "2" }] },
+    { "blocks": [{ "from": 321, "size": 19, "_ref": "1" }, { "from": 318, "size": 19, "_ref": "2" }] },
+    { "blocks": [{ "from": 378, "size": 56, "_ref": "1" }, { "from": 373, "size": 56, "_ref": "2" }] },
+    { "blocks": [{ "from": 468, "size": 39, "_ref": "1" }, { "from": 463, "size": 39, "_ref": "2" }] },
+    { "blocks": [{ "from": 513, "size": 19, "_ref": "1" }, { "from": 516, "size": 19, "_ref": "2" }] },
+    { "blocks": [{ "from": 533, "size": 60, "_ref": "1" }, { "from": 536, "size": 60, "_ref": "2" }] }
+  ],
+  "files": {
+    "1": {
+      "key": "Abhishek222983101_actual:packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+      "name": "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+      "uuid": "AaKfza3l-VPDTCjKBi0M",
+      "project": "Abhishek222983101_actual",
+      "projectUuid": "AaKfy77lTz0itevCALuy",
+      "projectName": "actual",
+      "pullRequest": "1"
+    },
+    "2": {
+      "key": "Abhishek222983101_actual:packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx",
+      "name": "packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx",
+      "uuid": "AaKfza3l-VPDTCjKBi0g",
+      "project": "Abhishek222983101_actual",
+      "projectUuid": "AaKfy77lTz0itevCALuy",
+      "projectName": "actual",
+      "pullRequest": "1"
+    }
+  }
+}
