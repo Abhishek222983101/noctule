@@ -101,13 +101,13 @@ Example:
 Runs one whole night on the demo app, with no keys and no network.
 
 Options:
-  --kill  the same run, killed halfway through and restarted
+  --kill          the same run, killed inside a fix and inside a merge, and started again
+  --folder <dir>  where the night is kept; a folder with an unfinished night is carried on
+  --slow <ms>     wait before every fix and merge, to watch it
 
 Example:
-  noctule demo --kill
-
-Not built yet.`,
-    run: notBuilt("demo"),
+  noctule demo --kill`,
+    run: async (argv, out) => (await import("./commands/demo.ts")).run(argv, out),
   },
   {
     name: "break",

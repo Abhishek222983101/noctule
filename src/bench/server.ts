@@ -4,7 +4,9 @@
 // group with it. See docs/02-architecture/SYSTEM-ARCHITECTURE.md §8.
 
 import { type ChildProcess, spawn } from "node:child_process";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { groupGone, stopGroup } from "../group.ts";
+import { isAlive, startTicks } from "../process.ts";
 import { BenchFault } from "./browser.ts";
 import { pageText } from "./fresh.ts";
 
@@ -51,13 +53,43 @@ export function startServer(settings: ServerSettings): RunningServer {
 // Nobody of the group may live after this: SIGTERM first, SIGKILL for what
 // ignores it, and a fault when even that leaves a member.
 export async function stopServer(server: RunningServer): Promise<void> {
-  const pid = server.child.pid;
-  if (pid === undefined) return;
+  if (server.child.pid !== undefined) await stopServerGroup(server.child.pid);
+}
+
+async function stopServerGroup(pid: number): Promise<void> {
   stopGroup(pid, "SIGTERM");
   if (await groupGone(pid, EXIT_GRACE_MS)) return;
   stopGroup(pid, "SIGKILL");
   if (await groupGone(pid, EXIT_GRACE_MS)) return;
   throw new BenchFault(`the server's process group ${pid} is still alive after SIGKILL`);
+}
+
+// Which server is ours, kept beside the folder's lock: a process that was
+// killed can't stop its server, so the next one to hold the lock does.
+export function rememberServer(file: string, server: RunningServer): void {
+  const pid = server.child.pid;
+  if (pid === undefined) return;
+  writeFileSync(file, `${JSON.stringify({ pid, start: startTicks(pid) })}\n`);
+}
+
+export function forgetServer(file: string): void {
+  rmSync(file, { force: true });
+}
+
+// Stops the server a cut left running, if it still is that very process: the
+// start time tells it from a stranger that got its number.
+export async function stopLeftServer(file: string): Promise<void> {
+  let left: { pid?: unknown; start?: unknown };
+  try {
+    left = JSON.parse(readFileSync(file, "utf8")) as typeof left;
+  } catch {
+    return; // none was written down, or only half of it
+  }
+  const { pid, start } = left;
+  if (typeof pid === "number" && pid > 1 && typeof start === "string" && isAlive(pid, start)) {
+    await stopServerGroup(pid);
+  }
+  forgetServer(file);
 }
 
 export async function waitReady(url: string, ready: string, timeoutMs: number): Promise<void> {

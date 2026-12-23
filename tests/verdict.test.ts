@@ -64,6 +64,7 @@ describe("the verdict on one commit", () => {
   it("promotes when all seven checks ran and passed", () => {
     const verdict = decideSeven();
     expect(verdict.word).toBe("promote");
+    expect(verdict.sentence).toBe("all seven checks passed on commit c0ffee1.");
     expect(verdict.entry).toBe(1);
     expect(verdict.reasons).toEqual([]);
     expect(existsSync(ledgerFile())).toBe(true);
@@ -72,9 +73,13 @@ describe("the verdict on one commit", () => {
   it("rejects when the gate refused this commit", () => {
     const verdict = decide({
       ...sevenArgs(),
-      results: seven().map((one) => (one.check === "sonarqube" ? { ...one, state: "failed" } : one)),
+      results: seven().map((one) =>
+        one.check === "sonarqube" ? { ...one, state: "failed", sentence: "Two copies of one block." } : one,
+      ),
     });
     expect(verdict.word).toBe("reject");
+    // Tirion gets this sentence: it names what to change, not the policy.
+    expect(verdict.sentence).toBe("Two copies of one block.");
     expect(verdict.reasons).toContain("failed_receipt");
   });
 
@@ -83,6 +88,7 @@ describe("the verdict on one commit", () => {
     const verdict = decide({ ...sevenArgs(), results: withoutVariation });
     expect(verdict.word).toBe("needs_human");
     expect(verdict.reasons).toContain("missing_check");
+    expect(verdict.sentence).toBe("checks that did not run: variation");
   });
 
   it("rejects a pass graded by the maker of the fix", () => {

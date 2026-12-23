@@ -120,6 +120,7 @@ function clearHalfMade(folder: string): void {
     "map-before.json",
     "map-after.json",
     "till.lock",
+    "till.server",
     "till.bench-return",
   ]) {
     rmSync(join(folder, name), { force: true });
@@ -626,6 +627,8 @@ export async function demoParts({
           session,
         };
       }
+      // A cut in the middle of the patch leaves half of it: start from clean.
+      await git(till, ["reset", "--hard"]);
       startEffect("patch applied", card.id, { trailer: `${card.id}/` });
       try {
         await git(till, ["apply", patch]);

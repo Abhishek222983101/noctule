@@ -15,6 +15,7 @@ import { BenchFault } from "../src/bench/browser.ts";
 import { copyApp } from "../src/bench/copy.ts";
 import { viteSource } from "../src/bench/fresh.ts";
 import { commitAll, git } from "../src/bench/git.ts";
+import { rememberServer, stopLeftServer } from "../src/bench/server.ts";
 import { loadApp } from "../src/jobs/app.ts";
 import { isAlive } from "../src/process.ts";
 
@@ -559,8 +560,8 @@ it("a kill inside at() is settled by the next openBench", async () => {
   expect(exit.signal).toBe("SIGKILL");
   expect(existsSync(`${repo}.bench-return`)).toBe(true);
   expect((await git(repo, ["rev-parse", "HEAD"])).trim()).toBe(first);
-  // The orphaned server still answers, so the next open adopts it after it
-  // has gone back.
+  // The orphaned server still answers. The next open knows it for its own,
+  // stops it and starts another; close() then leaves nobody behind.
   const url = `http://127.0.0.1:${port}`;
   await waitUp(url);
   const bench = await openBench(
@@ -580,7 +581,30 @@ it("a kill inside at() is settled by the next openBench", async () => {
   benches.push(bench);
   expect(await bench.current()).toEqual({ commit: second, branch: "main" });
   expect(existsSync(`${repo}.bench-return`)).toBe(false);
+  await bench.close();
+  await expect(fetch(url)).rejects.toThrow();
 }, 30_000);
+
+it("a server written down is only stopped while it is still that process", async () => {
+  const folder = newDir("noctule-bench-server-");
+  const file = join(folder, "app.server");
+  const stranger = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+    detached: true,
+    stdio: "ignore",
+  });
+  children.push(stranger);
+  writeFileSync(file, JSON.stringify({ pid: stranger.pid, start: "1" }));
+  await stopLeftServer(file);
+  expect(existsSync(file)).toBe(false);
+  expect(stranger.exitCode).toBeNull();
+  expect(stranger.signalCode).toBeNull();
+  rememberServer(file, { child: stranger });
+  const ended = new Promise((settle) => stranger.once("exit", settle));
+  await stopLeftServer(file);
+  await ended;
+  expect(stranger.signalCode).toBe("SIGTERM");
+  await stopLeftServer(file);
+}, 20_000);
 
 it("close() leaves nobody of the server's process group alive", async () => {
   const repo = await newRepo();
