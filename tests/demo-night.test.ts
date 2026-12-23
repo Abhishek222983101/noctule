@@ -2,8 +2,8 @@
 // three run at the same time, each in its own night folder. The parts answer
 // one by one. A restarted demoParts on the same folder acts nothing twice:
 // after the fix, after the commit, after the open and after the merge. Every
-// test gets a fresh temporary folder and cleans it up. The whole night
-// through the driver is skipped until src/night/driver.ts is there.
+// test gets a fresh temporary folder and cleans it up. The last
+// one runs the whole night through the driver.
 
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
