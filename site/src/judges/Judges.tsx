@@ -117,9 +117,10 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
             <Stop n={2} time="30 seconds, here" who="ear" title="Hear what the agent heard" see="Orca, a real screen reader, on the real budget app. Turn the sound on in the bar: it is the same voice, saying the recorded words.">
               <Out to="/#listen">Play both recordings</Out>
             </Stop>
-            <Stop n={3} time="1 minute, on GitHub" who="gate" title="See SonarQube say no to a repair that worked" see="17.1% copied lines, limit 3%: refused. The next try had 1.2% and passed. In the second link its unchanged gate refuses a new control because no key reaches it.">
+            <Stop n={3} time="1 minute, on GitHub" who="gate" title="See SonarQube say no to a repair that worked" see="17.1% copied lines, limit 3%: refused. The next try had 1.2% and passed. In the second link its unchanged gate refuses a new control because no key reaches it. The third is a repair by Tirion that passed all seven checks and was merged, in the rehearsal before the night.">
               <Out to={`${FORK}/pull/1`}>The repair, refused and passed</Out>
               <Out to={`${REPO}/pull/${deadEndGate.pullRequest}`}>The dead end, refused</Out>
+              <Out to={`${FORK}/pull/2`}>The repair, merged</Out>
             </Stop>
             <Stop n={4} time="1 minute, here" who="night-desk" title="Read the morning report" see={`What opened up, what was refused, what needs a person. Every number leads to a line in the log.${report.trial ? " Until the real night ends it shows a trial night, and says so." : ""}`}>
               <Out to="/morning/">Open the report</Out>
@@ -164,8 +165,9 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
             <li>
               <b>25</b>
               <h3>Tirion and SonarQube</h3>
-              <p>Tirion built a good part of the crew and writes each repair of the night. Our hook refuses its “done” until the job works by keyboard. SonarQube reads each commit, with its own gate unchanged.</p>
+              <p>Tirion built a good part of the crew and writes each repair of the night. Our hook refuses its “done” until the job works by keyboard. SonarQube reads each commit, with its own gate unchanged. In the rehearsal one repair passed all seven checks and was merged on our fork; in the night itself none was ready in time.</p>
               <p>
+                <Out to={`${FORK}/pull/2`}>Tirion’s repair on the real app, merged</Out>
                 <Out to={doc("docs/05-judges/evidence/till-price/stop.jsonl")}>“Done” refused, then allowed</Out>
                 <Out to={`${REPO}/commits/main`}>Commits with their Tirion session</Out>
                 <Out to={`${REPO}/pulls?q=is%3Apr+is%3Amerged`}>Every merged pull request</Out>
