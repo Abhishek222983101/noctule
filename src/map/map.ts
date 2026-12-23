@@ -1,10 +1,10 @@
-// Part 2.6, first half: for one screen, which parts a mouse can press, and
-// which component made each one. The second half comes later: one example of
-// each group really clicked (point 3), the tour that decides what is lit
-// (point 4), and the dark order the night works in (point 5). The screen is
-// opened the way the bench opens everything: a fresh browser, the ready text
-// waited for, then the prepare steps, so every screen starts from the same
-// state.
+// Part 2.6: the map of one screen. Points 1 and 2 find the parts a mouse can
+// press and the component that made each one; point 3 really clicks one
+// example of each group on a fresh copy of the page; point 4 tours the page
+// with Tab and the arrows, by the same rules the sweep walks by; point 5 sorts
+// the groups by dark count, biggest first. The screen is opened the way the
+// bench opens everything: a fresh browser, the ready text waited for, then the
+// prepare steps, so every screen starts from the same state.
 
 import type { CDPSession, Page } from "playwright";
 import { openBrowser, openPage } from "../bench/browser.ts";
@@ -12,12 +12,13 @@ import type { App } from "../jobs/app.ts";
 import type { MouseStep } from "../jobs/card.ts";
 import { runMouse } from "../jobs/steps.ts";
 import type { Box } from "../senses/eye.ts";
-import { collect, install, keepInnermost, type Pressable, uninstall } from "./page.ts";
+import { install as focusInstall, uninstall as focusUninstall, NOTHING, read } from "../senses/focus.ts";
+import { collect, install, keepInnermost, litBy, type Pressable, uninstall, watch, watched } from "./page.ts";
 
 export type Screen = { path: string; ready: { text: string }; prepare?: MouseStep[] };
 
 // Caps for the second half: how many group examples are clicked and how far
-// the tour goes before it gives up. The first half reads none of them yet.
+// the tour goes before it gives up.
 export type MapLimits = { clicks: number; tabs: number; arrows: number };
 
 // What one press does. "no" is not dark; "not_tried" is counted separately and
@@ -74,7 +75,7 @@ function toPart(info: Pressable, said: NameRole, number: number): Part {
     role: said.role,
     group: groupKey(info, said.role),
     example: info.example,
-    // Nothing is lit and nothing has been tried before the second half runs.
+    // Nothing is lit and nothing has been tried before points 3 and 4 run.
     lit: false,
     does: "not_tried",
   };
@@ -130,43 +131,41 @@ async function axNameRole(cdp: CDPSession, objectId: string): Promise<NameRole> 
   };
 }
 
-// Points 1 and 2: the parts of the page as it stands, in document order. Every
-// part starts unlit and untried; the second half of this module fills both in.
-export async function findParts(page: Page): Promise<Part[]> {
+// Points 1 and 2: the parts of the page as it stands, in document order, with
+// the candidate indices that belong to them. The store stays installed: the
+// tour lights the same elements, and uninstall is the caller's job once the
+// tour is done.
+async function scan(page: Page): Promise<{ parts: Part[]; kept: number[] }> {
   const cdp = await page.context().newCDPSession(page);
   await install(page);
-  try {
-    const candidates = await collect(page);
-    const objectIds = await partObjectIds(cdp);
-    const kept: number[] = [];
-    const own: boolean[] = [];
-    const root: boolean[] = [];
-    for (let i = 0; i < candidates.length; i += 1) {
-      const info = candidates[i] as Pressable;
-      // A React root container's CDP listeners are React's delegation, so they
-      // are not its own handler.
-      const listened = await hasMouseListener(cdp, objectIds[i] as string);
-      if (!info.native && !info.handled && !listened) continue;
-      kept.push(i);
-      own.push(info.handled || (listened && !info.reactRoot));
-      root.push(info.reactRoot);
-    }
-    const inner = await keepInnermost(page, kept, own, root);
-    const parts: Part[] = [];
-    for (const i of inner) {
-      const info = candidates[i] as Pressable;
-      parts.push(toPart(info, await axNameRole(cdp, objectIds[i] as string), parts.length + 1));
-    }
-    return parts;
-  } finally {
-    await uninstall(page);
+  const candidates = await collect(page);
+  const objectIds = await partObjectIds(cdp);
+  const kept: number[] = [];
+  const own: boolean[] = [];
+  const root: boolean[] = [];
+  for (let i = 0; i < candidates.length; i += 1) {
+    const info = candidates[i] as Pressable;
+    // A React root container's CDP listeners are React's delegation, so they
+    // are not its own handler.
+    const listened = await hasMouseListener(cdp, objectIds[i] as string);
+    if (!info.native && !info.handled && !listened) continue;
+    kept.push(i);
+    own.push(info.handled || (listened && !info.reactRoot));
+    root.push(info.reactRoot);
   }
+  const inner = await keepInnermost(page, kept, own, root);
+  const parts: Part[] = [];
+  for (const i of inner) {
+    const info = candidates[i] as Pressable;
+    parts.push(toPart(info, await axNameRole(cdp, objectIds[i] as string), parts.length + 1));
+  }
+  return { parts, kept };
 }
 
 // A part counts dark when the keyboard never reached it and its click does
 // something: that is a dead end. "no" does nothing, so it is not dark, and
 // "not_tried" is never dark either.
-function darkOf(part: Part): number {
+export function darkOf(part: Part): number {
   return part.lit || part.does !== "yes" ? 0 : 1;
 }
 
@@ -200,11 +199,27 @@ export function groupsOf(parts: Part[]): GroupRow[] {
   });
 }
 
-// The map of one screen. The second half of this module will click one example
-// of each group on a fresh copy of the page (point 3) and tour the page with
-// the sweep's code (point 4); until then nothing is lit and nothing is tried,
-// and the caps are not read yet.
-export async function mapScreen(app: App, screen: Screen, _limits: MapLimits): Promise<ScreenMap> {
+// The example of each group: its first part in document order.
+function examplesOf(parts: Part[]): Array<[string, Part]> {
+  const first = new Map<string, Part>();
+  for (const part of parts) {
+    if (first.has(part.group)) continue;
+    first.set(part.group, part);
+  }
+  return Array.from(first);
+}
+
+// How long a click waits for the element to be pressable, and how long a press
+// has to show what it does.
+const CLICK_MS = 2000;
+const DOES_MS = 700;
+
+// Point 3 for one group: a fresh copy of the page, the same prepare, then the
+// example part is really clicked. It does something when the DOM changes,
+// focus moves into something other than what was pressed, the address changes
+// or a dialog opens within the window. A click that leads away from our own
+// origin is blocked and reads not_tried, and so does a try that fails.
+async function tryExample(app: App, screen: Screen, part: Part): Promise<Does> {
   const browser = await openBrowser({
     ...(app.profile === undefined ? {} : { profile: app.profile }),
     ...(app.channel === undefined ? {} : { channel: app.channel }),
@@ -213,17 +228,153 @@ export async function mapScreen(app: App, screen: Screen, _limits: MapLimits): P
     const page = browser.page;
     await openPage(page, new URL(screen.path, app.url).toString(), screen.ready);
     if (screen.prepare !== undefined) await runMouse(page, screen.prepare);
-    const parts = await findParts(page);
+    const origin = new URL(page.url()).origin;
+    let blocked = false;
+    await page.route("**/*", async (route) => {
+      if (new URL(route.request().url()).origin !== origin) {
+        blocked = true;
+        await route.abort();
+        return;
+      }
+      await route.continue();
+    });
+    await watch(page);
+    const dialogsBefore = browser.dialogs.length;
+    const before = page.url();
+    let clicked = true;
+    try {
+      await page.locator(part.example).click({ timeout: CLICK_MS });
+    } catch {
+      clicked = false;
+    }
+    await page.waitForTimeout(DOES_MS);
+    if (blocked) return "not_tried";
+    if (page.url() !== before) return "yes";
+    if (browser.dialogs.length > dialogsBefore) return "yes";
+    const change = await watched(page);
+    if (clicked === false) return "not_tried";
+    if (change.dom || change.focus) return "yes";
+    return "no";
+  } finally {
+    await browser.close();
+  }
+}
+
+type TourResult = { lit: boolean[]; tabs: number; arrows: number; fullRound: boolean };
+
+const ARROW_KEYS = ["ArrowDown", "ArrowRight"] as const;
+
+// Point 4: the tour. Plain Tab, and the arrows inside widgets, with the same
+// rules the sweep walks by: focus.ts holds the identity, a widget's arrows are
+// walked once, the first stop met again ends a completed round, and a stop met
+// three times without the first one is a loop that never meets it. The sweep's
+// walk cannot be called for this: it aims at one target and reports names,
+// while the tour must light parts, so it walks by the same rules on focus.ts's
+// shared machinery.
+async function tour(page: Page, kept: number[], limits: MapLimits): Promise<TourResult> {
+  const lit: boolean[] = kept.map(() => false);
+  let tabs = 0;
+  let arrows = 0;
+  let fullRound = false;
+  await focusInstall(page);
+  try {
+    const tried = new Set<number>();
+    const landings = new Map<number, number>();
+    let firstTab: number | null = null;
+    let key = "start";
+    for (;;) {
+      const focus = await read(page);
+      if (focus === null) throw new Error("the page was replaced while the tour was on it");
+      for (const j of await litBy(page, kept)) lit[j] = true;
+      if (key === "Tab" && focus.id !== NOTHING) {
+        if (firstTab === null) firstTab = focus.id;
+        const landed = (landings.get(focus.id) ?? 0) + 1;
+        landings.set(focus.id, landed);
+        if (focus.id === firstTab && landed >= 2) {
+          fullRound = true;
+          break;
+        }
+        if (landed >= 3) {
+          fullRound = true;
+          break;
+        }
+      }
+      if (focus.widget !== null && !tried.has(focus.widget)) {
+        tried.add(focus.widget);
+        for (const arrow of ARROW_KEYS) {
+          let before = focus.id;
+          for (let n = 0; n < limits.arrows; n += 1) {
+            await page.keyboard.press(arrow);
+            arrows += 1;
+            const after = await read(page);
+            if (after === null) throw new Error("the page was replaced while the tour was on it");
+            for (const j of await litBy(page, kept)) lit[j] = true;
+            if (after.widget !== focus.widget || after.id === before) break;
+            before = after.id;
+          }
+        }
+      }
+      if (tabs >= limits.tabs) break;
+      await page.keyboard.press("Tab");
+      tabs += 1;
+      key = "Tab";
+    }
+  } finally {
+    await focusUninstall(page);
+  }
+  return { lit, tabs, arrows, fullRound };
+}
+
+// The map of one screen: points 1 to 5. The example clicks never touch the
+// page the map reads, so the tour walks the same page the parts were scanned
+// on.
+export async function mapScreen(app: App, screen: Screen, limits: MapLimits): Promise<ScreenMap> {
+  const browser = await openBrowser({
+    ...(app.profile === undefined ? {} : { profile: app.profile }),
+    ...(app.channel === undefined ? {} : { channel: app.channel }),
+  });
+  try {
+    const page = browser.page;
+    await openPage(page, new URL(screen.path, app.url).toString(), screen.ready);
+    if (screen.prepare !== undefined) await runMouse(page, screen.prepare);
+    const scanned = await scan(page);
+    let walked: TourResult = {
+      lit: scanned.parts.map(() => false),
+      tabs: 0,
+      arrows: 0,
+      fullRound: false,
+    };
+    try {
+      // Point 3: the examples, in document order, until the click cap is
+      // reached; the rest of the groups stay not_tried, never dark.
+      let clicks = 0;
+      for (const [group, example] of examplesOf(scanned.parts)) {
+        if (clicks >= limits.clicks) break;
+        clicks += 1;
+        const does = await tryExample(app, screen, example);
+        for (const part of scanned.parts) {
+          if (part.group === group) part.does = does;
+        }
+      }
+      walked = await tour(page, scanned.kept, limits);
+    } finally {
+      await uninstall(page);
+    }
+    const parts = scanned.parts;
+    for (let j = 0; j < parts.length; j += 1) {
+      const part = parts[j] as Part;
+      if (walked.lit[j] === true) part.lit = true;
+    }
     return {
       screen,
       at: new Date().toISOString(),
       parts,
       groups: groupsOf(parts),
-      lit: 0,
-      dark: 0,
-      tabs: 0,
-      arrows: 0,
-      fullRound: false,
+      lit: parts.filter((part) => part.lit).length,
+      dark: parts.reduce((sum, part) => sum + darkOf(part), 0),
+      tabs: walked.tabs,
+      arrows: walked.arrows,
+      fullRound: walked.fullRound,
     };
   } finally {
     await browser.close();
