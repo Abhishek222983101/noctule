@@ -1,61 +1,218 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+// The command line. Every command of SYSTEM-ARCHITECTURE section 18 answers
+// --help with what it does, its options and an example; the table carries the
+// commands, and each run is loaded with a dynamic import only when it is
+// needed, so --help stays fast. The output is plain text for a person: short
+// lines, no jargon, no colours, and no stack traces unless NOCTULE_DEBUG=1.
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { verifyChain } from "./log/verify.ts";
+import { nearest } from "./commands/args.ts";
 import { version } from "./version.ts";
 
-const HELP = 'Usage: noctule <command>. Commands: --version, verify <file>. Try "noctule --help".';
+type Out = (line: string) => void;
 
-function verifyCommand(file: string | undefined, out: (line: string) => void): number {
-  if (file === undefined) {
-    out("noctule: verify needs a file: noctule verify <file>.");
-    return 2;
-  }
-  if (!existsSync(file)) {
-    out(`noctule: no file "${file}".`);
-    return 2;
-  }
-  let text: string;
-  try {
-    text = readFileSync(file, "utf8");
-  } catch (error) {
-    out(`noctule: could not read "${file}": ${error instanceof Error ? error.message : String(error)}`);
-    return 2;
-  }
-  const result = verifyChain(text);
-  if (result.ok) {
-    out(`${result.lines} lines. Nothing was changed.`);
-    return 0;
-  }
-  if (result.lines === 0) {
-    out("The file is empty; a night log starts with line 1.");
-    return 1;
-  }
-  for (const problem of result.problems) {
-    out(`line ${problem.line} ${problem.what}: ${problem.sentence}`);
-  }
-  return 1;
+export type Command = {
+  name: string;
+  summary: string;
+  // What it does, its options, an example; printed line by line on --help.
+  help: string;
+  run: (argv: string[], out: Out) => Promise<number>;
+};
+
+// The commands not built yet say so in one line and end with 3; they are
+// wired later, and this is the only line each of them needs.
+const notBuilt =
+  (name: string): Command["run"] =>
+  async (_argv, out) => {
+    out(`noctule ${name}: not built yet.`);
+    return 3;
+  };
+
+export const COMMANDS: Command[] = [
+  {
+    name: "doctor",
+    summary:
+      "Is everything here? Node, Docker, Orca image, Tirion, tokens, disk, memory. Says how to fix each",
+    help: `noctule doctor: is everything here?
+
+Checks the machine and the keys a night needs, one by one, and says how to fix each problem. Every check runs, even when one fails.
+
+Options:
+  --app <folder>  also check that app: its app.json, its job cards, a clean git checkout and its page
+
+Example:
+  noctule doctor --app demo-app`,
+    run: async (argv, out) => (await import("./commands/doctor.ts")).run(argv, out),
+  },
+  {
+    name: "night",
+    summary: "Start the night, or carry on the one that was cut off",
+    help: `noctule night: start the night, or carry on the one that was cut off
+
+Runs jobs on one app until the end time, from a queue of job cards.
+
+Options:
+  --app <folder>  the app to work on
+
+Example:
+  noctule night --app demo-app
+
+Not built yet.`,
+    run: notBuilt("night"),
+  },
+  {
+    name: "hear",
+    summary: "One job by ear, now. Prints what was heard",
+    help: `noctule hear: one job by ear, now
+
+Listens to one goal on one page and prints what was heard. No job card is written.
+
+Options:
+  --url <url>  the page to listen to
+
+Example:
+  noctule hear "Open the sales list" --url http://127.0.0.1:4173
+
+Not built yet.`,
+    run: notBuilt("hear"),
+  },
+  {
+    name: "map",
+    summary: "The lights-off map of one page",
+    help: `noctule map: the lights-off map of one page
+
+Walks one page without a mouse: which parts light up by keyboard, which only by mouse, and which could not be tried.
+
+Options:
+  --app <folder>  the app whose app.json names the url and the fresh start's ready text
+
+Example:
+  noctule map / --app demo-app`,
+    run: async (argv, out) => (await import("./commands/map.ts")).run(argv, out),
+  },
+  {
+    name: "demo",
+    summary: "The small app, start to finish. No keys needed",
+    help: `noctule demo: the small app, start to finish
+
+Runs one whole night on the demo app, with no keys and no network.
+
+Options:
+  --kill  the same run, killed halfway through and restarted
+
+Example:
+  noctule demo --kill
+
+Not built yet.`,
+    run: notBuilt("demo"),
+  },
+  {
+    name: "break",
+    summary: "Take one fix out and watch the check go red",
+    help: `noctule break: take one fix out and watch the check go red
+
+Reverts one merged fix on a scratch branch and shows its check failing, so nobody trusts a check that cannot fail.
+
+Options: none
+
+Example:
+  noctule break till-add-item
+
+Not built yet.`,
+    run: notBuilt("break"),
+  },
+  {
+    name: "verify",
+    summary:
+      "Check the log's chain, the report's numbers, and the pull requests against GitHub and SonarQube",
+    help: `noctule verify: check the log's chain
+
+For now it checks the log's chain: every line's hash, in order, nothing changed. The report's numbers and the pull requests against GitHub and SonarQube are wired later.
+
+Options: none
+
+Example:
+  noctule verify runs/2026-12-23-actual/night.jsonl`,
+    run: async (argv, out) => (await import("./commands/verify.ts")).run(argv, out),
+  },
+  {
+    name: "report",
+    summary: "Build the morning report",
+    help: `noctule report: build the morning report
+
+Builds report.json for one night: what needs a person first, then what changed, then how we know.
+
+Options: none
+
+Example:
+  noctule report 2026-12-23-actual
+
+Not built yet.`,
+    run: notBuilt("report"),
+  },
+];
+
+const NAMES = COMMANDS.map((command) => command.name);
+
+function helpLines(): string[] {
+  const rows = COMMANDS.map((command) => `  ${command.name}  ${command.summary}`);
+  return ['Usage: noctule <command>. Try "noctule <command> --help".', ...rows];
 }
 
-export function main(argv: string[], out: (line: string) => void): number {
+export async function main(argv: string[], out: Out): Promise<number> {
   const command = argv[0];
+  if (command === undefined || command === "--help" || command === "-h") {
+    for (const line of helpLines()) out(line);
+    return 0;
+  }
   if (command === "--version") {
     out(version);
     return 0;
   }
-  if (command === "verify") {
-    return verifyCommand(argv[1], out);
+  if (command.startsWith("--")) {
+    const close = nearest(command, ["--help", "--version"]);
+    out(
+      close === null
+        ? `noctule: unknown option "${command}"; try "noctule --help".`
+        : `noctule: unknown option "${command}"; the nearest known option is "${close}".`,
+    );
+    return 2;
   }
-  if (command === undefined || command === "--help") {
-    out(HELP);
+  const entry = COMMANDS.find((row) => row.name === command);
+  if (entry === undefined) {
+    const close = nearest(command, NAMES);
+    out(
+      close === null
+        ? `noctule: unknown command "${command}"; try "noctule --help".`
+        : `noctule: unknown command "${command}"; the nearest known command is "${close}". Try "noctule --help".`,
+    );
+    return 2;
+  }
+  const rest = argv.slice(1);
+  if (rest[0] === "--help" || rest[0] === "-h") {
+    for (const line of entry.help.split("\n")) out(line);
     return 0;
   }
-  out(`noctule: unknown command "${command}"; try "noctule --help".`);
-  return 2;
+  try {
+    return await entry.run(rest, out);
+  } catch (error) {
+    // A person reads this output: no stack traces, unless NOCTULE_DEBUG=1.
+    if (process.env.NOCTULE_DEBUG === "1") console.error(error);
+    out(`noctule ${entry.name}: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
 }
 
 const entry =
   process.argv[1] !== undefined && fileURLToPath(import.meta.url) === realpathSync(process.argv[1]);
 if (entry) {
-  process.exitCode = main(process.argv.slice(2), console.log);
+  main(process.argv.slice(2), console.log).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    (error) => {
+      console.error(error);
+      process.exitCode = 1;
+    },
+  );
 }
