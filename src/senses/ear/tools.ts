@@ -27,6 +27,8 @@ export type EarToolSet = {
   readonly keysSpent: () => boolean;
   // True only after an accepted stuck call.
   readonly stuckAccepted: () => boolean;
+  // True when the whole page was heard once, from the first stop round to it.
+  readonly pageHeard: () => boolean;
   // The listener's failure, from the first one on: every tool answers the
   // same refusal afterwards, and ear.ts reads it as "unclear".
   readonly listenerFailed: () => string | undefined;
@@ -549,6 +551,7 @@ export function earTools(
     record: () => records,
     keysSpent: () => keysLeft() === 0,
     stuckAccepted: () => acceptedStuck,
+    pageHeard: () => cameRound,
     listenerFailed: () => failed,
   };
 }

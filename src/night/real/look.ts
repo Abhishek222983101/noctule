@@ -287,6 +287,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
   // moved aside before the next, so none of it mixes in.
   const phrases: string[] = [];
   let doneBefore = false;
+  let wrongTwice = false;
   let faults = 0;
   // One fault gives its attempt back; the next one is counted like any other.
   const forgiven = (): number => {
@@ -309,6 +310,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
           finished: async () => (await listener.finished()).ok,
           doneBefore,
         });
+        wrongTwice = doneBefore && said.wrongDone === true && said.heardAll === true;
         doneBefore = said.wrongDone === true;
       } finally {
         await listener.close();
@@ -353,6 +355,16 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
       phrases.push(...recordPhrases(record));
       attempt -= forgiven();
     }
+  }
+  // Two listeners, each from a fresh page, believed they had done it, and after
+  // a reload it was not done. Nothing on the page told them so.
+  if (wrongTwice) {
+    return {
+      result: "stuck",
+      says: "Two listeners said it was done, one after the other. After a reload nothing had changed, and the page never said so.",
+      heard: lastTen(phrases),
+      evidence: evidence(),
+    };
   }
   return {
     result: "unclear",

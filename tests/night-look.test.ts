@@ -379,6 +379,24 @@ describe("the ear part", () => {
     expect(opened).toHaveLength(2);
   });
 
+  it("is stuck when two listeners in a row believed it was done and it was not", async () => {
+    const wrong = (heardAll: boolean) => {
+      const { place, opened } = earPlace();
+      return lookParts(
+        place,
+        bench,
+        earTools({ opened, listeners: [] }, () =>
+          earSaid({ result: "unclear", agreed: false, wrongDone: true, heardAll, why: "it was not done" }),
+        ),
+      ).ear(demoCard("till-add-item"));
+    };
+    const heard = await wrong(true);
+    expect(heard.result).toBe("stuck");
+    expect(heard.says).toContain("nothing had changed");
+    // With part of the page unheard it stays unclear.
+    expect((await wrong(false)).result).toBe("unclear");
+  });
+
   it("gives a dead box one new box, and keeps the listening", async () => {
     const { place, opened } = earPlace();
     const parts = lookParts(
