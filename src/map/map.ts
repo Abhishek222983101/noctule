@@ -266,10 +266,14 @@ async function tryExample(app: App, screen: Screen, part: Part): Promise<Does> {
   }
 }
 
+// One stop of the tour, noted in the page by element: which parts contain what
+// holds focus, by the same rule that lights, and each noted part's box measured
+// at that same moment, plus the box of what held focus.
+export type StopNote = { parts: number[]; boxes: Box[]; stop: Box };
+
 type TourResult = {
   lit: boolean[];
-  // The box of what held focus at every stop, for the self-check.
-  stops: Box[];
+  stops: StopNote[];
   tabs: number;
   arrows: number;
   fullRound: boolean;
@@ -286,7 +290,7 @@ const ARROW_KEYS = ["ArrowDown", "ArrowRight"] as const;
 // shared machinery.
 async function tour(page: Page, parts: Part[], limits: MapLimits): Promise<TourResult> {
   const lit: boolean[] = parts.map(() => false);
-  const stops: Box[] = [];
+  const stops: StopNote[] = [];
   // Parts whose element was replaced and never found again: not known.
   const gone = new Set<number>();
   let tabs = 0;
@@ -301,7 +305,9 @@ async function tour(page: Page, parts: Part[], limits: MapLimits): Promise<TourR
     const boxes = parts.map((part) => part.box);
     const light = async (): Promise<void> => {
       const marked = await litBy(page, boxes);
-      if (marked.box !== null) stops.push(marked.box);
+      if (marked.stop !== null) {
+        stops.push({ parts: marked.lit, boxes: marked.boxes, stop: marked.stop });
+      }
       for (const j of marked.lit) {
         lit[j] = true;
         gone.delete(j);
@@ -356,33 +362,30 @@ async function tour(page: Page, parts: Part[], limits: MapLimits): Promise<TourR
   return { lit, stops, tabs, arrows, fullRound };
 }
 
-// The map must agree with its own tour: a stop whose box is inside a part's
-// box, or the same — either way round, within the tolerance the replaced
-// elements are found again by — must have lit that part, and every lit part
-// must have such a stop. A slip between finding, collapsing and lighting shows
-// here, and mapScreen throws instead of drawing a picture from a wrong map. A
-// part that is not known is excused: it could not be told from the page.
-function checkTour(parts: Part[], stops: Box[], lit: boolean[]): void {
-  const TOLERANCE = 2;
-  const inside = (a: Box, b: Box): boolean =>
-    a.x >= b.x - TOLERANCE &&
-    a.y >= b.y - TOLERANCE &&
-    a.x + a.width <= b.x + b.width + TOLERANCE &&
-    a.y + a.height <= b.y + b.height + TOLERANCE;
-  const covers = (stop: Box, part: Box): boolean => inside(stop, part) || inside(part, stop);
-  for (const stop of stops) {
-    for (let j = 0; j < parts.length; j += 1) {
-      const part = parts[j];
-      if (part === undefined) continue;
-      if (covers(stop, part.box) && part.known !== false && lit[j] !== true) {
+// The map must agree with its own tour, by elements and not by the scan's
+// boxes: at every stop the page noted, by element, which parts contain what
+// holds focus, and measured each noted part's box at that same moment. Every
+// part noted at a stop must be lit, every lit part must have been noted at a
+// stop at least once, and at that moment what held focus must have overlapped
+// the part's measured box. A slip between finding, collapsing and lighting
+// shows here, and mapScreen throws instead of drawing a picture from a wrong
+// map. Pure, so the tests can shift the numbers on purpose.
+export function checkTour(lit: boolean[], stops: StopNote[]): void {
+  const overlap = (a: Box, b: Box): boolean =>
+    a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  const said = new Set<number>();
+  for (const note of stops) {
+    note.parts.forEach((part, at) => {
+      if (lit[part] !== true) throw new Error("the map doesn't agree with its own tour");
+      const box = note.boxes[at];
+      if (box === undefined || !overlap(note.stop, box)) {
         throw new Error("the map doesn't agree with its own tour");
       }
-    }
+      said.add(part);
+    });
   }
-  for (let j = 0; j < parts.length; j += 1) {
-    const part = parts[j];
-    if (part === undefined || part.known === false) continue;
-    if (lit[j] === true && !stops.some((stop) => covers(stop, part.box))) {
+  for (let j = 0; j < lit.length; j += 1) {
+    if (lit[j] === true && !said.has(j)) {
       throw new Error("the map doesn't agree with its own tour");
     }
   }
@@ -429,7 +432,7 @@ export async function mapScreen(app: App, screen: Screen, limits: MapLimits): Pr
       if (part !== undefined && walked.lit[j] === true) part.lit = true;
     }
     // No picture from a wrong map: the tour and the parts must agree.
-    checkTour(parts, walked.stops, walked.lit);
+    checkTour(walked.lit, walked.stops);
     return {
       screen,
       at: new Date().toISOString(),

@@ -296,13 +296,16 @@ export async function watched(page: Page): Promise<Change> {
 
 export type Lit = {
   lit: number[];
+  // Each noted part's box, measured at this same moment, in the same order as
+  // lit: the check compares these with the stop, never with the scan's boxes.
+  boxes: Box[];
   // Parts whose element was replaced and could not be found again this stop:
   // not known, counted separately, never dark.
   gone: number[];
   // Parts found again after a re-render this stop.
   refound: number[];
   // The box of what holds focus, for the tour's self-check.
-  box: Box | null;
+  stop: Box | null;
 };
 
 // Which parts the focus of the moment lights: the focus is on the part, inside
@@ -328,12 +331,18 @@ export async function litBy(page: Page, boxes: Box[]): Promise<Lit> {
         held !== undefined && held.last !== undefined && held.last !== null
           ? held.last
           : document.activeElement;
-      const result: Lit = { lit: [], gone: [], refound: [], box: null };
+      const result: Lit = { lit: [], boxes: [], gone: [], refound: [], stop: null };
       if (!(active instanceof Element) || active === document.body || active === document.documentElement) {
         return result;
       }
       const rect = active.getBoundingClientRect();
-      result.box = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      result.stop = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      // Notes a lit part with its box measured at this same moment.
+      const note = (el: Element, j: number): void => {
+        const r = el.getBoundingClientRect();
+        result.lit.push(j);
+        result.boxes.push({ x: r.x, y: r.y, width: r.width, height: r.height });
+      };
       function refind(el: Element, box: Box): Element | null {
         const testid = el.getAttribute("data-testid");
         const role = el.getAttribute("role");
@@ -369,7 +378,7 @@ export async function litBy(page: Page, boxes: Box[]): Promise<Lit> {
           result.refound.push(j);
         }
         if (el === active || el.contains(active)) {
-          result.lit.push(j);
+          note(el, j);
           continue;
         }
         if (!active.contains(el)) continue;
@@ -381,7 +390,7 @@ export async function litBy(page: Page, boxes: Box[]): Promise<Lit> {
             holdsAnother = true;
           }
         }
-        if (holdsAnother === false) result.lit.push(j);
+        if (holdsAnother === false) note(el, j);
       }
       return result;
     },

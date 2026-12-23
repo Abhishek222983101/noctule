@@ -11,7 +11,8 @@ import { describe, expect, it } from "vitest";
 import { startDemo } from "../demo-app/server.ts";
 import { type App, loadApp } from "../src/jobs/app.ts";
 import { drawMap } from "../src/map/draw.ts";
-import { type MapLimits, mapScreen, type Screen, type ScreenMap } from "../src/map/map.ts";
+import { checkTour, type MapLimits, mapScreen, type Screen, type ScreenMap } from "../src/map/map.ts";
+import type { Box } from "../src/senses/eye.ts";
 import { type Route, startSite } from "./helpers/site.ts";
 
 const DEMO = fileURLToPath(new URL("../demo-app", import.meta.url));
@@ -310,4 +311,57 @@ describe("the map on a page like the real one", () => {
       expect(holder?.lit).toBe(false);
     });
   }, 60_000);
+
+  it("a button over a cell it is not in, and a button that moves on focus", async () => {
+    await inMap(
+      {
+        "/page": `<body><span>READY</span>
+<div style="position:relative;width:200px;height:80px">
+  <div id="cell" style="width:120px;height:40px">cell</div>
+  <button id="floater" style="position:absolute;left:0;top:8px;width:40px;height:24px">float</button>
+</div>
+<button id="mover" style="width:80px;height:24px">move</button>
+<script>
+  document.getElementById("cell").onclick = function () { this.setAttribute("data-pressed", "yes"); };
+  const mover = document.getElementById("mover");
+  mover.addEventListener("focus", function () { this.style.marginLeft = "10px"; });
+</script></body>`,
+      },
+      async (origin) => {
+        const map = await mapScreen(appAt(origin), { path: "/page", ready: { text: "READY" } }, LIMITS);
+        expect(map.parts).toHaveLength(3);
+        const byExample = (id: string) => map.parts.find((part) => part.example === id);
+        // The floater lies over the cell by position but is not inside it in
+        // the page, so only the floater is lit at that stop.
+        expect(byExample("#floater")?.lit).toBe(true);
+        expect(byExample("#cell")?.lit).toBe(false);
+        // The mover shifts ten px when it takes focus; its box measured at
+        // the stop still overlaps what holds focus, so it is lit.
+        expect(byExample("#mover")?.lit).toBe(true);
+        expect(map.unknown).toBe(0);
+        // Only the cell is a dead end: never reached, click does something.
+        expect(map.dark).toBe(1);
+      },
+    );
+  }, 60_000);
+});
+
+describe("checkTour", () => {
+  const box = (x: number): Box => ({ x, y: 0, width: 10, height: 10 });
+
+  it("throws when the numbers slip by one", () => {
+    const honest = [{ parts: [0], boxes: [box(0)], stop: box(0) }];
+    expect(() => checkTour([true, false], honest)).not.toThrow();
+    // Both parts lit, but the note carries part 1 instead of part 0, so part 0
+    // was never noted at a stop.
+    expect(() => checkTour([true, true], [{ parts: [1], boxes: [box(0)], stop: box(0) }])).toThrow(
+      "the map doesn't agree with its own tour",
+    );
+    // A lit part without any stop at all.
+    expect(() => checkTour([true, true], [])).toThrow("the map doesn't agree with its own tour");
+    // A noted part whose measured box does not overlap what held focus.
+    expect(() => checkTour([true], [{ parts: [0], boxes: [box(100)], stop: box(0) }])).toThrow(
+      "the map doesn't agree with its own tour",
+    );
+  });
 });
