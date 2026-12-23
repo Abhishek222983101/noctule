@@ -11,7 +11,7 @@ import { openBrowser, openPage } from "../src/bench/browser.ts";
 import { loadApp } from "../src/jobs/app.ts";
 import type { JobCard } from "../src/jobs/card.ts";
 import { variationCard } from "../src/jobs/views.ts";
-import { openAgain, sweep, type SweepResult } from "../src/senses/job.ts";
+import { openAgain, type SweepResult, sweep } from "../src/senses/job.ts";
 import { expandKeys, replay } from "../src/senses/replay.ts";
 import type { WalkLimits } from "../src/senses/sweep.ts";
 import { type Route, startSite } from "./helpers/site.ts";
@@ -276,14 +276,24 @@ describe("sweep, reviewed", () => {
       async (page) => {
         const walked = await sweep(
           page,
-          { ...card("one", ["First"], { screen: "/page", shows: "done" }), mouse: [{ click: "one" }, { click: "two" }] },
+          {
+            ...card("one", ["First"], { screen: "/page", shows: "done" }),
+            mouse: [{ click: "one" }, { click: "two" }],
+          },
           [],
           SMALL_LIMITS,
         );
         expect(walked.result).toBe("finished");
         // The first click's Enter changes nothing here, so Space follows it.
         expect(walked.route?.join(" ")).toBe("Tab Enter Space Tab Enter");
-        return replay(page, { ...card("one", ["First"], { screen: "/page", shows: "done" }), mouse: [{ click: "one" }, { click: "two" }] }, walked.route ?? []);
+        return replay(
+          page,
+          {
+            ...card("one", ["First"], { screen: "/page", shows: "done" }),
+            mouse: [{ click: "one" }, { click: "two" }],
+          },
+          walked.route ?? [],
+        );
       },
     );
     expect(result.ok).toBe(true);

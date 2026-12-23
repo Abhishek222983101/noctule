@@ -1,23 +1,25 @@
 // Part 4.1, check 4: red_without (docs/02-architecture/CHECKS.md §4). The fix
 // must be what does the job, so the bench goes to the commit before it and the
-// same sweep must not finish there. Finished there is failed: the job already
-// worked, so this was never a dead end. A walk that never went all the way
-// round proves nothing either way and is "unclear", not red. When the check is
-// done the bench must be back on the commit it started on.
+// same sweep must not finish there, from untouched starting data: the sweep
+// opens its own fresh page. Finished there is failed: the job already worked,
+// so this was never a dead end. A walk that never went all the way round proves
+// nothing either way and is "unclear", not red, and so is a sweep the bench
+// could not prove ran on that commit's code. When the check is done the bench
+// must be back on the commit it started on.
 
 import type { Page } from "playwright";
 import type { Bench } from "../bench/bench.ts";
 import type { AppShortcut } from "../jobs/app.ts";
 import type { JobCard } from "../jobs/card.ts";
-import { openAgain, type SweepResult, sweep } from "../senses/job.ts";
+import { type SweepResult, sweep } from "../senses/job.ts";
 import { SWEEP_LIMITS, type WalkLimits } from "../senses/sweep.ts";
 import { type CheckAnswer, type CheckResult, type CheckState, runCheck, saveEvidence } from "./result.ts";
 
 export type RedWithoutInput = {
   card: JobCard;
-  // The page the checks run on, opened on the bench's url.
-  page: Page;
-  url: string;
+  // Opens one fresh page on untouched starting data, ready text waited for.
+  // The card's prepare is run by the sweep itself, and nothing else runs it.
+  open: () => Promise<{ page: Page; close: () => Promise<void> }>;
   // The bench the caller opened, and the commit before the fix.
   bench: Bench;
   before: string;
@@ -63,25 +65,45 @@ export function redVerdict(walked: SweepResult): CheckAnswer {
   return answer("passed", `Without the fix the job does not finish: ${walked.sentence}`, []);
 }
 
-function evidenceLines(walked: SweepResult, unchecked: string[]): string[] {
-  const lines = [
+// Files the bench serves but could not prove fresh make any answer
+// untrustworthy: the sweep may have run against old code.
+export function unprovenAnswer(unchecked: string[]): CheckAnswer | null {
+  if (unchecked.length === 0) return null;
+  return answer(
+    "unclear",
+    `The bench could not prove the code it serves is the commit before the fix (${unchecked.join(", ")} left unchecked), so the result cannot be trusted.`,
+    [],
+  );
+}
+
+function evidenceLines(walked: SweepResult): string[] {
+  return [
     `Without the fix, the sweep said ${walked.result}.`,
     walked.sentence,
     `The walk pressed Tab ${walked.tabs} times and the arrows ${walked.arrows} times.`,
   ];
-  if (unchecked.length > 0) {
-    lines.push(`Files the bench could not prove fresh: ${unchecked.join(", ")}.`);
-  }
-  return lines;
 }
 
 export async function redWithout(input: RedWithoutInput): Promise<CheckResult> {
   return runCheck("red_without", async () => {
     const on = await input.bench.current();
     const verdict = await input.bench.at(input.before, async (seen) => {
-      await openAgain(input.page, input.url, input.card);
-      const walked = await sweep(input.page, input.card, input.shortcuts, input.limits ?? SWEEP_LIMITS);
-      const file = saveEvidence(input.shots, "red_without", evidenceLines(walked, seen.unchecked));
+      const unproven = unprovenAnswer(seen.unchecked);
+      if (unproven !== null) {
+        const file = saveEvidence(input.shots, "red_without", [
+          "The check did not run: files the bench could not prove fresh.",
+          `Unchecked: ${seen.unchecked.join(", ")}.`,
+        ]);
+        return { ...unproven, evidence: [file] };
+      }
+      const opened = await input.open();
+      let walked: SweepResult;
+      try {
+        walked = await sweep(opened.page, input.card, input.shortcuts, input.limits ?? SWEEP_LIMITS);
+      } finally {
+        await opened.close();
+      }
+      const file = saveEvidence(input.shots, "red_without", evidenceLines(walked));
       return { ...redVerdict(walked), evidence: [file] };
     });
     // at() promises to go back; the check does not leave until it has seen it.

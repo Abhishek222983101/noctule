@@ -121,7 +121,12 @@ async function typeInto(page: Page, text: string, keys: string[]): Promise<void>
 
 // Gets a later click step's element under the focus with Tab alone. The
 // presses it took are part of the route, so they come back with it.
-async function reach(page: Page, card: JobCard, address: string, limits: WalkLimits): Promise<WalkResult | null> {
+async function reach(
+  page: Page,
+  card: JobCard,
+  address: string,
+  limits: WalkLimits,
+): Promise<WalkResult | null> {
   try {
     return await walk(page, { ...card, target: address }, { tabs: REACH_TABS, arrows: limits.arrows });
   } catch {

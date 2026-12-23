@@ -6,8 +6,8 @@
 import type { Page } from "playwright";
 import type { JobCard } from "../jobs/card.ts";
 import { finished } from "../jobs/finished.ts";
-import { openAgain } from "./job.ts";
 import { runMouse } from "../jobs/steps.ts";
+import { openAgain } from "./job.ts";
 
 // Typed text is one entry in double quotes; a key is one word; a repeat is
 // "Key x n" with n a whole number. Anything else is refused.

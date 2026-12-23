@@ -84,6 +84,28 @@ function actingCell(): string {
   return cell;`;
 }
 
+// The save works only the first time per store: later saves are silently
+// dropped. With fresh data every try still makes its own first save.
+function saveOnceSave(text: string): string {
+  return replaceOnce(
+    text,
+    `function save() {\n  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));\n}`,
+    `const SAVED_FLAG = "corner-till:saved";\nfunction save() {\n  if (localStorage.getItem(SAVED_FLAG) !== null) return;\n  localStorage.setItem(SAVED_FLAG, "1");\n  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));\n}`,
+    "the save function",
+  );
+}
+
+// The remove cross becomes a named button, so removing a line can be done
+// with keys and then replayed.
+function removable(text: string): string {
+  return replaceOnce(
+    text,
+    `  const remove = el("span", "line-remove");\n  remove.dataset.testid = "remove";\n  remove.append(crossSvg());\n  remove.addEventListener("click", () => removeLine(line.name));`,
+    `  const remove = el("button", "line-remove");\n  remove.type = "button";\n  remove.dataset.testid = "remove";\n  remove.setAttribute("aria-label", \`Remove \${line.name} from basket\`);\n  remove.append(crossSvg());\n  remove.addEventListener("click", () => removeLine(line.name));`,
+    "the remove cross",
+  );
+}
+
 // The real fix for Oat milk only; every other row keeps the unfixed div.
 function oneRow(text: string): string {
   return replaceOnce(
@@ -111,6 +133,10 @@ export type TillRepo = {
   labelOnly: string;
   actionOnly: string;
   oneRow: string;
+  // The real fix, on a till whose save works only the first time per store.
+  saveOnce: string;
+  // The remove cross made a named button.
+  removable: string;
   close(): void;
 };
 
@@ -153,6 +179,8 @@ export async function makeTillRepo(): Promise<TillRepo> {
   const labelOnly_ = await branch(repo, "label-only", labelOnly(original));
   const actionOnly_ = await branch(repo, "action-only", actionOnly(original));
   const oneRow_ = await branch(repo, "one-row", oneRow(original));
+  const saveOnce_ = await branch(repo, "save-once", saveOnceSave(realFix(original)));
+  const removable_ = await branch(repo, "removable", removable(original));
   return {
     dir: repo,
     url: raw.url,
@@ -161,6 +189,8 @@ export async function makeTillRepo(): Promise<TillRepo> {
     labelOnly: labelOnly_,
     actionOnly: actionOnly_,
     oneRow: oneRow_,
+    saveOnce: saveOnce_,
+    removable: removable_,
     close: () => rmSync(holder, { recursive: true, force: true }),
   };
 }

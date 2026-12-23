@@ -1,23 +1,26 @@
 // Part 4.1, check 2: saved (docs/02-architecture/CHECKS.md §2). A box can look
 // changed and never be stored, so the route is replayed on a fresh page and the
 // value is read back after a reload: the same keys, three times, and all three
-// must hold. failed names the old value; a page that does not come back is
-// "unclear", never failed or passed.
+// must hold. Every try opens its own page on untouched starting data, works and
+// closes, so no try inherits what the last one saved. failed names the old
+// value; a page that does not come back is "unclear", never failed or passed.
 
 import type { Page } from "playwright";
 import { LIMITS } from "../canon.ts";
 import type { JobCard } from "../jobs/card.ts";
 import { finished, type Waits } from "../jobs/finished.ts";
 import { runMouse } from "../jobs/steps.ts";
-import { openAgain } from "../senses/job.ts";
 import { expandKeys } from "../senses/replay.ts";
 import { type CheckAnswer, type CheckResult, type CheckState, runCheck, saveEvidence } from "./result.ts";
 
 export type SavedInput = {
-  // The job, the route the sweep found, and the page it was found on.
+  // The job and the route the sweep found.
   card: JobCard;
   route: string[];
-  page: Page;
+  // Opens one fresh page on untouched starting data: a new copy of the
+  // profile with its ready text already waited for. The card's prepare is
+  // run here, once per try, and nothing else runs it.
+  open: () => Promise<{ page: Page; close: () => Promise<void> }>;
   // The job's folder, where the evidence file is written.
   shots: string;
   // Only tests set these; a real run replays REPEATS times and lets
@@ -54,29 +57,32 @@ async function pressRoute(page: Page, route: string[]): Promise<void> {
 export async function saved(input: SavedInput): Promise<CheckResult> {
   return runCheck("saved", async () => {
     const repeats = input.repeats ?? LIMITS.REPEATS;
-    const url = input.page.url();
     const lines = [
       `The route ${input.route.join(" ")} was replayed on a fresh page, up to ${repeats} times.`,
     ];
     let file = "";
     let said = "";
     for (let n = 1; n <= repeats; n += 1) {
-      await openAgain(input.page, url, input.card);
-      if (input.card.prepare !== undefined) await runMouse(input.page, input.card.prepare);
-      await pressRoute(input.page, input.route);
-      const outcome = await finished(input.page, input.card, url, input.waits);
-      said = outcome.sentence;
-      lines.push(`Replay ${n} of ${repeats}: ${outcome.ok ? "held" : "did not hold"}: ${outcome.sentence}`);
-      file = saveEvidence(input.shots, "saved", lines);
-      if (outcome.ok) continue;
-      if (await cameBack(input.page, input.card)) {
-        return answer("failed", `Not saved: ${outcome.sentence}`, [file]);
+      const opened = await input.open();
+      try {
+        if (input.card.prepare !== undefined) await runMouse(opened.page, input.card.prepare);
+        await pressRoute(opened.page, input.route);
+        const outcome = await finished(opened.page, input.card, opened.page.url(), input.waits);
+        said = outcome.sentence;
+        lines.push(`Replay ${n} of ${repeats}: ${outcome.ok ? "held" : "did not hold"}: ${outcome.sentence}`);
+        file = saveEvidence(input.shots, "saved", lines);
+        if (outcome.ok) continue;
+        if (await cameBack(opened.page, input.card)) {
+          return answer("failed", `Not saved: ${said}`, [file]);
+        }
+        return answer(
+          "unclear",
+          "The page did not come back after the reload, so it is not known whether the value was saved.",
+          [file],
+        );
+      } finally {
+        await opened.close();
       }
-      return answer(
-        "unclear",
-        "The page did not come back after the reload, so it is not known whether the value was saved.",
-        [file],
-      );
     }
     return answer("passed", `${repeats} of ${repeats} replays from a fresh page held: ${said}`, [file]);
   });
