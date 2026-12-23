@@ -1,138 +1,114 @@
-// noctule hear: one try by ear, now. One goal, one page, the phrases the Ear
-// heard printed as they were heard, then what the try came to. Without --orca
-// the tree driver listens and the run is "simulated"; with --orca the real
-// Orca box does. The model and its key come from noctule.config.json and the
-// environment; the record lives in a fresh temporary folder and is removed.
+// noctule hear: one try by ear, now. One goal, one page, every phrase the Ear
+// heard, then what came of it. Without --orca the tree driver listens and the
+// run is marked "simulated". Nothing checks the page afterwards, so "done" is
+// the listener's word and is printed as that.
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { earProvider } from "../brain/provider.ts";
 import { sessionName } from "../canon.ts";
 import type { JobCard } from "../jobs/card.ts";
+import { loadConfig } from "../night/config.ts";
 import { type EarResult, listen } from "../senses/ear/ear.ts";
 import { openOrca } from "../senses/ear/orca.ts";
 import { openTree } from "../senses/ear/tree.ts";
-import { unknownOption } from "./args.ts";
-import { REPO_ROOT, readSettings } from "./doctor.ts";
+import { REPO_ROOT } from "./doctor.ts";
+import { readOptions } from "./options.ts";
 
+type ModelChoice = ReturnType<typeof loadConfig>["models"]["ear"];
 type Out = (line: string) => void;
 
 export type HearDeps = {
   root?: string;
-  // The listener opener and the listening, replaceable for the tests.
   openListener?: typeof openTree;
   listen?: typeof listen;
 };
 
-// A card of one try: only what the Ear may see reaches the prompt.
+// The goal as a file-safe name: letters and digits, one dash between words.
+function slug(goal: string): string {
+  const words = goal.toLowerCase().split(/[^a-z0-9]/);
+  return words.filter((word) => word !== "").join("-") || "goal";
+}
+
 function cardOf(goal: string, url: string, ready: string): JobCard {
-  const slug = goal
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
   return {
-    id: `hear-${slug === "" ? "goal" : slug}`,
+    // A job id has at least three words, however short the goal is.
+    id: `hear-one-${slug(goal)}`,
     goal,
     start: url,
     ready: { text: ready },
     mouse: [],
     target: "",
     mustHear: [],
-    // Never called on this try: the Ear's own claim decides, and the finished
-    // rule of a real job is the night's business, not a probe's.
     finished: { there: "text(Noctule)", after: "reload" },
   };
 }
 
+// The night's own model for the Ear, from noctule.config.json, with its key set.
+function earModel(root: string): ModelChoice {
+  const ear = loadConfig(join(root, "noctule.config.json")).models.ear;
+  if ((process.env[ear.keyEnv] ?? "") === "") {
+    throw new Error(`the environment has no ${ear.keyEnv}, so the Ear's model has no key`);
+  }
+  return ear;
+}
+
+// The last line, and the exit code: 0 the Ear has an answer, 1 it has none.
+function answerOf(said: EarResult): { line: string; code: number } {
+  const who = said.driver === "orca" ? "Orca" : "simulated, not a real screen reader";
+  if (said.result === "stuck") return { line: `Stuck (${who}): ${said.claim}`, code: 0 };
+  if (/\bDONE\b/.test(said.claim)) {
+    return {
+      line: `The listener says it is done (${who}); the page was not checked: ${said.claim}`,
+      code: 0,
+    };
+  }
+  const why = said.why === "" ? "the listener gave no clear answer." : said.why;
+  return { line: `Unclear (${who}): ${why}`, code: 1 };
+}
+
 export async function run(argv: string[], out: Out, deps: HearDeps = {}): Promise<number> {
-  const known = ["--url", "--ready", "--orca"];
-  let goal: string | undefined;
-  let url: string | undefined;
-  let ready = "";
-  let orca = false;
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index] as string;
-    const value = argv[index + 1];
-    if (argument === "--url" || argument === "--ready") {
-      if (value === undefined) {
-        out(`noctule hear: ${argument} needs a value; see --help.`);
-        return 2;
-      }
-      if (argument === "--url") url = value;
-      else ready = value;
-      index += 1;
-      continue;
-    }
-    if (argument === "--orca") {
-      orca = true;
-      continue;
-    }
-    if (argument.startsWith("--")) {
-      out(unknownOption(argument, known, "hear"));
-      return 2;
-    }
-    if (goal !== undefined) {
-      out('noctule hear: one goal at a time: noctule hear "<goal>" --url <url>.');
-      return 2;
-    }
-    goal = argument;
-  }
-  if (goal === undefined) {
-    out('noctule hear needs a goal: noctule hear "<goal>" --url <url>.');
+  const asked = readOptions(argv, {
+    command: "hear",
+    values: ["--url", "--ready"],
+    switches: ["--orca"],
+    words: { max: 1, name: "goal" },
+  });
+  if ("problem" in asked) {
+    out(asked.problem);
     return 2;
   }
-  if (url === undefined) {
-    out('noctule hear needs a page: noctule hear "<goal>" --url <url>.');
+  const goal = asked.words[0];
+  const url = asked.values.get("--url");
+  if (goal === undefined || url === undefined) {
+    out(`noctule hear needs a ${goal === undefined ? "goal" : "page"}: noctule hear "<goal>" --url <url>.`);
     return 2;
   }
-
-  // The Ear's model: from the settings file, the key from the environment.
-  const root = deps.root ?? REPO_ROOT;
-  const settings = readSettings(root);
-  const ear =
-    "settings" in settings ? settings.settings.models.find((model) => model.name === "ear") : undefined;
-  const keyEnv = ear === undefined ? "" : ear.keyEnv;
-  const key = keyEnv === "" ? undefined : process.env[keyEnv];
-  if (ear === undefined || keyEnv === "") {
-    throw new Error("noctule.config.json names no ear model, so nothing can be heard");
-  }
-  if (key === undefined || key === "") {
-    throw new Error(`the environment has no ${keyEnv}, so the Ear has no key`);
-  }
-
+  const ready = asked.values.get("--ready") ?? "";
   const card = cardOf(goal, url, ready);
   const folder = mkdtempSync(join(tmpdir(), "noctule-hear-"));
   try {
-    const listener = await (deps.openListener ?? (orca ? openOrca : openTree))({
-      url,
-      ready,
-      prepare: [],
-      card,
-      record: join(folder, "ear.jsonl"),
-    });
-    let said: EarResult;
+    const ear = earModel(deps.root ?? REPO_ROOT);
+    const open = deps.openListener ?? (asked.switches.has("--orca") ? openOrca : openTree);
+    const listener = await open({ url, ready, prepare: [], card, record: join(folder, "ear.jsonl") });
     try {
-      said = await (deps.listen ?? listen)({
+      const said = await (deps.listen ?? listen)({
         card,
         listener,
-        provider: earProvider(
-          { id: "noctule:ear", baseUrl: ear.baseUrl, model: ear.model, keyEnv },
-          sessionName("hear", card.id, 1),
-        ),
+        provider: earProvider({ id: "noctule:ear", ...ear }, sessionName("hear", card.id, 1)),
         shortcuts: [],
-        // No job rule on a probe: the listening alone answers.
-        finished: async (): Promise<boolean> => false,
+        finished: async () => false,
       });
+      for (const phrase of said.phrases) out(phrase);
+      const answer = answerOf(said);
+      out(answer.line);
+      return answer.code;
     } finally {
       await listener.close();
     }
-    for (const phrase of said.phrases) out(phrase);
-    out(
-      said.driver === "orca"
-        ? `orca: ${said.result}: ${said.claim}`
-        : `simulated (tree driver): ${said.result}: ${said.claim}`,
-    );
-    return 0;
+  } catch (error) {
+    out(`noctule hear: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

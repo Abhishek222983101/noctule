@@ -19,10 +19,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import type { NightDeps } from "../src/commands/night.ts";
-import { cutOff, run } from "../src/commands/night.ts";
+import { run } from "../src/commands/night.ts";
 import { openLog } from "../src/log/log.ts";
 import type { NightInput } from "../src/night/driver.ts";
 import { openDurable } from "../src/night/durable.ts";
+import { clock, cutOff } from "../src/night/folder.ts";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const folders: string[] = [];
@@ -144,6 +145,8 @@ const capture = (): { lines: string[]; out: (line: string) => void } => {
 };
 
 const NIGHT = "2026-01-01-till";
+// The log keeps UTC; a person reads the clock on their own wall.
+const CUT_AT = clock("2026-01-01T01:41:00.000Z");
 
 // An older night of the same app and base, cut off mid-step, never ended.
 function carriedOn(setup: Setup): string {
@@ -298,11 +301,13 @@ describe("noctule night", () => {
     expect(readFileSync(join(folder, "night.json"), "utf8")).toBe(before);
     expect(
       lines.some((line) =>
-        line.includes("cut off at 01:41 during budget-set-amount: Hands: starting budget-set-amount/fix#1."),
+        line.includes(
+          `cut off at ${CUT_AT} during budget-set-amount: Hands: starting budget-set-amount/fix#1.`,
+        ),
       ),
     ).toBe(true);
     expect(calls).toHaveLength(1);
-    expect(calls[0]?.input.resumedFrom).toContain("cut at 01:41 during budget-set-amount");
+    expect(calls[0]?.input.resumedFrom).toContain(`cut at ${CUT_AT} during budget-set-amount`);
     expect(calls[0]?.input.until.getTime()).toBe(new Date("2026-01-01T09:00:00.000Z").getTime());
   });
 
@@ -412,22 +417,23 @@ describe("noctule night", () => {
         '    githubToken: async () => "test-token",',
         '    env: { NIGHT_TEST_KEY: "test-key" },',
         "    runNight: (async (input: { parts: { begin(): Promise<void> } }) => {",
-        '      writeFileSync(effectsFile, "started");',
         "      try {",
         '        const git = (args: string[]) => execFileSync("git", args, { cwd: process.argv[2] + "/apps/till/checkout", stdio: "ignore" });',
         '        git(["switch", "-c", "noctule/till-add-item"]);',
         '        writeFileSync(process.argv[2] + "/apps/till/checkout/fixed.txt", "half a fix\\n");',
         "        await input.parts.begin();",
+        '        writeFileSync(effectsFile, "started");',
         "      } catch (error) {",
         '        writeFileSync(effectsFile, "failed: " + String(error));',
         "      }",
-        "      await new Promise(() => {});",
+        "      await new Promise(() => setInterval(() => {}, 1000));",
         "    }) as never,",
         "  },",
         ");",
       ].join("\n"),
     );
     const first = spawn(process.execPath, [child, setup.root, effects, REPO], { stdio: "ignore" });
+    const exited = new Promise((settle) => first.once("exit", settle));
     try {
       for (let waited = 0; !existsSync(effects) && waited < 20_000; waited += 100) {
         await new Promise((settle) => setTimeout(settle, 100));
@@ -436,7 +442,7 @@ describe("noctule night", () => {
       // The child got as far as its branch and its half-made fix.
       expect(readFileSync(effects, "utf8")).toBe("started");
       first.kill("SIGKILL");
-      await new Promise((settle) => first.once("exit", settle));
+      await exited;
     } finally {
       first.kill("SIGKILL");
     }
