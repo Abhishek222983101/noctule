@@ -71,7 +71,7 @@ Side exits, allowed from any state: `fine_already`, `refused`, `needs_a_person`,
 | `STOP_HOOK_REFUSALS` | 4 per try | Then the turn may end and the try counts as failed. Stops an endless loop |
 | `SWEEP_TABS` | 400 | The budget page needs 63; a full round of it is under 260 |
 | `EAR_KEYS` / `EAR_TURNS` | 400 / 30 | Measured 117 to 159 keys |
-| `EAR_TIMEOUT` | 12 min | 400 keys at about 1.1 s in Orca, and 30 answers |
+| `EAR_TIMEOUT` | 8 min | The largest page, 86 stops, is heard once in about 2 min; the rest is for trying. It was 12 |
 | `REPEATS` | 3 | The report says "3 of 3", never "passes" |
 | `GATE_WAIT` | 10 min | Measured 75 s for a pull request |
 | `JOB_MAX` | 60 min | Then `needs_a_person` |

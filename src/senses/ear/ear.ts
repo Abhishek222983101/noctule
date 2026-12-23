@@ -90,9 +90,9 @@ const WRONG_WHY = "The listener said it was done, and after a reload it was not.
 // Why both runs ended with no answer from the agent.
 const KEYS_WHY = "The listener used all its keys and came to no answer.";
 // What is written down when a listener heard the whole page, went on trying and
-// used its last turn. Our words, not the agent's: it gave no answer.
-const RAN_OUT =
-  "The listener heard the whole page, tried until its turns were used up, and the goal was not reached.";
+// came to its limit. Our words, not the agent's: it gave no answer.
+const ranOutOf = (what: "turns" | "keys" | "time"): string =>
+  `The listener heard the whole page, tried until its ${what} ${what === "time" ? "was" : "were"} used up, and the goal was not reached.`;
 const TURNS_WHY = "The listener's agent gave no answer within its turns.";
 
 // The prompt may hold only the blind card: it throws when a field the Ear
@@ -172,7 +172,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
   let claimedDone = false;
   let claimedStuck = false;
 
-  // True when a run used its last turn after the whole page was heard.
+  // True when a run came to its limit after the whole page was heard.
   let ranOut = false;
 
   // One run of the agent. The finished check runs only when the claim or an
@@ -204,7 +204,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       if (usedUp && set.pageHeard() && set.listenerFailed() === undefined) {
         if (await args.finished()) return { result: "finished", settled: false };
         ranOut = true;
-        claim = RAN_OUT;
+        claim = ranOutOf("turns");
         return { result: "stuck", settled: true };
       }
       return { result: "gave_up", settled: false, byTurns: true };
@@ -233,14 +233,22 @@ export async function listen(args: EarArgs): Promise<EarResult> {
     // The finished check was the listener's last act: no key goes to it after
     // that. Only a fresh listener can try again.
     const wrongDone = outcome.result === "gave_up" && outcome.settled;
-    if (outcome.result === "gave_up" && !spent && !wrongDone) {
+    if (spent && !wrongDone && set.pageHeard() && set.listenerFailed() === undefined) {
+      // No key is left, and everything the page says was heard.
+      ranOut = !(await args.finished());
+      if (ranOut) claim = ranOutOf("keys");
+      outcome = { result: ranOut ? "stuck" : "finished", settled: true };
+    } else if (outcome.result === "gave_up" && !spent && !wrongDone) {
       set.listenAgain();
       let second = await attempt(prompt + SECOND_LISTENING);
       secondByTurns = second.result === "gave_up" && second.byTurns === true;
       if (second.result === "gave_up" && !second.settled) {
         // The job may still be done, whatever the agent said.
         const ok = await args.finished();
-        second = { result: ok ? "finished" : "gave_up", settled: true };
+        // The keys can also run out in the second listening.
+        ranOut = !ok && set.keysSpent() && set.pageHeard() && set.listenerFailed() === undefined;
+        if (ranOut) claim = ranOutOf("keys");
+        second = { result: ok ? "finished" : ranOut ? "stuck" : "gave_up", settled: true };
       }
       outcome = second;
     }
@@ -281,12 +289,18 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       driver: args.listener.driver,
     };
   } catch (error) {
+    // The time was up after everything the page says was heard: the last look
+    // decides, and a look that fails leaves it unclear.
+    const heardAll = set.pageHeard() && set.listenerFailed() === undefined;
+    const reached = clock.aborted && heardAll ? await args.finished().catch(() => undefined) : undefined;
+    if (reached === false) claim = ranOutOf("time");
     // An error of the provider or the listener is never a pass and never
     // stuck.
     return {
-      result: "unclear",
+      result: reached === false ? "stuck" : "unclear",
       claim,
-      agreed: false,
+      agreed: reached === false,
+      heardAll,
       why: clock.aborted
         ? `the listening was stopped: it took longer than ${Math.round(limitMs / 60_000)} minutes`
         : plainReason(error, set.listenerFailed()),
