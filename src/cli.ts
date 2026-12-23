@@ -155,8 +155,9 @@ Not built yet.`,
 const NAMES = COMMANDS.map((command) => command.name);
 
 function helpLines(): string[] {
+  const names = COMMANDS.map((command) => command.name).join(", ");
   const rows = COMMANDS.map((command) => `  ${command.name}  ${command.summary}`);
-  return ['Usage: noctule <command>. Try "noctule <command> --help".', ...rows];
+  return [`Usage: noctule <command>. Commands: ${names}. Try "noctule <command> --help".`, ...rows];
 }
 
 export async function main(argv: string[], out: Out): Promise<number> {
