@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { JsonObject, Message, ModelProvider, ModelToolSchema, ToolCall } from "@future-agi/omega-core";
+import { OmegaFinalResponseRequiredError } from "@future-agi/omega-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { JobCard } from "../src/jobs/card.ts";
 import { blindCard } from "../src/jobs/views.ts";
@@ -161,7 +162,7 @@ afterEach(() => {
 describe("the Ear's listen", () => {
   it("finish the job", async () => {
     const run = setup(
-      ["one", "two", "three"],
+      ["one", "two", "three", "four", "five", "six", "seven"],
       [
         { toolCalls: [call("explore", { key: "Tab", times: 2 })] },
         { toolCalls: [call("explore", { key: "Tab", times: 4 })] },
@@ -194,6 +195,8 @@ describe("the Ear's listen", () => {
     const result = await run.listen();
     expect(result.result).toBe("unclear");
     expect(result.agreed).toBe(true);
+    // The agent answered twice without settling, so no turn reason applies.
+    expect(result.why).toBe("");
     expect(run.finishedCalls()).toBe(1);
     // Two runs, one model call each.
     expect(run.capture.length).toBe(2);
@@ -230,9 +233,9 @@ describe("the Ear's listen", () => {
 
   it("answer the key limit and spend no more keys", async () => {
     const replies: Reply[] = Array.from({ length: 10 }, () => ({
-      toolCalls: [call("explore", { key: "Tab", times: 40 })],
+      toolCalls: [call("explore", { key: "a", times: 40 })],
     }));
-    replies.push({ toolCalls: [call("explore", { key: "Tab", times: 40 })] });
+    replies.push({ toolCalls: [call("explore", { key: "a", times: 40 })] });
     replies.push({ content: "DONE" });
     const run = setup(["one"], replies, false);
     const result = await run.listen();
@@ -282,7 +285,7 @@ describe("the Ear's listen", () => {
   it("give unclear on a provider error, never stuck", async () => {
     // One key spent before the provider fails, so the unclear answer still
     // carries the record.
-    const run = setup(["one"], [{ toolCalls: [call("explore", { key: "Tab", times: 1 })] }], false);
+    const run = setup(["one"], [{ toolCalls: [call("explore", { key: "a", times: 1 })] }], false);
     const inner = (run.provider as unknown as { generate: (r: unknown) => Promise<unknown> }).generate;
     let calls = 0;
     (run.provider as unknown as { generate: (r: unknown) => Promise<unknown> }).generate = async (
@@ -335,6 +338,94 @@ describe("the Ear's listen", () => {
     expect(result.result).toBe("unclear");
     expect(result.agreed).toBe(false);
     expect(result.why).toBe("the listener failed: orca stopped");
+  });
+
+  it("settle an accepted stuck whose final answer is empty", async () => {
+    const run = setup(
+      ["one", "two", "three"],
+      [
+        { toolCalls: [call("explore", { key: "Tab", times: 4 })] },
+        { toolCalls: [call("stuck", { what_was_missing: "the amount is never offered" })] },
+        { content: "" },
+      ],
+      false,
+    );
+    const result = await run.listen();
+    expect(result.result).toBe("stuck");
+    expect(run.finishedCalls()).toBe(1);
+  });
+
+  it("settle an accepted stuck even when Omega never gets a final answer", async () => {
+    const run = setup(
+      ["one", "two", "three"],
+      [
+        { toolCalls: [call("explore", { key: "Tab", times: 4 })] },
+        { toolCalls: [call("stuck", { what_was_missing: "the amount is never offered" })] },
+      ],
+      false,
+    );
+    const provider = run.provider as unknown as {
+      generate: (request: unknown) => Promise<unknown>;
+    };
+    const inner = provider.generate;
+    let calls = 0;
+    provider.generate = async (request) => {
+      calls += 1;
+      if (calls > 2) throw new OmegaFinalResponseRequiredError("tool_call_during_finalization", 30);
+      return inner.call(provider, request);
+    };
+    const result = await run.listen();
+    expect(result.result).toBe("stuck");
+    expect(run.finishedCalls()).toBe(1);
+  });
+
+  it("give the turns reason for two empty answers", async () => {
+    // Omega turns an answer with nothing the user can read into
+    // OmegaFinalResponseRequiredError; the Ear runs once more, and both
+    // runs ending that way is the turn reason, never a crash.
+    const run = setup(["one"], [], false);
+    const provider = run.provider as unknown as {
+      generate: (request: {
+        messages: readonly Message[];
+        tools: readonly ModelToolSchema[];
+      }) => Promise<never>;
+    };
+    provider.generate = async (request) => {
+      run.capture.push({ messages: request.messages, tools: request.tools });
+      throw new OmegaFinalResponseRequiredError("empty_response", 30);
+    };
+    const result = await run.listen();
+    expect(result.result).toBe("unclear");
+    expect(result.why).toBe("The listener's agent gave no answer within its turns.");
+    expect(run.finishedCalls()).toBe(1);
+    expect(run.capture.length).toBe(2);
+  });
+
+  it("give the turns reason when both runs end without an answer", async () => {
+    const run = setup(["one"], [], false);
+    const provider = run.provider as unknown as {
+      generate: (request: {
+        messages: readonly Message[];
+        tools: readonly ModelToolSchema[];
+      }) => Promise<never>;
+    };
+    provider.generate = async (request) => {
+      run.capture.push({ messages: request.messages, tools: request.tools });
+      throw new OmegaFinalResponseRequiredError("tool_call_during_finalization", 30);
+    };
+    const result = await run.listen();
+    expect(result.result).toBe("unclear");
+    expect(result.agreed).toBe(true);
+    expect(result.why).toBe("The listener's agent gave no answer within its turns.");
+    // Each Omega turn error gave the turn it stopped at; no tokens were
+    // given, so the token count stays at nothing.
+    expect(result.turns).toBe(60);
+    expect(result.tokens).toBe(0);
+    expect(run.finishedCalls()).toBe(1);
+    // The second run is told it is a second listening, over the blind card.
+    const second = firstUser(run.capture[1]?.messages);
+    expect(second).toContain("second listening");
+    expect(second).toContain("budget-set-amount");
   });
 
   it("show the agent nothing but the blind card", async () => {

@@ -3,7 +3,11 @@
 // section Ear; the recording is DATA-MODEL.md section 3.
 
 import type { Message, ModelProvider } from "@future-agi/omega-core";
-import { runAgent } from "@future-agi/omega-core";
+import {
+  OmegaFinalResponseRequiredError,
+  OmegaRunLimitExceededError,
+  runAgent,
+} from "@future-agi/omega-core";
 import { LIMITS } from "../../canon.ts";
 import type { JobCard } from "../../jobs/card.ts";
 import { blindCard } from "../../jobs/views.ts";
@@ -58,6 +62,13 @@ const TYPE_CHARS = 200;
 const SAYS_DONE = /\bDONE\b/;
 const SAYS_STUCK = /\bSTUCK\b/;
 
+// The second attempt knows it is one: this is a second listening, and the
+// focus is wherever the first one left it.
+const SECOND_LISTENING = " This is your second listening; the focus is wherever the first listening left it.";
+
+// Why both runs ended with no answer from the agent.
+const TURNS_WHY = "The listener's agent gave no answer within its turns.";
+
 // The prompt may hold only the blind card: it throws when a field the Ear
 // must not see is in it.
 export function checkPrompt(prompt: string): string {
@@ -80,7 +91,20 @@ type Attempt = {
   result: "finished" | "stuck" | "gave_up";
   // True when the finished check already ran and said no.
   settled: boolean;
+  // True when the run ended inside Omega with no answer: the turns were
+  // used up, so nothing was claimed from it.
+  byTurns?: boolean;
 };
+
+// The two ways a run ends inside Omega with no answer: the final response
+// never came (often after the turns ran out and the model kept calling
+// tools), or the turn limit threw. Any other error stays a crash.
+function isTurnLimit(error: unknown): error is OmegaFinalResponseRequiredError | OmegaRunLimitExceededError {
+  return (
+    error instanceof OmegaFinalResponseRequiredError ||
+    (error instanceof OmegaRunLimitExceededError && error.code === "OMEGA_TURN_LIMIT")
+  );
+}
 
 function assistantTurns(messages: readonly Message[]): number {
   return messages.filter((message) => message.role === "assistant").length;
@@ -122,12 +146,28 @@ export async function listen(args: EarArgs): Promise<EarResult> {
   // One run of the agent. The finished check runs only when the claim or an
   // accepted stuck call can settle the outcome, so the listener stays alive
   // for a run once more from the start.
-  const attempt = async (): Promise<Attempt> => {
-    const run = await runAgent(
-      { name: "Ear", model: args.provider.id, instructions: INSTRUCTIONS, tools: set.tools },
-      prompt,
-      { providers: [args.provider], maxTurns: LIMITS.EAR_TURNS },
-    );
+  const attempt = async (promptText: string): Promise<Attempt> => {
+    let run: Awaited<ReturnType<typeof runAgent>>;
+    try {
+      run = await runAgent(
+        { name: "Ear", model: args.provider.id, instructions: INSTRUCTIONS, tools: set.tools },
+        promptText,
+        { providers: [args.provider], maxTurns: LIMITS.EAR_TURNS },
+      );
+    } catch (error) {
+      // Omega's turn errors say the turn they stopped at, but no token
+      // count: the tokens of a run that ended this way are not given and
+      // stay uncounted.
+      if (!isTurnLimit(error)) throw error;
+      turns += error.turn;
+      if (set.stuckAccepted()) {
+        // Settled like today: the finished check decides, else it is stuck.
+        const ok = await args.finished();
+        if (ok) return { result: "finished", settled: false };
+        return { result: "stuck", settled: true };
+      }
+      return { result: "gave_up", settled: false, byTurns: true };
+    }
     claim = typeof run.content === "string" ? run.content.trim() : "";
     claimedDone = claimedDone || SAYS_DONE.test(claim);
     claimedStuck = claimedStuck || SAYS_STUCK.test(claim);
@@ -143,19 +183,27 @@ export async function listen(args: EarArgs): Promise<EarResult> {
   };
 
   try {
-    let outcome = await attempt();
+    let outcome = await attempt(prompt);
+    // Whether the first run ended inside Omega with no answer.
+    const firstByTurns = outcome.result === "gave_up" && outcome.byTurns === true;
+    let secondByTurns = false;
     if (outcome.result === "gave_up") {
-      outcome = await attempt();
-      if (outcome.result === "gave_up" && !outcome.settled) {
+      let second = await attempt(prompt + SECOND_LISTENING);
+      secondByTurns = second.result === "gave_up" && second.byTurns === true;
+      if (second.result === "gave_up" && !second.settled) {
         // The job may still be done, whatever the agent said.
         const ok = await args.finished();
-        outcome = { result: ok ? "finished" : "gave_up", settled: true };
+        second = { result: ok ? "finished" : "gave_up", settled: true };
       }
+      outcome = second;
     }
     let result: EarVerdict = outcome.result === "gave_up" ? "unclear" : outcome.result;
     // A listener that failed is trusted for nothing, whatever the agent says.
     const failed = set.listenerFailed();
     if (failed !== undefined) result = "unclear";
+    // Both runs ended inside Omega with no answer; say so plainly instead of
+    // an empty reason.
+    const bothByTurns = firstByTurns && secondByTurns === true;
     const agreed =
       (result === "finished" && SAYS_DONE.test(claim)) ||
       (result === "stuck" && SAYS_STUCK.test(claim)) ||
@@ -165,7 +213,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       result,
       claim,
       agreed,
-      why: plainReason(undefined, failed),
+      why: failed !== undefined ? plainReason(undefined, failed) : bothByTurns ? TURNS_WHY : "",
       keys: record.length,
       phrases: record.map((one) => one.said),
       turns,
