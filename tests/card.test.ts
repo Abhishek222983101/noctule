@@ -369,3 +369,62 @@ describe("loadCards", () => {
     expect(() => loadCards(join(folder, "nope"))).toThrow(/cannot read the job folder/);
   });
 });
+
+describe("a hidden case for a job with no table", () => {
+  const card = (variation: unknown): JobCard =>
+    parseCard(
+      {
+        id: "budget-open-month",
+        goal: "Open Nov, not November 35",
+        start: "/budget",
+        ready: { text: "Gift" },
+        mouse: [{ click: "text(Nov)" }, { type: "3" }],
+        target: "text(Nov)",
+        mustHear: ["Nov"],
+        finished: { screen: "/budget", shows: "text(3)", equals: "Nov" },
+        cause: "src/budget/Nov.tsx",
+        variation,
+      },
+      "card",
+    );
+
+  it("changes the words everywhere, whole words only, and never the file", () => {
+    const varied = variationCard(card({ words: { Nov: "Oct", "3": "2", "/budget": "/plans" } }));
+    expect(varied).toEqual({
+      id: "budget-open-month",
+      goal: "Open Oct, not November 35",
+      start: "/plans",
+      ready: { text: "Gift" },
+      mouse: [{ click: "text(Oct)" }, { type: "2" }],
+      target: "text(Oct)",
+      mustHear: ["Oct"],
+      finished: { screen: "/plans", shows: "text(2)", equals: "Oct" },
+      cause: "src/budget/Nov.tsx",
+    });
+  });
+
+  it("may start from another place on the same page", () => {
+    const varied = variationCard(card({ prepare: [{ click: "text(Feb)" }] }));
+    expect(varied.prepare).toEqual([{ click: "text(Feb)" }]);
+    expect(varied.target).toBe("text(Nov)");
+  });
+
+  it("refuses a word the card never says: nothing would be varied", () => {
+    expect(() => variationCard(card({ words: { Nov: "Oct", Mars: "Venus" } }))).toThrow("does not say Mars");
+  });
+
+  it.each([
+    [{ words: {} }, /words must name other words/],
+    [{ words: { Nov: "Nov" } }, /words must name other words/],
+    [{ words: { Nov: "Oct" }, row: "Gift" }, /row does not go with words/],
+    [{ prepare: [] }, /variation.prepare is empty/],
+  ])("refuses %j", (variation, why) => {
+    expect(() => card(variation)).toThrow(why);
+  });
+});
+
+it("every job of the real app has a hidden case: without one no repair of it can ever count", () => {
+  const cards = loadCards(fileURLToPath(new URL("../apps/actual/jobs", import.meta.url)));
+  expect(cards).toHaveLength(19);
+  for (const one of cards) expect(() => variationCard(one), one.id).not.toThrow();
+});

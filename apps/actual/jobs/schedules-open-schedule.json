@@ -16,5 +16,10 @@
     "screen": "/schedules",
     "shows": "schedule-edit-modal"
   },
+  "variation": {
+    "words": {
+      "Internet bill": "Phone bills"
+    }
+  },
   "by": "hand"
 }

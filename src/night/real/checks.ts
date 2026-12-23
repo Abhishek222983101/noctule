@@ -27,6 +27,7 @@ import { git } from "../../bench/git.ts";
 import { CHECKS } from "../../canon.ts";
 import { parseAddress } from "../../jobs/address.ts";
 import { type JobCard, loadCards, parseCard } from "../../jobs/card.ts";
+import { variationCard } from "../../jobs/views.ts";
 import { type Dodge, dodges } from "../../referee/dodges.ts";
 import { type FirstFour, type FirstFourInput, runFirstFour } from "../../referee/first.ts";
 import { type LooksSameInput, looksSame } from "../../referee/looksSame.ts";
@@ -235,6 +236,10 @@ function routeReplayer(place: Place, browser: CheckTools["browser"]): NonNullabl
   };
 }
 
+// The card of the hidden case, which may start on another page. Without one the
+// check itself says that there is none.
+const elsewhere = (card: JobCard): JobCard => (card.variation === undefined ? card : variationCard(card));
+
 export function checkParts(
   place: Place,
   bench: Bench,
@@ -308,7 +313,7 @@ export function checkParts(
           },
           shots,
         },
-        variation: { card, shortcuts, open, shots },
+        variation: { card, shortcuts, open: () => freshPage(place, all, elsewhere(card)), shots },
         redWithout: { card, open, bench, before, shortcuts, shots },
       });
       if (first.verdict !== "passed") {

@@ -30,7 +30,7 @@ Cheap ones first when a fix was sent back: if `saved` fails, there is no reason 
 
 ## 3. `variation`
 **Asks:** does it work for a case nobody mentioned?
-**How:** same job, other row, other value. In our trial: Medical, 35.
+**How:** same job, other row, other value. In our trial: Medical, 35. A job with no table gets another month, another group, or the same button on another page. Every hidden case was first done with a mouse, so a repair never fails on an impossible one.
 **Failed:** then the fix was made for one row.
 **Never shown to Tirion.** If it fails, the send-back says "it works for one row but not for others", without naming the row.
 

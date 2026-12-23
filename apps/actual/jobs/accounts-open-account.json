@@ -17,5 +17,10 @@
     "shows": "account-name",
     "equals": "Ally Savings"
   },
+  "variation": {
+    "words": {
+      "Ally Savings": "HSBC"
+    }
+  },
   "by": "hand"
 }

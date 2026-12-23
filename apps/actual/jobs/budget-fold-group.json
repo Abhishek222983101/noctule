@@ -16,6 +16,13 @@
     "gone": "row(Internet)",
     "after": "reload"
   },
+  "variation": {
+    "words": {
+      "Bills": "Usual Expenses",
+      "Internet": "Food",
+      "Gift": "Cell"
+    }
+  },
   "cause": "packages/desktop-client/src/components/budget/SidebarGroup.tsx",
   "by": "hand"
 }

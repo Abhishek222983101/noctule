@@ -112,6 +112,31 @@ function swapProse(text: string, from: string, to: string, mustHear: string[]): 
   return replaced ? out.join(" ") : text;
 }
 
+// Other words everywhere in the card, all at once, each only as a whole: "Nov"
+// stays inside "November" and "3" inside "35". The id and the file stay.
+function otherWords(card: JobCard, words: Record<string, string>): JobCard {
+  const used = new Set<string>();
+  const from = Object.keys(words).sort((a, b) => b.length - a.length);
+  const plain = from.map((word) => word.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"));
+  const any = new RegExp(`(?<![\\w.,])(?:${plain.join("|")})(?![\\w]|[.,]\\d)`, "g");
+  const swap = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      return value.replace(any, (word) => {
+        used.add(word);
+        return words[word] ?? word;
+      });
+    }
+    if (Array.isArray(value)) return value.map(swap);
+    if (typeof value !== "object" || value === null) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, part]) => [key, swap(part)]));
+  };
+  const { id, cause, by, variation: _hidden, ...said } = card;
+  const varied = swap(said) as Omit<JobCard, "id">;
+  const idle = from.filter((word) => !used.has(word));
+  if (idle.length > 0) throw new Error(`${id}: the card does not say ${idle.join(", ")}`);
+  return { id, ...varied, ...(cause === undefined ? {} : { cause }), ...(by === undefined ? {} : { by }) };
+}
+
 // The same job for the hidden row and value: the row name is swapped in goal,
 // target, prepare, mouse, finished and mustHear; the typed value and the
 // expected value are replaced. Nothing may be changed silently: with no
@@ -119,6 +144,10 @@ function swapProse(text: string, from: string, to: string, mustHear: string[]): 
 export function variationCard(card: JobCard): JobCard {
   const variation = card.variation;
   if (variation === undefined) throw new Error(`${card.id}: the card has no variation`);
+  if (variation.words !== undefined || variation.prepare !== undefined) {
+    const varied = otherWords(card, variation.words ?? {});
+    return variation.prepare === undefined ? varied : { ...varied, prepare: variation.prepare };
+  }
   const from = firstName(parseAddress(card.target));
   const to = variation.row;
   let changed = false;

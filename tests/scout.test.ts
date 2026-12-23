@@ -269,7 +269,7 @@ describe("the Scout's tools", () => {
     expect(answer.accepted).toBe(true);
     expect(set.accepted()).toHaveLength(1);
     expect(set.accepted()[0]?.by).toBe("scout");
-    expect((answer.card as JobCard).by).toBe("scout");
+    expect((answer.card as unknown as JobCard).by).toBe("scout");
   });
 
   it("refuse a card the Eye could not finish, with the Eye's reason", async () => {

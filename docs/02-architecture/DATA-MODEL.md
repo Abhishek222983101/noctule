@@ -23,7 +23,7 @@
 | `goal` | What the Ear gets. No hint about how |
 | `ready` | Text that must be on the page before anything starts. We once measured a table before it had loaded |
 | `finished` | `equals` for saved values, or `{ "screen": "/categories/", "shows": "Food" }` for jobs that open something |
-| `variation` | Read by the Referee only |
+| `variation` | Read by the Referee only. `row`, `value` and `equals` for a table; else `words` (other words for words of this card) and `prepare` (other first steps) |
 | `by` | `hand` or `scout` |
 
 `row(Gift) > budget` is a tiny address language: the row with that text, then the part with that test id. One function resolves it, for every module. After the first step, `text(...)`, `button(...)` and `title(...)` (the element whose title attribute is exactly that) may also name what is inside what was found so far, as may `child(n)` and `nth(n)` — the n-th element child and the n-th match, n from 1 to 99; a variation swaps the row name and, with it, a later `text(...)` or `button(...)` of the same name.
