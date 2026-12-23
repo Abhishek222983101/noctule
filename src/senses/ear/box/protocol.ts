@@ -3,11 +3,20 @@
 // handling. Everything here runs without Orca and is tested directly
 // (tests/ear-orca.test.ts); inside.ts only adds the browser and Orca.
 
+import type { FreshStart } from "../../../jobs/app.ts";
 import type { JobCard, MouseStep } from "../../../jobs/card.ts";
 import { checkKey } from "../listener.ts";
 
 export type BoxRequest =
-  | { id: number; name: "open"; url: string; ready: string; prepare: MouseStep[]; card: JobCard }
+  | {
+      id: number;
+      name: "open";
+      url: string;
+      ready: string;
+      prepare: MouseStep[];
+      card: JobCard;
+      fresh?: FreshStart;
+    }
   | { id: number; name: "press"; key: string }
   | { id: number; name: "type"; text: string }
   | { id: number; name: "atStart" }
@@ -54,9 +63,21 @@ export function parseRequest(line: string): Parsed {
   const kind = name as RequestName;
   switch (kind) {
     case "open": {
-      const { url, ready, prepare, card } = value;
+      const { url, ready, prepare, card, fresh } = value;
       if (!isText(url) || !isText(ready) || !Array.isArray(prepare) || !isObject(card)) {
         return { id, error: "an open request carries url, ready, prepare and card" };
+      }
+      // fresh is the app.json field, already checked there; the box only
+      // refuses a shape it cannot use.
+      if (
+        fresh !== undefined &&
+        (!isObject(fresh) ||
+          !isText(fresh.start) ||
+          !isObject(fresh.ready) ||
+          !isText(fresh.ready.text) ||
+          !Array.isArray(fresh.prepare))
+      ) {
+        return { id, error: "a fresh start carries start, ready.text and prepare" };
       }
       return {
         request: {
@@ -66,6 +87,7 @@ export function parseRequest(line: string): Parsed {
           ready,
           prepare: prepare as MouseStep[],
           card: card as unknown as JobCard,
+          ...(fresh === undefined ? {} : { fresh: fresh as unknown as FreshStart }),
         },
       };
     }

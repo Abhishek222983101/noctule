@@ -100,6 +100,30 @@ describe("the optional bench", () => {
   });
 });
 
+// A fresh start to bend in one field at a time.
+function goodFresh(over: Record<string, unknown>): Record<string, unknown> {
+  return {
+    start: "/",
+    ready: { text: "Welcome" },
+    prepare: [{ click: "text(Try the demo)" }],
+    ...over,
+  };
+}
+
+describe("the optional fresh start", () => {
+  it("is absent when the app does not name one", () => {
+    expect(app({}).fresh).toBeUndefined();
+  });
+
+  it("reads start, ready and prepare as they are", () => {
+    expect(app({ fresh: goodFresh({ start: "/welcome.html" }) }).fresh).toEqual({
+      start: "/welcome.html",
+      ready: { text: "Welcome" },
+      prepare: [{ click: "text(Try the demo)" }],
+    });
+  });
+});
+
 describe("parseApp rejects, all problems at once", () => {
   it("an empty app with every problem listed", () => {
     const message = problems({});
@@ -171,6 +195,46 @@ describe("parseApp rejects, all problems at once", () => {
       /bench\.env\.SECRET may not hold a name with TOKEN, KEY or SECRET/,
     ],
   ];
+  it("a fresh start that is not an object", () => {
+    expect(problems(goodApp({ fresh: "welcome" }))).toMatch(/fresh is not an object/);
+  });
+
+  const badFresh: [string, Record<string, unknown>, RegExp][] = [
+    ["unknown fresh field", { extra: 1 }, /fresh\.extra is not a field of a fresh start/],
+    ["no fresh start", { start: "" }, /fresh\.start is missing or empty/],
+    ["fresh ready not an object", { ready: "welcome" }, /fresh\.ready is missing or not an object/],
+    [
+      "unknown fresh ready field",
+      { ready: { text: "Welcome", after: 1 } },
+      /fresh\.ready\.after is not a field of ready/,
+    ],
+    ["empty fresh ready text", { ready: { text: "" } }, /fresh\.ready\.text is missing or empty/],
+    ["no fresh prepare list", { prepare: "click" }, /fresh\.prepare is missing or not a list/],
+    ["empty fresh prepare", { prepare: [] }, /fresh\.prepare is empty/],
+    ["empty fresh step word", { prepare: [{ click: "" }] }, /fresh\.prepare\[0\]\.click is missing or empty/],
+    [
+      "fresh step with two keys",
+      { prepare: [{ click: "a", type: "b" }] },
+      /fresh\.prepare\[0\] has 2 keys; a mouse step has exactly one/,
+    ],
+    [
+      "unknown fresh step key",
+      { prepare: [{ hover: "a" }] },
+      /fresh\.prepare\[0\]\.hover is not one of click, type, press/,
+    ],
+  ];
+  for (const [name, over, pattern] of badFresh) {
+    it(`a fresh start with a ${name}`, () => {
+      expect(problems(goodApp({ fresh: goodFresh(over) }))).toMatch(pattern);
+    });
+  }
+
+  it("several bad fresh fields in one message", () => {
+    const message = problems(goodApp({ fresh: goodFresh({ start: "", prepare: [] }) }));
+    expect(message).toContain("fresh.start is missing or empty");
+    expect(message).toContain("fresh.prepare is empty");
+  });
+
   it("a bench that is not an object", () => {
     expect(problems(goodApp({ bench: "plain" }))).toMatch(/bench is not an object/);
   });

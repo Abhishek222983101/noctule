@@ -118,6 +118,7 @@ describe("the Ear's box protocol", () => {
           ready: "READY",
           prepare: [],
           card: { id: "x" },
+          fresh: { start: "/welcome.html", ready: { text: "Welcome" }, prepare: [{ click: "text(Start)" }] },
         }),
       ),
     ).toEqual({
@@ -128,6 +129,7 @@ describe("the Ear's box protocol", () => {
         ready: "READY",
         prepare: [],
         card: { id: "x" },
+        fresh: { start: "/welcome.html", ready: { text: "Welcome" }, prepare: [{ click: "text(Start)" }] },
       },
     });
     expect(parseRequest(JSON.stringify({ id: 2, name: "type", text: "75" }))).toEqual({
@@ -145,6 +147,30 @@ describe("the Ear's box protocol", () => {
     );
     if (!("request" in noCard)) expect(noCard.error).toContain("card");
     if (!("request" in noUrl)) expect(noUrl.error).toContain("url");
+    const badFresh = parseRequest(
+      JSON.stringify({
+        id: 1,
+        name: "open",
+        url: "http://x/",
+        ready: "READY",
+        prepare: [],
+        card: { id: "x" },
+        fresh: "welcome",
+      }),
+    );
+    if (!("request" in badFresh)) expect(badFresh.error).toContain("fresh start");
+    const freshWithoutStart = parseRequest(
+      JSON.stringify({
+        id: 1,
+        name: "open",
+        url: "http://x/",
+        ready: "READY",
+        prepare: [],
+        card: { id: "x" },
+        fresh: { ready: { text: "Welcome" }, prepare: [] },
+      }),
+    );
+    if (!("request" in freshWithoutStart)) expect(freshWithoutStart.error).toContain("fresh start");
     const noText = parseRequest(JSON.stringify({ id: 1, name: "type" }));
     if (!("request" in noText)) expect(noText.error).toContain("text");
     const noRule = parseRequest(JSON.stringify({ id: 1, name: "finished" }));

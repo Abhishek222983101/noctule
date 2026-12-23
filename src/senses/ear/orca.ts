@@ -24,10 +24,13 @@ export type OrcaOptions = OpenOptions & {
 
 export type OrcaLimits = { open: number; key: number; finished: number };
 
-// The finished limit must outlast finished()'s own longest wait: the ready
-// text after the reload may take up to the bench's 25 s, and the value or
-// screen up to another 5 s, so the box can still answer an error.
-const LIMITS: OrcaLimits = { open: 90_000, key: 15_000, finished: 40_000 };
+// The finished limit must outlast finished()'s own longest wait: the box
+// waits 60 s for the ready text after the reload and 5 s more for the value
+// or screen, so the box can still answer an error. The open limit must
+// outlast the box's own arrival: with a fresh start that is the welcome page,
+// the steps that leave it, the wait for the app and the card's page, each
+// waited up to 60 s itself.
+const LIMITS: OrcaLimits = { open: 300_000, key: 15_000, finished: 90_000 };
 const LABEL = "noctule=ear";
 const BOX_SCRIPT = "/box/src/senses/ear/box/inside.ts";
 
@@ -320,7 +323,13 @@ export async function openOrca(options: OrcaOptions): Promise<Listener> {
   try {
     await ask(
       "open",
-      { url: options.url, ready: options.ready, prepare: options.prepare, card: options.card },
+      {
+        url: options.url,
+        ready: options.ready,
+        prepare: options.prepare,
+        card: options.card,
+        ...(options.fresh === undefined ? {} : { fresh: options.fresh }),
+      },
       limits.open,
     );
   } catch (error) {

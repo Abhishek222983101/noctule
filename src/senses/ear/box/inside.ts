@@ -9,15 +9,20 @@ import { createInterface } from "node:readline";
 import { orca } from "@guidepup/guidepup";
 import type { Browser, ElementHandle, Page } from "playwright";
 import { firefox } from "playwright";
-import type { JobCard } from "../../../jobs/card.ts";
-import { alreadyDone, finished } from "../../../jobs/finished.ts";
-import { runMouse } from "../../../jobs/steps.ts";
+import type { FreshStart } from "../../../jobs/app.ts";
+import type { JobCard, MouseStep } from "../../../jobs/card.ts";
+import { finished } from "../../../jobs/finished.ts";
+import { arrive } from "../arrive.ts";
 import { checkKey, focusIsOutside } from "../listener.ts";
 import { answerLine, parseRequest, stripKeyPrefix } from "./protocol.ts";
 
 /* v8 ignore start -- the box runs in its container: the protocol around it is
    tested with a fake docker (tests/ear-orca.test.ts) and the real box is our
    proof, run by hand with tests/orca.real.ts. */
+
+// The box opens a development server through Firefox: pages take longer than
+// the bench's 25 s to load, and so does the reload inside finished().
+const WAIT_MS = 60_000;
 
 type BoxState = {
   browser: Browser | undefined;
@@ -48,22 +53,18 @@ async function openBox(
   state: BoxState,
   url: string,
   ready: string,
-  prepare: Parameters<typeof runMouse>[1],
+  prepare: MouseStep[],
   card: JobCard,
+  fresh: FreshStart | undefined,
 ): Promise<void> {
   // Orca reads the window on xvfb: never headless.
   const browser = await firefox.launch({ headless: false });
   try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 760 } });
     const page = await context.newPage();
-    await page.goto(url, { waitUntil: "domcontentloaded" });
-    await page.getByText(ready, { exact: true }).first().waitFor({ state: "visible" });
-    // The prepare steps are done with the mouse before anyone listens.
-    await runMouse(page, prepare);
-    // A card whose work is already done proves nothing.
-    if (await alreadyDone(page, card)) {
-      throw new Error("already finished before anyone started");
-    }
+    // The shared arrival: a fresh start's welcome page when there is one, the
+    // card's page, the prepare steps, and the already-done check.
+    await arrive(page, { url, ready, prepare, card, fresh, waitMs: WAIT_MS });
     await orca.start({ capture: "initial" });
     await page.bringToFront();
     state.browser = browser;
@@ -123,7 +124,8 @@ async function atStartBox(state: BoxState): Promise<boolean> {
 // result the listener passes on. The check may reload the page, so the box
 // presses nothing after it that could matter.
 async function check(page: Page, card: JobCard, url: string): Promise<Record<string, unknown>> {
-  const answer = await finished(page, card, url);
+  // The reload after a rule that asks for one is waited as long as any page.
+  const answer = await finished(page, card, url, { readyMs: WAIT_MS });
   return { done: answer.ok, found: answer.found };
 }
 
@@ -164,7 +166,7 @@ async function handle(state: BoxState, line: string): Promise<void> {
   try {
     switch (request.name) {
       case "open":
-        await openBox(state, request.url, request.ready, request.prepare, request.card);
+        await openBox(state, request.url, request.ready, request.prepare, request.card, request.fresh);
         await answer(request.id, {});
         return;
       case "press": {

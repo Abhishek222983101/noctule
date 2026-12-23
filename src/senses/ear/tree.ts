@@ -6,9 +6,9 @@
 
 import type { Page } from "playwright";
 import type { BenchBrowser } from "../../bench/browser.ts";
-import { openBrowser, openPage } from "../../bench/browser.ts";
-import { alreadyDone, finished } from "../../jobs/finished.ts";
-import { runMouse } from "../../jobs/steps.ts";
+import { openBrowser } from "../../bench/browser.ts";
+import { finished } from "../../jobs/finished.ts";
+import { arrive } from "./arrive.ts";
 import type { Heard, Listener, OpenOptions } from "./listener.ts";
 import { appendHeard, checkKey, focusIsOutside } from "./listener.ts";
 
@@ -159,13 +159,15 @@ export async function openTree(options: OpenOptions): Promise<Listener> {
     options.profile === undefined ? {} : { profile: options.profile },
   );
   try {
-    await openPage(bench.page, options.url, { text: options.ready });
-    // The prepare steps are done with the mouse before anyone listens.
-    await runMouse(bench.page, options.prepare);
-    // A card whose work is already done proves nothing.
-    if (await alreadyDone(bench.page, options.card)) {
-      throw new Error("already finished before anyone started");
-    }
+    // A fresh start is for a driver with no profile: a saved profile has the
+    // app the way it was left, not a welcome page ahead of it.
+    await arrive(bench.page, {
+      url: options.url,
+      ready: options.ready,
+      prepare: options.prepare,
+      card: options.card,
+      fresh: options.profile === undefined ? options.fresh : undefined,
+    });
   } catch (error) {
     await bench.close();
     throw error;
