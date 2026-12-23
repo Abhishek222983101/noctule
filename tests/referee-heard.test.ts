@@ -246,13 +246,15 @@ it("the listener's record is written under the job's folder", async () => {
 it.each([
   ["Open the till on Monday. button", "passed", 'heard "Open the till on Monday. button"'],
   ["button", "failed", "it does not say Monday"],
+  // A shortcut does the job from anywhere: no control was reached, so none was heard.
+  ["by shortcut", "unclear", "never compared"],
 ])(
   "a way of one single key is still compared: %s",
   async (phrase, state, sentence) => {
     const server = createServer((_, reply) => {
       reply.setHeader("content-type", "text/html");
       reply.end(
-        `<h1>Shop</h1><button aria-label="Open the till on Monday" onclick="location='/open'">Open</button>`,
+        `<h1>Shop</h1><button ${phrase === "by shortcut" ? 'tabindex="-1"' : ""} aria-label="Open the till on Monday" onclick="location='/open'">Open</button><script>addEventListener("keydown", (e) => { if (e.key === "m") location = "/open"; })</script>`,
       );
     });
     await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
@@ -285,7 +287,7 @@ it.each([
       const result = await heard({
         card,
         url,
-        shortcuts: [],
+        shortcuts: phrase === "by shortcut" ? [{ key: "m", does: "Open the till on Monday" }] : [],
         open: async () => {
           const browser = await openBrowser();
           browsers.push(browser);
