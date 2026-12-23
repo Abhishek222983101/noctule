@@ -32,7 +32,7 @@
 ## P4 Checks and gate
 - [ ] **4.1** Heard, saved, variation, red without · difficulty 4
 - [ ] **4.2** Looks same, own tests, dodges · difficulty 3
-- [ ] **4.3** GitHub · difficulty 3
+- [x] **4.3** GitHub · difficulty 3 · against a fake GitHub that counts writes: every step done twice gives one branch, one pull request, one merge, also when the answer is lost
 - [ ] **4.4** SonarQube and its words · difficulty 3
 
 ## P5 The night
