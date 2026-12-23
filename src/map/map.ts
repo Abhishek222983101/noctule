@@ -36,6 +36,10 @@ export type Part = {
   example: string;
   lit: boolean;
   does: Does;
+  // False when a re-render replaced the part's element and it could not be
+  // found again by tag, role, data-testid and box: the part is not known,
+  // counted separately, and never dark.
+  known?: boolean;
 };
 
 export type GroupRow = {
@@ -55,6 +59,9 @@ export type ScreenMap = {
   groups: GroupRow[];
   lit: number;
   dark: number;
+  // How many parts are not known: their element was replaced by a re-render
+  // and could not be found again. Counted separately, never dark.
+  unknown: number;
   tabs: number;
   arrows: number;
   fullRound: boolean;
@@ -131,11 +138,10 @@ async function axNameRole(cdp: CDPSession, objectId: string): Promise<NameRole> 
   };
 }
 
-// Points 1 and 2: the parts of the page as it stands, in document order, with
-// the candidate indices that belong to them. The store stays installed: the
-// tour lights the same elements, and uninstall is the caller's job once the
-// tour is done.
-async function scan(page: Page): Promise<{ parts: Part[]; kept: number[] }> {
+// Points 1 and 2: the parts of the page as it stands, in document order. The
+// store stays installed: the tour lights the same elements, and uninstall is
+// the caller's job once the tour is done.
+async function scan(page: Page): Promise<Part[]> {
   const cdp = await page.context().newCDPSession(page);
   await install(page);
   const candidates = await collect(page);
@@ -159,14 +165,14 @@ async function scan(page: Page): Promise<{ parts: Part[]; kept: number[] }> {
     const info = candidates[i] as Pressable;
     parts.push(toPart(info, await axNameRole(cdp, objectIds[i] as string), parts.length + 1));
   }
-  return { parts, kept };
+  return parts;
 }
 
 // A part counts dark when the keyboard never reached it and its click does
-// something: that is a dead end. "no" does nothing, so it is not dark, and
-// "not_tried" is never dark either.
+// something: that is a dead end. "no" does nothing, so it is not dark,
+// "not_tried" is never dark either, and neither is a part that is not known.
 export function darkOf(part: Part): number {
-  return part.lit || part.does !== "yes" ? 0 : 1;
+  return part.lit || part.does !== "yes" || part.known === false ? 0 : 1;
 }
 
 // Point 5: groups sorted by dark count, biggest first, so the fix that opens
@@ -260,7 +266,14 @@ async function tryExample(app: App, screen: Screen, part: Part): Promise<Does> {
   }
 }
 
-type TourResult = { lit: boolean[]; tabs: number; arrows: number; fullRound: boolean };
+type TourResult = {
+  lit: boolean[];
+  // The box of what held focus at every stop, for the self-check.
+  stops: Box[];
+  tabs: number;
+  arrows: number;
+  fullRound: boolean;
+};
 
 const ARROW_KEYS = ["ArrowDown", "ArrowRight"] as const;
 
@@ -271,8 +284,11 @@ const ARROW_KEYS = ["ArrowDown", "ArrowRight"] as const;
 // walk cannot be called for this: it aims at one target and reports names,
 // while the tour must light parts, so it walks by the same rules on focus.ts's
 // shared machinery.
-async function tour(page: Page, kept: number[], limits: MapLimits): Promise<TourResult> {
-  const lit: boolean[] = kept.map(() => false);
+async function tour(page: Page, parts: Part[], limits: MapLimits): Promise<TourResult> {
+  const lit: boolean[] = parts.map(() => false);
+  const stops: Box[] = [];
+  // Parts whose element was replaced and never found again: not known.
+  const gone = new Set<number>();
   let tabs = 0;
   let arrows = 0;
   let fullRound = false;
@@ -282,10 +298,21 @@ async function tour(page: Page, kept: number[], limits: MapLimits): Promise<Tour
     const landings = new Map<number, number>();
     let firstTab: number | null = null;
     let key = "start";
+    const boxes = parts.map((part) => part.box);
+    const light = async (): Promise<void> => {
+      const marked = await litBy(page, boxes);
+      if (marked.box !== null) stops.push(marked.box);
+      for (const j of marked.lit) {
+        lit[j] = true;
+        gone.delete(j);
+      }
+      for (const j of marked.refound) gone.delete(j);
+      for (const j of marked.gone) gone.add(j);
+    };
     for (;;) {
       const focus = await read(page);
       if (focus === null) throw new Error("the page was replaced while the tour was on it");
-      for (const j of await litBy(page, kept)) lit[j] = true;
+      await light();
       if (key === "Tab" && focus.id !== NOTHING) {
         if (firstTab === null) firstTab = focus.id;
         const landed = (landings.get(focus.id) ?? 0) + 1;
@@ -308,7 +335,7 @@ async function tour(page: Page, kept: number[], limits: MapLimits): Promise<Tour
             arrows += 1;
             const after = await read(page);
             if (after === null) throw new Error("the page was replaced while the tour was on it");
-            for (const j of await litBy(page, kept)) lit[j] = true;
+            await light();
             if (after.widget !== focus.widget || after.id === before) break;
             before = after.id;
           }
@@ -322,7 +349,43 @@ async function tour(page: Page, kept: number[], limits: MapLimits): Promise<Tour
   } finally {
     await focusUninstall(page);
   }
-  return { lit, tabs, arrows, fullRound };
+  for (const j of gone) {
+    const part = parts[j];
+    if (part !== undefined && lit[j] !== true) part.known = false;
+  }
+  return { lit, stops, tabs, arrows, fullRound };
+}
+
+// The map must agree with its own tour: a stop whose box is inside a part's
+// box, or the same — either way round, within the tolerance the replaced
+// elements are found again by — must have lit that part, and every lit part
+// must have such a stop. A slip between finding, collapsing and lighting shows
+// here, and mapScreen throws instead of drawing a picture from a wrong map. A
+// part that is not known is excused: it could not be told from the page.
+function checkTour(parts: Part[], stops: Box[], lit: boolean[]): void {
+  const TOLERANCE = 2;
+  const inside = (a: Box, b: Box): boolean =>
+    a.x >= b.x - TOLERANCE &&
+    a.y >= b.y - TOLERANCE &&
+    a.x + a.width <= b.x + b.width + TOLERANCE &&
+    a.y + a.height <= b.y + b.height + TOLERANCE;
+  const covers = (stop: Box, part: Box): boolean => inside(stop, part) || inside(part, stop);
+  for (const stop of stops) {
+    for (let j = 0; j < parts.length; j += 1) {
+      const part = parts[j];
+      if (part === undefined) continue;
+      if (covers(stop, part.box) && part.known !== false && lit[j] !== true) {
+        throw new Error("the map doesn't agree with its own tour");
+      }
+    }
+  }
+  for (let j = 0; j < parts.length; j += 1) {
+    const part = parts[j];
+    if (part === undefined || part.known === false) continue;
+    if (lit[j] === true && !stops.some((stop) => covers(stop, part.box))) {
+      throw new Error("the map doesn't agree with its own tour");
+    }
+  }
 }
 
 // The map of one screen: points 1 to 5. The example clicks never touch the
@@ -337,9 +400,10 @@ export async function mapScreen(app: App, screen: Screen, limits: MapLimits): Pr
     const page = browser.page;
     await openPage(page, new URL(screen.path, app.url).toString(), screen.ready);
     if (screen.prepare !== undefined) await runMouse(page, screen.prepare);
-    const scanned = await scan(page);
+    const parts = await scan(page);
     let walked: TourResult = {
-      lit: scanned.parts.map(() => false),
+      lit: parts.map(() => false),
+      stops: [],
       tabs: 0,
       arrows: 0,
       fullRound: false,
@@ -348,23 +412,24 @@ export async function mapScreen(app: App, screen: Screen, limits: MapLimits): Pr
       // Point 3: the examples, in document order, until the click cap is
       // reached; the rest of the groups stay not_tried, never dark.
       let clicks = 0;
-      for (const [group, example] of examplesOf(scanned.parts)) {
+      for (const [group, example] of examplesOf(parts)) {
         if (clicks >= limits.clicks) break;
         clicks += 1;
         const does = await tryExample(app, screen, example);
-        for (const part of scanned.parts) {
+        for (const part of parts) {
           if (part.group === group) part.does = does;
         }
       }
-      walked = await tour(page, scanned.kept, limits);
+      walked = await tour(page, parts, limits);
     } finally {
       await uninstall(page);
     }
-    const parts = scanned.parts;
     for (let j = 0; j < parts.length; j += 1) {
-      const part = parts[j] as Part;
-      if (walked.lit[j] === true) part.lit = true;
+      const part = parts[j];
+      if (part !== undefined && walked.lit[j] === true) part.lit = true;
     }
+    // No picture from a wrong map: the tour and the parts must agree.
+    checkTour(parts, walked.stops, walked.lit);
     return {
       screen,
       at: new Date().toISOString(),
@@ -372,6 +437,7 @@ export async function mapScreen(app: App, screen: Screen, limits: MapLimits): Pr
       groups: groupsOf(parts),
       lit: parts.filter((part) => part.lit).length,
       dark: parts.reduce((sum, part) => sum + darkOf(part), 0),
+      unknown: parts.filter((part) => part.known === false).length,
       tabs: walked.tabs,
       arrows: walked.arrows,
       fullRound: walked.fullRound,

@@ -10,6 +10,6 @@ The lights-off map (§9.14 of MODULES.md): for one screen, everything a mouse ca
   5. sorts the groups by dark count, biggest first: that is the order the night works in.
 - A group is component + file + role + data-testid. Dark means not lit and the click does something: a dead end. `not_tried` is counted separately and never dark.
 - `page.ts`: the functions that run inside the page — the candidate scan, the parent/child collapse, the press watcher and the lighting question. Each script is passed to `page.evaluate` as it is, so the page is read, never changed, and Node's coverage cannot see their bodies; the tests exercise them for real.
-- `draw.ts`: `drawMap(picture, map, file)` dims the page picture to about 18 %, lights the lit parts at full brightness with a soft edge, and outlines the dark parts with a thin line in the design system's dark colour (`--night`). Plain pngjs, no canvas.
+- `draw.ts`: `drawMap(picture, map, file)` dims the page picture to about 18 %, lights the lit parts at full brightness with a soft edge, and outlines the dark parts with a thin 2 px line in the design system's dark colour (`--copper-dark`), at full strength. Plain pngjs, no canvas.
 
 Tests: `tests/map.test.ts` (vitest, on the demo till and small pages) and `tests/map.real.ts` (run by hand against a running app; prints the groups table and writes the dark picture).

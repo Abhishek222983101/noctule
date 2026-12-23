@@ -74,6 +74,8 @@ describe("the map on the demo till", () => {
       expect(openSales?.lit).toBe(true);
       expect(map.groups.find((row) => row.group.endsWith("|open-sales"))?.dark).toBe(0);
       expect(map.fullRound).toBe(true);
+      // Nothing on the till is lost to a re-render.
+      expect(map.unknown).toBe(0);
     } finally {
       await demo.close();
     }
@@ -211,6 +213,7 @@ describe("drawMap", () => {
         groups: [],
         lit: 1,
         dark: 1,
+        unknown: 0,
         tabs: 0,
         arrows: 0,
         fullRound: false,
@@ -223,9 +226,88 @@ describe("drawMap", () => {
       };
       expect(at(10, 10)).toEqual([255, 255, 255]);
       expect(at(35, 18)).toEqual([46, 46, 46]);
-      expect(at(25, 5)).toEqual([0x1b, 0x21, 0x45]);
+      expect(at(25, 5)).toEqual([0xa3, 0x52, 0x1b]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+});
+
+// A page like the real one: a table of rows, each with a name div with onclick,
+// a notes button, an amount div with onclick and a balance button, and rows
+// that re-render on focus. Exactly the buttons are lit, exactly the divs dark,
+// checked by name; the collapsed holder stays dark; row 6 re-renders shifted,
+// so its parts are not known, counted separately and never dark.
+const TABLE_PAGE = `<body><span>READY</span>
+<div id="holder" style="width:80px;height:24px"><button disabled style="width:16px;height:16px">off</button></div>
+<table><tbody id="rows"></tbody></table>
+<script>
+  const rows = document.getElementById("rows");
+  let lastRendered = null;
+  function attach() {
+    for (const div of rows.querySelectorAll("[data-testid=name], [data-testid=spent]")) {
+      div.onclick = function () { div.setAttribute("data-pressed", "yes"); };
+    }
+  }
+  let html = "";
+  for (let i = 1; i <= 6; i += 1) html += rowCellsSource(i);
+  rows.innerHTML = html;
+  attach();
+  document.getElementById("holder").onclick = function () {
+    this.setAttribute("data-pressed", "yes");
+  };
+  rows.addEventListener("focusin", (event) => {
+    const tr = event.target.closest("tr");
+    if (tr === null || tr === lastRendered) return;
+    const was = event.target.getAttribute("data-testid");
+    const i = Number(tr.querySelector("[data-testid=name]").textContent);
+    if (Number.isNaN(i)) return;
+    lastRendered = tr;
+    tr.outerHTML = rowCellsSource(i, i === 6);
+    attach();
+    const fresh = rows.querySelectorAll("tr")[i - 1];
+    const again = fresh && fresh.querySelector('[data-testid="' + was + '"]');
+    if (again) again.focus();
+  });
+  function rowCellsSource(i, shift) {
+    const pad = shift ? ' style="padding-top:10px"' : "";
+    return '<tr data-testid="row">' +
+      '<td' + pad + '><div data-testid="name" aria-label="Name ' + i + '">' + i + '</div></td>' +
+      '<td' + pad + '><button data-testid="notes" aria-label="Notes ' + i + '">View notes</button></td>' +
+      '<td' + pad + '><div data-testid="spent" aria-label="Spent ' + i + '">$' + i + '.00</div></td>' +
+      '<td' + pad + '><button data-testid="balance" aria-label="Balance ' + i + '">$' + i + '.00</button></td>' +
+      '</tr>';
+  }
+</script></body>`;
+
+describe("the map on a page like the real one", () => {
+  it("exactly the buttons are lit, exactly the divs dark, checked by name", async () => {
+    await inMap({ "/page": TABLE_PAGE }, async (origin) => {
+      const map = await mapScreen(appAt(origin), { path: "/page", ready: { text: "READY" } }, LIMITS);
+      expect(map.parts).toHaveLength(25);
+      const byName = (name: string) => map.parts.filter((part) => part.name === name);
+      for (let i = 1; i <= 5; i += 1) {
+        expect(byName(`Notes ${i}`)[0]?.lit).toBe(true);
+        expect(byName(`Balance ${i}`)[0]?.lit).toBe(true);
+        expect(byName(`Name ${i}`)[0]?.lit).toBe(false);
+        expect(byName(`Spent ${i}`)[0]?.lit).toBe(false);
+      }
+      expect(map.parts.filter((part) => part.lit)).toHaveLength(10);
+      // Ten name and spent divs plus the holder: row 6 is not known, never
+      // dark.
+      expect(map.dark).toBe(11);
+      // Row 6 re-rendered and moved: not known, counted separately, never
+      // dark.
+      expect(map.unknown).toBe(4);
+      for (const label of ["Name 6", "Notes 6", "Spent 6", "Balance 6"]) {
+        const part = byName(label)[0];
+        expect(part?.known).toBe(false);
+        expect(part?.lit).toBe(false);
+      }
+      // The holder kept its listener; its disabled button is no part at all.
+      const holder = map.parts.find((part) => part.example === "#holder");
+      expect(holder?.does).toBe("yes");
+      expect(holder?.lit).toBe(false);
+    });
+  }, 60_000);
 });

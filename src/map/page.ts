@@ -28,7 +28,7 @@ export type Pressable = {
   example: string;
 };
 
-type MapStore = { parts: Element[] };
+type MapStore = { parts: Element[]; partEls?: Element[] };
 
 type WatchStore = {
   pressed: EventTarget | null;
@@ -226,7 +226,11 @@ export async function keepInnermost(
           break;
         }
       }
-      return kept.filter((_, i) => alive.has(i));
+      // The parts keep their own elements, in part order, so lighting can
+      // compare elements and never positions in a list.
+      const still = kept.filter((_, i) => alive.has(i));
+      store.partEls = still.map((k) => parts[k]).filter((el): el is Element => el !== undefined);
+      return still;
     },
     /* v8 ignore stop */
     { kept, own, root },
@@ -290,46 +294,99 @@ export async function watched(page: Page): Promise<Change> {
   );
 }
 
+export type Lit = {
+  lit: number[];
+  // Parts whose element was replaced and could not be found again this stop:
+  // not known, counted separately, never dark.
+  gone: number[];
+  // Parts found again after a re-render this stop.
+  refound: number[];
+  // The box of what holds focus, for the tour's self-check.
+  box: Box | null;
+};
+
 // Which parts the focus of the moment lights: the focus is on the part, inside
-// it, or on the thing around it that holds focus and no other part. The
-// element that holds focus is the focus walk's last read, which resolves
-// aria-activedescendant; without a walk the active element stands in.
-export async function litBy(page: Page, kept: number[]): Promise<number[]> {
+// it, or on the thing around it that holds focus and no other part. Lighting
+// compares elements, never positions in a list: the store holds each part's
+// own element, and the element that holds focus is the focus walk's last read,
+// which resolves aria-activedescendant; without a walk the active element
+// stands in. When a re-render has replaced a part's element, it is found again
+// by tag, role, data-testid and box; when that fails, the part reads as not
+// known for this stop. The scan's boxes only guide that search.
+export async function litBy(page: Page, boxes: Box[]): Promise<Lit> {
   return page.evaluate(
     /* v8 ignore start -- this runs inside the browser, which Node's coverage
        cannot see; the map tests exercise it for real. */
-    ({ kept }: { kept: number[] }): number[] => {
+    ({ boxes }: { boxes: Box[] }): Lit => {
+      const TOLERANCE = 2;
       const store = (window as unknown as Held).__noctuleMap;
-      if (store === undefined) throw new Error("the map store was not installed");
+      if (store === undefined || store.partEls === undefined) {
+        throw new Error("the map store was not installed");
+      }
       const held = (window as unknown as { __noctuleFocus?: FocusHeld }).__noctuleFocus;
       const active =
         held !== undefined && held.last !== undefined && held.last !== null
           ? held.last
           : document.activeElement;
+      const result: Lit = { lit: [], gone: [], refound: [], box: null };
       if (!(active instanceof Element) || active === document.body || active === document.documentElement) {
-        return [];
+        return result;
       }
-      const lit: number[] = [];
-      for (let j = 0; j < kept.length; j += 1) {
-        const el = store.parts[kept[j] as number];
-        if (el === undefined) continue;
+      const rect = active.getBoundingClientRect();
+      result.box = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      function refind(el: Element, box: Box): Element | null {
+        const testid = el.getAttribute("data-testid");
+        const role = el.getAttribute("role");
+        const found: Element[] = [];
+        for (const one of document.querySelectorAll(el.tagName.toLowerCase())) {
+          if (one.getAttribute("data-testid") !== testid) continue;
+          if (one.getAttribute("role") !== role) continue;
+          const r = one.getBoundingClientRect();
+          if (
+            Math.abs(r.x - box.x) > TOLERANCE ||
+            Math.abs(r.y - box.y) > TOLERANCE ||
+            Math.abs(r.width - box.width) > TOLERANCE ||
+            Math.abs(r.height - box.height) > TOLERANCE
+          ) {
+            continue;
+          }
+          found.push(one);
+        }
+        const one = found[0];
+        return found.length === 1 && one !== undefined ? one : null;
+      }
+      const els = store.partEls;
+      for (let j = 0; j < els.length; j += 1) {
+        let el = els[j] as Element;
+        if (!el.isConnected) {
+          const again = refind(el, boxes[j] as Box);
+          if (again === null) {
+            result.gone.push(j);
+            continue;
+          }
+          els[j] = again;
+          el = again;
+          result.refound.push(j);
+        }
         if (el === active || el.contains(active)) {
-          lit.push(j);
+          result.lit.push(j);
           continue;
         }
         if (!active.contains(el)) continue;
         let holdsAnother = false;
-        for (let k = 0; k < kept.length && holdsAnother === false; k += 1) {
+        for (let k = 0; k < els.length && holdsAnother === false; k += 1) {
           if (k === j) continue;
-          const other = store.parts[kept[k] as number];
-          if (other !== undefined && other !== el && active.contains(other)) holdsAnother = true;
+          const other = els[k] as Element | undefined;
+          if (other !== undefined && other !== el && other.isConnected && active.contains(other)) {
+            holdsAnother = true;
+          }
         }
-        if (holdsAnother === false) lit.push(j);
+        if (holdsAnother === false) result.lit.push(j);
       }
-      return lit;
+      return result;
     },
     /* v8 ignore stop */
-    { kept },
+    { boxes },
   );
 }
 

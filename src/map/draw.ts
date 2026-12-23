@@ -1,15 +1,16 @@
 // Point 6: the dark picture of a screen. The page picture is dimmed to about
 // 18 % of its brightness; every lit part comes back to full brightness with a
 // soft edge; every dark part is outlined with a thin line in the design
-// system's dark colour, --night from docs/03-design/DESIGN-SYSTEM.md, because
-// the picture is the page at night. Plain pngjs, no canvas.
+// system's dark colour, --copper-dark from docs/03-design/DESIGN-SYSTEM.md, at
+// full strength, so the outline reads against the dimmed page. Plain pngjs, no
+// canvas.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import type { Box } from "../senses/eye.ts";
 import { darkOf, type ScreenMap } from "./map.ts";
 
-const NIGHT = { r: 0x1b, g: 0x21, b: 0x45 };
+const DARK = { r: 0xa3, g: 0x52, b: 0x1b };
 const DIM = 0.18;
 // The soft edge of a lit part and the thin line around a dark part, in px.
 const EDGE = 8;
@@ -42,9 +43,9 @@ function litBox(out: Buffer, full: Buffer, width: number, height: number, box: B
 function outlinePixel(out: Buffer, x: number, y: number, width: number, height: number): void {
   if (x < 0 || y < 0 || x >= width || y >= height) return;
   const at = (y * width + x) * 4;
-  out[at] = NIGHT.r;
-  out[at + 1] = NIGHT.g;
-  out[at + 2] = NIGHT.b;
+  out[at] = DARK.r;
+  out[at + 1] = DARK.g;
+  out[at + 2] = DARK.b;
   out[at + 3] = 255;
 }
 
