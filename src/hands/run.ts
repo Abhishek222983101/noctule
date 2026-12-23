@@ -329,6 +329,13 @@ async function supervise(input: {
   return { failure, done };
 }
 
+// launch.ts writes this line and exits when the tirion command itself cannot
+// be spawned; it is the only sign that the run never began.
+function launchStartFailure(stderr: string): string | null {
+  const match = stderr.match(/could not start the command: ([^\n]*)/);
+  return match === null ? null : (match[1]?.trim() ?? null);
+}
+
 // The HandsResult: the judged verdict and the numbers of the turn, with the
 // key redacted out of every string that leaves.
 function assemble(input: {
@@ -409,6 +416,7 @@ export async function runTirion(options: RunOptions): Promise<HandsResult> {
   const judged = judge({
     status: run.done === null ? null : run.done.status,
     failure: run.failure,
+    startFailure: launchStartFailure(run.done?.result?.stderr ?? ""),
     file,
     writtenHere,
     sessionRefusal,

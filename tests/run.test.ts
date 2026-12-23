@@ -358,10 +358,12 @@ describe("runTirion", () => {
   });
 
   it("fails when tirion cannot be started at all", async () => {
-    const withoutTirion: RunOptions = { ...options("plain edits") };
-    delete withoutTirion.tirion;
-    const done = await runTirion(withoutTirion);
+    // A path inside this test's own temporary folder, so the test never
+    // starts a real tirion that happens to be installed.
+    const absent = join(dir, "no", "such", "tirion");
+    const done = await runTirion({ ...options("plain edits"), tirion: absent });
     expect(done.result).toBe("failed");
+    expect(done.sentence).toMatch(/could not be started/);
   });
 
   it("does not let a success-shaped file overrule a failed status", async () => {

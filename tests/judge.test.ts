@@ -27,6 +27,7 @@ const CANCELLED_FILE = JSON.parse(
 const GOOD: JudgeInput = {
   status: "succeeded",
   failure: null,
+  startFailure: null,
   file: GOOD_FILE,
   writtenHere: true,
   sessionRefusal: null,
@@ -39,6 +40,12 @@ describe("judge", () => {
     const judged = judge({ ...GOOD, status: null, failure: "no such file" });
     expect(judged.result).toBe("failed");
     expect(judged.sentence).toBe("The supervisor could not run Tirion: no such file");
+  });
+
+  it("a tirion that could not be spawned is named with the launcher's error", () => {
+    const judged = judge({ ...GOOD, status: "failed", startFailure: "spawn ENOENT" });
+    expect(judged.result).toBe("failed");
+    expect(judged.sentence).toBe("Tirion could not be started: spawn ENOENT");
   });
 
   it("the time limit is its own verdict", () => {

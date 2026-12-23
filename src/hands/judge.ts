@@ -38,6 +38,9 @@ export type JudgeInput = {
   // null: the supervisor could not run the turn at all.
   status: SubagentSessionStatus | null;
   failure: string | null;
+  // What launch.ts said when the tirion command itself could not be spawned,
+  // else null: then the run never began and no result file can appear.
+  startFailure: string | null;
   file: TirionResultFile | null;
   // The result file was written after this turn started.
   writtenHere: boolean;
@@ -57,6 +60,13 @@ const RULES: Rule[] = [
       input.status === null || input.failure !== null
         ? `The supervisor could not run Tirion: ${input.failure ?? "unknown error"}`
         : null,
+  },
+  {
+    // launch.ts spawns the tirion command itself; when that spawn fails it
+    // says so on stderr and leaves no result file behind.
+    result: "failed",
+    speaks: (input) =>
+      input.startFailure === null ? null : `Tirion could not be started: ${input.startFailure}`,
   },
   {
     result: "timed_out",
