@@ -1,6 +1,5 @@
-// What one part of the night answers, and the set of parts a driver runs.
-// Data only: every result is plain JSON, so the log can carry it and the
-// durable store can read it back after a restart.
+// The parts the night driver calls. The real parts are wired in another sheet;
+// the driver and the tests know only these types.
 
 import type { CrewId } from "../canon.ts";
 import type { GateResult } from "../gate/sonar.ts";
@@ -72,7 +71,6 @@ export type NightParts = {
     says: string;
     evidence: string[];
   }) => Promise<void>;
-  // The work of the job is done, whoever held it last.
-  finished?: (job: string, says: string) => Promise<void>;
   clean?: (routes: { job: string; route: string[] }[], until: Date) => Promise<void>;
+  finished?: (job: string, says: string) => Promise<void>;
 };
