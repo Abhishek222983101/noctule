@@ -2,13 +2,16 @@
 import "../tokens.css";
 import "./story.css";
 import { wake } from "../lib/island.tsx";
+import { Aperture } from "../parts/Aperture.tsx";
 import { Bar } from "../parts/Bar.tsx";
+import { CrewFan } from "../parts/CrewFan.tsx";
 import { Keyboard } from "../parts/Keyboard.tsx";
 import { Listen } from "../parts/Listen.tsx";
 import { Loop } from "../parts/Loop.tsx";
 import { Plug } from "../parts/Plug.tsx";
 import { PullCord } from "../parts/PullCord.tsx";
 import { Stamp } from "../parts/Stamp.tsx";
+import { TabPath } from "../parts/TabPath.tsx";
 import { WordReveal } from "../parts/WordReveal.tsx";
 import { Foot } from "./Foot.tsx";
 import { Mistakes } from "./Mistakes.tsx";
@@ -129,7 +132,7 @@ new ResizeObserver(() => {
 }).observe(document.body);
 measure();
 
-wake({ bar: Bar, cord: PullCord, reveal: WordReveal, keys: Keyboard, listen: Listen, stamp: Stamp, plug: Plug, loop: Loop, mistakes: Mistakes, foot: Foot } as unknown as Parameters<typeof wake>[0]);
+wake({ aperture: Aperture, fan: CrewFan, path: TabPath, bar: Bar, cord: PullCord, reveal: WordReveal, keys: Keyboard, listen: Listen, stamp: Stamp, plug: Plug, loop: Loop, mistakes: Mistakes, foot: Foot } as unknown as Parameters<typeof wake>[0]);
 
 // The lamp. On: what a mouse sees. Off: what is left. Scrolling away turns it off too.
 const tally = one("[data-tally]");

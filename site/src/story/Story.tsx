@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { CHECKS } from "../../../src/canon.ts";
 import { Island } from "../lib/island.tsx";
+import { Aperture } from "../parts/Aperture.tsx";
 import { Bar } from "../parts/Bar.tsx";
 import { Keyboard } from "../parts/Keyboard.tsx";
 import { Listen } from "../parts/Listen.tsx";
@@ -8,10 +9,12 @@ import { Loop } from "../parts/Loop.tsx";
 import { Plug } from "../parts/Plug.tsx";
 import { PullCord } from "../parts/PullCord.tsx";
 import { Stamp } from "../parts/Stamp.tsx";
+import { TabPath } from "../parts/TabPath.tsx";
 import { TerminalWindow } from "../parts/TerminalWindow.tsx";
 import { WordReveal } from "../parts/WordReveal.tsx";
 import type { PageReport } from "../report/data.ts";
 import { byOutcome, count, NOT_MEASURED, OUTCOME, plural, reachable, shown } from "../report/data.ts";
+import { CrewFan } from "../parts/CrewFan.tsx";
 import { Facade } from "./Facade.tsx";
 import { countOf, FORK, REPO, type Story as Facts } from "./facts.ts";
 import { Foot } from "./Foot.tsx";
@@ -72,7 +75,7 @@ const crewOf = (presses: number): Member[] => [
   { id: "hands", name: "Hands", lacks: "Can’t say “done”", says: "Mmmf!", does: "Writes the fix. A hook walks the page before it may stop.", by: "Tirion" },
   { id: "referee", name: "Referee", lacks: "Knows no excuses", says: "Nice story. Show me, on a fresh page.", does: "Asks seven questions. It is plain code, not a model.", by: "Our code" },
   { id: "gate", name: "Gate", lacks: "Can’t be talked round", says: "It works? Good. Is it clean?", does: "Says yes or no to the exact commit.", by: "SonarQube" },
-  { id: "night-desk", name: "Night Desk", lacks: "Can’t write code", says: "Merged. Written down. Next!", does: "Merges what passed and writes the report.", by: "Omega workflow" },
+  { id: "night-desk", name: "Night Desk", lacks: "Can’t write code", says: "Merged. Written down. Next!", does: "Merges what passed and writes the report.", by: "Plain code in the Omega workflow" },
 ];
 
 export function Story({ story, report }: { story: Facts; report: PageReport }) {
@@ -152,6 +155,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
         </section>
 
         <section className="quiet" data-hour="23:12" aria-label="The problem">
+          <Island of={TabPath} name="path" props={{}} className="path-layer" />
           <Island
             of={WordReveal}
             name="reveal"
@@ -294,7 +298,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
             Kill the whole crew in the middle of a repair. We did it {kills.cuts} times in {kills.nights} trial nights:{" "}
             {kills.good} ended well, nothing was done twice.
           </p>
-          <Island of={Plug} name="plug" props={{ before: log.before.slice(-4), after: log.after.slice(0, 7) }} />
+          <Island of={Plug} name="plug" props={{ before: log.before.slice(-3), after: log.after.slice(0, 6) }} />
         </Scene>
 
         <Scene at="04:30" id="both" title="One reads the code. One listens to the page.">
@@ -318,12 +322,16 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
             </p>
           )}
         </section>
+
+        <section data-hour="06:40" data-until="07:00" className="opening">
+          <Island of={Aperture} name="aperture" props={{ start: "And then", end: "it’s morning." }} />
+        </section>
       </main>
 
       <div className="day">
         <section id="morning" className="desk" data-hour="07:00" aria-labelledby="morning-h">
           <div className="words">
-            <h2 id="morning-h">Morning. The report is on the table.</h2>
+            <h2 id="morning-h">The report is on the table.</h2>
             <p>What opened up, what was refused, and what needs a person. Every number leads to a line in the log.</p>
             {report.trial && <p className="trial">Trial data. The real night isn’t over yet.</p>}
             <p className="acts">
@@ -355,6 +363,14 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
             <DrawnLink href={`${REPO}/blob/main/docs/05-judges/LIMITS.md`}>The whole list</DrawnLink>
           </div>
           <Island of={Mistakes} name="mistakes" props={{}} />
+        </section>
+
+        <section className="fan-scene" aria-labelledby="fan-h">
+          <div className="fan-words">
+            <h2 id="fan-h">Nobody marks their own work.</h2>
+            <p>Turn a card. Each one says what that member may do, and what it can never touch.</p>
+          </div>
+          <Island of={CrewFan} name="fan" props={{}} />
         </section>
 
         <section className="run" aria-labelledby="run-h">

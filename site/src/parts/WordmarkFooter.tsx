@@ -38,7 +38,7 @@ export type WordmarkRevealFooterProps = FooterProps & {
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const EASE_IN = "cubic-bezier(0.55, 0, 0.8, 0.4)";
 export const WORDMARK_TIMING = { lead: 300, stagger: 70, letter: 620, reflection: 400, drop: 400, statusAfter: 500, clocksAfter: 300 } as const;
-const BASE_FONT = "clamp(72px, 24vw, 380px)";
+const BASE_FONT = "clamp(72px, 32vw, 470px)";
 const TONE = { ok: "bg-good", warn: "bg-lamp", down: "bg-destructive" } as const;
 
 function useReducedMotion() {
@@ -277,7 +277,7 @@ export function WordmarkRevealFooter({
       data-reveal={reveal}
       className={`@container relative flex w-full flex-col bg-background text-foreground ${className}`}
     >
-      <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-6 pt-8 @3xl:px-10 @3xl:pt-10">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-5 pt-12 @3xl:px-10 @3xl:pt-20">
         <div className="grid gap-8 @2xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @2xl:gap-10">
           {brand && (
             <div data-brand className="max-w-[340px]">
@@ -321,14 +321,14 @@ export function WordmarkRevealFooter({
               )}
             </div>
           )}
-          <div className={`grid gap-6 ${columns.length >= 3 ? "grid-cols-3" : columns.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
+          <div className={`grid gap-6 ${columns.length >= 3 ? "grid-cols-1 @lg:grid-cols-3" : columns.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
             {columns.map((column) => (
               <nav key={column.title} aria-label={column.title} data-column>
-                <p className="text-xs font-medium text-muted-foreground">{column.title}</p>
-                <ul className="mt-3 space-y-2">
+                <p className="text-base text-muted-foreground">{column.title}</p>
+                <ul className="mt-3 space-y-1">
                   {column.links.map((link) => (
                     <li key={link.label}>
-                      <a href={link.href} className="inline-block rounded-sm text-sm text-foreground/80 outline-none transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">{link.label}</a>
+                      <a href={link.href} className="inline-flex min-h-8 items-center rounded-sm text-base text-foreground outline-none transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">{link.label}</a>
                     </li>
                   ))}
                 </ul>
@@ -372,7 +372,7 @@ export function WordmarkRevealFooter({
           className="relative mt-auto select-none pt-8 font-display font-medium @3xl:pt-12 leading-none tracking-[-0.04em] [--glint:color-mix(in_oklch,var(--color-foreground)_42%,var(--color-background))] [--wm:var(--color-foreground)] dark:[--glint:var(--color-foreground)] dark:[--wm:color-mix(in_oklch,var(--color-foreground)_90%,transparent)]"
           style={{ fontSize }}
         >
-          <div ref={rowRef} data-row className="relative whitespace-nowrap" style={{ clipPath: `inset(-100% 0 ${descent}px 0)`, marginBottom: `${-descent}px` }}>
+          <div ref={rowRef} data-row className="relative whitespace-nowrap" style={{ clipPath: `inset(-100% 0 ${Math.max(0, descent - 0.02 * (metrics.fit || 72))}px 0)`, marginBottom: `${-descent}px` }}>
             {letters.map((letter, i) => (
               <span
                 key={`${i}-${letter}`}
@@ -393,6 +393,8 @@ export function WordmarkRevealFooter({
                     backgroundSize: "250% 100%",
                     backgroundPosition: "0% 0%",
                     backgroundClip: "text",
+                    paddingInline: "0.06em",
+                    marginInline: "-0.06em",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                   }}
