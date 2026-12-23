@@ -20,12 +20,12 @@
 - [x] **2.1** Browser with fixed starting data · difficulty 2 · two runs from one saved profile start the same and the original stays untouched; bench faults are told apart from app faults
 - [x] **2.2** Eye · difficulty 2 · finishes the four demo jobs by mouse, and four jobs of the untouched budget app; a job already done proves nothing
 - [ ] **2.3** Sweep · difficulty 3
-- [ ] **2.4** Ear box, real Orca · difficulty 5
+- [x] **2.4** Ear box, real Orca · difficulty 5 · real Orca, keys only: adding oat milk is finished, changing its price is not, after every stop of the page
 - [ ] **2.5** Ear brain · difficulty 4
 - [ ] **2.6** Lights-off map · difficulty 3
 
 ## P3 Hands and bench
-- [ ] **3.1** Bench · difficulty 3
+- [x] **3.1** Bench · difficulty 3 · the budget app went to another version and back in 7.6 s, every changed file proven fresh
 - [ ] **3.2** Tirion runner · difficulty 4
 - [ ] **3.3** Stop hook and fence · difficulty 3
 

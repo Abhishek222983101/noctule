@@ -4,5 +4,13 @@
   "url": "http://127.0.0.1:4173",
   "shortcuts": [],
   "edit": ["demo-app/"],
-  "checks": []
+  "checks": [],
+  "bench": {
+    "folder": ".",
+    "start": ["node", "server.ts", "4173"],
+    "serves": "plain",
+    "root": ".",
+    "ready": "Corner Till",
+    "proof": "till.js"
+  }
 }
