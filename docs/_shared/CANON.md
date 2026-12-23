@@ -75,7 +75,7 @@ Side exits, allowed from any state: `fine_already`, `refused`, `needs_a_person`,
 | `REPEATS` | 3 | The report says "3 of 3", never "passes" |
 | `GATE_WAIT` | 10 min | Measured 75 s for a pull request |
 | `JOB_MAX` | 60 min | Then `needs_a_person` |
-| `NIGHT_USD_MAX` | 5 | Measured well under $0.10 per try |
+| `NIGHT_USD_MAX` | 8 | It was 5 with free models. A paid night is planned at about 5 |
 | `DISK_MIN` / `RAM_MIN` | 2 GB / 1.5 GB | Below this no new job starts |
 
 ## 7. Names on disk and on GitHub

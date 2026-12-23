@@ -299,6 +299,7 @@ async function tour(page: Page, parts: Part[], limits: MapLimits): Promise<TourR
   await focusInstall(page);
   try {
     const tried = new Set<number>();
+    const entered = new Set<number>();
     const landings = new Map<number, number>();
     let firstTab: number | null = null;
     let key = "start";
@@ -345,6 +346,17 @@ async function tour(page: Page, parts: Part[], limits: MapLimits): Promise<TourR
             if (after.widget !== focus.widget || after.id === before) break;
             before = after.id;
           }
+        }
+      }
+      // Enter goes into a table that is one Tab stop, as in the walk.
+      if (focus.enter && !entered.has(focus.id)) {
+        entered.add(focus.id);
+        await page.keyboard.press("Enter");
+        const inside = await read(page);
+        if (inside === null) throw new Error("the page was replaced while the tour was on it");
+        if (inside.id !== focus.id) {
+          key = "Enter";
+          continue;
         }
       }
       if (tabs >= limits.tabs) break;

@@ -28,7 +28,7 @@ Built for the **WeMakeDevs Night Shift hackathon**, 17 to 23 December 2026, with
 | **Problem** | Some jobs in an app can't be finished without a mouse. The app looks fine, the tests are green, and code checkers walk past it |
 | **Idea** | Let an agent that can't see try the job with a keyboard and a real screen reader. Where it gets stuck, people get stuck |
 | **Solution** | A night crew. Tirion writes the repair, seven checks try to break it, SonarQube has the last word, Omega keeps it running |
-| **Result** | On a real budget app: **9 dead ends found** in one night with **no false alarm** on 3 control jobs. In rehearsal, **one repair by Tirion passed all seven checks and was [merged on our fork](https://github.com/Abhishek222983101/actual/pull/2)** |
+| **Result** | On a real budget app: **9 jobs handed over as dead ends** in the first night. We did them again by hand: one works by keyboard after all, the others have no way in or never say which row they are for ([the correction](docs/05-judges/LIMITS.md)). In rehearsal, **one repair by Tirion passed all seven checks and was [merged on our fork](https://github.com/Abhishek222983101/actual/pull/2)** |
 
 ## For judges
 

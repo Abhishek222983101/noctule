@@ -9,7 +9,8 @@ import { parseAddress, resolve } from "../jobs/address.ts";
 import type { JobCard } from "../jobs/card.ts";
 import { aim, type Focus, install, NOTHING, read, spoken, uninstall } from "./focus.ts";
 
-export type Stop = { i: number; key: string; name: string; role: string };
+// value: what a field holds. A listener says it after the name.
+export type Stop = { i: number; key: string; name: string; role: string; value?: string };
 
 export type WalkResult = {
   reached: boolean;
@@ -22,7 +23,8 @@ export type WalkResult = {
   ms: number;
 };
 
-export type WalkLimits = { tabs: number; arrows: number };
+// back: the round is walked with Shift+Tab, from the end of the page.
+export type WalkLimits = { tabs: number; arrows: number; back?: boolean };
 
 export const SWEEP_LIMITS: WalkLimits = { tabs: LIMITS.SWEEP_TABS, arrows: 40 };
 
@@ -34,7 +36,8 @@ async function hear(page: Page, cdp: CDPSession, i: number, key: string, heard: 
   const focus = await read(page);
   if (focus === null) throw new Error("the page was replaced while the walk was on it");
   const said = focus.id === NOTHING ? { name: "", role: "" } : await spoken(cdp);
-  heard.push({ i, key, name: said.name, role: said.role });
+  const value = "value" in said && said.value !== undefined && said.value !== "" ? { value: said.value } : {};
+  heard.push({ i, key, name: said.name, role: said.role, ...value });
   return focus;
 }
 
@@ -81,6 +84,7 @@ export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promi
   let tabs = 0;
   let arrows = 0;
   const cdp = await page.context().newCDPSession(page);
+  const step = limits.back === true ? "Shift+Tab" : "Tab";
   await install(page);
   try {
     const target = await resolve(page, parseAddress(card.target)).elementHandle();
@@ -89,6 +93,7 @@ export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promi
     }
     await aim(page, target);
     const tried = new Set<number>();
+    const entered = new Set<number>();
     // How many Tab stops landed on each identity, and the identity of the
     // first stop Tab ever landed on. Meeting that first stop again is a
     // completed round. A stop that has come three times without the first one
@@ -106,7 +111,7 @@ export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promi
       }
       // A stop on nothing is only written down: focus dropped for a moment,
       // and a page whose tab order ends may pass through nothing every round.
-      if (key === "Tab" && focus.id !== NOTHING) {
+      if (key === step && focus.id !== NOTHING) {
         if (firstTab === null) firstTab = focus.id;
         const landed = (landings.get(focus.id) ?? 0) + 1;
         landings.set(focus.id, landed);
@@ -130,11 +135,26 @@ export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promi
           break;
         }
       }
+      // A table can be one Tab stop with its rows passed over: Enter goes in,
+      // and Tab then moves through the cells. Tried once per container, and not
+      // where the walk starts: that is a table just left. When
+      // Enter moves nothing it is no way in, and not part of the way.
+      if (key !== "start" && focus.enter && !entered.has(focus.id)) {
+        entered.add(focus.id);
+        await page.keyboard.press("Enter");
+        const inside = await read(page);
+        if (inside === null) throw new Error("the page was replaced while the walk was on it");
+        if (inside.id !== focus.id) {
+          i += 1;
+          key = "Enter";
+          continue;
+        }
+      }
       if (tabs >= limits.tabs) break;
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(step);
       tabs += 1;
       i += 1;
-      key = "Tab";
+      key = step;
     }
   } finally {
     await uninstall(page);

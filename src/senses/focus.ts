@@ -15,6 +15,9 @@ type FocusStore = {
   seen: WeakMap<Element, number>;
   next: number;
   target: Element | null;
+  // Everything around the target, from the inside out: a table swaps the text
+  // of a cell for a field when focus comes, and the target itself is gone then.
+  around: Element[];
   last: Element | null;
 };
 
@@ -28,9 +31,12 @@ export type Focus = {
   arrived: boolean;
   // The widget the arrows would move inside, as an identity, or null.
   widget: number | null;
+  // True on a plain container a person can only go into: it takes focus, holds
+  // things that take focus, and Tab may pass over all of them until Enter.
+  enter: boolean;
 };
 
-export type NameRole = { name: string; role: string };
+export type NameRole = { name: string; role: string; value?: string };
 
 // Starts the identity store. Everything it adds is taken away again by
 // uninstall, so the page is as it was before the walk.
@@ -43,6 +49,7 @@ export async function install(page: Page): Promise<void> {
         seen: new WeakMap(),
         next: 1,
         target: null,
+        around: [],
         last: null,
       };
     },
@@ -65,7 +72,11 @@ export async function aim(page: Page, target: ElementHandle<Element>): Promise<v
     /* v8 ignore start -- see install. */
     (node) => {
       const store = (window as unknown as Held).__noctuleFocus;
-      if (store !== undefined) store.target = node as unknown as Element;
+      if (store === undefined) return;
+      store.target = node as unknown as Element;
+      store.around = [];
+      for (let one = store.target.parentElement; one !== null; one = one.parentElement)
+        store.around.push(one);
     },
     /* v8 ignore stop */
     target,
@@ -171,6 +182,15 @@ export async function read(page: Page): Promise<Focus | null> {
         if (role !== null) return !holdsSameRole(el, role);
         return !holdsAnother(el, target) && !holdsSecondLike(el, target) && !scrollsByItself(el);
       }
+      // The target was swapped for a field: arrived when the field is alone in
+      // the smallest thing that is still there around the target's old place.
+      function inItsPlace(el: Element): boolean {
+        if (store.target === null || store.target.isConnected) return false;
+        // Only words turn into a field. A button that is gone was not reached.
+        if (store.target.matches(FOCUSABLE) || itemRole(store.target) !== null) return false;
+        const place = store.around.find((one) => one.isConnected);
+        return place?.contains(el) === true && el !== place && !holdsAnother(place, el);
+      }
       function holdsAnother(el: Element, target: Element): boolean {
         for (const one of el.querySelectorAll(FOCUSABLE)) {
           if (one !== target) return true;
@@ -210,14 +230,24 @@ export async function read(page: Page): Promise<Focus | null> {
         }
         return null;
       }
+      // A table that is one Tab stop: Enter goes in, and Tab then moves through
+      // its cells. Decided by what it is made of, never by a name.
+      function canBeEntered(el: Element): boolean {
+        if (el.getAttribute("tabindex") === null || itemRole(el) !== null) return false;
+        if (/^(INPUT|SELECT|TEXTAREA|IFRAME|SUMMARY)$/.test(el.tagName)) return false;
+        const role = el.getAttribute("role");
+        if (role !== null && !["grid", "table", "treegrid", "group", "region"].includes(role)) return false;
+        return el.querySelectorAll(FOCUSABLE).length > 1;
+      }
       const el = focusElement();
       store.last = el;
-      if (el === null) return { id: NOTHING, arrived: false, widget: null };
+      if (el === null) return { id: NOTHING, arrived: false, widget: null, enter: false };
       const widget = widgetOf(el);
       return {
         id: idOf(el),
-        arrived: store.target !== null && arrivedAt(el, store.target),
+        arrived: store.target !== null && (arrivedAt(el, store.target) || inItsPlace(el)),
         widget: widget === null ? null : idOf(widget),
+        enter: canBeEntered(el),
       };
     },
     /* v8 ignore stop */
@@ -242,5 +272,6 @@ export async function spoken(cdp: CDPSession): Promise<NameRole> {
   return {
     name: typeof node.name?.value === "string" ? node.name.value : "",
     role: typeof node.role?.value === "string" ? node.role.value : "",
+    ...(typeof node.value?.value === "string" ? { value: node.value.value } : {}),
   };
 }

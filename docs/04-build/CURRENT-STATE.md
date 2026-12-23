@@ -62,6 +62,7 @@
 - [x] **7.2** Start · difficulty 2 · 23 Dec 15:34, 19 jobs, 6.2 hours. A first start at 14:57 was stopped by us after two jobs, for a fault in our listener ([#62](https://github.com/Abhishek222983101/noctule/pull/62))
 - [x] **7.3** Watch, 6 h · difficulty 2 · 6 h 7 min from start to end, not hands off all the way: started again by hand at 18:12, after our film render filled the memory, and at 18:28, after a repair of one function. Both are in [LIMITS](../05-judges/LIMITS.md)
 - [x] **7.4** Close and verify · difficulty 2 · 0 of 9 dead ends opened up; every number counted again from the log ([report](../../runs/2026-12-23-actual/REPORT.md))
+- [ ] **7.5** The night again, with the walk corrected and quicker models · difficulty 3 · [the plan](NIGHT-PLAN.md)
 
 ## P8 Report
 - [x] **8.1** Report builder · difficulty 3 · every number comes from the night's folder, a missing one reads "not measured"; read against a real folder, which found three lines our own test night had hidden

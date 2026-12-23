@@ -18,6 +18,11 @@ export type SweepResult = {
   // The keys that did the job, repeats written "Tab x 3" and typed text in
   // double quotes. Only a finished job has one.
   route?: string[];
+  // Where in the route the walk arrives, when the walk itself pressed Enter to
+  // go into a table: that Enter is part of the way and not the job's work.
+  arriveAt?: number;
+  // The stops on the way to the later steps, in the route's order.
+  later?: Stop[];
   heard: Stop[];
   tabs: number;
   arrows: number;
@@ -32,6 +37,8 @@ const CHANGED_WAIT_MS = 700;
 // A click step after the first is reached by Tab from where we are; so is the
 // way on after a shortcut that changed something.
 const REACH_TABS = 60;
+// A later step can be on the other side of a long table.
+const LATER_TABS = 150;
 
 const sleep = (ms: number) => new Promise<void>((settle) => setTimeout(settle, ms));
 
@@ -79,7 +86,9 @@ async function changesSeen(page: Page): Promise<boolean> {
   );
 }
 
-type Primary = "Enter" | "Space";
+// "Space first": Space where the walk arrived, Enter for the steps after it.
+// A cell of a table can take Enter to move on and Space to be ticked.
+type Primary = "Enter" | "Space" | "Space first";
 
 // The way a mouse click is done with keys. With Enter first: Enter, and Space
 // when Enter changed nothing within 700 ms. With Space first: Space alone.
@@ -120,6 +129,31 @@ async function typeInto(page: Page, text: string, keys: string[]): Promise<void>
   keys.push(`"${text}"`);
 }
 
+// A table that was gone into keeps Tab to itself: Escape is the way out, as
+// it is for a person. Pressed only when the walk went in with Enter, and part
+// of the route only when it moved the focus.
+async function leaveTable(page: Page, keys: string[]): Promise<void> {
+  await page.evaluate(
+    /* v8 ignore start -- see watchChanges. */
+    () => {
+      (window as unknown as { __noctuleAt?: Element | null }).__noctuleAt = document.activeElement;
+    },
+    /* v8 ignore stop */
+  );
+  await page.keyboard.press("Escape");
+  const moved = await page.evaluate(
+    /* v8 ignore start -- see watchChanges. */
+    () => {
+      const holder = window as unknown as { __noctuleAt?: Element | null };
+      const same = holder.__noctuleAt === document.activeElement;
+      delete holder.__noctuleAt;
+      return !same;
+    },
+    /* v8 ignore stop */
+  );
+  if (moved) keys.push("Escape");
+}
+
 // Gets a later click step's element under the focus with Tab alone. The
 // presses it took are part of the route, so they come back with it.
 async function reach(
@@ -129,7 +163,7 @@ async function reach(
   limits: WalkLimits,
 ): Promise<WalkResult | null> {
   try {
-    return await walk(page, { ...card, target: address }, { tabs: REACH_TABS, arrows: limits.arrows });
+    return await walk(page, { ...card, target: address }, { tabs: LATER_TABS, arrows: limits.arrows });
   } catch {
     return null;
   }
@@ -159,8 +193,7 @@ function routeKeys(heard: Stop[], job: string[], prefix: string[] = []): string[
   for (const stop of heard) {
     if (stop.key !== "start") presses.push(stop.key);
   }
-  presses.push(...job);
-  return compress(presses);
+  return [...compress(presses), ...compress(job)];
 }
 
 // The last five things heard, for the sentence a person reads.
@@ -178,22 +211,29 @@ async function doJobSteps(
   card: JobCard,
   limits: WalkLimits,
   primary: Primary,
-): Promise<string[] | null> {
+  wentIn: boolean,
+): Promise<{ keys: string[]; later: Stop[] } | null> {
   const keys: string[] = [];
+  const later: Stop[] = [];
+  let inTable = wentIn;
   let first = true;
   for (const step of card.mouse) {
     const isFirst = first;
     first = false;
     if ("click" in step) {
       if (!isFirst) {
+        if (inTable) await leaveTable(page, keys);
         const attempt = await reach(page, card, step.click, limits);
         if (attempt === null || !attempt.reached) return null;
+        inTable = attempt.heard.some((stop) => stop.key === "Enter");
         for (const stop of attempt.heard) {
-          if (stop.key !== "start") keys.push(stop.key);
+          if (stop.key === "start") continue;
+          keys.push(stop.key);
+          later.push(stop);
         }
       }
       // The first click is the one the walk arrived at.
-      await activate(page, keys, primary);
+      await activate(page, keys, primary === "Space first" ? (isFirst ? "Space" : "Enter") : primary);
     } else if ("type" in step) {
       await typeInto(page, step.type, keys);
     } else {
@@ -202,7 +242,7 @@ async function doJobSteps(
     }
   }
   await rest(LAST_GAP_MS);
-  return keys;
+  return { keys, later };
 }
 
 type Verdict = { result: SweepResult; used: Primary };
@@ -220,7 +260,16 @@ async function once(
 ): Promise<Verdict> {
   const arrived = walked.heard[walked.heard.length - 1];
   const arrivedName = arrived?.name ?? "";
-  const keys = await doJobSteps(page, card, limits, primary);
+  const did = await doJobSteps(
+    page,
+    card,
+    limits,
+    primary,
+    walked.heard.some((stop) => stop.key === "Enter"),
+  );
+  const keys = did?.keys ?? null;
+  // A listener says the name and then what the field holds.
+  const said = `${arrivedName} ${arrived?.value ?? ""}`.trim();
   const outcome =
     keys === null
       ? { ok: false, sentence: "a later step could not be reached by Tab." }
@@ -235,13 +284,17 @@ async function once(
   };
   const at = `Arrived at "${arrivedName}" after ${walked.tabs} Tab presses and ${walked.arrows} arrow presses.`;
   if (outcome.ok) {
-    const missing = card.mustHear.filter((word) => !arrivedName.toLowerCase().includes(word.toLowerCase()));
+    const missing = card.mustHear.filter((word) => !said.toLowerCase().includes(word.toLowerCase()));
     if (missing.length === 0) {
       return {
         result: {
           result: "finished",
           sentence: `${at} The job finished: ${outcome.sentence}`,
           route: routeKeys(walked.heard, keys ?? [], prefix),
+          ...(walked.heard.some((stop) => stop.key === "Enter")
+            ? { arriveAt: routeKeys(walked.heard, [], prefix).length - 1 }
+            : {}),
+          ...(did !== null && did.later.length > 0 ? { later: did.later } : {}),
           ...shared,
         },
         used: keys?.includes("Space") ? "Space" : "Enter",
@@ -250,7 +303,7 @@ async function once(
     return {
       result: {
         result: "reached_but_silent",
-        sentence: `${at} The job finished, but the card must hear ${card.mustHear.join(", ")}, and what was said was "${arrivedName}".`,
+        sentence: `${at} The job finished, but the card must hear ${card.mustHear.join(", ")}, and what was said was "${said}".`,
         ...shared,
       },
       used: keys?.includes("Space") ? "Space" : "Enter",
@@ -285,19 +338,15 @@ async function decide(
   const first = await once(page, card, url, walked, limits, started, "Enter", prefix);
   if (first.result.result !== "reached_but_dead") return first.result;
   try {
-    const again = await setUp();
-    if (!again.reached) return first.result;
-    const second = await once(
-      page,
-      card,
-      url,
-      again,
-      limits,
-      started,
-      first.used === "Space" ? "Enter" : "Space",
-      prefix,
-    );
-    return second.result.result === "reached_but_dead" ? first.result : second.result;
+    const others: Primary[] = first.used === "Space" ? ["Enter"] : ["Space"];
+    if (card.mouse.filter((step) => "click" in step).length > 1) others.push("Space first");
+    for (const primary of others) {
+      const again = await setUp();
+      if (!again.reached) return first.result;
+      const next = await once(page, card, url, again, limits, started, primary, prefix);
+      if (next.result.result !== "reached_but_dead") return next.result;
+    }
+    return first.result;
   } catch {
     return first.result;
   }
@@ -336,7 +385,23 @@ export async function sweep(
   if (walked.reached) {
     return await decide(page, card, url, walked, limits, started, [], plainSetUp(page, card, url, limits));
   }
-  // Tab did not arrive: the app's published shortcuts, each from a fresh
+  // Tab did not arrive. Some things are passed over on the way down and stopped
+  // at on the way up, so the page is walked with Shift+Tab too, afresh.
+  const backwards = { ...limits, back: true };
+  const upwards = await plainSetUp(page, card, url, backwards)();
+  if (upwards.reached) {
+    return await decide(
+      page,
+      card,
+      url,
+      upwards,
+      limits,
+      started,
+      [],
+      plainSetUp(page, card, url, backwards),
+    );
+  }
+  // Neither way arrived: the app's published shortcuts, each from a fresh
   // page. A shortcut that changed something may only have brought us near:
   // the way on is walked from there, with at most REACH_TABS Tabs. It is
   // never_reached only when no shortcut led anywhere.
@@ -373,17 +438,18 @@ export async function sweep(
       shortcutSetUp(page, card, url, shortcut),
     );
   }
-  const round = walked.fullRound
-    ? `Pressed Tab ${walked.tabs} times, all the way round.`
+  const bothRounds = walked.fullRound && upwards.fullRound;
+  const round = bothRounds
+    ? `Pressed Tab ${walked.tabs} times and Shift+Tab ${upwards.tabs} times, all the way round both ways.`
     : `Pressed Tab ${walked.tabs} times, and the page goes on.`;
   return {
     // A walk without a full round is not proof that no key can get there.
-    result: walked.fullRound ? "never_reached" : "unclear",
+    result: bothRounds ? "never_reached" : "unclear",
     sentence: `${round} ${card.goal} was never offered. Last heard: ${lastHeard(walked.heard)}`,
     heard: walked.heard,
     tabs: walked.tabs,
     arrows: walked.arrows,
-    fullRound: walked.fullRound,
+    fullRound: bothRounds,
     trap: walked.trap,
     ms: Date.now() - started,
   };

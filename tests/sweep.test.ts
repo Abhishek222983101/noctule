@@ -442,3 +442,90 @@ describe("sweep, reviewed", () => {
     });
   }, 60_000);
 });
+
+// A table the way large apps build one: one Tab stop, Enter goes in, Tab moves
+// through the cells, Escape comes out, and only Space ticks a row.
+const TABLE = (named: boolean) => `<body><span>READY</span><button>Before</button>
+  <button data-testid="bulk" hidden>1 picked</button>
+  <div data-testid="table" tabindex="0">
+    ${["Tea", "Oat milk"]
+      .map(
+        (name) => `<div data-testid="row"><span data-testid="item-name">${name}</span>
+          <div data-testid="tick" tabindex="0"${named ? ` role="checkbox" aria-label="Pick ${name}"` : ""}></div>
+          <div data-testid="word" tabindex="0">${name}</div></div>`,
+      )
+      .join("")}
+  </div><button>After</button><span data-testid="done" hidden>Done</span>
+  <script>
+    const table = document.querySelector("[data-testid=table]");
+    const cells = [...table.querySelectorAll("[tabindex]")];
+    const bulk = document.querySelector("[data-testid=bulk]");
+    let inside = false;
+    table.addEventListener("keydown", (event) => {
+      const at = cells.indexOf(document.activeElement);
+      if (!inside) {
+        if (event.key === "Enter") { inside = true; cells[0].focus(); }
+        if (event.key === "Tab") { event.preventDefault(); (event.shiftKey ? document.querySelector("button") : document.querySelector("[data-testid=table] + button")).focus(); }
+        return;
+      }
+      if (event.key === "Escape") { inside = false; table.focus(); }
+      if (event.key === "Tab" || event.key === "Enter") { event.preventDefault(); cells[Math.min(at + 1, cells.length - 1)].focus(); }
+      if (event.key === " " && at === 2) { event.preventDefault(); bulk.hidden = false; }
+    });
+    bulk.addEventListener("click", () => { document.querySelector("[data-testid=done]").hidden = false; });
+  </script></body>`;
+
+describe("a table that is one Tab stop", () => {
+  const ROOM: WalkLimits = { tabs: 20, arrows: 2 };
+  const job = (): JobCard => ({
+    ...card("row(Oat milk) > tick", ["Oat milk"], { screen: "/page", shows: "done" }),
+    mouse: [{ click: "row(Oat milk) > tick" }, { click: "bulk" }],
+  });
+
+  it("is gone into with Enter, left with Escape, and the job is finished", async () => {
+    const result = await inSweep({ "/page": TABLE(true) }, (page) => sweep(page, job(), [], ROOM));
+    expect(result.result).toBe("finished");
+    expect(result.route?.slice(0, 5)).toEqual(["Tab x 2", "Enter", "Tab x 2", "Space", "Escape"]);
+    // The Enter that goes in is part of the way: the walk arrives after it.
+    expect(result.arriveAt).toBe(2);
+    expect(result.later?.at(-1)?.name).toBe("1 picked");
+  });
+
+  it("a cell with no name is reached and silent, never called unreachable", async () => {
+    const result = await inSweep({ "/page": TABLE(false) }, (page) => sweep(page, job(), [], ROOM));
+    expect(result.result).toBe("reached_but_silent");
+  });
+
+  it("the words of a cell turned into a field are still arrived at, and its value is heard", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span><div data-testid="row"><div tabindex="0" id="cell"><span data-testid="price">2.10</span></div></div>
+          <span data-testid="done" hidden>Done</span>
+          <script>document.getElementById("cell").addEventListener("focus", (event) => {
+            const cell = event.target; cell.removeAttribute("tabindex"); cell.innerHTML = '<input value="2.10">';
+            cell.firstChild.focus();
+            cell.firstChild.addEventListener("keydown", (key) => { if (key.key === "Enter") document.querySelector("[data-testid=done]").hidden = false; });
+          });</script></body>`,
+      },
+      (page) => sweep(page, card("price", ["2.10"], { screen: "/page", shows: "done" }), [], ROOM),
+    );
+    expect(result.result).toBe("finished");
+  });
+
+  it("what only Shift+Tab stops at is reached from the end of the page", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span><button>First</button><button data-testid="go">Go</button><button>Last</button>
+          <span data-testid="done" hidden>Done</span>
+          <script>
+            const [first, go, last] = document.querySelectorAll("button");
+            first.addEventListener("keydown", (event) => { if (event.key === "Tab" && !event.shiftKey) { event.preventDefault(); last.focus(); } });
+            go.addEventListener("click", () => { document.querySelector("[data-testid=done]").hidden = false; });
+          </script></body>`,
+      },
+      (page) => sweep(page, card("go", ["Go"], { screen: "/page", shows: "done" }), [], ROOM),
+    );
+    expect(result.result).toBe("finished");
+    expect(result.route).toEqual(["Shift+Tab x 2", "Enter"]);
+  });
+});
