@@ -12,6 +12,7 @@ Each was taken from its author's published source and fitted: our colours and ty
 | Path that follows scroll | Skiper 19, Gurvinder Singh · [skiper-ui.com](https://skiper-ui.com) | 23:12, the way of the Tab key | Colour, width, place |
 | Keyboard UI | [satoriui](https://21st.dev/@satoriui/components/keyboard) | 23:30 | Goes down with your own keys |
 | Waveform player | [xevrion](https://21st.dev/@xevrion/components/xevrion-waveform-player), MIT | 00:00 | One bar for each line Orca said |
+| Waveform player and Read Along Text | [xevrion](https://21st.dev/@xevrion/components/xevrion-waveform-player), MIT, and 21st.dev 44846 | Morning report | The handover read out: the line being said lights up |
 | Rubber stamp | [xevrion](https://21st.dev/@xevrion/components/xevrion-rubber-stamp), Yash Bavadiya, MIT | 02:40 | Stamps by scroll, with our two answers |
 | Hold to Confirm | [ddoemonn](https://21st.dev/@ddoemonn/components/hold-to-confirm) | 03:00, the switch | The hold drives a breaker |
 | Team Fan | [vovalopuh13](https://21st.dev/@vovalopuh13/components/cd-team-fan) | Nobody marks their own work | What each may and may not do, in place of skill bars |

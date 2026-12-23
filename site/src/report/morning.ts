@@ -4,13 +4,14 @@ import "../tokens.css";
 import "./report.css";
 import { wake } from "../lib/island.tsx";
 import { AgentRoster } from "./parts/AgentRoster.tsx";
+import { Handover } from "./parts/Handover.tsx";
 import { DiffViewer } from "./parts/DiffViewer.tsx";
 import { ImageCompare } from "./parts/ImageCompare.tsx";
 import { JobsTable } from "./parts/JobsTable.tsx";
 import { Skyline } from "./parts/Skyline.tsx";
 import { TorchMap } from "./parts/TorchMap.tsx";
 
-wake({ AgentRoster, DiffViewer, ImageCompare, JobsTable, Skyline, TorchMap });
+wake({ AgentRoster, DiffViewer, Handover, ImageCompare, JobsTable, Skyline, TorchMap });
 
 // Named here too, so that the build puts the night's pictures next to the page.
 export const pictures = import.meta.glob("../../../runs/*/jobs/*/{before,after}/eye.png", { query: "?url", import: "default" });

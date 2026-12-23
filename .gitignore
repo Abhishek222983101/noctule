@@ -11,5 +11,4 @@ work/
 runs/*/state/
 
 # The films of the site are made by site/film/record.mjs; the stills stay here, the moving ones are only on the live site.
-site/public/film/**/*.webm
-site/public/film/**/*.pack
+site/public/film/**/*.film

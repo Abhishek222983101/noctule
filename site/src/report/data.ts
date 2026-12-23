@@ -1,9 +1,10 @@
 // The shape of report.json (src/report/types.ts of the tool) and the words made from it.
 // No number is typed by hand anywhere on the page: it comes from here or it isn't shown.
 import type { JobReport, Measured, Report } from "../../../src/report/types.ts";
+import type { Voice } from "./parts/Handover.tsx";
 
 export type { JobReport, Measured, Report } from "../../../src/report/types.ts";
-export type PageReport = Report & { trial?: boolean; appName?: string; voice?: string };
+export type PageReport = Report & { trial?: boolean; appName?: string; voice?: Voice };
 
 export const NOT_MEASURED = "not measured";
 

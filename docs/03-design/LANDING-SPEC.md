@@ -45,7 +45,7 @@ One job's night, from stuck to opened. The clock in the bar shows the hour of th
 | **06:00** | **Lights on** | Only windows that were opened | |
 | **06:40** | And then it's morning | A window in the sentence opens until it is the whole screen | |
 | **07:00** | **The report is on the table** | A sheet with the jobs and how each ended | Read the report |
-| after | **What we got wrong** | Five cards, each over the last: then and now | |
+| after | **Hard to fool. Hard to stop.** | Five cards: what a simple script does, what Noctule does | |
 | after | **Nobody marks their own work** | The seven as a hand of cards | Turn one: what it may do, what it can never touch |
 | after | **Run it tonight** | Four commands, four questions | Copy |
 

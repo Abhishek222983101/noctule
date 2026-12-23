@@ -30,7 +30,15 @@ const minutes = (hour: string): number => {
 // Where on the page which hour is. A pinned scene has two: when it stops, and when it lets go.
 type Mark = { y: number; at: number };
 let marks: Mark[] = [];
+const opening = one("[data-opening]");
+let openTop = 0;
+let openHeight = 1;
+/** All places are measured here, when the page changes its size. While you scroll nothing is measured. */
 const measure = (): void => {
+  if (opening !== null) {
+    openTop = opening.getBoundingClientRect().top + scrollY;
+    openHeight = opening.offsetHeight;
+  }
   marks = [...document.querySelectorAll<HTMLElement>("[data-hour]")].flatMap((part) => {
     const box = part.getBoundingClientRect();
     const top = box.top + scrollY;
@@ -101,7 +109,6 @@ const checks = (now: number): void => {
 
 // Before the morning a small window stands between two words. It opens, and the desk behind it is the whole screen.
 // After "Aperture scroll hero" by deliverwebsite (21st.dev/@deliverwebsite/components/aperture-scroll-hero).
-const opening = one("[data-opening]");
 const stage = one("[data-stage]");
 const desk = one("[data-desk]");
 const slot = one("[data-hole]");
@@ -110,12 +117,12 @@ const narrow = matchMedia("(max-width: 960px)");
 let opened = -1;
 const openUp = (): void => {
   if (opening === null || desk === null || slot === null || line === null) return;
-  const box = opening.getBoundingClientRect();
+  const top = openTop - scrollY;
   const plain = narrow.matches || still.matches;
-  const way = box.height - innerHeight;
-  const share = plain ? 1 : Math.min(1, Math.max(0, (-box.top / Math.max(1, way) - 0.04) / 0.62));
+  const way = openHeight - innerHeight;
+  const share = plain ? 1 : Math.min(1, Math.max(0, (-top / Math.max(1, way) - 0.04) / 0.62));
   const ease = share < 0.5 ? 8 * share ** 4 : 1 - (-2 * share + 2) ** 4 / 2;
-  if (narrow.matches || still.matches ? box.top < innerHeight / 2 : ease > 0.4) sound.hour("morning");
+  if (narrow.matches || still.matches ? top < innerHeight / 2 : ease > 0.4) sound.hour("morning");
   else sound.hour("night");
   if (ease === opened) return;
   opened = ease;
@@ -136,6 +143,7 @@ desk?.addEventListener("focusin", () => {
 });
 
 const rail = [...document.querySelectorAll<HTMLElement>("[data-rail]")];
+let railAt: HTMLElement | undefined;
 let clock = "";
 let asked = false;
 const onScroll = (): void => {
@@ -150,12 +158,13 @@ const onScroll = (): void => {
       clock = text;
       dispatchEvent(new CustomEvent("noctule:clock", { detail: text }));
     }
-    root.style.setProperty("--night-share", String(Math.min(1, (now - minutes("23:00")) / 480)));
     let here: HTMLElement | undefined;
     for (const place of rail) if (minutes(place.dataset.rail ?? "") <= now + 1) here = place;
-    for (const place of rail) {
-      if (place === here) place.setAttribute("aria-current", "true");
-      else place.removeAttribute("aria-current");
+    // Only what changes is written: a page that is not touched does not have to be worked out again.
+    if (here !== railAt) {
+      railAt?.removeAttribute("aria-current");
+      here?.setAttribute("aria-current", "true");
+      railAt = here;
     }
     root.toggleAttribute("data-morning", now >= minutes("06:55"));
     crew(now);

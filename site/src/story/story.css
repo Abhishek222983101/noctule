@@ -186,8 +186,7 @@ html[data-morning] .bar::before {
   height: 56px;
   margin-top: 12px;
   border-color: var(--border);
-  background: color-mix(in srgb, var(--night-deep) 82%, transparent);
-  backdrop-filter: blur(16px);
+  background: color-mix(in srgb, var(--night-deep) 94%, transparent);
 }
 
 .bar[data-compact="true"] .bar-shell {
@@ -390,10 +389,9 @@ html[data-morning] .rail {
   height: 100%;
 }
 
-/* The films: a still under a loop. Only these two layers move, and the graphics chip does that by itself. */
+/* The films: one canvas over the first still. It has a layer of its own, so a new picture never repaints the words. */
 .film-first img,
-.film-still,
-.film-reel video {
+.film-still {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -402,44 +400,26 @@ html[data-morning] .rail {
   object-fit: cover;
 }
 
-.film-first,
-.film-still,
-.film-reel {
-  position: absolute;
-  inset: 0;
-  scale: var(--push, 1);
-}
-
 .film-still {
   opacity: 0;
+  will-change: transform;
 }
 
 .stage[data-film] .film-still {
   opacity: 1;
 }
 
-.film-reel video {
-  opacity: 0;
-  transition: opacity 0.28s linear;
+.stage[data-film] .film-first {
+  visibility: hidden;
 }
 
-.film-reel video[data-on] {
-  opacity: 1;
-}
-
-/* Film grain and a soft edge, over the picture and under the words. */
-.stage::before,
+/* A soft edge, over the picture and under the words. */
 .stage::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-}
-
-.stage::before {
-  background: var(--grain);
-  opacity: 0.07;
 }
 
 .stage::after {
@@ -469,9 +449,8 @@ section {
   position: absolute;
   inset: 0 45% 0 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgb(8 14 12 / 0.82) 20%, rgb(8 14 12 / 0.55) 60%, transparent);
-  /* It comes and goes softly: the edge of a section is never a line across the picture. */
-  mask-image: linear-gradient(transparent, #000 18% 82%, transparent);
+  /* It comes and goes softly on every side. One gradient and no mask: a mask over a moving picture is slow. */
+  background: radial-gradient(100% 50% at 0 50%, rgb(8 14 12 / 0.86) 30%, rgb(8 14 12 / 0.56) 66%, transparent);
   pointer-events: none;
 }
 
@@ -1033,6 +1012,12 @@ section {
   opacity: 1;
 }
 
+/* While the camera walks to the next room nobody speaks. */
+.stage[data-walking] .bubble {
+  opacity: 0 !important;
+  transition-duration: 0.08s;
+}
+
 .bubble::after {
   content: "";
   position: absolute;
@@ -1065,8 +1050,7 @@ section {
   position: absolute;
   inset: 0 45% 0 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgb(8 14 12 / 0.86) 20%, rgb(8 14 12 / 0.6) 60%, transparent);
-  mask-image: linear-gradient(transparent, #000 12% 90%, transparent);
+  background: radial-gradient(100% 56% at 0 50%, rgb(8 14 12 / 0.88) 34%, rgb(8 14 12 / 0.58) 68%, transparent);
 }
 
 .told {
@@ -1338,8 +1322,7 @@ section {
   position: absolute;
   inset: -45svh -30vw -70svh -20vw;
   z-index: -1;
-  background: linear-gradient(90deg, rgb(24 24 22 / 0.78) 22%, rgb(24 24 22 / 0.42) 58%, transparent);
-  mask-image: linear-gradient(transparent, #000 28% 66%, transparent);
+  background: radial-gradient(100% 48% at 0 47%, rgb(24 24 22 / 0.8) 26%, rgb(24 24 22 / 0.44) 60%, transparent);
 }
 
 .dawn h2 {
@@ -1358,8 +1341,7 @@ section {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(90deg, rgb(8 14 12 / 0.8), rgb(8 14 12 / 0.5) 60%, transparent);
-  mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
+  background: linear-gradient(transparent, rgb(8 14 12 / 0.64) 22% 78%, transparent);
 }
 
 .path-layer {

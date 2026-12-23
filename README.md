@@ -6,7 +6,7 @@
 
 Noctule is a night crew of AI agents. While you sleep, it uses your web app with only a keyboard and a screen reader. When it hits a job nobody can finish without a mouse, it fixes the code, proves the job can now be finished, and leaves a pull request for you to read in the morning.
 
-**[The story, scroll it](https://noctule-night.vercel.app)** · **[Five minutes for judges](https://noctule-night.vercel.app/judges/)** · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [What we got wrong](docs/05-judges/LIMITS.md)
+**[The story, scroll it](https://noctule-night.vercel.app)** · **[Five minutes for judges](https://noctule-night.vercel.app/judges/)** · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [Limits, said straight](docs/05-judges/LIMITS.md)
 
 [![A tall brick house at night with a bat hanging from the street lamp. Each window is one control of a real budget app. Beside it: Take away the mouse, 454 controls go dark.](docs/05-judges/pictures/story.webp)](https://noctule-night.vercel.app)
 
@@ -18,7 +18,7 @@ Noctule is a night crew of AI agents. While you sleep, it uses your web app with
 | **Tirion + SonarQube** | Tirion writes every fix of the night, behind a [Stop hook](docs/05-judges/evidence/till-price/stop.jsonl) that refuses "done" until the job works by keyboard. SonarQube refused [a fix that worked](https://github.com/Abhishek222983101/actual/pull/1) for 17.1% copied lines; Tirion's next one had 1.2% and passed. On our own `main`: gate passed, 22,384 lines, 90.6% of them run by a test, [13 issues found and fixed](https://sonarcloud.io/project/issues?id=Abhishek222983101_noctule&issueStatuses=FIXED), 0 open ([asked on 23 December](docs/05-judges/evidence/gate-main.json)) | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), each passed by SonarQube for its exact commit |
 | **Omega** | Durable steps, a tool journal, a verified task tree, a verdict ledger and a society of seven roles, all in the running night | `node src/cli.ts demo --kill`: killed inside a fix and inside a merge, **0 things happen twice** |
 | **The two together** | SonarQube's refusal becomes Tirion's next instruction, inside Omega's verified tree. No repair of a dead end merges without Omega's "promote", and that needs SonarQube's receipt. And it goes on by day: with our finding imported, SonarQube's own gate [refused a pull request](https://github.com/Abhishek222983101/noctule/pull/53) because a job on it can't be finished without a mouse | [The path of one fix](docs/01-product/SPONSOR-MATRIX.md) |
-| **Would a team leave it running?** | It can only touch its own copy, seven checks must hold, and what it is unsure of comes to you as a question | [The morning report](https://noctule-night.vercel.app/morning/) (trial data until the night has run) |
+| **Would a team leave it running?** | It can only touch its own copy, seven checks must hold, and what it is unsure of comes to you as a question. The chore is real: when the UK government tested 13 automatic checkers, [12 missed a fake button no key can reach](https://alphagov.github.io/accessibility-tool-audit/results.html) (2018), so a person has to try each job by hand after each release | [The morning report](https://noctule-night.vercel.app/morning/) (trial data until the night has run) |
 
 No keys and five minutes: [JUDGES.md](docs/05-judges/JUDGES.md).
 
@@ -97,4 +97,4 @@ Anything else is reported as **Fine already**, **Needs a person**, **Refused** o
 Other AI tools used: Claude Code, for planning, review, documents, the website and part of the code.
 
 ## More
-[In plain words](docs/01-product/OVERVIEW.md) · [How it works](docs/02-architecture/SYSTEM-ARCHITECTURE.md) · [For judges](docs/05-judges/JUDGES.md) · [What we got wrong](docs/05-judges/LIMITS.md) · [All documents](docs/CONTEXT.md) · [MIT licence](LICENSE)
+[In plain words](docs/01-product/OVERVIEW.md) · [How it works](docs/02-architecture/SYSTEM-ARCHITECTURE.md) · [For judges](docs/05-judges/JUDGES.md) · [Limits, said straight](docs/05-judges/LIMITS.md) · [All documents](docs/CONTEXT.md) · [MIT licence](LICENSE)

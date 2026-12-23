@@ -11,8 +11,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: rgb(8 14 12 / 0.62);
-  mask-image: linear-gradient(transparent, #000 10% 90%, transparent);
+  background: linear-gradient(transparent, rgb(8 14 12 / 0.62) 10% 90%, transparent);
 }
 
 .brief-head {
@@ -254,7 +253,7 @@
 
 .try-scene::before {
   inset: 0;
-  background: rgb(8 14 12 / 0.6);
+  background: radial-gradient(46% 42% at 22% 26%, rgb(8 14 12 / 0.93) 50%, transparent), linear-gradient(transparent, rgb(8 14 12 / 0.5) 18% 82%, transparent);
 }
 
 .try {

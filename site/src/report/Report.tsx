@@ -8,6 +8,7 @@ import { bulletin } from "../../../src/report/bulletin.ts";
 import { Comic, handsOn } from "./Comic.tsx";
 import { AgentRoster, type CrewMember } from "./parts/AgentRoster.tsx";
 import { DiffViewer } from "./parts/DiffViewer.tsx";
+import { Handover } from "./parts/Handover.tsx";
 import { ImageCompare } from "./parts/ImageCompare.tsx";
 import { JobsTable, type JobRow } from "./parts/JobsTable.tsx";
 import { Skyline } from "./parts/Skyline.tsx";
@@ -95,21 +96,23 @@ function Top({ report }: { report: PageReport }) {
 }
 
 /** The report read out, for whoever is still making coffee. The same words stand beside it. */
-function Handover({ report }: { report: PageReport }) {
+function TheHandover({ report }: { report: PageReport }) {
   const lines = bulletin(report);
   const hands = handsOn(report);
   return (
     <section className="handover" aria-labelledby="handover-h">
-      <div className="note">
-        <h2 id="handover-h">The handover, read out</h2>
-        {/* biome-ignore lint/a11y/useMediaCaption: the words stand right below it */}
-        {report.voice !== undefined && <audio controls preload="none" src={report.voice} aria-label="The handover, read out" />}
-        <ol>
-          {lines.map((line) => (
-            <li key={line.says}>{line.says}</li>
-          ))}
-        </ol>
-      </div>
+      {report.voice === undefined ? (
+        <div className="note">
+          <h2 id="handover-h">The handover</h2>
+          <ol>
+            {lines.map((line) => (
+              <li key={line.says}>{line.says}</li>
+            ))}
+          </ol>
+        </div>
+      ) : (
+        <ServerIsland of={Handover} name="Handover" props={{ voice: report.voice, lines }} className="reading-box" />
+      )}
       {hands.length > 0 && (
         <div className="note note-ours">
           <h2>What we did to it</h2>
@@ -515,7 +518,7 @@ export function Report({ report }: { report: PageReport }) {
         )}
         <Top report={report} />
         <Comic report={report} />
-        <Handover report={report} />
+        <TheHandover report={report} />
         <NeedsYou jobs={byOutcome(report, "needs_a_person")} />
         <Part id="jobs" title="Every job" wide>
           <ServerIsland of={JobsTable} name="JobsTable" props={{ jobs: report.jobs.map(rowOf) }} />

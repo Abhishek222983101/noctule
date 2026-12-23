@@ -49,4 +49,4 @@ Then ask Tirion: "What does http://127.0.0.1:4173 sound like?" after `node demo-
 | A cut does no harm | `npm run kills -- --times 20` (about 13 minutes), our run: [kills.json](evidence/kills.json) |
 | Everything else | [PROOFS.md](PROOFS.md), one line per claim. An empty line is not proven yet |
 
-What we got wrong and don't know: [LIMITS.md](LIMITS.md).
+What it can't do yet and what we don't know: [LIMITS.md](LIMITS.md).

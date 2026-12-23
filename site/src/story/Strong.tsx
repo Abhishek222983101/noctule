@@ -13,8 +13,8 @@ const Count = () => (
 );
 const Pace = () => (
   <svg viewBox="0 0 320 150" aria-hidden="true">
-    <text x="18" y="34">then</text>
-    <text x="18" y="112">now</text>
+    <text x="18" y="34">script</text>
+    <text x="18" y="104">Noctule</text>
     <path className="track" d="M18 52H302M18 130H302" />
     {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
       <circle key={n} className="rush" cx="18" cy="52" r="6" style={{ animationDelay: `${n * -0.11}s` }} />
@@ -51,15 +51,15 @@ const Memory = () => (
 
 type Item = { title: string; text: string; then: string; now: string; art: ReactNode; id: string };
 const ITEMS: Item[] = [
-  { id: "count", title: "We counted controls as dark that were not.", text: "A list we had marked as out of reach could be walked with the arrow keys. We counted again.", then: "Tab only", now: "Tab and arrow keys", art: <Count /> },
-  { id: "pace", title: "We pressed keys faster than any person.", text: "The app could not keep up, and a job that works was called dead.", then: "As fast as it can", now: "One key, then wait", art: <Pace /> },
-  { id: "lost", title: "The Ear can lose its way.", text: "It is a model, and models wander. So its word alone never makes a dead end.", then: "One witness", now: "The walk has to agree", art: <Lost /> },
-  { id: "dead", title: "The first time we killed it, it stayed dead.", text: "Git had died holding its lock. The crew now looks at the world first, before it repeats a step.", then: "Stuck on a lock", now: "Carries on", art: <Dead /> },
-  { id: "memory", title: "We crashed our own night.", text: "Rendering our film filled the laptop’s memory. It was restarted, and we had to start the night again by hand.", then: "Film beside the night", now: "Film on a short leash", art: <Memory /> },
+  { id: "count", title: "It tries the arrow keys too.", text: "Some lists open only to arrow keys. A control counts as out of reach when Tab and the arrows both miss it.", then: "Tab only", now: "Tab and arrow keys", art: <Count /> },
+  { id: "pace", title: "It types like a person.", text: "One key, then it waits for the app to answer. So a slow screen is not mistaken for a dead end.", then: "As fast as it can", now: "One key, then wait", art: <Pace /> },
+  { id: "lost", title: "One witness is not enough.", text: "The Ear is a model, and models wander. A dead end needs plain code to walk there and agree.", then: "Believes the model", now: "Two witnesses", art: <Lost /> },
+  { id: "dead", title: "Pull the plug. It carries on.", text: "After a cut it looks at what is really there first. Then it goes on from the step it was in.", then: "Starts over", now: "Carries on", art: <Dead /> },
+  { id: "memory", title: "Then a real crash tested it.", text: "At 18:07 the laptop ran out of memory in the middle of the night. We started it again, and it went on with the job it was in.", then: "The night is lost", now: "The same job goes on", art: <Memory /> },
 ];
 
-/** What went wrong while building it. Each one shows what happened, and nothing has to be scrolled through. */
-export const Mistakes = () => (
+/** Why the crew is hard to fool and hard to stop. Each card shows it, and nothing has to be scrolled through. */
+export const Strong = () => (
   <ul className="slips">
     {ITEMS.map((item) => (
       <li key={item.id} data-slip={item.id}>
@@ -68,11 +68,11 @@ export const Mistakes = () => (
         <p>{item.text}</p>
         <dl>
           <div>
-            <dt>Then</dt>
+            <dt>A simple script</dt>
             <dd>{item.then}</dd>
           </div>
           <div>
-            <dt>Now</dt>
+            <dt>Noctule</dt>
             <dd>{item.now}</dd>
           </div>
         </dl>
@@ -81,8 +81,8 @@ export const Mistakes = () => (
     <li data-slip="open">
       <img src="/crew/ear.webp" alt="" loading="lazy" width="420" height="440" />
       <div>
-        <h3>And one thing is still open: no disabled person has tested this.</h3>
-        <p>We removed dead ends for keyboards. We did not prove anyone’s experience, and we do not say so.</p>
+        <h3>Next: people who live with a screen reader.</h3>
+        <p>Every fix is walked with the real Orca reader. No disabled person has tested it yet, and theirs is the word that counts.</p>
       </div>
     </li>
   </ul>

@@ -43,6 +43,14 @@ export function Bar({ repo, links }: BarProps) {
     setReady(true);
     let lastY = scrollY;
     let frame = 0;
+    // Where the parts begin is measured when the page changes its size, not while you scroll.
+    let tops: { href: string; top: number }[] = [];
+    const measure = (): void => {
+      tops = links.flatMap(({ href }) => {
+        const part = href.startsWith("#") ? document.getElementById(href.slice(1)) : null;
+        return part === null ? [] : [{ href, top: part.getBoundingClientRect().top + scrollY }];
+      });
+    };
     const update = (): void => {
       frame = 0;
       const y = scrollY;
@@ -51,19 +59,21 @@ export function Bar({ repo, links }: BarProps) {
       else if (y - lastY < -4) setDown(false);
       const marker = y + innerHeight * 0.4;
       let next = "";
-      for (const link of links) {
-        const part = link.href.startsWith("#") ? document.getElementById(link.href.slice(1)) : null;
-        if (part !== null && part.getBoundingClientRect().top + y <= marker) next = link.href;
-      }
+      for (const part of tops) if (part.top <= marker) next = part.href;
       setHere(next);
       lastY = y;
     };
     const onScroll = (): void => {
       if (frame === 0) frame = requestAnimationFrame(update);
     };
-    update();
+    const size = new ResizeObserver(() => {
+      measure();
+      onScroll();
+    });
+    size.observe(document.body);
     addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      size.disconnect();
       removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
