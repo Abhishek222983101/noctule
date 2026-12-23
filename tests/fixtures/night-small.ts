@@ -9,7 +9,7 @@
 // 1 refused, 1 needs a person, one cut with a restart.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { GateResult } from "../../src/gate/sonar.ts";
 import type { JobCard } from "../../src/jobs/card.ts";
 import { openLog } from "../../src/log/log.ts";
@@ -306,6 +306,11 @@ function fakeParts(night: string): NightParts {
       };
     },
     decide: async (card: JobCard, commit: string, checked: Checked): Promise<Decided> => {
+      // A pass counts only with its proof on the disk.
+      for (const file of checked.results.flatMap((one) => one.evidence)) {
+        mkdirSync(dirname(join(night, file)), { recursive: true });
+        writeFileSync(join(night, file), `${card.id} ${commit}\n`);
+      }
       const verdict = decide({
         job: card.id,
         commit,
