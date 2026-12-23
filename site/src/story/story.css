@@ -1883,6 +1883,8 @@ section {
 .foot .foot-sound {
   position: absolute;
   inset: 0;
+  opacity: 0.4;
+  mask-image: linear-gradient(transparent 30%, #000 60%);
 }
 
 .foot footer {

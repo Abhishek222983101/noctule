@@ -27,9 +27,10 @@ function useAperture(stageRef: RefObject<HTMLElement | null>, slotRef: RefObject
     return () => observer.disconnect();
   }, [stageRef, slotRef, slot]);
   return useTransform(() => {
+    // Both are read every time: Motion only follows the values it saw on the first run.
     const inset = slot.get();
-    if (inset === null) return "inset(50%)";
     const closed = 1 - openness.get();
+    if (inset === null) return "inset(50%)";
     return `inset(${inset.top * closed}px ${inset.right * closed}px ${inset.bottom * closed}px ${inset.left * closed}px round ${4 * closed}px)`;
   });
 }
