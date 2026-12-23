@@ -57,6 +57,36 @@ export async function isClean(dir: string): Promise<boolean> {
   return (await runGit(dir, ["status", "--porcelain"])).trim() === "";
 }
 
+// Paths of `git status --porcelain -z`: NUL separated, each "XY path". After
+// a rename or copy the old path follows as its own entry, without letters.
+function parsePorcelain(out: string): string[] {
+  const changed: string[] = [];
+  const entries = out.split("\0");
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i] ?? "";
+    if (entry.length <= 3) continue;
+    changed.push(entry.slice(3));
+    if (/^[RC]/.test(entry) && (entries[i + 1] ?? "") !== "") {
+      changed.push(entries[i + 1] ?? "");
+      i += 1;
+    }
+  }
+  return changed;
+}
+
+// What git names changed in the working tree and the index: the paths of
+// `git status --porcelain -z`. An error comes back in one piece, so the
+// caller can refuse a turn whose changes cannot be read, instead of
+// reporting "nothing changed".
+export async function uncommittedFiles(dir: string): Promise<{ changed: string[]; error: string | null }> {
+  try {
+    const out = await runGit(dir, ["status", "--porcelain", "-z"]);
+    return { changed: parsePorcelain(out), error: null };
+  } catch (error) {
+    return { changed: [], error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 export async function changedFiles(dir: string, from: string, to: string): Promise<string[]> {
   safeRef("changedFiles", from);
   safeRef("changedFiles", to);

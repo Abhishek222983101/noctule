@@ -4,6 +4,7 @@
 // group with it. See docs/02-architecture/SYSTEM-ARCHITECTURE.md §8.
 
 import { type ChildProcess, spawn } from "node:child_process";
+import { groupGone, stopGroup } from "../group.ts";
 import { BenchFault } from "./browser.ts";
 import { pageText } from "./fresh.ts";
 
@@ -17,7 +18,6 @@ export type RunningServer = { child: ChildProcess };
 
 const POLL_MS = 250;
 const EXIT_GRACE_MS = 2_000;
-const STOP_POLL_MS = 50;
 
 // The only names the server inherits from us; bench.env adds what it names.
 const PASSTHROUGH = ["PATH", "HOME", "LANG", "TERM"] as const;
@@ -48,41 +48,14 @@ export function startServer(settings: ServerSettings): RunningServer {
   return { child };
 }
 
-// Signals the whole process group; a lone child pid would leave its children.
-export function stopGroup(server: RunningServer, signal: NodeJS.Signals): void {
-  const pid = server.child.pid;
-  if (pid === undefined) return;
-  try {
-    process.kill(-pid, signal);
-  } catch {
-    // The group is already gone.
-  }
-}
-
-// True while any member of the group answers signal 0.
-export function groupAlive(pid: number): boolean {
-  try {
-    process.kill(-pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== "ESRCH";
-  }
-}
-
-async function groupGone(pid: number, timeoutMs: number): Promise<boolean> {
-  const deadline = Date.now() + timeoutMs;
-  while (groupAlive(pid) && Date.now() < deadline) await sleep(STOP_POLL_MS);
-  return !groupAlive(pid);
-}
-
 // Nobody of the group may live after this: SIGTERM first, SIGKILL for what
 // ignores it, and a fault when even that leaves a member.
 export async function stopServer(server: RunningServer): Promise<void> {
   const pid = server.child.pid;
   if (pid === undefined) return;
-  stopGroup(server, "SIGTERM");
+  stopGroup(pid, "SIGTERM");
   if (await groupGone(pid, EXIT_GRACE_MS)) return;
-  stopGroup(server, "SIGKILL");
+  stopGroup(pid, "SIGKILL");
   if (await groupGone(pid, EXIT_GRACE_MS)) return;
   throw new BenchFault(`the server's process group ${pid} is still alive after SIGKILL`);
 }
