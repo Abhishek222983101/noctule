@@ -23,7 +23,7 @@ function capture(): { lines: string[]; out: (line: string) => void } {
 }
 
 const SECTION_18 = ["doctor", "night", "hear", "map", "demo", "break", "plugin", "verify", "report"];
-const NOT_BUILT = ["demo", "break", "report"];
+const NOT_BUILT = ["demo", "break"];
 
 // A small intact night log: each line's hash covers the line before it.
 function chain(count: number): string {
@@ -276,13 +276,15 @@ describe("noctule cli", () => {
 
       const strange = capture();
       expect(await verifyRun(["--weird"], strange.out)).toBe(2);
-      expect(strange.lines).toEqual(["noctule verify needs a file: noctule verify <file>."]);
+      expect(strange.lines).toEqual([
+        "noctule verify needs a file: noctule verify <night folder or night.jsonl>.",
+      ]);
 
       const folderFile = join(folder, "a-folder");
       mkdirSync(folderFile);
       const cannot = capture();
       expect(await verifyRun([folderFile], cannot.out)).toBe(2);
-      expect(cannot.lines[0]).toContain(`could not read "${folderFile}"`);
+      expect(cannot.lines[0]).toContain("is no night folder");
 
       const intact = join(folder, "intact.jsonl");
       writeFileSync(intact, chain(2));
