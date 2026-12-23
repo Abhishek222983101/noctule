@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "noctule",
+  "description": "Hear a page as a screen reader would, and replay known jobs after an interface change.",
+  "version": "0.1.0"
+}
