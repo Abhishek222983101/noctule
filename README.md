@@ -18,6 +18,9 @@ Noctule is a night crew of AI agents. While you sleep, it uses your web app with
 
 Rules read code. Nobody was checking whether the job could be **finished**.
 
+![The budget screen of Actual with the lights off. Menus, accounts and balances are lit. Every budgeted amount, category name and spent amount is dark and outlined.](docs/05-judges/pictures/lights-off-budget.png)
+*The same screen with the lights off, drawn by Noctule from its own walk. Lit: a keyboard gets there. Outlined: it reacts to a mouse, and no key ever arrives. 64 of 160 parts are dark.*
+
 *Measured 23 December 2026 with the app's demo data. One expert Orca command does open the box, so we don't claim that blind people can't use the app.*
 
 ## The crew
@@ -34,6 +37,18 @@ Every agent is missing a sense, so none can mark its own work.
 | **Night Desk** | The log | The right to approve | Pull request and morning report |
 
 [Omega](https://github.com/future-agi/omega) runs the crew and saves progress before every next step. Pull the plug, start it again, and nothing is done twice.
+
+## What works today
+| Part | Seen working |
+|---|---|
+| Finding a dead end | Sweep and real Orca both fail on the untouched budget app, and both finish on a repaired version |
+| No false alarms | Three other jobs on the same screens finish by keyboard |
+| Tirion behind our hooks | Said it was done after adding a label. Refused, sent back, then built a real button |
+| Checks | Label-only, one-row and renamed-copy fixes are refused. The real fix passes |
+| SonarQube's gate | Reads the verdict for one exact commit. It refused six of our own pull requests |
+| Pulling the plug | `kill -9` in the middle; the next start finished the rest, nothing twice |
+
+Evidence for each line: [PROOFS](docs/05-judges/PROOFS.md). Still being built: the unattended night, the report and the story page. Live list: [CURRENT-STATE](docs/04-build/CURRENT-STATE.md).
 
 ## When does a fix count?
 All seven must hold:
