@@ -18,7 +18,7 @@
 
 ## P2 Senses
 - [x] **2.1** Browser with fixed starting data · difficulty 2 · two runs from one saved profile start the same and the original stays untouched; bench faults are told apart from app faults
-- [ ] **2.2** Eye · difficulty 2
+- [x] **2.2** Eye · difficulty 2 · finishes the four demo jobs by mouse, and four jobs of the untouched budget app; a job already done proves nothing
 - [ ] **2.3** Sweep · difficulty 3
 - [ ] **2.4** Ear box, real Orca · difficulty 5
 - [ ] **2.5** Ear brain · difficulty 4
