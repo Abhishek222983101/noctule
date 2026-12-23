@@ -54,10 +54,9 @@ const TYPE_CHARS = 200;
 const SAYS_DONE = /\bDONE\b/;
 const SAYS_STUCK = /\bSTUCK\b/;
 
-// What the Ear may see of the job: the blind card, and nothing else. It
-// throws when a field the Ear must not see is in the prompt.
-export function earPrompt(card: JobCard): string {
-  const prompt = JSON.stringify(blindCard(card));
+// The prompt may hold only the blind card: it throws when a field the Ear
+// must not see is in it.
+export function checkPrompt(prompt: string): string {
   const fields = Object.keys(JSON.parse(prompt) as Record<string, unknown>);
   const hidden = ["target", "mouse", "mustHear", "variation", "cause"].filter((field) =>
     fields.includes(field),
@@ -66,6 +65,11 @@ export function earPrompt(card: JobCard): string {
     throw new Error(`the Ear's prompt must not hold ${hidden.join(", ")}`);
   }
   return prompt;
+}
+
+// What the Ear may see of the job: the blind card, and nothing else.
+export function earPrompt(card: JobCard): string {
+  return checkPrompt(JSON.stringify(blindCard(card)));
 }
 
 type Attempt = {
@@ -89,6 +93,9 @@ export async function listen(args: EarArgs): Promise<EarResult> {
   let claim = "";
   let turns = 0;
   let tokens = 0;
+  // Whether any run claimed DONE or STUCK, from the first one on.
+  let claimedDone = false;
+  let claimedStuck = false;
 
   // One run of the agent. The finished check runs only when the claim or an
   // accepted stuck call can settle the outcome, so the listener stays alive
@@ -100,6 +107,8 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       { providers: [args.provider], maxTurns: LIMITS.EAR_TURNS },
     );
     claim = typeof run.content === "string" ? run.content.trim() : "";
+    claimedDone = claimedDone || SAYS_DONE.test(claim);
+    claimedStuck = claimedStuck || SAYS_STUCK.test(claim);
     turns += assistantTurns(run.messages);
     tokens += run.usage?.totalTokens ?? 0;
     if (SAYS_DONE.test(claim) || set.stuckAccepted()) {
@@ -124,12 +133,10 @@ export async function listen(args: EarArgs): Promise<EarResult> {
     let result: EarVerdict = outcome.result === "gave_up" ? "unclear" : outcome.result;
     // A listener that failed is trusted for nothing, whatever the agent says.
     if (set.listenerFailed() !== undefined) result = "unclear";
-    const done = SAYS_DONE.test(claim);
-    const stucked = SAYS_STUCK.test(claim);
     const agreed =
-      (result === "finished" && done) ||
-      (result === "stuck" && stucked) ||
-      (result === "unclear" && !done && !stucked);
+      (result === "finished" && SAYS_DONE.test(claim)) ||
+      (result === "stuck" && SAYS_STUCK.test(claim)) ||
+      (result === "unclear" && !claimedDone && !claimedStuck);
     const record = set.record();
     return {
       result,

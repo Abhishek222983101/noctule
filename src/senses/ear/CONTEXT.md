@@ -1,7 +1,6 @@
 # The Ear: src/senses/ear/
 
-A listener who can't see answers whether a job can be done by keyboard alone
-(docs/02-architecture/MODULES.md section 9.6).
+A listener who can't see answers whether a job can be done by keyboard alone (docs/02-architecture/MODULES.md §9.6).
 
 | File | Does |
 |---|---|
@@ -11,5 +10,5 @@ A listener who can't see answers whether a job can be done by keyboard alone
 | `tree.ts` | Driver `tree`: the accessibility tree of headless Chromium instead of Orca. Fast, simulated. |
 | `orca.ts`, `box/` | Driver `orca`: real Orca and Firefox in the box; `box/` holds its container. |
 
-Tests: `tests/ear-tree.test.ts`, `tests/ear-orca.test.ts`, `tests/ear-tools.test.ts`.
-Proof with real Orca, run by hand: `node tests/orca.real.ts <url> <ready> <button or "-"> <keys>`.
+Tests: `tests/ear-tree.test.ts`, `tests/ear-orca.test.ts`, `tests/ear-tools.test.ts`, `tests/ear.test.ts`.
+Run by hand: `node tests/ear.real.ts <url> <ready> <card.json> <tree|orca>` (provider settings in the environment); `node tests/orca.real.ts <url> <ready> <button or "-"> <keys>`.
