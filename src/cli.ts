@@ -19,6 +19,23 @@ export type Command = {
   run: (argv: string[], out: Out) => Promise<number>;
 };
 
+// The one command that runs in the morning, not at night.
+const secondNight: Command = {
+  name: "replay",
+  summary: "The second night: press every known route again, with no model",
+  help: `noctule replay: the second night
+
+Presses every route a night opened again, on the app as it is now. When the old keys no longer do it, the page is walked again: either the way has moved, or somebody is locked out again, and then the last good commit is named. No model, no key, no cost.
+
+Options:
+  --app <name>  the app the night worked on
+  --url <url>   another address of the same app
+
+Example:
+  noctule replay runs/2026-12-23-actual --app actual`,
+  run: async (argv, out) => (await import("./commands/replay.ts")).run(argv, out),
+};
+
 export const COMMANDS: Command[] = [
   {
     name: "doctor",
@@ -101,6 +118,7 @@ Example:
   noctule demo --kill`,
     run: async (argv, out) => (await import("./commands/demo.ts")).run(argv, out),
   },
+  secondNight,
   {
     name: "break",
     summary: "Take one fix out and watch the check go red",

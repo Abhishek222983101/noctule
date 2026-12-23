@@ -85,9 +85,9 @@
 - [ ] **10.7** Noctule on its own site · difficulty 2
 
 ## P11 Second night
-- [ ] **11.1** Replay without a model · difficulty 3
+- [x] **11.1** Replay without a model · difficulty 3 · `noctule replay`; a test follows every file it loads, and none can reach a model
 - [ ] **11.2** Run it · difficulty 1
-- [ ] **11.3** Notice a removed fix · difficulty 2
+- [x] **11.3** Notice a removed fix · difficulty 2 · one fix out on a scratch branch: that job is named with its last good commit, the others raise no alarm
 
 ## P12 Hand-in
 - [ ] **12.1** Real data and proofs everywhere · difficulty 2
