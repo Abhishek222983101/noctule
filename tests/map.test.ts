@@ -44,13 +44,13 @@ describe("the map on the demo till", () => {
       const map = await mapScreen({ ...APP, url: demo.url }, TILL, LIMITS);
       // Hand count, one line in the basket: the reset button, 8 price cells,
       // 8 add buttons, the line's decrease and increase, the line's remove
-      // cross, take payment and open sales.
-      expect(map.parts).toHaveLength(22);
+      // cross, take payment and one open-sales control per day.
+      expect(map.parts).toHaveLength(23);
       const byTestid = (testid: string) => map.parts.filter((part) => part.group.endsWith(`|${testid}`));
       expect(byTestid("price")).toHaveLength(8);
       expect(byTestid("add")).toHaveLength(8);
       expect(byTestid("remove")).toHaveLength(1);
-      expect(byTestid("open-sales")).toHaveLength(1);
+      expect(byTestid("open-sales")).toHaveLength(2);
       const byName = (name: string) => map.parts.filter((part) => part.name === name);
       expect(byName("Reset demo data")).toHaveLength(1);
       expect(byName("Take payment")).toHaveLength(1);
@@ -60,17 +60,17 @@ describe("the map on the demo till", () => {
       // nothing is left untried.
       for (const part of map.parts) expect(part.does).toBe("yes");
       // The tour: plain Tab reaches reset, the 8 adds, the line's two
-      // quantity buttons, take payment and open sales; the price cells and
-      // the remove cross have no way for keys and stay dark.
-      expect(map.parts.filter((part) => part.lit)).toHaveLength(13);
-      expect(map.lit).toBe(13);
+      // quantity buttons, take payment and both open-sales controls; the
+      // price cells and the remove cross have no way for keys and stay dark.
+      expect(map.parts.filter((part) => part.lit)).toHaveLength(14);
+      expect(map.lit).toBe(14);
       expect(map.dark).toBe(9);
       const dark = map.groups.filter((row) => row.dark > 0);
       expect(dark).toHaveLength(2);
       expect(dark[0]?.count).toBe(8);
       expect(dark[1]?.count).toBe(1);
-      // Open sales: Tab reaches it and its click works, so it is listed lit,
-      // never dark.
+      // Open sales: Tab reaches each day's control and its click works, so
+      // they are listed lit, never dark.
       const openSales = byTestid("open-sales")[0];
       expect(openSales?.lit).toBe(true);
       expect(map.groups.find((row) => row.group.endsWith("|open-sales"))?.dark).toBe(0);

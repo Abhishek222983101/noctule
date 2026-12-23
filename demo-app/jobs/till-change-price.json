@@ -5,7 +5,7 @@
   "ready": { "text": "Oat milk" },
   "mouse": [{ "click": "row(Oat milk) > price" }, { "type": "2.10" }, { "press": "Enter" }],
   "target": "row(Oat milk) > price",
-  "mustHear": ["Oat milk"],
+  "mustHear": ["price"],
   "finished": { "read": "row(Oat milk) > price", "equals": "£2.10", "after": "reload" },
   "variation": { "row": "Cheddar cheese", "value": "5.25", "equals": "£5.25" }
 }

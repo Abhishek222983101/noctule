@@ -12,14 +12,16 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { branchOf, git } from "../src/bench/git.ts";
 import { type JobCard, parseCard } from "../src/jobs/card.ts";
+import { openLog } from "../src/log/log.ts";
+import { verifyChain } from "../src/log/verify.ts";
 import { demoParts } from "../src/night/demo.ts";
+import { runNight } from "../src/night/driver.ts";
+import { openDurable } from "../src/night/durable.ts";
 import type { Checked, Listened, Opened, Swept } from "../src/night/parts.ts";
 import type { StepContext } from "../src/night/types.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = dirname(here);
-const driverModule = "../src/night/driver.ts";
-const driverFile = join(repo, "src", "night", "driver.ts");
 
 const DEAD_ENDS = ["till-change-price", "till-remove-line", "till-open-sales"] as const;
 const GATE = "demo stand-in, SonarQube was not asked";
@@ -108,12 +110,9 @@ describe("demo night", () => {
           const committed = await parts.commit(job, 1, 1);
           const sha = must(committed.commit, `${id}: the fix committed nothing`);
           // The real checks: heard with a name, saved, variation, red without,
-          // looks same, own tests. The open-sales job has no expressible
-          // variation, so its verdict is unclear, as it is for the real crew.
+          // looks same, own tests.
           const checked = await parts.check(job, sha, before);
-          expect(checked.verdict, `${id}: ${checked.reason}`).toBe(
-            id === "till-open-sales" ? "unclear" : "passed",
-          );
+          expect(checked.verdict, `${id}: ${checked.reason}`).toBe("passed");
         } finally {
           await parts.end();
           cleanup(folder);
@@ -306,27 +305,32 @@ describe("demo night", () => {
     }
   });
 
-  it.skipIf(!existsSync(driverFile))("the whole night through the driver", { timeout: 600_000 }, async () => {
-    // The driver runs the parts itself; the call follows the driver's own
-    // contract and is adjusted when the skip is removed. The till's
-    // open-sales job has no expressible variation, so its checks end
-    // unclear and the real verdict asks for a person.
-    const folder = freshFolder("noctule-demo-driver-");
-    const driver = (await import(driverModule)) as {
-      runNight: (options: { folder: string; night: string }) => Promise<{
-        opened_up: number;
-        fine_already: number;
-        needs_a_person: number;
-        chainOk: boolean;
-      }>;
-    };
+  it("the whole night: three opened up and one fine already", { timeout: 600_000 }, async () => {
+    const folder = freshFolder("noctule-demo-night-");
+    const { parts, cards } = await demoParts({ folder, night: "test-night" });
+    const log = openLog(join(folder, "night.jsonl"));
+    const durable = openDurable({ stateDir: join(folder, "durable"), log });
     try {
-      const outcome = await driver.runNight({ folder, night: "test-night" });
-      expect(outcome.opened_up).toBe(2);
-      expect(outcome.fine_already).toBe(1);
-      expect(outcome.needs_a_person).toBe(1);
-      expect(outcome.chainOk).toBe(true);
+      const summary = await runNight({
+        cards,
+        parts,
+        durable,
+        log,
+        now: () => new Date(),
+        // A job must fit before the night ends: two hours of runway, while the
+        // whole night still takes only a few minutes when every job passes.
+        until: new Date(Date.now() + 2 * 60 * 60_000),
+      });
+      expect(summary.endedBecause).toBe("finished");
+      const byOutcome = (name: string): number =>
+        summary.outcomes.filter((one) => one.outcome === name).length;
+      expect(byOutcome("opened_up"), JSON.stringify(summary.outcomes)).toBe(3);
+      expect(byOutcome("fine_already"), JSON.stringify(summary.outcomes)).toBe(1);
+      // The chain of the log is good: every line verifies against its hash.
+      expect(verifyChain(readFileSync(join(folder, "night.jsonl"), "utf8")).ok).toBe(true);
     } finally {
+      await parts.end();
+      log.close();
       cleanup(folder);
     }
   });

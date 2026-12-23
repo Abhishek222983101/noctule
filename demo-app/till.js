@@ -4,6 +4,16 @@
 
 const STORAGE_KEY = "corner-till:v1";
 
+// The days before today sold a few things; their lines are fixed, so
+// yesterday's list always says whose it is.
+const YESTERDAY_SALES = [
+  { time: "09:12", qty: 2, total: 3.25 },
+  { time: "10:05", qty: 1, total: 1.85 },
+  { time: "12:40", qty: 4, total: 8.6 },
+];
+
+const SALE_DAYS = ["Today", "Yesterday"];
+
 const INITIAL_ITEMS = [
   { name: "Oat milk", stock: 12, price: 1.85 },
   { name: "Sourdough loaf", stock: 6, price: 2.4 },
@@ -33,7 +43,8 @@ function loadState() {
 }
 
 let state = loadState();
-let salesOpen = false;
+// Which day's sales are open, or null when the list is closed.
+let salesOpen = null;
 
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -248,9 +259,11 @@ function crossSvg() {
 function renderItemRow(item) {
   const row = el("li", "item-row");
   row.dataset.testid = "row";
+  // The price is the row's last control in the tab order, so a later fix
+  // that adds a control can never move an earlier one. The grid's order
+  // keeps it between the stock and the button on screen.
   row.append(el("span", "item-name", item.name));
   row.append(el("span", "item-stock", `${item.stock} in stock`));
-  row.append(priceCell(item));
   const add = document.createElement("button");
   add.type = "button";
   add.className = "add-button";
@@ -260,6 +273,7 @@ function renderItemRow(item) {
   add.disabled = item.stock < 1;
   add.addEventListener("click", () => addToBasket(item.name));
   row.append(add);
+  row.append(priceCell(item));
   return row;
 }
 
@@ -300,17 +314,52 @@ function renderBasket() {
   document.getElementById("take-payment").disabled = state.basket.length === 0;
 }
 
+function toggleDay(name) {
+  salesOpen = salesOpen === name ? null : name;
+  renderDay();
+}
+
+function saleDayRow(name) {
+  const row = el("li", "sale-day");
+  row.dataset.testid = "row";
+  row.append(el("span", "sale-day-name", name));
+  // The same mouse-only control for every day: reachable by Tab, but only a
+  // click listener, so Enter and Space open nothing.
+  const open = el("div", "open-sales", `Open ${name.toLowerCase()}'s sales`);
+  open.dataset.testid = "open-sales";
+  open.tabIndex = 0;
+  open.setAttribute("role", "button");
+  open.addEventListener("click", () => toggleDay(name));
+  row.append(open);
+  return row;
+}
+
+function renderSaleDays() {
+  document.getElementById("sale-days").replaceChildren(...SALE_DAYS.map(saleDayRow));
+}
+
+function salesOfDay(name) {
+  return name === "Yesterday" ? YESTERDAY_SALES : state.sales;
+}
+
 function renderDay() {
   const totals = dayTotals();
   document.getElementById("items-sold").textContent = String(totals.items);
   document.getElementById("money-taken").textContent = money(totals.taken);
-  document.getElementById("sales-panel").hidden = !salesOpen;
+  renderSaleDays();
   const list = document.getElementById("sales-lines");
-  if (state.sales.length === 0) {
-    list.replaceChildren(el("li", "sale-line", "No sales yet today."));
+  document.getElementById("sales-panel").hidden = salesOpen === null;
+  if (salesOpen === null) {
+    list.replaceChildren();
+    return;
+  }
+  document.getElementById("sales-heading").textContent = `${salesOpen}'s sales`;
+  const sales = salesOfDay(salesOpen);
+  if (sales.length === 0) {
+    list.replaceChildren(el("li", "sale-line", `No sales yet ${salesOpen.toLowerCase()}.`));
   } else {
     list.replaceChildren(
-      ...state.sales.map((sale) =>
+      ...sales.map((sale) =>
         el(
           "li",
           "sale-line",
@@ -338,13 +387,8 @@ document.getElementById("today").textContent = new Date().toLocaleDateString("en
 document.getElementById("reset").addEventListener("click", () => {
   localStorage.removeItem(STORAGE_KEY);
   state = seedState();
-  salesOpen = false;
+  salesOpen = null;
   render();
-});
-
-document.getElementById("open-sales").addEventListener("click", () => {
-  salesOpen = !salesOpen;
-  renderDay();
 });
 
 document.getElementById("take-payment").addEventListener("click", takePayment);

@@ -186,7 +186,7 @@ describe("the three views of a card", () => {
   it("shows the Ear only the goal", () => {
     expect(blindCard(demoCard("till-open-sales"))).toEqual({
       id: "till-open-sales",
-      goal: "Open the sales list",
+      goal: "Open today's sales",
       start: "/",
     });
   });
@@ -207,7 +207,7 @@ describe("variationCard", () => {
       equals: "£5.25",
       after: "reload",
     });
-    expect(changed.mustHear).toEqual(["Cheddar cheese"]);
+    expect(changed.mustHear).toEqual(["price"]);
     expect(changed.variation).toBeUndefined();
   });
 
@@ -237,7 +237,7 @@ describe("variationCard", () => {
     };
     const changed = variationCard(prepared);
     expect(changed.target).toBe("row(Refunds) > open-sales");
-    expect(changed.finished).toEqual({ screen: "/", shows: "sales-list" });
+    expect(changed.finished).toEqual({ screen: "/", shows: "sales-list", equals: "Today's sales" });
   });
 
   it("changes a name step only when it is exactly the name", () => {
@@ -312,9 +312,8 @@ describe("variationCard", () => {
   });
 
   it("throws without a variation", () => {
-    expect(() => variationCard(demoCard("till-open-sales"))).toThrow(
-      /till-open-sales: the card has no variation/,
-    );
+    const { variation: _dropped, ...card } = demoCard("till-open-sales");
+    expect(() => variationCard(card)).toThrow(/till-open-sales: the card has no variation/);
   });
 
   it("throws when the variation changes nothing", () => {
