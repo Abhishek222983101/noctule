@@ -26,7 +26,7 @@
 | `variation` | Read by the Referee only |
 | `by` | `hand` or `scout` |
 
-`row(Gift) > budget` is a tiny address language: the row with that text, then the part with that test id. One function resolves it, for every module.
+`row(Gift) > budget` is a tiny address language: the row with that text, then the part with that test id. One function resolves it, for every module. After the first step, `text(...)`, `button(...)` and `title(...)` (the element whose title attribute is exactly that) may also name what is inside what was found so far, as may `child(n)` and `nth(n)` — the n-th element child and the n-th match, n from 1 to 99; a variation swaps the row name and, with it, a later `text(...)` or `button(...)` of the same name.
 
 ## 2. The night log: `night.jsonl`
 ```json

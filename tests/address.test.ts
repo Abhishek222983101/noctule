@@ -5,7 +5,7 @@ import { type Address, addressText, find, parseAddress, resolve } from "../src/j
 
 const FIXTURE = fileURLToPath(new URL("./fixtures/address.html", import.meta.url));
 
-function named(role: "row" | "line" | "button" | "text", name: string): Address {
+function named(role: "row" | "line" | "button" | "text" | "title", name: string): Address {
   return [{ kind: "name", role, name }];
 }
 
@@ -26,6 +26,15 @@ describe("parseAddress", () => {
       [
         "row(Gift) > price > edit",
         [...named("row", "Gift"), { kind: "part", part: "price" }, { kind: "part", part: "edit" }],
+      ],
+      ["title(notes)", named("title", "notes")],
+      ["row(Gift) > title(notes)", [...named("row", "Gift"), ...named("title", "notes")]],
+      ["row(Kroger) > text(Kroger)", [...named("row", "Kroger"), ...named("text", "Kroger")]],
+      ["row(12/18/2026) > button(#splurge)", [...named("row", "12/18/2026"), ...named("button", "#splurge")]],
+      ["row(Gift) > child(3)", [...named("row", "Gift"), { kind: "child", number: 3 }]],
+      [
+        "budget > nth(2) > text(0.00)",
+        [{ kind: "part", part: "budget" }, { kind: "nth", number: 2 }, ...named("text", "0.00")],
       ],
     ];
     for (const [text, address] of good) {
@@ -61,6 +70,13 @@ describe("parseAddress", () => {
       ["Budget", /expected a part.*position 0/],
       ["> budget", /expected a part.*position 0/],
       ["line(Oat milk", /not closed.*position 13/],
+      ["child(0)", /not a whole number from 1 to 99.*position 6/],
+      ["child(100)", /not a whole number from 1 to 99.*position 6/],
+      ["child()", /not a whole number from 1 to 99.*position 6/],
+      ["child(x)", /not a whole number from 1 to 99.*position 6/],
+      ["child(1a)", /not a whole number from 1 to 99.*position 7/],
+      ["nth(0)", /not a whole number from 1 to 99.*position 4/],
+      ["child(3", /not closed.*position 7/],
     ];
     for (const [text, pattern] of bad) {
       expect(() => parseAddress(text)).toThrow(pattern);
@@ -120,6 +136,39 @@ describe("resolve and find", () => {
     const before = await page.content();
     await find(page, parseAddress("row(Gift) > budget"));
     expect(await page.content()).toBe(before);
+  });
+
+  it("finds a title by its attribute, first or inside a row", async () => {
+    expect(await (await find(page, parseAddress("title(notes)"))).count()).toBe(1);
+    expect(await (await find(page, parseAddress("row(Gift) > title(notes)"))).count()).toBe(1);
+  });
+
+  it("reads a label that is split over text nodes in one text-only button", async () => {
+    expect(await resolve(page, parseAddress("row(# clothing)")).count()).toBe(1);
+  });
+
+  it("looks inside what was found for text, a button, a child and a match", async () => {
+    const text = await find(page, parseAddress("row(Kroger) > text(Kroger)"));
+    expect(await text.count()).toBe(1);
+    expect(await text.innerText()).toBe("Kroger");
+    const button = await find(page, parseAddress("row(12/18/2026) > button(#splurge)"));
+    expect(await button.innerText()).toBe("#splurge");
+    const first = await find(page, parseAddress("line(Oat milk) > child(1)"));
+    expect(await first.innerText()).toBe("Oat milk");
+    const second = await find(page, parseAddress("line(Oat milk) > child(2)"));
+    expect(await second.innerText()).toBe("remove");
+    const match = await find(page, parseAddress("budget > nth(2)"));
+    expect(await match.innerText()).toBe("Gift cards");
+    expect(await (await find(page, parseAddress("budget > nth(1)"))).innerText()).toBe("Gift");
+  });
+
+  it("says when a child step lands outside what was found", async () => {
+    await expect(find(page, parseAddress("line(Oat milk) > child(3)"))).rejects.toThrow(/no visible matches/);
+  });
+
+  it("refuses child and nth as the first step", () => {
+    expect(() => resolve(page, parseAddress("child(3)"))).toThrow(/must come after a step/);
+    expect(() => resolve(page, parseAddress("nth(2)"))).toThrow(/must come after a step/);
   });
 
   it("refuses an address that names a row after the first step", () => {

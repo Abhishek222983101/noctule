@@ -1,0 +1,24 @@
+{
+  "id": "budget-release-held",
+  "goal": "Take back the money held for next month",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "budget-summary > nth(2) > text(0.00)"
+    },
+    {
+      "click": "text(Reset next month's buffer)"
+    }
+  ],
+  "target": "budget-summary > nth(2) > text(0.00)",
+  "mustHear": ["Budget"],
+  "finished": {
+    "gone": "budget-summary > nth(2) > text(-4,030.00)",
+    "after": "reload"
+  },
+  "cause": "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx",
+  "by": "hand"
+}
