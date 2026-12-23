@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_22b39551d9cb8074",
+  "outcome": {
+    "status": "cancelled"
+  },
+  "exit_code": 143,
+  "exit_classification": "cancelled",
+  "incomplete": {
+    "reason": "cancelled"
+  },
+  "tools": {
+    "calls": 0,
+    "successes": 0,
+    "errors": 0,
+    "denials": 0
+  },
+  "permissions": {
+    "mode": "fail-on-ask",
+    "auto_approved": 0,
+    "denied": 0
+  },
+  "final_text": "...",
+  "usage": {
+    "turn": {
+      "input_tokens": 9670,
+      "output_tokens": 1106,
+      "reasoning_output_tokens": null,
+      "cached_input_tokens": null,
+      "cache_write_input_tokens": null,
+      "estimated_usd_micros": null,
+      "pricing": [
+        {
+          "origin": "unattributed",
+          "estimate_only": false,
+          "accounting_unavailable": true
+        }
+      ],
+      "unpriced_provider_calls": 1,
+      "pricing_coverage_unknown": true,
+      "provider_request_attempts": 1
+    }
+  }
+}
