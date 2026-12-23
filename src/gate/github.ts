@@ -210,7 +210,9 @@ function gitAuthEnv(remoteUrl: string, token: string): GitEnv {
 }
 
 export function createGitHub(options: GitHubOptions): GitHub {
-  if (!/^[^/\s]+\/[^/\s]+$/.test(options.repo)) {
+  // Split, not a regex that backtracks its way through a long name.
+  const parts = options.repo.split("/");
+  if (parts.length !== 2 || parts[0] === "" || parts[1] === "" || /\s/.test(options.repo)) {
     throw new Error(`"${options.repo}" is not owner/name`);
   }
   if (!options.allowed.includes(options.repo)) {

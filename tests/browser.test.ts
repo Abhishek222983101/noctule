@@ -267,6 +267,7 @@ describe("bench browser", () => {
     try {
       await inBrowser({}, async (browser) => {
         await openPage(browser.page, `${site.origin}/`, { text: "LATE TEXT" });
+        expect(await browser.page.locator("#late").textContent()).toBe("LATE TEXT");
       });
     } finally {
       await site.close();

@@ -5,6 +5,7 @@
 
 import { appendFile, readFile } from "node:fs/promises";
 import type { Page } from "playwright";
+import type { FreshStart } from "../../jobs/app.ts";
 import type { JobCard, MouseStep } from "../../jobs/card.ts";
 
 // What one key or one typing said, in order. Every Heard is appended to the
@@ -41,7 +42,9 @@ export type OpenOptions = {
   ready: string;
   prepare: MouseStep[];
   card: JobCard;
-  profile?: string;
+  profile?: string | undefined;
+  // Used only when there is no profile: the welcome page is visited first.
+  fresh?: FreshStart | undefined;
   record: string;
 };
 

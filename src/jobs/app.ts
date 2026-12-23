@@ -5,8 +5,13 @@
 import { readFileSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 import type { BenchSettings } from "../bench/bench.ts";
+import type { MouseStep } from "./card.ts";
 
 export type AppShortcut = { key: string; does: string };
+
+// What a driver with no saved profile opens first: the app's welcome page,
+// then the mouse steps that lead to the app itself.
+export type FreshStart = { start: string; ready: { text: string }; prepare: MouseStep[] };
 
 export type App = {
   id: string;
@@ -20,9 +25,22 @@ export type App = {
   // The bench of an app that is also changed; an app that is only looked at
   // has none.
   bench?: BenchSettings;
+  // The welcome page a driver starts from when no profile is saved.
+  fresh?: FreshStart;
 };
 
-const FIELDS = ["id", "name", "url", "profile", "channel", "shortcuts", "edit", "checks", "bench"] as const;
+const FIELDS = [
+  "id",
+  "name",
+  "url",
+  "profile",
+  "channel",
+  "shortcuts",
+  "edit",
+  "checks",
+  "bench",
+  "fresh",
+] as const;
 
 const BENCH_FIELDS = ["folder", "start", "serves", "root", "ready", "proof", "env"] as const;
 
@@ -152,6 +170,61 @@ function benchAt(value: unknown, problems: string[]): void {
   }
 }
 
+// One step of a fresh start's prepare, the same shape a job card's steps
+// have: exactly one of click, type or press, with non-empty text.
+function freshStepAt(entry: unknown, path: string, problems: string[]): void {
+  if (!isObject(entry)) {
+    problems.push(`${path} is not an object`);
+    return;
+  }
+  const keys = Object.keys(entry);
+  if (keys.length !== 1) {
+    problems.push(`${path} has ${keys.length} keys; a mouse step has exactly one`);
+    return;
+  }
+  const key = keys[0] ?? "";
+  if (key !== "click" && key !== "type" && key !== "press") {
+    problems.push(`${path}.${key} is not one of click, type, press`);
+    return;
+  }
+  if (!isText(entry[key])) problems.push(`${path}.${key} is missing or empty`);
+}
+
+// The optional fresh start of an app. start is a path on the app's own site,
+// opened against the app's url, so it may also be a whole URL; it is not a
+// folder path and is not resolved from app.json's folder. An empty prepare
+// would never leave the welcome page, so it must hold at least one step.
+function freshAt(value: unknown, problems: string[]): void {
+  if (value === undefined) return;
+  if (!isObject(value)) {
+    problems.push("fresh is not an object");
+    return;
+  }
+  for (const key of Object.keys(value)) {
+    if (key !== "start" && key !== "ready" && key !== "prepare") {
+      problems.push(`fresh.${key} is not a field of a fresh start`);
+    }
+  }
+  if (!isText(value.start)) problems.push("fresh.start is missing or empty");
+  if (!isObject(value.ready)) {
+    problems.push("fresh.ready is missing or not an object");
+  } else {
+    for (const key of Object.keys(value.ready)) {
+      if (key !== "text") problems.push(`fresh.ready.${key} is not a field of ready`);
+    }
+    if (!isText(value.ready.text)) problems.push("fresh.ready.text is missing or empty");
+  }
+  if (!Array.isArray(value.prepare)) {
+    problems.push("fresh.prepare is missing or not a list");
+  } else if (value.prepare.length === 0) {
+    problems.push("fresh.prepare is empty");
+  } else {
+    value.prepare.forEach((entry, index) => {
+      freshStepAt(entry, `fresh.prepare[${index}]`, problems);
+    });
+  }
+}
+
 export function parseApp(value: unknown, where: string, folder: string): App {
   if (!isObject(value)) {
     throw new Error(`${where}: an app is an object, not ${JSON.stringify(value)}`);
@@ -181,6 +254,7 @@ export function parseApp(value: unknown, where: string, folder: string): App {
   editAt(value.edit, problems);
   checksAt(value.checks, problems);
   benchAt(value.bench, problems);
+  freshAt(value.fresh, problems);
   if (problems.length > 0) {
     throw new Error(`${where}: ${problems.join("; ")}`);
   }

@@ -15,6 +15,10 @@ export type EarVerdict = "finished" | "stuck" | "gave_up" | "unclear";
 
 export type EarResult = {
   result: EarVerdict;
+  // Why the result is unclear, when an error made it so: the plain reason,
+  // with no key and no home path in it, and the listener's failure text.
+  // Empty when no error made the result unclear.
+  why: string;
   // What the agent said, last run.
   claim: string;
   // True when the claim fits the result.
@@ -82,6 +86,24 @@ function assistantTurns(messages: readonly Message[]): number {
   return messages.filter((message) => message.role === "assistant").length;
 }
 
+// A home folder as a path, whoever owns it: the reason names no person.
+const HOME_PATH = /\/home\/[^/\s]+/g;
+// A key in the shapes a provider may echo it: after the words key, token or
+// bearer, or as an sk- token. The reason repeats no secret.
+const SECRET =
+  /\b(?:key|token|bearer)[\s:=]+["']?[A-Za-z0-9][A-Za-z0-9._-]{7,}|\bsk-[A-Za-z0-9][A-Za-z0-9._-]*/gi;
+
+// The reason a person reads out of an error: the words it said, with no key
+// and no home path left in them, and the listener's failure text.
+function plainReason(error: unknown, listener: string | undefined): string {
+  const said = error === undefined ? "" : error instanceof Error ? error.message : String(error);
+  return [listener ?? "", said]
+    .filter((one) => one !== "")
+    .join(" ")
+    .replace(SECRET, "[removed]")
+    .replace(HOME_PATH, "~");
+}
+
 export async function listen(args: EarArgs): Promise<EarResult> {
   const started = Date.now();
   const prompt = earPrompt(args.card);
@@ -132,7 +154,8 @@ export async function listen(args: EarArgs): Promise<EarResult> {
     }
     let result: EarVerdict = outcome.result === "gave_up" ? "unclear" : outcome.result;
     // A listener that failed is trusted for nothing, whatever the agent says.
-    if (set.listenerFailed() !== undefined) result = "unclear";
+    const failed = set.listenerFailed();
+    if (failed !== undefined) result = "unclear";
     const agreed =
       (result === "finished" && SAYS_DONE.test(claim)) ||
       (result === "stuck" && SAYS_STUCK.test(claim)) ||
@@ -142,6 +165,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       result,
       claim,
       agreed,
+      why: plainReason(undefined, failed),
       keys: record.length,
       phrases: record.map((one) => one.said),
       turns,
@@ -149,13 +173,14 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       ms: Date.now() - started,
       driver: args.listener.driver,
     };
-  } catch {
+  } catch (error) {
     // An error of the provider or the listener is never a pass and never
     // stuck.
     return {
       result: "unclear",
       claim,
       agreed: false,
+      why: plainReason(error, set.listenerFailed()),
       keys: set.record().length,
       phrases: set.record().map((one) => one.said),
       turns,
