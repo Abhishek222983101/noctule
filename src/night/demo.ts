@@ -863,11 +863,14 @@ export async function demoParts({
       // kernel, the seventh made from the gate's stand-in answer, and every
       // answer, refusals too, lands in the night's verdict ledger.
       const state = gate.state === "passed" ? "passed" : gate.state === "refused" ? "failed" : "unclear";
+      const proof = join("gates", `${commit}.json`);
+      mkdirSync(join(folder, "gates"), { recursive: true });
+      writeFileSync(join(folder, proof), `${JSON.stringify(gate, null, 2)}\n`);
       const seventh: JudgedResult = {
         check: "sonarqube",
         state,
         sentence: GATE_WORDS,
-        evidence: [],
+        evidence: [proof],
         ms: 0,
         who: "gate",
         commit,
@@ -876,6 +879,7 @@ export async function demoParts({
         job: card.id,
         commit,
         results: [...checked.results.map((one) => ({ ...one, commit })), seventh],
+        root: folder,
         ledgerFile: join(folder, "verdicts.jsonl"),
       });
       return { word: verdict.word, sentence: verdict.sentence };
