@@ -12,12 +12,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { branchOf, git } from "../src/bench/git.ts";
 import { type JobCard, parseCard } from "../src/jobs/card.ts";
-import { openLog } from "../src/log/log.ts";
-import { verifyChain } from "../src/log/verify.ts";
 import { demoParts } from "../src/night/demo.ts";
 import { demoNight, demoResult } from "../src/night/demoNight.ts";
-import { runNight } from "../src/night/driver.ts";
-import { openDurable } from "../src/night/durable.ts";
 import type { Checked, Listened, Opened, Swept } from "../src/night/parts.ts";
 import type { StepContext } from "../src/night/types.ts";
 
