@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_ce747dedfd6ac3a8",
+  "outcome": {
+    "status": "incomplete",
+    "reason": "step_limit"
+  },
+  "exit_code": 1,
+  "exit_classification": "incomplete",
+  "stop_reason": "tool_use",
+  "incomplete": {
+    "reason": "step_limit",
+    "had_tool_successes": true
+  },
+  "tools": {
+    "calls": 2,
+    "successes": 2,
+    "errors": 0,
+    "denials": 0
+  },
+  "permissions": {
+    "mode": "fail-on-ask",
+    "auto_approved": 0,
+    "denied": 0
+  },
+  "final_text": "...",
+  "usage": {
+    "turn": {
+      "input_tokens": 19665,
+      "output_tokens": 207,
+      "reasoning_output_tokens": 41,
+      "cached_input_tokens": 8960,
+      "cache_write_input_tokens": null,
+      "estimated_usd_micros": null,
+      "pricing": [
+        {
+          "origin": "unattributed",
+          "estimate_only": false,
+          "accounting_unavailable": true
+        }
+      ],
+      "unpriced_provider_calls": 2,
+      "pricing_coverage_unknown": true,
+      "provider_request_attempts": 2,
+      "provider_tool_items_raw": 2,
+      "provider_tool_calls_effective": 2,
+      "provider_server_ms": 1485
+    }
+  }
+}
