@@ -67,56 +67,65 @@ async function elementValue(locator: Locator): Promise<string> {
 // readers does not count, so a value that stands only in hidden text is not
 // read. Collapsed by the caller.
 async function seenText(locator: Locator): Promise<string> {
-  return locator.evaluate((element) => {
-    // True when this element keeps what is inside it from a person: the ways
-    // an sr-only label hides itself (a box of one pixel or less with overflow
-    // hidden, or clipped away), and the plain ways to hide.
-    const hidesContent = (node: Element): boolean => {
-      const style = getComputedStyle(node);
-      if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) {
-        return true;
-      }
-      const box = node.getBoundingClientRect();
-      if (box.width <= 1 && box.height <= 1 && style.overflowX === "hidden" && style.overflowY === "hidden") {
-        return true;
-      }
-      const clip = style.clip;
-      if (
-        clip.startsWith("rect(") &&
-        clip
-          .slice(5, -1)
-          .split(/[\s,]+/)
-          .every((side) => parseFloat(side) === 0)
-      ) {
-        return true;
-      }
-      const path = style.clipPath;
-      if (path.startsWith("inset(")) {
-        return path
-          .slice(6, -1)
-          .trim()
-          .split(/\s+/)
-          .every((side) => parseFloat(side) >= 50);
-      }
-      return false;
-    };
-    let seen = "";
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      let parent: Element | null = node.parentElement;
-      let hidden = false;
-      while (parent !== null) {
-        if (hidesContent(parent)) {
-          hidden = true;
-          break;
+  return locator.evaluate(
+    /* v8 ignore start -- the reading runs inside the browser, which Node's coverage cannot see; tests/finished.test.ts exercises it for real. */
+    (element) => {
+      // True when this element keeps what is inside it from a person: the ways
+      // an sr-only label hides itself (a box of one pixel or less with overflow
+      // hidden, or clipped away), and the plain ways to hide.
+      const hidesContent = (node: Element): boolean => {
+        const style = getComputedStyle(node);
+        if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) {
+          return true;
         }
-        if (parent === element) break;
-        parent = parent.parentElement;
+        const box = node.getBoundingClientRect();
+        if (
+          box.width <= 1 &&
+          box.height <= 1 &&
+          style.overflowX === "hidden" &&
+          style.overflowY === "hidden"
+        ) {
+          return true;
+        }
+        const clip = style.clip;
+        if (
+          clip.startsWith("rect(") &&
+          clip
+            .slice(5, -1)
+            .split(/[\s,]+/)
+            .every((side) => Number.parseFloat(side) === 0)
+        ) {
+          return true;
+        }
+        const path = style.clipPath;
+        if (path.startsWith("inset(")) {
+          return path
+            .slice(6, -1)
+            .trim()
+            .split(/\s+/)
+            .every((side) => Number.parseFloat(side) >= 50);
+        }
+        return false;
+      };
+      let seen = "";
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        let parent: Element | null = node.parentElement;
+        let hidden = false;
+        while (parent !== null) {
+          if (hidesContent(parent)) {
+            hidden = true;
+            break;
+          }
+          if (parent === element) break;
+          parent = parent.parentElement;
+        }
+        if (!hidden) seen += node.nodeValue ?? "";
       }
-      if (!hidden) seen += node.nodeValue ?? "";
-    }
-    return seen;
-  });
+      return seen;
+    },
+    /* v8 ignore stop */
+  );
 }
 
 function howManyMatches(count: number): string {
