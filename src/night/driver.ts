@@ -32,7 +32,18 @@ export type NightInput = {
   until: Date;
   limits?: NightLimits;
   resumedFrom?: string;
+  // Lets time pass. Without it the night never waits: short of memory it stops
+  // at once, and it ends when its jobs do.
+  pause?: (ms: number) => Promise<void>;
 };
+
+// Short of memory or disk, the night looks again every minute, this often.
+const ROOM_LOOKS = 30;
+const ROOM_PAUSE = 60_000;
+// When the jobs are done and the night is not, every route is pressed again
+// after each pause; the last stretch is left for dawn.
+const GUARD_PAUSE = 20 * 60_000;
+const DAWN_NEEDS = 20 * 60_000;
 
 // What a job's done step stores: a restarted night takes the outcome and the
 // route from here instead of judging a finished job again.
@@ -401,6 +412,18 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
   // Room, money and time are asked only before new work: before a job's first
   // fix and before each new fix. Never while a fix is being judged: a fix that
   // exists is always judged to the end.
+  // Another program can take the memory for a moment. That is no reason to end
+  // a night, so it waits, and says so.
+  async function waitForRoom(): Promise<void> {
+    const { pause } = input;
+    if (pause === undefined || parts.room().ok) return;
+    logLine(log, "night", "wait.started", said("night", `waiting for room: ${parts.room().sentence}`));
+    for (let looks = 0; looks < ROOM_LOOKS && !parts.room().ok && now() < until; looks += 1) {
+      await pause(ROOM_PAUSE);
+    }
+    logLine(log, "night", "wait.done", said("night", `waited: ${parts.room().sentence}`));
+  }
+
   function checkBeforeNewWork(): void {
     const room = parts.room();
     if (!room.ok) throw new StopSignal({ kind: "night", because: "room", reason: trimWords(room.sentence) });
@@ -692,7 +715,10 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
       concurrency: 1,
       solve: async (_node, treeContext) => {
         // Before each new fix, not before a fix that is already on disk.
-        if (!durable.isDone(stepKey(job, wordOf(FIX_WORD, plan.round), plan.try))) checkBeforeNewWork();
+        if (!durable.isDone(stepKey(job, wordOf(FIX_WORD, plan.round), plan.try))) {
+          await waitForRoom();
+          checkBeforeNewWork();
+        }
         const ask = {
           try: plan.try,
           round: plan.round,
@@ -1086,6 +1112,47 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
     );
   }
 
+  // The jobs are done and the night is not: keep guard over what was opened.
+  // It is replaying, not repairing, and the log calls it that. What broke is
+  // judged at dawn.
+  async function keepGuard(): Promise<void> {
+    const { pause } = input;
+    if (pause === undefined || routes.size === 0) return;
+    for (let round = 1; until.getTime() - now().getTime() > GUARD_PAUSE + DAWN_NEEDS; round += 1) {
+      // A restarted night goes on with the next round.
+      if (durable.isDone(nightKey(`guard-${round}`))) continue;
+      logLine(
+        log,
+        "night",
+        "wait.started",
+        said("night", "every job is done; the next round of guard is in 20 minutes."),
+      );
+      await pause(GUARD_PAUSE);
+      logLine(log, "night", "wait.done", said("night", "the pause is over."));
+      await durable.once(
+        nightKey(`guard-${round}`),
+        plain(
+          "referee",
+          async () => {
+            const broken: string[] = [];
+            for (const [job, route] of routes) {
+              const row = cardById.get(job);
+              const seen =
+                row === undefined ? undefined : await parts.replay(row, route).catch(() => undefined);
+              if (seen?.ok !== true) broken.push(job);
+            }
+            return broken;
+          },
+          (broken) =>
+            said(
+              "referee",
+              `kept guard, round ${round}: ${routes.size - broken.length} of ${routes.size} opened routes still work${broken.length === 0 ? "" : `; not ${broken.join(", ")}`}.`,
+            ),
+        ),
+      );
+    }
+  }
+
   // Watch 4, dawn: every route is replayed on the final code, each through
   // once; one that fails now turns the job refused.
   async function watchDawn(): Promise<void> {
@@ -1134,6 +1201,7 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
     await watchListening();
     await watchFixing();
     await watchCleaning();
+    await keepGuard();
     await watchDawn();
   } catch (error) {
     // A cut run is a power cut: nothing is recorded and the caller resumes.

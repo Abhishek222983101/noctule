@@ -17,5 +17,10 @@
     "shows": "selected-budget-month",
     "equals": "Nov"
   },
+  "variation": {
+    "words": {
+      "Nov": "Oct"
+    }
+  },
   "by": "hand"
 }

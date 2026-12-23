@@ -16,5 +16,11 @@
     "screen": "/budget",
     "shows": "text(Add account group)"
   },
+  "variation": {
+    "words": {
+      "/budget": "/schedules",
+      "Gift": "Internet bill"
+    }
+  },
   "by": "hand"
 }

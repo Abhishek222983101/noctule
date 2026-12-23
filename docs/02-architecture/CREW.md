@@ -56,7 +56,7 @@ Pictures are taken with animations off and the pointer parked, at 1440 × 900.
 2. What a listener heard, word for word, last ten phrases.
 3. Which component the control comes from, and the file.
 4. **Done means:** reachable by keyboard; says what it is and for which row; Enter and Space do what a click does; focus goes somewhere sensible afterwards; no change in looks except the focus ring; a component test for this behaviour.
-5. House rules of the app: translated text, its own components, no new dependencies.
+5. House rules of the app: translated text, its own components, no new dependencies. Then how this app does things: its button, its names, its tests (`guide` in `app.json`). It is about the app and never hints at one job.
 6. How to run its own test file, when the app says how. The whole suite is refused during a repair.
 7. Where it may edit. It must not commit. It must say what it is unsure about.
 

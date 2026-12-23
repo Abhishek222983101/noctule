@@ -353,6 +353,7 @@ async function work(input: Tonight, asked: Options, root: string, out: Out, deps
       log: opened,
       now,
       until,
+      pause: (ms) => new Promise((done) => setTimeout(done, ms)),
       ...(resumedFrom === undefined ? {} : { resumedFrom }),
     });
   } catch (error) {

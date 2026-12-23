@@ -145,6 +145,7 @@ describe("parseApp rejects, all problems at once", () => {
     ["no url", { url: "" }, /url is missing or empty/],
     ["rubbish url", { url: "not a url" }, /url .* is not a URL/],
     ["ftp url", { url: "ftp://host/x" }, /url must use http or https/],
+    ["an empty guide", { guide: [] }, /guide must be a list of sentences/],
     ["a test command with no file in it", { oneTest: "yarn test" }, /oneTest must be a command/],
     ["bad channel", { channel: "firefox" }, /channel must be "chrome"/],
     ["no shortcuts list", { shortcuts: "none" }, /shortcuts is missing or not a list/],

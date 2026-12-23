@@ -16,6 +16,12 @@
     "screen": "/reports/calendar/",
     "shows": "text(11/2026)"
   },
+  "variation": {
+    "words": {
+      "November": "October",
+      "11/2026": "10/2026"
+    }
+  },
   "prepare": [
     {
       "click": "text(Transaction Calendar)"

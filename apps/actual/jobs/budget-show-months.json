@@ -16,6 +16,12 @@
     "there": "text(February)",
     "after": "reload"
   },
+  "variation": {
+    "words": {
+      "three": "two",
+      "3": "2"
+    }
+  },
   "cause": "packages/desktop-client/src/components/budget/MonthCountSelector.tsx",
   "by": "hand"
 }

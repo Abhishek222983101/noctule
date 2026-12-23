@@ -19,6 +19,13 @@
     "gone": "budget-summary > nth(2) > text(-4,030.00)",
     "after": "reload"
   },
+  "variation": {
+    "prepare": [
+      {
+        "click": "text(Nov)"
+      }
+    ]
+  },
   "cause": "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx",
   "by": "hand"
 }

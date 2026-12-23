@@ -15,6 +15,8 @@ export type HandsCard = {
   edit: string[];
   // How to run one test file, when the app says so.
   oneTest?: string;
+  // How this app does things, when it says so.
+  guide?: string[];
 };
 
 const HEARD_MAX = 10;
@@ -80,6 +82,7 @@ export function workOrder(card: HandsCard): string {
     "",
     "## House rules",
     HOUSE_RULES,
+    ...(card.guide ?? []).map((line) => `- ${line}`),
     "",
     "## Where it may edit",
     ...card.edit.map((path) => `- ${path}`),
