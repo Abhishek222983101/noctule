@@ -1,0 +1,339 @@
+// Tests for the Ear's box protocol and the Orca listener, against a fake
+// docker that runs a fake box: no Docker daemon is needed, and nothing of a
+// real one is touched. Every test gets its own temporary folder and cleans
+// it up.
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { Finished } from "../src/jobs/card.ts";
+import { startTicks } from "../src/process.ts";
+import {
+  answerLine,
+  parseAnswer,
+  parseRequest,
+  stripKeyPrefix,
+  wantsReload,
+} from "../src/senses/ear/box/protocol.ts";
+import { boxImage, openOrca, ownerLabel, runArgs } from "../src/senses/ear/orca.ts";
+
+const DOCKER = [process.execPath, join(import.meta.dirname, "fixtures", "ear-docker.ts")];
+const BOX = join(import.meta.dirname, "fixtures", "ear-box.ts");
+const URL = "http://127.0.0.1:9/page";
+const READY = "READY";
+
+type Fake = { record: string; folder: string; log: string };
+
+function startFake(env: Record<string, string>): Fake {
+  const folder = mkdtempSync(join(tmpdir(), "noctule-ear-orca-"));
+  process.env.EAR_FAKE_LOG = join(folder, "docker.log");
+  process.env.EAR_FAKE_BOX = BOX;
+  for (const [key, value] of Object.entries(env)) process.env[key] = value;
+  return { record: join(folder, "record.jsonl"), folder, log: process.env.EAR_FAKE_LOG };
+}
+
+function stopFake(fake: Fake): void {
+  for (const key of Object.keys(process.env)) {
+    if (key.startsWith("EAR_FAKE_")) delete process.env[key];
+  }
+  rmSync(fake.folder, { recursive: true, force: true });
+}
+
+function dockerLog(fake: Fake): string[][] {
+  return readFileSync(fake.log, "utf8")
+    .trim()
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as string[]);
+}
+
+describe("the Ear's box protocol", () => {
+  it("reads the six requests and refuses everything else", () => {
+    expect(parseRequest(JSON.stringify({ id: 7, name: "press", key: "Tab" }))).toEqual({
+      request: { id: 7, name: "press", key: "Tab" },
+    });
+    expect(parseRequest(JSON.stringify({ id: 3, name: "atStart" }))).toEqual({
+      request: { id: 3, name: "atStart" },
+    });
+    const bad = parseRequest("not json");
+    expect("request" in bad).toBe(false);
+    if (!("request" in bad)) expect(bad.error).toContain("not JSON");
+    const unknown = parseRequest(JSON.stringify({ id: 5, name: "explore" }));
+    if (!("request" in unknown)) expect(unknown.error).toContain("one of");
+    const refused = parseRequest(JSON.stringify({ id: 5, name: "press", key: "F1" }));
+    if (!("request" in refused)) expect(refused.error).toContain("not a key the Ear may press");
+  });
+
+  it("reads answers and refuses lines that are not answers", () => {
+    expect(parseAnswer(answerLine({ id: 2, ok: true, said: "" }))).toEqual({ id: 2, ok: true, said: "" });
+    expect(parseAnswer(answerLine({ id: 2, ok: true, at: true }))).toEqual({ id: 2, ok: true, at: true });
+    expect(parseAnswer(answerLine({ id: 2, ok: false, error: "no speech" }))).toEqual({
+      id: 2,
+      ok: false,
+      error: "no speech",
+    });
+    expect(parseAnswer("no")).toBeUndefined();
+    expect(parseAnswer('{"id":2,"ok":true,"surprise":1}')).toBeUndefined();
+  });
+
+  it("strips the spoken key prefix, as often as it is repeated", () => {
+    expect(stripKeyPrefix("Tab", "tab. Rename budget. button")).toBe("Rename budget. button");
+    expect(stripKeyPrefix("Tab", "tab. tab. Rename budget. button")).toBe("Rename budget. button");
+    expect(stripKeyPrefix("Enter", "return. Done.")).toBe("Done.");
+    expect(stripKeyPrefix("Space", "space. 75.00. entry")).toBe("75.00. entry");
+    expect(stripKeyPrefix("Tab", "Rename budget. button")).toBe("Rename budget. button");
+    expect(stripKeyPrefix("Tab", "")).toBe("");
+    expect(stripKeyPrefix("a", "a. budget entry")).toBe("budget entry");
+  });
+
+  it("reads the open, type, finished and close requests", () => {
+    expect(
+      parseRequest(JSON.stringify({ id: 1, name: "open", url: "http://x/", ready: "READY", prepare: [] })),
+    ).toEqual({ request: { id: 1, name: "open", url: "http://x/", ready: "READY", prepare: [] } });
+    expect(parseRequest(JSON.stringify({ id: 2, name: "type", text: "75" }))).toEqual({
+      request: { id: 2, name: "type", text: "75" },
+    });
+    const rule = { read: "text(x)", equals: "y", after: "reload" };
+    expect(parseRequest(JSON.stringify({ id: 3, name: "finished", rule }))).toEqual({
+      request: { id: 3, name: "finished", rule },
+    });
+    expect(parseRequest(JSON.stringify({ id: 4, name: "close" }))).toEqual({
+      request: { id: 4, name: "close" },
+    });
+    const noUrl = parseRequest(JSON.stringify({ id: 1, name: "open", ready: "READY", prepare: [] }));
+    if (!("request" in noUrl)) expect(noUrl.error).toContain("url");
+    const noText = parseRequest(JSON.stringify({ id: 1, name: "type" }));
+    if (!("request" in noText)) expect(noText.error).toContain("text");
+    const noRule = parseRequest(JSON.stringify({ id: 1, name: "finished" }));
+    if (!("request" in noRule)) expect(noRule.error).toContain("rule");
+    const noId = parseRequest(JSON.stringify({ name: "close" }));
+    if (!("request" in noId)) expect(noId.error).toContain("integer id");
+  });
+
+  it("reads the answers with done and found", () => {
+    expect(parseAnswer(answerLine({ id: 9, ok: true, done: true, found: "the value" }))).toEqual({
+      id: 9,
+      ok: true,
+      done: true,
+      found: "the value",
+    });
+    expect(parseAnswer('{"id":9,"ok":true,"done":"yes"}')).toBeUndefined();
+    expect(parseAnswer('{"id":9,"ok":false}')).toBeUndefined();
+    expect(parseAnswer('{"id":9,"ok":true,"said":5}')).toBeUndefined();
+  });
+
+  it("knows which finished rules read after a reload", () => {
+    expect(wantsReload({ read: "text(the value)", equals: "the value", after: "reload" })).toBe(true);
+    expect(wantsReload({ gone: "text(nowhere)", after: "reload" })).toBe(true);
+    expect(wantsReload({ screen: "/a.png", shows: "text(the value)" })).toBe(false);
+  });
+});
+
+describe("the Orca listener", () => {
+  const RULE: Finished = { read: "text(the value)", equals: "the value", after: "reload" };
+
+  it("does a normal round trip and starts docker with the exact argument array", async () => {
+    const fake = startFake({});
+    try {
+      const listener = await openOrca({
+        url: URL,
+        ready: READY,
+        prepare: [],
+        record: fake.record,
+        docker: DOCKER,
+      });
+      const heard = await listener.press("Tab");
+      expect(heard.said).toBe("Rename budget. button");
+      expect(heard.key).toBe("Tab");
+      expect(heard.driver).toBe("orca");
+      expect(heard.i).toBe(0);
+      expect((await listener.type("7")).said).toBe("75.007");
+      expect(await listener.atStart()).toBe(true);
+      expect(await listener.finished(RULE)).toEqual({ ok: true, found: "the value" });
+      await expect(listener.press("F1")).rejects.toThrow("not a key the Ear may press");
+      await listener.close();
+      await listener.close(); // twice is fine
+
+      const log = dockerLog(fake);
+      const run = log.find((argv) => argv[0] === "run");
+      expect(run).toEqual(runArgs(await boxImage(), `noctule-ear-${process.pid}`, ownerLabel()));
+      expect(log.some((argv) => argv[0] === "image" && argv[1] === "inspect")).toBe(true);
+      expect(log.some((argv) => argv[0] === "build")).toBe(true); // built when missing
+      expect(log.some((argv) => argv[0] === "ps")).toBe(true); // swept before the start
+      expect(log.some((argv) => argv[0] === "kill" || argv[0] === "rm")).toBe(true);
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("refuses to start when another Ear is listening", async () => {
+    const fake = startFake({
+      EAR_FAKE_PS: "noctule-ear-live\n",
+      EAR_FAKE_OWNERS: JSON.stringify({
+        "noctule-ear-live": `${process.pid}:${startTicks(process.pid) ?? "0"}`,
+      }),
+    });
+    try {
+      await expect(
+        openOrca({ url: URL, ready: READY, prepare: [], record: fake.record, docker: DOCKER }),
+      ).rejects.toThrow("another Ear is listening");
+      const log = dockerLog(fake);
+      expect(log.some((argv) => argv[0] === "run")).toBe(false);
+      expect(log.some((argv) => argv[0] === "rm")).toBe(false);
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("removes our container of a gone owner and never touches a foreign one", async () => {
+    const fake = startFake({
+      EAR_FAKE_PS: "noctule-ear-old\nforeign-box\n",
+      EAR_FAKE_OWNERS: JSON.stringify({ "noctule-ear-old": "99999:100" }),
+    });
+    try {
+      const listener = await openOrca({
+        url: URL,
+        ready: READY,
+        prepare: [],
+        record: fake.record,
+        docker: DOCKER,
+      });
+      await listener.close();
+      const log = dockerLog(fake);
+      expect(log.some((argv) => argv[0] === "rm" && argv[1] === "-f" && argv[2] === "noctule-ear-old")).toBe(
+        true,
+      );
+      expect(log.some((argv) => argv[0] === "rm" && argv[2] === "foreign-box")).toBe(false);
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws when the containers cannot be listed", async () => {
+    const fake = startFake({ EAR_FAKE_FAIL: "ps" });
+    try {
+      await expect(
+        openOrca({ url: URL, ready: READY, prepare: [], record: fake.record, docker: DOCKER }),
+      ).rejects.toThrow("cannot list the Ear's containers");
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws when the container of a gone owner cannot be removed", async () => {
+    const fake = startFake({
+      EAR_FAKE_PS: "noctule-ear-old\n",
+      EAR_FAKE_OWNERS: JSON.stringify({ "noctule-ear-old": "99999:100" }),
+      EAR_FAKE_FAIL: "rm",
+    });
+    try {
+      await expect(
+        openOrca({ url: URL, ready: READY, prepare: [], record: fake.record, docker: DOCKER }),
+      ).rejects.toThrow('cannot remove the Ear container "noctule-ear-old"');
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws when docker itself cannot be started", async () => {
+    const fake = startFake({});
+    try {
+      await expect(
+        openOrca({
+          url: URL,
+          ready: READY,
+          prepare: [],
+          record: fake.record,
+          docker: [join(fake.folder, "no-such-docker")],
+        }),
+      ).rejects.toThrow(/ENOENT/);
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws a plain sentence when the box never answers a key in time", async () => {
+    const fake = startFake({ EAR_FAKE_SILENCE: "press" });
+    try {
+      const listener = await openOrca({
+        url: URL,
+        ready: READY,
+        prepare: [],
+        record: fake.record,
+        docker: DOCKER,
+        limits: { key: 200 },
+      });
+      await expect(listener.press("Tab")).rejects.toThrow("did not answer press");
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws a plain sentence when the box never answers the open in time", async () => {
+    const fake = startFake({ EAR_FAKE_SILENCE: "open" });
+    try {
+      await expect(
+        openOrca({
+          url: URL,
+          ready: READY,
+          prepare: [],
+          record: fake.record,
+          docker: DOCKER,
+          limits: { open: 200 },
+        }),
+      ).rejects.toThrow("did not answer open");
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws when the box says something that is not an answer", async () => {
+    const fake = startFake({ EAR_FAKE_GARBAGE: "press" });
+    try {
+      const listener = await openOrca({
+        url: URL,
+        ready: READY,
+        prepare: [],
+        record: fake.record,
+        docker: DOCKER,
+      });
+      await expect(listener.press("Tab")).rejects.toThrow("not an answer");
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws when the box stops in the middle", async () => {
+    const fake = startFake({ EAR_FAKE_EXIT_AFTER: "open" });
+    try {
+      const listener = await openOrca({
+        url: URL,
+        ready: READY,
+        prepare: [],
+        record: fake.record,
+        docker: DOCKER,
+      });
+      await expect(listener.press("Tab")).rejects.toThrow("stopped before answering");
+      await expect(listener.press("Tab")).rejects.toThrow("stopped before answering");
+      await listener.close();
+    } finally {
+      stopFake(fake);
+    }
+  });
+
+  it("throws when the box answers a press without a phrase", async () => {
+    const fake = startFake({ EAR_FAKE_PRESS_WITHOUT_SAID: "1" });
+    try {
+      const listener = await openOrca({
+        url: URL,
+        ready: READY,
+        prepare: [],
+        record: fake.record,
+        docker: DOCKER,
+      });
+      await expect(listener.press("Tab")).rejects.toThrow("without a phrase");
+    } finally {
+      stopFake(fake);
+    }
+  });
+});
