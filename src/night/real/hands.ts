@@ -65,7 +65,9 @@ const RESUMED_PROMPT = "You were interrupted. Look at your own changes and carry
 // SYSTEM-ARCHITECTURE §22. A model whose prices no doc names is not here.
 const PRICES: Record<string, { in: number; out: number; cached?: number }> = {
   "glm-5.3-flash": { in: 0.15, out: 0.5, cached: 0.03 },
-  "deepseek-v4.1-flash": { in: 0.15, out: 0.6 },
+  // No price list names the cached tokens. Our own usage page gave about 0.01 a
+  // million over 1.8 billion tokens; this stays well above it.
+  "deepseek-v4.1-flash": { in: 0.15, out: 0.6, cached: 0.03 },
 };
 
 function normalized(model: string): string {

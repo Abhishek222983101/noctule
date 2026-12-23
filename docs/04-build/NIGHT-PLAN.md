@@ -23,6 +23,6 @@ Left out, and why: deleting a payee, deleting a tag and merging two payees need 
 ## Rules
 - At least 6 hours, one log, from a tag nobody changes afterwards. Nobody touches the folder, the app or its port.
 - If something breaks, it stays in the log and goes into LIMITS.
-- At most 8 dollars for the models. Three tries a job. All seven checks, SonarQube's gate unchanged.
+- At most 8 dollars for the models, below the 14 that the plan allows in five hours. Below 1 GB of free disk no new job starts. Three tries a job. All seven checks, SonarQube's gate unchanged.
 - After the last job every opened route is pressed again until morning.
 - A number is used in public only after `noctule verify` counted it.
