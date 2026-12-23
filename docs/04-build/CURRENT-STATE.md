@@ -21,7 +21,7 @@
 - [x] **2.2** Eye · difficulty 2 · finishes the four demo jobs by mouse, and four jobs of the untouched budget app; a job already done proves nothing
 - [x] **2.3** Sweep · difficulty 3 · untouched budget app: Gift's budget is never reached in 86 Tabs, all the way round; three control jobs finish by keyboard
 - [x] **2.4** Ear box, real Orca · difficulty 5 · real Orca, keys only: adding oat milk is finished, changing its price is not, after every stop of the page
-- [ ] **2.5** Ear brain · difficulty 4
+- [x] **2.5** Ear brain · difficulty 4 · hears only words: adds oat milk and says DONE; says STUCK for the price after a full round; the code agrees both times
 - [ ] **2.6** Lights-off map · difficulty 3
 
 ## P3 Hands and bench

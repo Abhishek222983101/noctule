@@ -388,6 +388,102 @@ describe("the comparison and the no-match answer", () => {
   // read-rule describe above.
 });
 
+describe("finished reads only what a person sees", () => {
+  // The label a good fix would add for screen readers alone.
+  const SR_ONLY =
+    ".sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; " +
+    "clip: rect(0, 0, 0, 0); clip-path: inset(50%); }";
+
+  function seenPage(amount: string): string {
+    return (
+      `<body><style>${SR_ONLY}</style><ul><li data-testid="row">` +
+      `<span data-testid="item-name">Budget</span>` +
+      `<span data-testid="amount">${amount}</span></li></ul></body>`
+    );
+  }
+
+  it("an sr-only label beside the value does not change what is read, over one browser", async () => {
+    const site = await startSite({
+      "/labelled": seenPage(
+        '<span class="sr-only">Edit budgeted amount for </span>100.00<span class="sr-only"> in Gift</span>',
+      ),
+    });
+    try {
+      await withBrowser(async (page) => {
+        await openPage(page, `${site.origin}/labelled`, READY);
+        const result = await finished(
+          page,
+          card({ read: "row(Budget) > amount", equals: "100.00", after: "reload" }),
+          `${site.origin}/labelled`,
+        );
+        expect(result.ok).toBe(true);
+        expect(result.found).toBe("100.00");
+      });
+    } finally {
+      await site.close();
+    }
+  });
+
+  it("a value that stands only in hidden text is not a pass, over one browser", async () => {
+    const cases: Array<[string, string]> = [
+      ["the sr-only label alone holds it", '<span class="sr-only">100.00</span><span>75.00</span>'],
+      ["a parent with opacity 0 holds it", '<span style="opacity: 0">100.00</span><span>75.00</span>'],
+      ["an sr-only parent holds it", '<span class="sr-only"><b>100.00</b></span><span>75.00</span>'],
+    ];
+    const site = await startSite(
+      Object.fromEntries(cases.map(([_name, amount], index) => [`/h${index}`, seenPage(amount)])),
+    );
+    try {
+      await withBrowser(async (page) => {
+        for (const [index, [name, amount]] of cases.entries()) {
+          await openPage(page, `${site.origin}/h${index}`, READY);
+          const result = await finished(
+            page,
+            card({ read: "row(Budget) > amount", equals: "100.00", after: "reload" }),
+            `${site.origin}/h${index}`,
+            { okMs: 300 },
+          );
+          expect(result.ok, name).toBe(false);
+          expect(result.found, name).toBe("75.00");
+          expect(amount, name).toContain("100.00");
+        }
+      });
+    } finally {
+      await site.close();
+    }
+  });
+
+  it("a screen rule with equals reads what a person sees too, over one browser", async () => {
+    const site = await startSite({
+      "/seen": seenPage('<span class="sr-only">Edit budgeted amount for </span>100.00'),
+      "/masked": seenPage('<span class="sr-only">100.00</span><span>75.00</span>'),
+    });
+    try {
+      await withBrowser(async (page) => {
+        await openPage(page, `${site.origin}/seen`, READY);
+        const seen = await finished(
+          page,
+          card({ screen: "/seen", shows: "row(Budget) > amount", equals: "100.00" }),
+          `${site.origin}/seen`,
+        );
+        expect(seen.ok).toBe(true);
+
+        await openPage(page, `${site.origin}/masked`, READY);
+        const masked = await finished(
+          page,
+          card({ screen: "/masked", shows: "row(Budget) > amount", equals: "100.00" }),
+          `${site.origin}/masked`,
+          { okMs: 300 },
+        );
+        expect(masked.ok).toBe(false);
+        expect(masked.found).toBe("75.00");
+      });
+    } finally {
+      await site.close();
+    }
+  });
+});
+
 describe("a screen rule with equals in the card formats", () => {
   const cardValue = {
     id: "till-open-sales",
