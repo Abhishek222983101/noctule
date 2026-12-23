@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { sound } from "../story/sound.ts";
+import { askSound, HearIt, useSound } from "./HearIt.tsx";
 
 type Line = { key: string; said: string; ms: number };
 type Take = { id: string; title: string; lines: Line[]; keys: number; note: string };
@@ -16,6 +17,9 @@ export function Listen({ takes }: ListenProps) {
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
+  const [round, setRound] = useState(0);
+  const [coming, setComing] = useState(false);
+  const loud = useSound();
   const started = useRef(false);
   const box = useRef<HTMLDivElement>(null);
   const take = takes[which];
@@ -48,8 +52,21 @@ export function Listen({ takes }: ListenProps) {
       else setPlaying(false);
     }, Math.max(line.ms, sound.lasts(line.said)));
     return () => clearTimeout(timer);
-  }, [playing, at, line, lines.length]);
+  }, [playing, at, line, lines.length, round]);
 
+  /** Pressing Play means: let me hear it. So the voice comes on with it. */
+  const hear = (): void => {
+    started.current = true;
+    setPlaying(false);
+    setAt(0);
+    askSound(true);
+    setComing(true);
+    void sound.ready().then(() => {
+      setComing(false);
+      setRound((old) => old + 1);
+      setPlaying(true);
+    });
+  };
   const choose = (next: number): void => {
     setWhich(next);
     setAt(0);
@@ -78,6 +95,10 @@ export function Listen({ takes }: ListenProps) {
         </div>
         <div className="wave">
           <button type="button" className="play" onClick={() => {
+            if (!playing && !loud) {
+              hear();
+              return;
+            }
             if (!playing && at === lines.length - 1) setAt(0);
             setPlaying(!playing);
           }} aria-label={`${playing ? "Pause" : "Play"}: ${take.title}`}>
@@ -91,7 +112,10 @@ export function Listen({ takes }: ListenProps) {
             ))}
           </div>
         </div>
-        <p className="note">{take.note}</p>
+        {ready && !loud && <HearIt label="Hear its voice" onClick={hear} />}
+        <p className="note" role="status">
+          {coming ? "One moment, its voice is coming." : take.note}
+        </p>
         <details className="transcript">
           <summary>Read every line</summary>
           <ol>

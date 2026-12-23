@@ -182,7 +182,7 @@ html[data-morning] .bar::before {
 }
 
 .bar[data-floating="true"] .bar-shell {
-  max-width: 880px;
+  max-width: 1010px;
   height: 56px;
   margin-top: 12px;
   border-color: var(--border);
@@ -230,7 +230,7 @@ html[data-morning] .bar[data-floating="true"] .bar-shell {
   gap: 4px;
   margin-inline: 24px auto;
   overflow: hidden;
-  max-width: 560px;
+  max-width: 640px;
   transition: max-width 0.45s var(--ease), opacity 0.25s;
 }
 

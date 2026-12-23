@@ -46,6 +46,7 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
         </a>
         <nav aria-label="On this page">
           <a href="#tour">The tour</a>
+          <a href="/proof/">Proof</a>
           <a href="#points">Your score sheet</a>
           <a href="#tools">The three tools</a>
           <a href="#use">Use it</a>

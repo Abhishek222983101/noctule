@@ -16,12 +16,26 @@ const beds = new Map<Bed, GainNode>();
 let bed: Bed = "night";
 let voice: AudioBufferSourceNode | null = null;
 
+/** The bytes can come early; only a click may turn them into sound. */
+const early = new Map<string, Promise<ArrayBuffer>>();
+const bytes = (name: string): Promise<ArrayBuffer> => {
+  let one = early.get(name);
+  if (one === undefined) {
+    // The films wait while a sound is on its way.
+    dispatchEvent(new CustomEvent("noctule:first", { detail: 1 }));
+    one = fetch(`/sound/${name}.mp3`, { priority: "high" })
+      .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(String(answer.status)))))
+      .finally(() => dispatchEvent(new CustomEvent("noctule:first", { detail: -1 })));
+    early.set(name, one);
+    one.catch(() => early.delete(name));
+  }
+  return one;
+};
 const file = (name: string): Promise<AudioBuffer | null> => {
   let one = files.get(name);
   if (one === undefined) {
-    one = fetch(`/sound/${name}.mp3`)
-      .then((answer) => (answer.ok ? answer.arrayBuffer() : Promise.reject(new Error(String(answer.status)))))
-      .then((raw) => audio?.decodeAudioData(raw) ?? null)
+    one = bytes(name)
+      .then((raw) => audio?.decodeAudioData(raw.slice(0)) ?? null)
       .catch(() => {
         files.delete(name);
         return null;
@@ -45,6 +59,11 @@ const play = async (from: "small" | "voice", name: string, loud = 1): Promise<vo
   if (from === "voice") {
     voice?.stop();
     voice = one;
+    // The music steps back while somebody speaks.
+    const music = beds.get(bed)?.gain;
+    music?.cancelScheduledValues(audio.currentTime);
+    music?.setTargetAtTime(0.12, audio.currentTime, 0.06);
+    music?.setTargetAtTime(0.5, audio.currentTime + (mark[1] ?? 0) + 0.6, 0.6);
   }
   one.start(0, mark[0] ?? 0, mark[1] ?? 0);
 };
@@ -113,6 +132,10 @@ export const sound = {
   ping: (): void => void play("small", "ping", 0.7),
   /** What the screen reader says at this place, in its own voice. */
   say: (words: string): void => void play("voice", words, 1),
+  /** Fetches the voice when it is about to be wanted, so that a click is answered at once. */
+  soon: (): void => void bytes("voice").catch(() => undefined),
+  /** Resolves when the voice can speak, or when it is clear that it can't. */
+  ready: (): Promise<unknown> => file("voice"),
   /** With the sound on, a line gets the time it takes to say it. */
   lasts: (words: string): number => (on ? (MARKS.voice[words]?.[1] ?? 0) * 1000 + 160 : 0),
   /** Night until the window opens, then morning. */
