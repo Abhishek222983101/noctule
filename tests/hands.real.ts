@@ -27,7 +27,7 @@ if (folder === undefined || prompt === undefined || !baseUrl || !model || !key) 
 const work = mkdtempSync(join(tmpdir(), "noctule-hands-"));
 const stateDir = join(work, "state");
 mkdirSync(stateDir, { recursive: true });
-writeFileSync(join(stateDir, "turn.json"), `${JSON.stringify({ app: folder, allowed: ["**"] })}\n`);
+writeFileSync(join(stateDir, "turn.json"), `${JSON.stringify({ app: folder, allowed: ["."] })}\n`);
 const home = join(work, "home");
 
 process.stdout.write(`state: ${stateDir}\n`);

@@ -50,7 +50,19 @@ export type LooksSameInput = {
 type Compare = ReturnType<typeof comparePictures>;
 type Patch = { box: Box; changed: number };
 
-const count = (n: number): string => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+// Thousands separators, placed by counting digits; the look-ahead regex this
+// replaced backtracks, and counting cannot.
+const count = (n: number): string => {
+  const digits = n.toString();
+  const minus = digits.startsWith("-");
+  const body = minus ? digits.slice(1) : digits;
+  let out = "";
+  for (let i = 0; i < body.length; i += 1) {
+    if (i > 0 && (body.length - i) % 3 === 0) out += ",";
+    out += body.charAt(i);
+  }
+  return minus ? `-${out}` : out;
+};
 const short = (commit: string): string => commit.slice(0, 10);
 
 // A full sha and the short form the caller may have passed name the same commit.
