@@ -65,6 +65,7 @@ type Tonight = {
   bench: NonNullable<App["bench"]>;
   config: NightConfig;
   cards: JobCard[];
+  cut: CutNight | null;
 };
 
 type OpenNight = { folder: string; settings: NightSettings; carriedOn: boolean };
@@ -94,10 +95,17 @@ function askedOf(argv: readonly string[]): Options {
   return asked;
 }
 
-async function askTheDoctor(root: string, appFolder: string, out: Out, deps: NightDeps): Promise<void> {
+async function askTheDoctor(
+  root: string,
+  appFolder: string,
+  carryingOn: boolean,
+  out: Out,
+  deps: NightDeps,
+): Promise<void> {
   const read = readSettings(root);
   const findings = await (deps.check ?? doctor)({
     app: appFolder,
+    carryingOn,
     ...("because" in read ? { settingsBecause: read.because } : { settings: read.settings }),
   });
   for (const line of findingLines(findings, deps.marks ?? process.stdout.isTTY === true)) out(line);
@@ -105,6 +113,18 @@ async function askTheDoctor(root: string, appFolder: string, out: Out, deps: Nig
   if (missing > 0) {
     throw new NotTonight(1, `not ready: ${missing} ${missing === 1 ? "thing" : "things"} to fix first.`);
   }
+}
+
+type CutNight = NonNullable<ReturnType<typeof unfinishedNight>>;
+
+// The cut-off night to carry on: the one on the base that was named, else the
+// one on the usual base. --new wants none.
+function nightLeftOpen(asked: Options, root: string, app: string, usual: string): CutNight | null {
+  if (asked.switches.has("--new")) return null;
+  const runs = join(root, "runs");
+  const named = asked.values.get("--base");
+  const own = named === undefined ? null : unfinishedNight(runs, app, named);
+  return own ?? unfinishedNight(runs, app, usual);
 }
 
 function pickCards(cards: JobCard[], wanted: string | undefined): JobCard[] {
@@ -127,7 +147,10 @@ async function tonight(asked: Options, root: string, out: Out, deps: NightDeps):
   const found = resolveApp(name, root);
   if ("problem" in found) throw new NotTonight(2, found.problem);
   const app = orNot(2, () => loadApp(found.folder));
-  await askTheDoctor(root, found.folder, out, deps);
+  const usual = readSettings(root);
+  const base = "because" in usual ? "" : usual.settings.base;
+  const cut = nightLeftOpen(asked, root, app.id, base ?? "");
+  await askTheDoctor(root, found.folder, cut !== null, out, deps);
   if (app.bench === undefined) {
     throw new NotTonight(1, "app.json has no bench, so nothing can be fixed; add bench to app.json.");
   }
@@ -139,6 +162,7 @@ async function tonight(asked: Options, root: string, out: Out, deps: NightDeps):
     bench: app.bench,
     config,
     cards: pickCards(cards, asked.values.get("--jobs")),
+    cut,
   };
 }
 
@@ -179,9 +203,12 @@ async function commitOf(folder: string, base: string): Promise<string> {
 
 // The night to work on: the one that was cut off, or a new one on disk.
 async function openNight(input: Tonight, asked: Options, runs: string, now: Date): Promise<OpenNight> {
-  const cut = asked.switches.has("--new") ? null : unfinishedNight(runs, input.app.id, input.config.base);
+  const { cut } = input;
   if (cut !== null) {
-    if (OWN_SETTINGS.some((option) => asked.values.has(option))) {
+    // Naming the night's own base only says which night is meant.
+    const changes = (option: string): boolean =>
+      asked.values.has(option) && !(option === "--base" && asked.values.get(option) === cut.settings.base);
+    if (OWN_SETTINGS.some(changes)) {
       throw new NotTonight(
         2,
         `${cut.folder} is carried on with its own settings; run it without ${OWN_SETTINGS.join(", ")}, or start another with --new.`,
@@ -326,6 +353,7 @@ async function work(input: Tonight, asked: Options, root: string, out: Out, deps
       log: opened,
       now,
       until,
+      pause: (ms) => new Promise((done) => setTimeout(done, ms)),
       ...(resumedFrom === undefined ? {} : { resumedFrom }),
     });
   } catch (error) {

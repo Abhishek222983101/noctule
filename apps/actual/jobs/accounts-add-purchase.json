@@ -37,6 +37,13 @@
     "there": "text(4,477.08)",
     "after": "reload"
   },
+  "variation": {
+    "words": {
+      "12.57": "15.00",
+      "4,477.08": "4,474.65",
+      "Kroger": "Publix"
+    }
+  },
   "prepare": [
     {
       "click": "text(Ally Savings)"

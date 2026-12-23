@@ -224,6 +224,27 @@ describe("buildReport", () => {
     expect(markdown).toContain("noctule verify");
   });
 
+  it("lists the unclear job with its reason, and counts no door that did not open", async () => {
+    const night = await makeNightSmall(dir);
+    const report = buildReport({ night });
+    const [first, ...others] = report.jobs.filter((job) => job.outcome.value === "opened_up");
+    if (first === undefined) throw new Error("the night opened nothing");
+    first.outcome.value = "unclear";
+    first.reason = { value: "the check could not say.", from: [1] };
+    const text = reportMarkdown(report);
+    expect(text).toContain(`- ${first.job}: the check could not say.`);
+    expect(text).toContain(`${others.length} of ${OPENED.length} |`);
+    expect(text).toContain("| 0 of 1 |");
+  });
+
+  it("does not search the night's working memory, which is never published", async () => {
+    const night = await makeNightSmall(dir);
+    writeFileSync(join(night, "state", "home.json"), JSON.stringify({ at: "/home/someone/app" }));
+    expect(() => buildReport({ night })).not.toThrow();
+    writeFileSync(join(night, "home.json"), JSON.stringify({ at: "/home/someone/app" }));
+    expect(() => buildReport({ night })).toThrow(/home path/);
+  });
+
   it("says not measured when a file is missing, never 0 and never a guess", async () => {
     const night = await makeNightSmall(dir);
     rmSync(join(night, "jobs", FINE, "card.json"));

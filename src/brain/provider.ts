@@ -32,6 +32,12 @@ export type EarRetryOptions = Pick<
 // be waited out, and a dead one still fails inside the budget.
 const RETRY_BUDGET_MS = 180_000;
 
+// A request that says nothing for a minute and a half is given up and sent
+// again; no single answer may take longer than four. A model that hangs would
+// otherwise hold the whole night.
+const SILENT_MS = 90_000;
+const ANSWER_MS = 240_000;
+
 export function earProvider(
   settings: EarProviderSettings,
   sessionId: string,
@@ -46,6 +52,8 @@ export function earProvider(
     model: settings.model,
     baseUrl: settings.baseUrl,
     apiKey: key,
+    timeoutMs: SILENT_MS,
+    totalTimeoutMs: ANSWER_MS,
     defaultHeaders: { "CommandCode-Session-Id": sessionId },
   });
   // A refused request (a rate limit) is safe to send again, the same rule

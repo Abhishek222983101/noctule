@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ModelProvider } from "@future-agi/omega-core";
 import type { Page } from "playwright";
@@ -344,7 +344,7 @@ describe("the ear part", () => {
     expect(heard.evidence).toEqual(["jobs/till-add-item/before/ear.jsonl"]);
     expect(opened).toHaveLength(1);
     expect(opened[0]?.url).toBe("http://127.0.0.1:9/");
-    expect(opened[0]?.record).toBe(join(place.night, "jobs", card.id, "before", "ear.jsonl"));
+    expect(opened[0]?.record).toBe(join(place.night, "jobs", card.id, "before", "ear.part.jsonl"));
     expect((listeners[0] as Listener & { closedNow: boolean }).closedNow).toBe(true);
   });
 
@@ -405,7 +405,7 @@ describe("the ear part", () => {
     expect(heard.says).toBe("the listening came back unclear");
   });
 
-  it("never mixes a cut-off run's record in: the next look writes after/", async () => {
+  it("keeps a finished recording: a look after it writes after/", async () => {
     const { place, opened } = earPlace();
     const cutOff = join(place.night, "jobs", "till-add-item", "before", "ear.jsonl");
     mkdirSync(join(place.night, "jobs", "till-add-item", "before"), { recursive: true });
@@ -432,6 +432,37 @@ describe("the ear part", () => {
     expect(now).toContain("new phrase");
     expect(now).not.toContain("cut-off phrase");
     expect(heard.evidence).toEqual(["jobs/till-add-item/after/ear.jsonl"]);
+  });
+
+  it("listens again after a cut: the half recording is put aside, and the whole one is still what was heard before", async () => {
+    const { place, opened } = earPlace();
+    const cutOff = join(place.night, "jobs", "till-add-item", "before", "ear.part.jsonl");
+    mkdirSync(join(place.night, "jobs", "till-add-item", "before"), { recursive: true });
+    writeFileSync(
+      cutOff,
+      `${JSON.stringify({ i: 0, key: "Tab", said: "cut-off phrase", ms: 1, driver: "orca" })}\n`,
+    );
+    const parts = lookParts(place, bench, {
+      ...earTools({ opened, listeners: [] }, () => earSaid({ phrases: [] })),
+      openListener: async (options) => {
+        opened.push(options);
+        appendFileSync(
+          options.record,
+          `${JSON.stringify({ i: 1, key: "Tab", said: "new phrase", ms: 1, driver: "orca" })}\n`,
+        );
+        return fakeListener();
+      },
+    });
+    const heard = await parts.ear(demoCard("till-add-item"));
+    expect(heard.result).toBe("finished");
+    expect(heard.heard).toEqual(["new phrase"]);
+    const aside = join(dirname(cutOff), "ear.cut-1.jsonl");
+    expect(existsSync(cutOff)).toBe(false);
+    expect(readFileSync(aside, "utf8")).toContain("cut-off phrase");
+    const now = readFileSync(join(place.night, "jobs", "till-add-item", "before", "ear.jsonl"), "utf8");
+    expect(now).toContain("new phrase");
+    expect(now).not.toContain("cut-off phrase");
+    expect(heard.evidence).toEqual(["jobs/till-add-item/before/ear.jsonl"]);
   });
 
   it("moves each attempt's record aside before listening again, and tries gave_up once more", async () => {

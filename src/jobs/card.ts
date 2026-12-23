@@ -17,7 +17,18 @@ export type Finished =
   | { gone: string; after: "reload" }
   | { screen: string; shows: string; equals?: string };
 
-export type Variation = { row?: string; value?: string; equals?: string };
+// The case nobody told Tirion about. Another row and value of the same table,
+// or, for a job that has no table, other words and other first steps: another
+// month, another group, the same button on another page. Never both.
+export type Variation =
+  | { row?: string; value?: string; equals?: string; words?: undefined; prepare?: undefined }
+  | {
+      words?: Record<string, string>;
+      prepare?: MouseStep[];
+      row?: undefined;
+      value?: undefined;
+      equals?: undefined;
+    };
 
 export type JobCard = {
   id: string;
@@ -176,9 +187,29 @@ function finishedAt(value: unknown, problems: string[]): void {
   }
 }
 
+function otherWordsAt(value: Record<string, unknown>, problems: string[]): void {
+  for (const key of Object.keys(value)) {
+    if (key !== "words" && key !== "prepare") {
+      problems.push(`variation.${key} does not go with words or prepare`);
+    }
+  }
+  const { words, prepare } = value;
+  if (words !== undefined) {
+    const pairs = isObject(words) ? Object.entries(words) : [];
+    if (pairs.length === 0 || pairs.some(([from, to]) => !isText(from) || !isText(to) || from === to)) {
+      problems.push("variation.words must name other words for words of the card");
+    }
+  }
+  if (prepare !== undefined) stepsAt(prepare, "variation.prepare", problems, false);
+}
+
 function variationAt(value: unknown, problems: string[]): void {
   if (!isObject(value)) {
     problems.push("variation is not an object");
+    return;
+  }
+  if ("words" in value || "prepare" in value) {
+    otherWordsAt(value, problems);
     return;
   }
   let present = false;

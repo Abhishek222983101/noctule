@@ -155,7 +155,7 @@ Follow [LANDING-SPEC.md](../03-design/LANDING-SPEC.md), in the order of its last
 ## P11. Second night
 | Part | Do | Done when |
 |---|---|---|
-| 11.1 | `noctule night --replay`: every known route, no model | A test proves no model call is made |
+| 11.1 | `noctule replay <night>`: every known route, no model | A test proves no model call is made |
 | 11.2 | Run it on the final code | Time and cost in the report |
 | 11.3 | Take one fix out on a scratch branch and replay | That route is reported, with the last good commit |
 

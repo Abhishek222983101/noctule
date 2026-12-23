@@ -235,7 +235,7 @@ describe("bench browser", () => {
     }
   });
 
-  it("a page without the ready text gives NotReady and is requested once", async () => {
+  it("a page without the ready text gives NotReady, after one more load", async () => {
     let calls = 0;
     const site = await startSite({
       "/": (n) => {
@@ -251,8 +251,26 @@ describe("bench browser", () => {
           expect(error.message).toContain("NEVER THERE");
           expect(error.message).toContain(site.origin);
         }
-        expect(calls).toBe(1);
+        expect(calls).toBe(2);
       });
+    } finally {
+      await site.close();
+    }
+  });
+
+  it("a page that came up half once is loaded once more", async () => {
+    let calls = 0;
+    const site = await startSite({
+      "/": (n) => {
+        calls = n;
+        return n === 1 ? "<body><span>half a page</span></body>" : READY;
+      },
+    });
+    try {
+      await inBrowser({}, async (browser) => {
+        await openPage(browser.page, `${site.origin}/`, { text: "READY" }, 400);
+      });
+      expect(calls).toBe(2);
     } finally {
       await site.close();
     }
@@ -356,7 +374,7 @@ describe("bench browser", () => {
       await inBrowser({}, async (browser) => {
         const error = await caught(openPage(browser.page, `${site.origin}/cards`, { text: "Gift" }, 400));
         expect(error).toBeInstanceOf(NotReady);
-        expect(cards).toBe(1);
+        expect(cards).toBe(2);
         await openPage(browser.page, `${site.origin}/gift`, { text: "Gift" });
         expect(gift).toBe(1);
       });
@@ -412,6 +430,12 @@ describe("bench browser", () => {
       [new Error("net::ERR_NETWORK_IO_SUSPENDED"), true],
       [new Error("Target page, context or browser has been closed"), true],
       [new Error("Browser closed"), true],
+      [
+        new Error(
+          `page.goto: Navigation to "http://127.0.0.1:1/?a=2" is interrupted by another navigation to "http://127.0.0.1:1/?a=1"`,
+        ),
+        true,
+      ],
       [new BenchFault("opening failed", { cause: new Error("Browser closed") }), true],
       [new Error("wrapped", { cause: new Error("net::ERR_CONNECTION_RESET") }), true],
       [new Error("Timeout 500ms exceeded waiting for a locator"), false],

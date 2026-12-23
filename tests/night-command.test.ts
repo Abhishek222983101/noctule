@@ -311,6 +311,24 @@ describe("noctule night", () => {
     expect(calls[0]?.input.until.getTime()).toBe(new Date("2026-01-01T09:00:00.000Z").getTime());
   });
 
+  it("a night on another base is carried on when that base is named, and the doctor is told", async () => {
+    const setup = fresh();
+    const file = join(carriedOn(setup), "night.json");
+    const settings = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+    writeFileSync(file, JSON.stringify({ ...settings, base: "rehearsal" }));
+    const told: unknown[] = [];
+    const { deps: night, calls } = deps(setup.root, {
+      check: async (options) => {
+        told.push(options.carryingOn);
+        return [];
+      },
+    });
+    const { lines, out } = capture();
+    expect(await run(["--app", "till", "--base", "rehearsal"], out, night), lines.join("\n")).toBe(0);
+    expect(calls[0]?.input.resumedFrom).toContain("the cut");
+    expect(told).toEqual([true]);
+  });
+
   it("the command line cannot change a carried-on night's settings", async () => {
     const setup = fresh();
     carriedOn(setup);

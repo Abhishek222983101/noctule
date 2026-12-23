@@ -306,6 +306,47 @@ describe("handsParts fix", () => {
     expect(fixed.costUsd).toBeCloseTo(29.7 / 1_000_000, 12);
   });
 
+  it("the total counts every turn of a try, and one unknown price makes it unknown", async () => {
+    const run = recordedRun({ costUsd: 0.5, requests: 4 });
+    const file = join(tryFolder(place, JOB, 1), "tirion.json");
+    const total = () => JSON.parse(readFileSync(file, "utf8")).total;
+    const parts = handsParts(place, { run: run.run });
+    await parts.fix(CARD, ask(), CONTEXT);
+    expect(total()).toEqual({ requests: 4, costUsd: 0.5 });
+    await parts.fix(CARD, ask({ round: 2 }), CONTEXT);
+    expect(total()).toEqual({ requests: 8, costUsd: 1 });
+    writeFileSync(file, "{}");
+    await parts.fix(CARD, ask({ round: 2 }), CONTEXT);
+    expect(total()).toEqual({ requests: 4, costUsd: null });
+  });
+
+  it("an earlier session's search index goes, its records stay", async () => {
+    const old = join(place.night, "state", "home", "earlier", "workspaces", "app");
+    mkdirSync(join(old, "cache", "index"), { recursive: true });
+    mkdirSync(join(old, "state"), { recursive: true });
+    const run = recordedRun({});
+    await handsParts(place, { run: run.run }).fix(CARD, ask(), CONTEXT);
+    expect(existsSync(join(old, "cache"))).toBe(false);
+    expect(existsSync(join(old, "state"))).toBe(true);
+  });
+
+  it("a model its provider calls free costs 0, and that is a known price", async () => {
+    const run = recordedRun({ costUsd: undefined });
+    const free = {
+      ...place,
+      config: {
+        ...place.config,
+        models: {
+          ...place.config.models,
+          hands: { ...place.config.models.hands, model: "stealth/crux-alpha:free" },
+        },
+      },
+    };
+    const fixed = await handsParts(free, { run: run.run }).fix(CARD, ask(), CONTEXT);
+    expect(fixed.costUsd).toBe(0);
+    expect(fixed.sentence).not.toContain("no price is known");
+  });
+
   it("a model without a listed price costs 0 and the sentence says so", async () => {
     const run = recordedRun({ costUsd: undefined });
     const unknown = {

@@ -8,3 +8,4 @@ coverage/
 scratch/
 .tasks/
 work/
+runs/*/state/

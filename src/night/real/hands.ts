@@ -4,7 +4,7 @@
 // night's state/ folder, outside the app; the model key reaches run.ts's
 // provider and nothing else.
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import {
   branchOf,
@@ -74,6 +74,8 @@ function normalized(model: string): string {
 
 function priceOf(model: string): { in: number; out: number; cached?: number } | null {
   const whole = normalized(model);
+  // A provider's own name for a model that costs nothing.
+  if (whole.endsWith(":free")) return { in: 0, out: 0 };
   const bare = whole.includes("/") ? normalized(whole.slice(whole.lastIndexOf("/") + 1)) : whole;
   const price = PRICES[whole] ?? PRICES[bare];
   return price === undefined ? null : price;
@@ -120,6 +122,8 @@ function orderCard(card: JobCard, place: Place, heard: string[]): OrderCard {
     component: card.target,
     file: card.cause ?? place.app.edit.join(", "),
     edit: place.app.edit,
+    ...(place.app.oneTest === undefined ? {} : { oneTest: place.app.oneTest }),
+    ...(place.app.guide === undefined ? {} : { guide: place.app.guide }),
   };
 }
 
@@ -169,6 +173,7 @@ function writeTurn(place: Place, card: TurnCard, session: string): void {
   const turn = {
     app: place.work,
     allowed: place.app.edit,
+    ...(place.app.oneTest === undefined ? {} : { oneTest: place.app.oneTest }),
     settings: place.appFolder,
     card: withoutVariation,
     url: where,
@@ -231,6 +236,33 @@ function scrubbed(value: unknown, secrets: string[]): unknown {
 // the turn written, the run, the marker read, the cost worked out, the answer
 // saved. fix and fixIssue share it; they differ only in the branch and the
 // prompt, which their callers set.
+// Tirion keeps a search index of the app in each home, about 250 MB on the real
+// app. An earlier session never needs it again, and a night of them fills a
+// disk. Its records stay: only the folders named cache go.
+function dropOldIndexes(homes: string, session: string): void {
+  if (!existsSync(homes)) return;
+  for (const old of readdirSync(homes)) {
+    if (old === session) continue;
+    const home = join(homes, old);
+    const spaces = join(home, "workspaces");
+    const inside = existsSync(spaces) ? readdirSync(spaces).map((one) => join(spaces, one)) : [];
+    for (const place of [home, ...inside]) rmSync(join(place, "cache"), { recursive: true, force: true });
+  }
+}
+
+// A try can take more than one turn, and the file holds the last one. Its total
+// counts them all. One turn with no known price makes the whole price unknown.
+type Total = { requests: number; costUsd: number | null };
+function addedTo(file: string, turn: Total): Total {
+  if (!existsSync(file)) return turn;
+  const before = (JSON.parse(readFileSync(file, "utf8")) as { total?: Total }).total;
+  if (before === undefined) return { requests: turn.requests, costUsd: null };
+  return {
+    requests: before.requests + turn.requests,
+    costUsd: before.costUsd === null || turn.costUsd === null ? null : before.costUsd + turn.costUsd,
+  };
+}
+
 async function runTurn(
   place: Place,
   order: {
@@ -249,6 +281,7 @@ async function runTurn(
   // An old marker must not be read as this turn's end.
   rmSync(join(stateDir, "stop.json"), { force: true });
   const home = join(stateDir, "home", order.session);
+  dropOldIndexes(join(stateDir, "home"), order.session);
   const folder = tryFolder(place, order.job, order.try);
   mkdirSync(folder, { recursive: true });
   writeFileSync(join(folder, "order.md"), order.prompt);
@@ -278,9 +311,11 @@ async function runTurn(
     sentence = `${sentence} stop.json says "${stop}", not "works", so nothing counts as fixed.`;
   }
   const trimmed = result.says.length > 2_000 ? result.says.slice(0, 2_000) : result.says;
+  const file = join(folder, "tirion.json");
+  const total = addedTo(file, { requests: result.requests, costUsd: cost.known ? cost.costUsd : null });
   writeFileSync(
-    join(folder, "tirion.json"),
-    `${JSON.stringify(scrubbed({ ...result, says: trimmed }, [key, home]), null, 2)}\n`,
+    file,
+    `${JSON.stringify(scrubbed({ ...result, says: trimmed, total }, [key, home]), null, 2)}\n`,
   );
   return { result, stop, costUsd: cost.costUsd, sentence };
 }

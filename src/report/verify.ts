@@ -170,7 +170,11 @@ function recountAnswers(night: string): Answer[] {
 function privateAnswer(night: string): Answer {
   const found = findPrivateInFolder(night);
   if (found.length === 0) {
-    return { what: "nothing private", ok: true, sentence: "no private text was found in the night folder" };
+    return {
+      what: "nothing private",
+      ok: true,
+      sentence: "no private text was found in what the night publishes (state/ is not published)",
+    };
   }
   return {
     what: "nothing private",

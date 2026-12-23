@@ -187,6 +187,9 @@ const BENCH_FAULT_MARKS = [
   "net::ERR_NETWORK_IO_SUSPENDED",
   "Target page, context or browser has been closed",
   "Browser closed",
+  // The dev server reloads the old page by itself when the code under it is
+  // swapped, and that can cross our own load.
+  "is interrupted by another navigation",
 ] as const;
 
 export function isBenchFault(error: unknown): boolean {
@@ -222,6 +225,9 @@ export async function openPage(
   waitMs: number = OPEN_WAIT_MS,
 ): Promise<void> {
   let lastError: unknown;
+  // A dev server that has just seen a change may leave one load half done. The
+  // page is loaded once more; a page that is late twice is the app's own.
+  let late = false;
   for (let attempt = 0; attempt < PAGE_TRIES; attempt += 1) {
     const delay = attempt === 0 ? 0 : RETRY_DELAYS_MS[attempt - 1];
     if (delay !== undefined && delay > 0) await sleep(delay);
@@ -229,8 +235,8 @@ export async function openPage(
       await openPageOnce(page, url, ready.text, waitMs);
       return;
     } catch (error) {
-      if (error instanceof NotReady) throw error;
-      if (!isBenchFault(error)) throw error;
+      if (error instanceof NotReady && !late) late = true;
+      else if (!isBenchFault(error)) throw error;
       lastError = error;
     }
   }

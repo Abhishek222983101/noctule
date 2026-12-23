@@ -16,6 +16,12 @@
     "screen": "/accounts/",
     "shows": "button(Delete filter)"
   },
+  "variation": {
+    "words": {
+      "12/18/2026": "12/23/2026",
+      "#splurge": "#groceries"
+    }
+  },
   "prepare": [
     {
       "click": "text(Ally Savings)"

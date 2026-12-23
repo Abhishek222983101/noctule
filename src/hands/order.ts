@@ -13,6 +13,10 @@ export type HandsCard = {
   component: string;
   file: string;
   edit: string[];
+  // How to run one test file, when the app says so.
+  oneTest?: string;
+  // How this app does things, when it says so.
+  guide?: string[];
 };
 
 const HEARD_MAX = 10;
@@ -78,10 +82,14 @@ export function workOrder(card: HandsCard): string {
     "",
     "## House rules",
     HOUSE_RULES,
+    ...(card.guide ?? []).map((line) => `- ${line}`),
     "",
     "## Where it may edit",
     ...card.edit.map((path) => `- ${path}`),
     "",
+    ...(card.oneTest === undefined
+      ? []
+      : ["## How to try your test", `${card.oneTest}. Only your own file: the whole suite runs later.`, ""]),
     "Do not commit. Say what you are unsure about.",
     "",
   ].join("\n");
