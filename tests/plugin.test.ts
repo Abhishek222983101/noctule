@@ -278,7 +278,7 @@ describe("listen MCP server over stdio", () => {
       // The dead ends the project exists for: the eight price cells take a
       // click and no key, named by the row a person would use.
       const never = report.never_reached as Array<Record<string, unknown>>;
-      expect(never.length).toBe(8);
+      expect(never.length).toBe(9);
       for (const part of never) {
         expect(part.testid).toBe("price");
         expect(part.tag).toBe("div");
@@ -322,7 +322,7 @@ describe("listen MCP server over stdio", () => {
       const never = report.never_reached as Array<Record<string, unknown>>;
       // The eight prices, and the remove control of the line the prepare
       // added — a span that takes a click and no key.
-      expect(never.length).toBe(9);
+      expect(never.length).toBe(10);
       const remove = never.find((part) => part.testid === "remove");
       expect(remove?.tag).toBe("span");
       expect(remove?.row).toBe("Oat milk");

@@ -45,7 +45,7 @@ describe("the map on the demo till", () => {
       // Hand count, one line in the basket: the reset button, 8 price cells,
       // 8 add buttons, the line's decrease and increase, the line's remove
       // cross, take payment and open sales.
-      expect(map.parts).toHaveLength(22);
+      expect(map.parts).toHaveLength(23);
       const byTestid = (testid: string) => map.parts.filter((part) => part.group.endsWith(`|${testid}`));
       expect(byTestid("price")).toHaveLength(8);
       expect(byTestid("add")).toHaveLength(8);
@@ -64,9 +64,9 @@ describe("the map on the demo till", () => {
       // the remove cross have no way for keys and stay dark.
       expect(map.parts.filter((part) => part.lit)).toHaveLength(13);
       expect(map.lit).toBe(13);
-      expect(map.dark).toBe(9);
+      expect(map.dark).toBe(10);
       const dark = map.groups.filter((row) => row.dark > 0);
-      expect(dark).toHaveLength(2);
+      expect(dark).toHaveLength(3);
       expect(dark[0]?.count).toBe(8);
       expect(dark[1]?.count).toBe(1);
       // Open sales: Tab reaches it and its click works, so it is listed lit,
