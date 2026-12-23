@@ -16,12 +16,18 @@ dialog, a menu, a form field or the tab order. Also whenever the person asks
 Call the `listen` tool with the address of the page. It walks the page with
 Tab only and reports every stop with the name and role a screen reader would
 get, marked **simulated** (the browser's accessibility tree, not a real
-screen reader), and the things that react to a click that no Tab stop ever
-landed on. Then judge it in plain words:
+screen reader), and the things that take a click that no Tab stop ever
+reached, each named and, when the thing has no name of its own, named by the
+row a person would use. A control the app has disabled takes no click, so it
+is never in that list. Read the answer's note: reached is not the same as
+works. A walk can only say what Tab reaches; whether a reached control does
+anything on Enter and Space only the sweep can tell, so use `check_job`
+before calling a reached control fine. Then judge it in plain words:
 
 - a stop with an empty name is heard as nothing: it needs a name;
 - a click-only thing that was never reached is a wall for a keyboard person;
-- a thing that is reached but does nothing on Enter or Space is a dead end.
+- a thing that is reached but does nothing on Enter or Space is a dead end
+  the walk cannot see: ask `check_job`.
 
 ## How to fix what was heard
 

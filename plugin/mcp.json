@@ -3,9 +3,8 @@
   "mcpServers": {
     "listen": {
       "type": "stdio",
-      "command": "node",
-      "args": ["listen.ts"],
-      "cwd": "${PLUGIN_ROOT}"
+      "command": "noctule",
+      "args": ["plugin", "listen"]
     }
   }
 }

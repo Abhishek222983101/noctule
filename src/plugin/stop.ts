@@ -1,24 +1,26 @@
 // The plugin's Stop hook: when files of the interface were changed in this
 // session, every job card of the project's own in .noctule/jobs/ is replayed
 // with the sweep. One that broke sends Tirion back with one paragraph on
-// stderr and exit 2. No cards, or nothing of the interface changed: the hook
-// lets go and says nothing. Whether the interface changed is read from git
-// status; when git cannot tell, the replay runs anyway, because silence must
-// never be the answer to an unknown break. A break that keeps coming back is
-// counted in .noctule/plugin-stop.json and, at the night's own cap, let go,
-// so a fix nobody can find cannot hold a session for ever.
+// stderr and exit 2. A check that could not be done is never silent: exit 1
+// says "noctule could not check the known jobs: <reason>", which the hook
+// settings let go and show, so the turn ends and the person reads why. No
+// cards, or nothing of the interface changed: the hook lets go and says
+// nothing. Whether the interface changed is read from git status; when git
+// cannot tell, the replay runs anyway, because silence must never be the
+// answer to an unknown break. A break that keeps coming back is counted in
+// .noctule/plugin-stop.json and, at the night's own cap, let go, so a fix
+// nobody can find cannot hold a session for ever.
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
-import { openBrowser, openPage } from "../src/bench/browser.ts";
-import { LIMITS } from "../src/canon.ts";
-import { type App, loadApp } from "../src/jobs/app.ts";
-import { type JobCard, parseCard } from "../src/jobs/card.ts";
-import { isMain } from "../src/main.ts";
-import { type SweepResult, sweep } from "../src/senses/job.ts";
-import { SWEEP_LIMITS } from "../src/senses/sweep.ts";
+import { openBrowser, openPage } from "../bench/browser.ts";
+import { LIMITS } from "../canon.ts";
+import { type App, loadApp } from "../jobs/app.ts";
+import { type JobCard, parseCard } from "../jobs/card.ts";
+import { type SweepResult, sweep } from "../senses/job.ts";
+import { SWEEP_LIMITS } from "../senses/sweep.ts";
 
 const JOBS = join(".noctule", "jobs");
 const STATE = join(".noctule", "plugin-stop.json");
@@ -32,7 +34,7 @@ const NEVER = ["node_modules/", "plugin/"];
 
 export type CardFile = { file: string; card: JobCard | null; error: string | null };
 export type Broken = { goal: string; reason: string };
-export type Verdict = "whole" | "unclear" | { broken: string };
+export type Verdict = "whole" | { unclear: string } | { broken: string };
 
 function plain(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -123,9 +125,9 @@ function writeRefusals(workspace: string, refusals: number): void {
 }
 
 // One card replayed on the live app. "whole" is finished; "unclear" covers a
-// card that cannot be read, a start that cannot be resolved and a bench that
-// would not run: none of them blames the fix. Twice, because a bench fault is
-// not the app's fault either.
+// start that cannot be resolved and a bench that would not run: none of them
+// blames the fix, and none of them may pass in silence. Twice, because a
+// bench fault is not the app's fault either.
 async function checkCard(entry: CardFile, app: App | null): Promise<Verdict> {
   if (entry.card === null) return { broken: entry.error ?? "the card could not be read" };
   const card = entry.card;
@@ -134,7 +136,7 @@ async function checkCard(entry: CardFile, app: App | null): Promise<Verdict> {
     try {
       url = new URL(card.start).toString();
     } catch {
-      return "unclear";
+      return { unclear: `no app record at .noctule/app.json to resolve the start of ${card.id}` };
     }
   } else {
     url = new URL(card.start, app.url).toString();
@@ -149,7 +151,7 @@ async function checkCard(entry: CardFile, app: App | null): Promise<Verdict> {
         await openPage(browser.page, url, card.ready);
         const result: SweepResult = await sweep(browser.page, card, app?.shortcuts ?? [], SWEEP_LIMITS);
         if (result.result === "finished") return "whole";
-        if (result.result === "unclear") return "unclear";
+        if (result.result === "unclear") return { unclear: result.sentence };
         return { broken: result.sentence };
       } finally {
         await browser.close();
@@ -158,14 +160,15 @@ async function checkCard(entry: CardFile, app: App | null): Promise<Verdict> {
       // A bench fault or a crash in the check itself: try once more.
     }
   }
-  return "unclear";
+  return { unclear: `the check of ${card.id} crashed twice` };
 }
 
 // The whole decision, testable in one process: read git, read the cards, run
-// the checks, count a refusal, and build the one paragraph. Never throws: a
-// decision that crashed would leave Tirion with silence, which is not an
-// answer.
-export async function decideStop(workspace: string): Promise<{ code: 0 | 2; say: string }> {
+// the checks, count a refusal, and build the words. Code 0 lets go, code 1
+// lets go with the reason a check could not be done, code 2 sends Tirion
+// back. Never throws: a decision that crashed would leave Tirion with
+// silence, which is not an answer.
+export async function decideStop(workspace: string): Promise<{ code: 0 | 1 | 2; say: string }> {
   const changed = changedInterfaceFiles(workspace);
   if (changed !== null && changed.length === 0) return { code: 0, say: "" };
   const cards = readCards(workspace);
@@ -174,22 +177,32 @@ export async function decideStop(workspace: string): Promise<{ code: 0 | 2; say:
   if (refusals >= LIMITS.STOP_HOOK_REFUSALS) return { code: 0, say: "" };
   const app = loadAppOrNull(workspace);
   const broken: Broken[] = [];
+  const unclear: string[] = [];
   for (const entry of cards) {
     const verdict = await checkCard(entry, app);
     if (verdict === "whole") continue;
-    if (verdict === "unclear") continue;
+    if ("unclear" in verdict) {
+      unclear.push(verdict.unclear);
+      continue;
+    }
     broken.push({ goal: entry.card?.goal ?? entry.file, reason: verdict.broken });
   }
-  if (broken.length === 0) {
-    writeRefusals(workspace, 0);
-    return { code: 0, say: "" };
+  if (broken.length > 0) {
+    writeRefusals(workspace, refusals + 1);
+    const first = broken[0];
+    if (first === undefined) return { code: 0, say: "" };
+    const more = broken.length > 1 ? ` ${broken.length - 1} more jobs broke too.` : "";
+    // The send-back carries its own line break: the caller writes say as it is.
+    return { code: 2, say: `${first.goal}: ${first.reason}${more}\n` };
   }
-  writeRefusals(workspace, refusals + 1);
-  const first = broken[0];
-  if (first === undefined) return { code: 0, say: "" };
-  const more = broken.length > 1 ? ` ${broken.length - 1} more jobs broke too.` : "";
-  // The send-back carries its own line break: main writes say as it is.
-  return { code: 2, say: `${first.goal}: ${first.reason}${more}\n` };
+  const reason = unclear[0];
+  if (reason !== undefined) {
+    // Said, never silent: a check that could not be done lets the turn end,
+    // and the reason goes out with it.
+    return { code: 1, say: `noctule could not check the known jobs: ${reason}\n` };
+  }
+  writeRefusals(workspace, 0);
+  return { code: 0, say: "" };
 }
 
 // Stdin holds the hook payload; it is read to the end so the writer cannot be
@@ -203,11 +216,12 @@ function drained(stream: Readable): Promise<void> {
   });
 }
 
-async function main(): Promise<void> {
+// The hook as the command line runs it: drain the payload, decide, and put
+// the words on stderr, where the hook contract reads them. The exit code is
+// the answer: 0 let go, 1 let go with the reason, 2 send Tirion back.
+export async function runStopHook(): Promise<0 | 1 | 2> {
   await drained(process.stdin);
   const { code, say } = await decideStop(process.cwd());
   process.stderr.write(say);
-  process.exit(code);
+  return code;
 }
-
-if (isMain(import.meta.url)) await main();

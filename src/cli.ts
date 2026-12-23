@@ -122,6 +122,18 @@ Not built yet.`,
     run: notBuilt("break"),
   },
   {
+    name: "plugin",
+    summary: "Noctule by day: hear a page, replay known jobs after an interface change",
+    help: `noctule plugin: Noctule by day, as Tirion runs it
+
+noctule plugin listen   the MCP server over stdio: hear a page, replay one job card
+noctule plugin stop     the Stop hook: replay the known jobs after an interface change
+
+Example:
+  noctule plugin listen`,
+    run: async (argv, out) => (await import("./commands/plugin.ts")).run(argv, out),
+  },
+  {
     name: "verify",
     summary:
       "Check the log's chain, the report's numbers, and the pull requests against GitHub and SonarQube",

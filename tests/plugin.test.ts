@@ -7,7 +7,17 @@
 
 import type { ChildProcess } from "node:child_process";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,8 +27,26 @@ import priceCard from "../demo-app/jobs/till-change-price.json" with { type: "js
 import { startDemo } from "../demo-app/server.ts";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..", "plugin");
-const LISTEN_TS = join(PLUGIN, "listen.ts");
-const HOOK_TS = join(PLUGIN, "hook-stop.ts");
+// The day half runs through the command line, the way the plugin runs it.
+const CLI = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "cli.ts");
+const DEMO_TS = join(dirname(fileURLToPath(import.meta.url)), "..", "demo-app", "server.ts");
+
+// The demo as the README runs it: node demo-app/server.ts <port>. Ready when
+// the page answers, and an honest failure when it never does.
+async function waitReady(url: string): Promise<void> {
+  const deadline = Date.now() + 10_000;
+  for (;;) {
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {
+      // Not up yet.
+    }
+    if (Date.now() > deadline) throw new Error(`the demo at ${url} never came up`);
+    await new Promise<void>((settle) => {
+      setTimeout(settle, 200);
+    });
+  }
+}
 
 // A JSON job card is a plain value for the wire, whatever the import says.
 function plainCard(card: unknown): unknown {
@@ -72,7 +100,7 @@ function reader(child: ChildProcess): () => Promise<string> {
 }
 
 async function startMcp(): Promise<Mcp> {
-  const child = spawn(process.execPath, [LISTEN_TS], { stdio: ["pipe", "pipe", "pipe"] });
+  const child = spawn(process.execPath, [CLI, "plugin", "listen"], { stdio: ["pipe", "pipe", "pipe"] });
   const take = reader(child);
   return {
     write: (line) => {
@@ -103,7 +131,7 @@ function dataOf(answer: Record<string, unknown>): Record<string, unknown> {
 
 async function runHook(workspace: string): Promise<{ code: number; stderr: string }> {
   return new Promise((settle, reject) => {
-    const child = spawn(process.execPath, [HOOK_TS], {
+    const child = spawn(process.execPath, [CLI, "plugin", "stop"], {
       cwd: workspace,
       stdio: ["ignore", "ignore", "pipe"],
     });
@@ -216,15 +244,17 @@ describe("listen MCP server over stdio", () => {
   });
 
   it("hears the demo page and marks every stop simulated", { timeout: 180_000 }, async () => {
-    const server = await startDemo();
+    const demo = spawn(process.execPath, [DEMO_TS, "4199"], { stdio: "ignore" });
+    const url = "http://127.0.0.1:4199/";
     const mcp = await startMcp();
     try {
+      await waitReady(url);
       mcp.write(
         JSON.stringify({
           jsonrpc: "2.0",
           id: 4,
           method: "tools/call",
-          params: { name: "listen", arguments: { url: server.url } },
+          params: { name: "listen", arguments: { url } },
         }),
       );
       const report = dataOf(JSON.parse(await mcp.take()) as Record<string, unknown>);
@@ -245,7 +275,57 @@ describe("listen MCP server over stdio", () => {
       expect(names).not.toContain("Take payment");
       const button = stops.find((stop) => stop.name === "Reset demo data");
       expect(button?.role).toBe("button");
-      expect(Array.isArray(report.never_reached)).toBe(true);
+      // The dead ends the project exists for: the eight price cells take a
+      // click and no key, named by the row a person would use.
+      const never = report.never_reached as Array<Record<string, unknown>>;
+      expect(never.length).toBe(8);
+      for (const part of never) {
+        expect(part.testid).toBe("price");
+        expect(part.tag).toBe("div");
+        expect(typeof part.row).toBe("string");
+      }
+      const rows = never.map((part) => part.row);
+      expect(rows).toContain("Oat milk");
+      expect(rows).toContain("Basmati rice");
+      // A button the app has disabled takes no click: it is not a dead end.
+      expect(never.some((part) => part.name === "Take payment" || part.testid === "take-payment")).toBe(
+        false,
+      );
+      // A walk cannot say whether a reached control works.
+      expect(report.note).toContain("reached is not the same as works");
+    } finally {
+      await mcp.close();
+      demo.kill();
+      await new Promise<void>((settle) => {
+        demo.once("close", settle);
+      });
+    }
+  });
+
+  it("hears the remove control once the basket holds a line", { timeout: 180_000 }, async () => {
+    const server = await startDemo();
+    const mcp = await startMcp();
+    try {
+      const answer = await ask(mcp, {
+        jsonrpc: "2.0",
+        id: 13,
+        method: "tools/call",
+        params: {
+          name: "listen",
+          arguments: {
+            url: server.url,
+            prepare: [{ click: "row(Oat milk) > add" }],
+          },
+        },
+      });
+      const report = dataOf(answer);
+      const never = report.never_reached as Array<Record<string, unknown>>;
+      // The eight prices, and the remove control of the line the prepare
+      // added — a span that takes a click and no key.
+      expect(never.length).toBe(9);
+      const remove = never.find((part) => part.testid === "remove");
+      expect(remove?.tag).toBe("span");
+      expect(remove?.row).toBe("Oat milk");
     } finally {
       await mcp.close();
       await server.close();
@@ -439,12 +519,55 @@ describe("stop hook as a child process", () => {
     expect(out.stderr).toBe("");
   });
 
-  it("lets go when the card cannot be checked", async () => {
+  it("says why when the card cannot be checked", async () => {
     const root = makeWorkspace(null);
     writeCard(root, "add-item.json", addCard);
     stageFile(root, "page.html", "<p>changed</p>\n");
     const out = await runHook(root);
-    expect(out.code).toBe(0);
-    expect(out.stderr).toBe("");
+    // Unclear is said, never silent, and it lets the turn end.
+    expect(out.code).toBe(1);
+    expect(out.stderr).toContain("noctule could not check the known jobs:");
+    expect(out.stderr).toContain("till-add-item");
+  });
+});
+
+describe("the plugin folder travels alone", () => {
+  // Every file of the copy, relative to it, sorted.
+  function walk(folder: string, prefix: string): string[] {
+    const out: string[] = [];
+    const names = readdirSync(folder).sort((one, other) => (one < other ? -1 : one > other ? 1 : 0));
+    for (const name of names) {
+      const path = join(folder, name);
+      const rel = prefix === "" ? name : `${prefix}/${name}`;
+      if (statSync(path).isDirectory()) out.push(...walk(path, rel));
+      else out.push(rel);
+    }
+    return out;
+  }
+
+  it("holds no code and points nowhere outside itself", () => {
+    const copy = mkdtempSync(join(tmpdir(), "noctule-plugin-copy-"));
+    workspaces.push(copy);
+    cpSync(PLUGIN, copy, { recursive: true });
+    const files = walk(copy, "");
+    // The whole content: manifest, server, hook, skill, readme. No code, so
+    // an installed copy can point at nothing that was not copied with it.
+    expect(files).toEqual([
+      "README.md",
+      "com.sonarsource.tirion/hooks.json",
+      "mcp.json",
+      "plugin.json",
+      "skills/keyboard-check/SKILL.md",
+    ]);
+    for (const file of files) {
+      const text = readFileSync(join(copy, file), "utf8");
+      // Nothing reaches outside the folder it was copied into.
+      expect(text).not.toContain("../");
+      // Every ./ reference it does carry must be a file that is there.
+      for (const ref of text.match(/\.\/(?:[\w.@-]+(?:\/[\w.@-]+)*)/g) ?? []) {
+        const target = join(copy, ref);
+        expect(existsSync(target), `${file} points at ${ref}`).toBe(true);
+      }
+    }
   });
 });

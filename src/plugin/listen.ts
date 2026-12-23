@@ -2,10 +2,11 @@
 // dependency. "listen" hears a page the way a screen reader would (simulated);
 // "check_job" replays one job card with the night's sweep. Every answer goes
 // out as JSON, so whatever a page says comes back as data, quoted, never
-// followed.
+// followed. Nothing but JSON-RPC ever touches stdout: the command line hands
+// this stream over as it is.
 
-import { LIMITS } from "../src/canon.ts";
-import { isMain } from "../src/main.ts";
+import { LIMITS } from "../canon.ts";
+import type { MouseStep } from "../jobs/card.ts";
 import { checkJob, hear, type JobReport, type ListenReport } from "./hear.ts";
 
 export const SERVER_NAME = "noctule-listen";
@@ -34,6 +35,12 @@ export const TOOLS: ToolDefinition[] = [
         tabs: {
           type: "integer",
           description: `At most this many Tab presses. Default ${LIMITS.SWEEP_TABS}.`,
+        },
+        prepare: {
+          type: "array",
+          items: { type: "object" },
+          description:
+            "Mouse steps in the app's own address language, to get the page into a state first, as a job card's prepare does.",
         },
       },
       required: ["url"],
@@ -143,13 +150,26 @@ async function callTool(params: unknown): Promise<ToolAnswer> {
   }
 }
 
-function listenArguments(args: unknown): { url: string; tabs?: number } | null {
+function listenArguments(args: unknown): { url: string; tabs?: number; prepare?: MouseStep[] } | null {
   if (args === null || typeof args !== "object" || Array.isArray(args)) return null;
   const req = args as Record<string, unknown>;
   if (typeof req.url !== "string" || req.url === "") return null;
-  if (req.tabs === undefined) return { url: req.url };
-  if (typeof req.tabs !== "number" || !Number.isInteger(req.tabs) || req.tabs < 1) return null;
-  return { url: req.url, tabs: req.tabs };
+  if (
+    req.tabs !== undefined &&
+    (typeof req.tabs !== "number" || !Number.isInteger(req.tabs) || req.tabs < 1)
+  ) {
+    return null;
+  }
+  if (req.prepare === undefined) {
+    return req.tabs === undefined ? { url: req.url } : { url: req.url, tabs: req.tabs };
+  }
+  if (!Array.isArray(req.prepare)) return null;
+  const prepare: MouseStep[] = [];
+  for (const step of req.prepare) {
+    if (step === null || typeof step !== "object" || Array.isArray(step)) return null;
+    prepare.push(step as MouseStep);
+  }
+  return req.tabs === undefined ? { url: req.url, prepare } : { url: req.url, tabs: req.tabs, prepare };
 }
 
 function checkJobArguments(args: unknown): { job: unknown; url: string } | null {
@@ -160,7 +180,10 @@ function checkJobArguments(args: unknown): { job: unknown; url: string } | null 
   return { job: req.job, url: req.url };
 }
 
-async function main(): Promise<void> {
+// The whole session: stdin until it ends, one JSON-RPC answer per request
+// line. Only the answers go out; anything else is a fault to the caller, and
+// stdout stays the protocol.
+export async function runMcp(): Promise<void> {
   const decoder = new TextDecoder();
   let buffer = "";
   for await (const chunk of process.stdin) {
@@ -175,5 +198,3 @@ async function main(): Promise<void> {
     }
   }
 }
-
-if (isMain(import.meta.url)) await main();

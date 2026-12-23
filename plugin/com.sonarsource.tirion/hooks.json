@@ -6,8 +6,8 @@
           {
             "id": "noctule-plugin-stop",
             "shell": "bash",
-            "command": "node hook-stop.ts",
-            "onFailure": "block",
+            "command": "noctule plugin stop",
+            "onFailure": "continue",
             "timeout": 900
           }
         ]
