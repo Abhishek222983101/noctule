@@ -33,6 +33,6 @@
 | The plugin installs from GitHub | `tirion plugins marketplace add Abhishek222983101/noctule`, then `install`, in an empty Tirion home. On the demo till it names all eight prices no key reaches | 23 Dec |
 | 6 h unattended | | |
 | Dead ends opened up | | |
-| Nothing done twice in Noctule itself | 20 nights on the demo till, killed 26 times: once inside each of the ten kinds of step, then at random moments. 20 of 20 ended with 3 opened up and 1 fine already, 0 things twice ([every cut](evidence/kills.json), `npm run kills -- --times 20`) | 23 Dec |
+| Nothing done twice in Noctule itself | 20 nights on the demo till, killed 26 times: once inside each of the ten kinds of step, then at random moments. 20 of 20 ended with 3 opened up and 1 fine already, 0 things twice ([every cut](evidence/kills.json), `npm run kills -- --times 20`). After later changes, 12 more: 11 were cut, 14 times, and ended well; in one the step was over before the cut fell, so it counts for nothing ([second set](evidence/kills-second.json)) | 23 Dec |
 | The whole crew with the real screen reader | `noctule demo --orca`: Orca says "Change price of Oat milk, currently £1.85. button" on the repaired page. All three repaired jobs heard ([every phrase](evidence/demo-orca/till-change-price.jsonl)), 3 min 32 s | 23 Dec |
 | False alarms on control jobs | | |

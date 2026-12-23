@@ -234,7 +234,7 @@ function readPullByHead(bare: string, sha: string): PullRecord | undefined {
   if (!existsSync(pulls)) return undefined;
   for (const name of readdirSync(pulls)
     .filter((one) => one.endsWith(".json"))
-    .sort()) {
+    .sort((a, b) => a.localeCompare(b, "en"))) {
     const pull = readPull(bare, Number(name.replace(/\.json$/, "")));
     if (pull !== undefined && pull.head.sha === sha) return pull;
   }
@@ -310,7 +310,7 @@ export async function demoParts({
 
   const cards = readdirSync(join(till, "jobs"))
     .filter((name) => name.endsWith(".json"))
-    .sort()
+    .sort((a, b) => a.localeCompare(b, "en"))
     .map((name) => parseCard(JSON.parse(readFileSync(join(till, "jobs", name), "utf8")), join("jobs", name)));
 
   const benchSettings = app.bench;
@@ -774,7 +774,7 @@ export async function demoParts({
       });
       const own = await runCheck("own_tests", async () => {
         const lines: string[] = [];
-        const checked = spawnSync("node", ["--check", join(till, "till.js")], { encoding: "utf8" });
+        const checked = spawnSync(process.execPath, ["--check", join(till, "till.js")], { encoding: "utf8" });
         const file = (output: string[]): string => saveEvidence(shots, "own-tests", output);
         if (checked.status !== 0) {
           return {

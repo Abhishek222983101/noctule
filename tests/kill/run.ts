@@ -116,6 +116,10 @@ async function play(round: number, plan: Cut[]): Promise<Round> {
   };
 }
 
+// A step can be over before the cut falls. Such a night was never cut: it is
+// no failure, and no proof either.
+const markOf = (round: Round): string => (round.good ? "good" : round.cuts.length === 0 ? "uncut" : "BAD ");
+
 const asked = readOptions(process.argv.slice(2), {
   command: "kills",
   values: ["--times", "--seed", "--at-once"],
@@ -135,7 +139,7 @@ await Promise.all(
       rounds.push(done);
       const where = done.cuts.map((cut) => `${cut.planned} (${cut.during})`).join(", then ");
       say(
-        `${done.good ? "good" : "BAD "} ${done.round}: killed ${where}; ${done.ended}; ${done.twice} twice; ${done.seconds} s`,
+        `${markOf(done)} ${done.round}: killed ${where || "never"}; ${done.ended}; ${done.twice} twice; ${done.seconds} s`,
       );
     }
   }),

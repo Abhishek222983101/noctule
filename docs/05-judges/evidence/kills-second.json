@@ -1,0 +1,173 @@
+{
+  "made": "2026-12-23T07:41:53.793Z",
+  "seed": 31,
+  "nights": 12,
+  "kills": 14,
+  "good": 11,
+  "rounds": [
+    {
+      "round": 1,
+      "cuts": [
+        {
+          "planned": "inside eye",
+          "during": "till-add-item/eye"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 174
+    },
+    {
+      "round": 2,
+      "cuts": [
+        {
+          "planned": "inside sweep",
+          "during": "till-add-item/sweep"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 174
+    },
+    {
+      "round": 3,
+      "cuts": [
+        {
+          "planned": "inside ear",
+          "during": "till-change-price/ear"
+        },
+        {
+          "planned": "after 25.1 s",
+          "during": "till-change-price/check"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 174
+    },
+    {
+      "round": 4,
+      "cuts": [
+        {
+          "planned": "inside fix",
+          "during": "till-change-price/fix"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 172
+    },
+    {
+      "round": 5,
+      "cuts": [
+        {
+          "planned": "inside commit",
+          "during": "till-change-price/commit"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 174
+    },
+    {
+      "round": 6,
+      "cuts": [
+        {
+          "planned": "inside check",
+          "during": "till-change-price/check"
+        },
+        {
+          "planned": "after 31.2 s",
+          "during": "till-open-sales/sweep-again"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 182
+    },
+    {
+      "round": 7,
+      "cuts": [
+        {
+          "planned": "inside open",
+          "during": "till-change-price/open"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 176
+    },
+    {
+      "round": 8,
+      "cuts": [
+        {
+          "planned": "inside gate",
+          "during": "till-change-price/gate"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 175
+    },
+    {
+      "round": 9,
+      "cuts": [],
+      "good": false,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 167,
+      "kept": "/tmp/noctule-kill-MW0tH2"
+    },
+    {
+      "round": 10,
+      "cuts": [
+        {
+          "planned": "inside merge",
+          "during": "till-change-price/merge"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 170
+    },
+    {
+      "round": 11,
+      "cuts": [
+        {
+          "planned": "inside dawn",
+          "during": "till-add-item/dawn"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 165
+    },
+    {
+      "round": 12,
+      "cuts": [
+        {
+          "planned": "after 5.9 s",
+          "during": "night/map-before"
+        },
+        {
+          "planned": "after 15.8 s",
+          "during": "till-open-sales/sweep"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 175
+    }
+  ]
+}
