@@ -324,10 +324,13 @@ describe("handsParts fix", () => {
     const old = join(place.night, "state", "home", "earlier", "workspaces", "app");
     mkdirSync(join(old, "cache", "index"), { recursive: true });
     mkdirSync(join(old, "state"), { recursive: true });
+    const lock = join(old, "..", ".tirion-storage-admission.lifetime.lock");
+    writeFileSync(lock, "");
     const run = recordedRun({});
     await handsParts(place, { run: run.run }).fix(CARD, ask(), CONTEXT);
     expect(existsSync(join(old, "cache"))).toBe(false);
     expect(existsSync(join(old, "state"))).toBe(true);
+    expect(existsSync(lock)).toBe(true);
   });
 
   it("a model its provider calls free costs 0, and that is a known price", async () => {
