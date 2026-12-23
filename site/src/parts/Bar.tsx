@@ -29,7 +29,7 @@ function SoundBars() {
           <motion.i key={at} initial={false} animate={{ height: Math.max(3, height * 16) }} transition={{ type: "spring", stiffness: 300, damping: 14 }} />
         ))}
       </span>
-      <span>Sound {on ? "on" : "off"}</span>
+      <span>{on ? "Sound on" : "Turn on sound"}</span>
     </button>
   );
 }

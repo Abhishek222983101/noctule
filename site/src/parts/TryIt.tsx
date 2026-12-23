@@ -2,6 +2,7 @@
 // The keyboard is after "Keyboard UI" by satoriui (21st.dev 28262).
 import { type KeyboardEvent as KeyEvent, type PointerEvent as PointEvent, useCallback, useEffect, useRef, useState } from "react";
 import { sound } from "../story/sound.ts";
+import { askSound, HearIt, useSound } from "./HearIt.tsx";
 
 type Row = { name: string; amount: string; balance: string };
 export type TryProps = { rows: Row[]; presses: number; repairedKeys: number };
@@ -17,10 +18,17 @@ const KEYS: Cap[][] = [
 ];
 const nameOf = (key: string): string => (key.length === 1 ? key.toLowerCase() : key);
 const STEPS = [
-  { id: "stuck", title: "Get stuck", hint: "Press Tab. Look for Gift’s amount." },
-  { id: "repair", title: "Repair it", hint: "Tirion turns the amount into a real button." },
-  { id: "through", title: "Get through", hint: "Tab to Gift, Enter, 100, Enter." },
+  { id: "stuck", title: "Try it as it is today", hint: "Press Tab until you reach Gift’s 75.00." },
+  { id: "repair", title: "Repair it", hint: "The amount becomes a real button." },
+  { id: "through", title: "Do the job", hint: "Reach Gift, open it, type 100, save." },
 ] as const;
+const GOAL = "100";
+/** What to press now, with the amount open: the next digit, or del when it went wrong, or Enter. */
+const nextDigit = (typed: string, before: string): string => {
+  if (typed === GOAL) return "Enter";
+  if (typed === before) return GOAL.charAt(0);
+  return GOAL.startsWith(typed) ? GOAL.charAt(typed.length) : "Backspace";
+};
 
 export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
   const [version, setVersion] = useState<Version>("today");
@@ -35,6 +43,9 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
   const [roving, setRoving] = useState("Tab");
+  const [here, setHere] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
+  const loud = useSound();
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const last = useRef<string | null>(null);
@@ -52,6 +63,7 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
 
   const goto = (next: Version): void => {
     setVersion(next);
+    setHere(null);
     setEditing(null);
     setHeard(new Set());
     setTabs(0);
@@ -79,9 +91,14 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
     setSay({ text: `${count} presses, all the way round. Gift’s amount was never offered. It is on the screen, and it only answers a mouse.` });
   };
   const open = (name: string): void => {
+    if (name !== "Gift") {
+      setSay({ text: `That is ${name}. The job is Gift, the marked row.` });
+      return;
+    }
     if (version === "today") {
-      setSay({ text: "Yes, with a mouse it is one click. Now take the mouse away." });
-    } else setSay({ quote: `${name}, entry, ${amounts[name]}, selected`, text: "Now type 100, then Enter." });
+      setSay({ text: "With a mouse it opens at once. Now try it without one: press Tab." });
+    } else setSay({ quote: `${name}, entry, ${amounts[name]}, selected`, text: "It is open. Type 100." });
+    setTyped(amounts[name] ?? "");
     setEditing(name);
   };
   const close = (keep: boolean): void => {
@@ -138,6 +155,7 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
       const b = input.selectionEnd ?? a;
       const cut = key === "Backspace" ? (a === b ? Math.max(0, a - 1) : a) : a;
       input.setRangeText(key === "Backspace" ? "" : key, cut, b, "end");
+      setTyped(input.value);
     } else if (/^\d$/.test(key)) setSay({ text: "Nothing is open to type into. That is the whole problem." });
   };
   const live = useRef(press);
@@ -201,13 +219,13 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
       timers.current.push(window.setTimeout(act, at));
       at += wait;
     };
-    for (let n = 0; n < rows.length * 2 + 1; n += 1) then(430, () => live.current("Tab"));
+    for (let n = 0; n < rows.length * 2 + 1; n += 1) then(520, () => live.current("Tab"));
     then(2600, () => undefined);
     then(1500, () => phase.current("repaired"));
-    for (let n = 0; n < 5; n += 1) then(620, () => live.current("Tab"));
-    then(900, () => live.current("Enter"));
-    for (const digit of ["1", "0", "0"]) then(330, () => live.current(digit));
-    then(400, () => undefined);
+    for (let n = 0; n < 5; n += 1) then(850, () => live.current("Tab"));
+    then(1500, () => live.current("Enter"));
+    for (const digit of ["1", "0", "0"]) then(650, () => live.current(digit));
+    then(900, () => undefined);
     then(100, () => live.current("Enter"));
     then(0, () => setPlaying(false));
   };
@@ -215,6 +233,7 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
   const stopProps = (id: string, words: string) => ({
     "data-stop": id,
     onFocus: () => {
+      setHere(id);
       if (!byTab.current) return;
       byTab.current = false;
       setTabs((count) => {
@@ -226,6 +245,7 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
   const leave = (event: React.FocusEvent): void => {
     const next = event.relatedTarget;
     const from = event.target as HTMLElement;
+    if (!(next instanceof HTMLElement) || next.dataset.stop === undefined) setHere(null);
     if (version === "today" && from.dataset.stop === `${rows.at(-1)?.name}/balance` && next instanceof HTMLElement && next.dataset.stop === undefined) {
       lap(tabs - 1);
       toRepair.current = true;
@@ -243,6 +263,20 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
   const hold = (event: PointEvent): void => event.preventDefault();
 
   const lights = rows.flatMap((row) => [`${row.name}/notes`, `${row.name}/amount`, `${row.name}/balance`]);
+  // One thing to do at a time: the key that comes next, and the sentence that goes with it.
+  const digit = editing === "Gift" && version === "repaired" ? nextDigit(typed, amounts.Gift ?? "") : null;
+  const nextKey = step === 1 || done ? null : (digit ?? (step === 2 && here === "Gift/amount" ? "Enter" : "Tab"));
+  const left = lights.indexOf("Gift/amount") - (here === null ? -1 : lights.indexOf(here));
+  const hint = (): string => {
+    if (step === 0) return tabs === 0 ? "Press Tab. Try to reach Gift’s 75.00." : "Keep pressing Tab. Does it ever stop on 75.00?";
+    if (step === 1) return "Press “Let Tirion repair it”, under the table.";
+    if (digit === "Enter") return "Press Enter to save it.";
+    if (digit === "Backspace") return "Press del until it is empty, then type 100.";
+    if (digit !== null) return typed === "1" || typed === "10" ? `Now ${digit}.` : "It is open. Type 1, 0, 0.";
+    if (here === "Gift/amount") return "You are on it. Press Enter to open it.";
+    if (left < 0) return "You went past it. Shift and Tab goes back, or click 75.00.";
+    return `Press Tab ${left} more ${left === 1 ? "time" : "times"} to reach Gift’s 75.00.`;
+  };
   return (
     <div className="try" data-version={version} data-step={step}>
       <div className="try-left">
@@ -252,16 +286,16 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
               <i aria-hidden="true">{n < step ? <svg viewBox="0 0 12 12"><path d="M2.5 6.4 4.7 8.6 9.5 3.5" /></svg> : n + 1}</i>
               <span>
                 <b>{one.title}</b>
-                <small>{one.hint}</small>
+                <small>{n === step ? hint() : one.hint}</small>
               </span>
             </li>
           ))}
         </ol>
-        <div className="keys" role="toolbar" aria-label="Keys to press with a mouse or a finger. Arrow keys move between them." onKeyDown={keyMove} data-hint={ready && step === 0 && tabs === 0 && !playing}>
+        <div className="keys" role="toolbar" aria-label="Keys to press with a mouse or a finger. Arrow keys move between them." onKeyDown={keyMove} data-ready={ready}>
           {KEYS.map((row, at) => (
             <div key={at}>
               {row.map(([key, label, wide], n) => (
-                <button key={`${key}-${n}`} type="button" data-cap={`${key}${n > 5 && key === "Shift" ? "2" : ""}`} tabIndex={roving === key && key !== "Shift" ? 0 : -1} data-down={down.has(key)} data-tab={key === "Tab"} style={{ flexGrow: wide }} onPointerDown={hold} onClick={() => { stop(); press(key); }}>
+                <button key={`${key}-${n}`} type="button" data-cap={`${key}${n > 5 && key === "Shift" ? "2" : ""}`} tabIndex={roving === key && key !== "Shift" ? 0 : -1} data-down={down.has(key)} data-next={key === nextKey} style={{ flexGrow: wide }} onPointerDown={hold} onClick={() => { stop(); press(key); }}>
                   {label}
                 </button>
               ))}
@@ -273,7 +307,7 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
       <div className="window" ref={box} onBlur={leave} data-done={done}>
         <div className="window-top">
           <span>
-            Budget <small>a copy of four real rows</small>
+            Budget <small>a small model. <a href="/proof/#real">Try the real app</a></small>
           </span>
           <div className="switch" role="group" aria-label="Which version">
             {(["today", "repaired"] as const).map((one) => (
@@ -299,13 +333,14 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
                 <tr key={row.name} data-row={row.name}>
                   <th scope="row">
                     {row.name}
+                    {row.name === "Gift" && <em className="aim">{done ? "Done" : "Make this 100"}</em>}
                     <button type="button" className="note-button" aria-label={`View notes of ${row.name}`} {...stopProps(`${row.name}/notes`, "View notes. button")}>
                       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.5h9v11h-9zM6 6h4M6 9h4" /></svg>
                     </button>
                   </th>
                   <td data-amount>
                     {editing === row.name ? (
-                      <input ref={field} defaultValue={amount} inputMode="decimal" aria-label={`Budgeted amount for ${row.name}`} onBlur={() => close(true)}
+                      <input ref={field} defaultValue={amount} onInput={(event) => setTyped(event.currentTarget.value)} inputMode="decimal" aria-label={`Budgeted amount for ${row.name}`} onBlur={() => close(true)}
                         onKeyDown={(event) => {
                           if (event.key !== "Enter" && event.key !== "Escape") return;
                           event.preventDefault();
@@ -339,6 +374,7 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
             {say.quote !== undefined && <q>{say.quote.replace(/\. /g, ", ").replace(/\.$/, "")}</q>}
             <span>{say.text}</span>
           </p>
+          {ready && !loud && <HearIt label="Hear it" onClick={() => askSound(true)} />}
           <div className="lights" aria-hidden="true">
             {lights.map((id) => (
               <i key={id} data-lit={heard.has(id)} data-dead={version === "today" && id.endsWith("/amount") && (stuck || tabs > 0)} data-goal={id === "Gift/amount"} />
@@ -358,10 +394,12 @@ export function TryIt({ rows, presses: real, repairedKeys }: TryProps) {
             </button>
           )}
           <button type="button" className={step === 0 || step === 2 ? "go" : "plain"} onClick={playing ? stop : show}>
-            {playing ? "Stop" : "Show me"}
+            {playing ? "Stop" : "Show me how"}
           </button>
           <code className="patch" data-on={version === "repaired"}>
-            <b>From our pull request</b>
+            <b>
+              From <a href="https://github.com/Abhishek222983101/actual/pull/1">the real pull request</a>
+            </b>
             <ins>{"+ role={onExpose ? 'button' : undefined}"}</ins>
             <ins>{"+ tabIndex={onExpose ? 0 : undefined}"}</ins>
             <ins>{"+ exposeLabel={budgetedAmountExposeLabel(category.name)}"}</ins>

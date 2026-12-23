@@ -358,7 +358,7 @@
   background: #fff;
 }
 
-.keys button[data-tab="true"] {
+.keys button[data-next="true"] {
   background: linear-gradient(#fbdc91, #ecbd55);
   box-shadow: 0 4px 0 #a07b2c, 0 6px 8px rgb(0 0 0 / 0.4);
 }
@@ -370,8 +370,8 @@
   box-shadow: 0 0 0 #8d8b7e, 0 0 18px rgb(243 201 105 / 0.8);
 }
 
-.keys[data-hint="true"] button[data-tab="true"] {
-  animation: press-me 1.8s infinite;
+.keys[data-ready="true"] button[data-next="true"] {
+  animation: press-me 1.6s infinite;
 }
 
 @keyframes press-me {
@@ -451,7 +451,7 @@
 
 .try .window-foot {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
+  grid-template-columns: 64px minmax(0, 1fr) auto auto;
   gap: 16px;
   min-height: 104px;
 }
@@ -478,6 +478,79 @@
 .said q {
   display: block;
   font: 600 1.25rem / 1.25 var(--display);
+}
+
+.hear-it {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 10px;
+  min-height: 48px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lamp);
+  color: #1c1409;
+  font: 600 1.0625rem / 1 var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.listen .hear-it {
+  margin-block: 14px 6px;
+}
+
+.hear-it:hover {
+  background: #ffdd8a;
+}
+
+.hear-it svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.window .hear-it {
+  background: #1b2622;
+  color: var(--moon);
+}
+
+.window .hear-it:hover {
+  background: #30423a;
+}
+
+.window-top small a,
+.patch b a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The one row the job is about. */
+.window tr[data-row="Gift"] {
+  position: relative;
+}
+
+.aim {
+  margin-left: 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #1c1409;
+  color: var(--lamp);
+  font: 600 0.9375rem / 1 var(--sans);
+  white-space: nowrap;
+}
+
+.try[data-step="3"] .aim {
+  background: #1f5a43;
+  color: #fff;
+}
+
+.try[data-step="1"] .window-acts .go {
+  animation: press-me 1.6s infinite;
 }
 
 /* Each control is a window. It lights up when a key gets there. */
@@ -981,6 +1054,10 @@
   .keys button {
     height: 46px;
     font-size: 0.875rem;
+  }
+
+  .window .hear-it {
+    grid-column: 1 / -1;
   }
 
   .try .window-foot {

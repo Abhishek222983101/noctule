@@ -106,6 +106,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
           repo: REPO,
           links: [
             { label: "For judges", href: "/judges/" },
+            { label: "Proof", href: "/proof/" },
             { label: "Try it", href: "#try" },
             { label: "The crew", href: "#crew" },
             { label: "Seven checks", href: "#checks" },
@@ -179,7 +180,7 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
         <section id="try" data-hour="23:30" className="scene try-scene" aria-labelledby="try-h">
           <div className="words">
             <h2 id="try-h">Set Gift to 100. No mouse.</h2>
-            <p>This is the job our night crew got stuck on. Try it yourself: with your keyboard, or by clicking these keys.</p>
+            <p>Your job: change Gift from 75.00 to 100.00. Follow the yellow step. The key to press next is lit: use your own keyboard, or click it here.</p>
           </div>
           <Island of={TryIt} name="try" props={{ rows: ROWS, presses: gift.untouched.keys, repairedKeys: gift.repaired.keys }} />
         </section>
