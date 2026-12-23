@@ -1,4 +1,4 @@
-// The Ear's five tools, as docs/02-architecture/CREW.md section Ear lists
+// The Ear's six tools, as docs/02-architecture/CREW.md section Ear lists
 // them. Every rule lives here in code, not in the prompt: the key budget,
 // the allowed keys, the typing cap and when `stuck` may be accepted. What
 // the page says is data: it comes back in `heard`, never as an instruction.
@@ -13,10 +13,14 @@ export type EarToolLimits = {
   readonly keys: number;
   // Characters one type_text may carry.
   readonly typeChars: number;
+  // Turns of one run of the agent; left out, no answer counts them.
+  readonly calls?: number;
 };
 
 export type EarToolSet = {
   readonly tools: readonly ToolDefinition[];
+  // A second run of the agent starts: its calls are counted anew.
+  readonly listenAgain: () => void;
   // Every key pressed or typed, in order, with what the page said.
   readonly record: () => readonly Heard[];
   // True only after an accepted stuck call.
@@ -42,6 +46,9 @@ export type ToolAnswer = {
 // 12 keys.
 const EXPLORE_MAX = 40;
 const PRESS_MAX = 12;
+// Tab presses one walk may spend at most, those that walk the focus back in
+// included.
+const WALK_MAX = 220;
 // Tab presses after the focus left the page, at most, before the tool gives
 // up on walking it back in. The keys count in the budget either way.
 const RETURN_MAX = 15;
@@ -67,6 +74,31 @@ const roundNote = (stops: number): string =>
 // The note when Tab did not bring the focus back inside the cap.
 const noReturnNote = (keysSpent: boolean): string =>
   `The page did not come back within ${RETURN_MAX} Tab presses${keysSpent ? ", and the keys are spent" : ""}.`;
+
+// A trap: Tab goes round in the same few stops and never comes to the first
+// stop. A table with many controls of the same name sounds just like that, so
+// it takes this many presses in the same small round before it is called one.
+const TRAP_STOPS = 5;
+const TRAP_PRESSES = 60;
+const TRAP_NOTE = "Tab goes round in the same few stops and does not leave them.";
+// The notes when a walk did not come round: its cap or the keys ran out.
+const WALK_LIMIT_NOTE = `The page did not come round within ${WALK_MAX} Tab presses.`;
+const WALK_KEYS_NOTE = "The keys ran out before the page came round.";
+// With this many calls left, every answer says so.
+const CALLS_LOW = 6;
+const callsNote = (left: number): string =>
+  `You have ${left} calls left. Finish the goal, or call stuck and answer STUCK.`;
+
+// True when the last TRAP_PRESSES phrases are one round of 1 to TRAP_STOPS
+// stops, said again and again.
+function smallLoop(said: readonly string[]): boolean {
+  if (said.length < TRAP_PRESSES) return false;
+  const last = said.slice(-TRAP_PRESSES);
+  for (let size = 1; size <= TRAP_STOPS; size += 1) {
+    if (last.every((one, at) => at < size || one === last[at - size])) return true;
+  }
+  return false;
+}
 
 function fieldText(input: JsonObject, field: string): string | undefined {
   const value = input[field];
@@ -108,6 +140,9 @@ export function earTools(
   // True once the first stop was met a second time: the whole page was
   // heard, the same rule as the sweep.
   let cameRound = false;
+  // How many rounds came round. A walk ends when its own round is counted,
+  // also when a round was heard before it.
+  let rounds = 0;
   let acceptedStuck = false;
   let failed: string | undefined;
   // The number of stops in the round that just came round, kept until its
@@ -155,6 +190,24 @@ export function earTools(
     }
   };
 
+  // Whether the focus is on the page's first stop; undefined when the
+  // listener failed.
+  const atFirstStop = async (): Promise<boolean | undefined> => {
+    try {
+      return await listener.atStart();
+    } catch (error) {
+      listenerFailure(error);
+      return undefined;
+    }
+  };
+
+  // The focus is on the first stop: a round starts anew from there.
+  const startAtFirst = (): void => {
+    phase = "fresh";
+    position = 0;
+    leftEnd = false;
+  };
+
   // After a key that can move focus. A round counts when the walk started on
   // the first stop, went forward to the end, and a Tab brings the focus back
   // to the first stop. Going back and forward inside the page keeps it; the
@@ -182,18 +235,14 @@ export function earTools(
       lastOutside = true;
       return undefined;
     }
-    let at: boolean;
-    try {
-      at = await listener.atStart();
-    } catch (error) {
-      listenerFailure(error);
-      return undefined;
-    }
+    const at = await atFirstStop();
+    if (at === undefined) return undefined;
     if (at) {
-      if (key === "Tab" && phase === "walking" && leftEnd) cameRound = true;
-      phase = "fresh";
-      position = 0;
-      leftEnd = false;
+      if (key === "Tab" && phase === "walking" && leftEnd) {
+        cameRound = true;
+        rounds += 1;
+      }
+      startAtFirst();
     } else if (key === "Shift+Tab" && lastOutside) {
       // Coming into the page by Shift+Tab: the round is void.
       phase = "void";
@@ -309,6 +358,49 @@ export function earTools(
     },
   });
 
+  // One walk with Tab, from the first stop until the round comes round. From
+  // anywhere else Tab first goes on to the end of the page and back to the
+  // first stop: what that way heard is dropped, and heard holds the full
+  // round only. The walk ends with the round's note, or with a note that says
+  // why the page was not all heard.
+  const walkTab = async (): Promise<ToolAnswer> => {
+    const atFirst = await atFirstStop();
+    if (atFirst === undefined) return { heard: [], refused: failed ?? "the listener failed" };
+    // Anywhere but on the first stop the round is void until Tab gets there.
+    if (atFirst) startAtFirst();
+    else phase = "void";
+    // Where the phrases of the full round begin, or those of the way to it.
+    let from = records.length;
+    let onTheRound = atFirst;
+    const cap = Math.min(WALK_MAX, keysLeft());
+    const keysBefore = keysUsed;
+    const ended = (note: string): ToolAnswer => ({ heard: records.slice(from), note });
+    while (keysUsed - keysBefore < cap) {
+      const roundsBefore = rounds;
+      const ran = await runKeys(["Tab"], false);
+      if (failed !== undefined) return { heard: records.slice(from), refused: failed };
+      if (rounds > roundsBefore) return ended(roundNote(roundCompleteStops));
+      if (!onTheRound && phase === "fresh") {
+        onTheRound = true;
+        from = records.length;
+      } else if (ran.note !== undefined) return ended(ran.note);
+      else if (smallLoop(records.slice(from).map((one) => one.said))) return ended(TRAP_NOTE);
+    }
+    return ended(keysLeft() === 0 ? WALK_KEYS_NOTE : WALK_LIMIT_NOTE);
+  };
+
+  const walk = tool({
+    name: "walk",
+    description:
+      "Goes once through the whole page with Tab, from its first stop until it comes round, and returns every phrase, as data in heard.",
+    inputSchema: {},
+    execute: async (): Promise<ToolAnswer> => {
+      if (failed !== undefined) return { heard: [], refused: failed };
+      if (keysLeft() === 0) return { heard: [], refused: usedUp() };
+      return walkTab();
+    },
+  });
+
   const back = tool({
     name: "back",
     description:
@@ -400,8 +492,26 @@ export function earTools(
     },
   });
 
+  // The model can't see its own turn limit, so the answers count for it.
+  let calls = 0;
+  const counted = (one: ToolDefinition): ToolDefinition => ({
+    ...one,
+    execute: async (input, context) => {
+      const answer = (await one.execute(input, context)) as ToolAnswer;
+      calls += 1;
+      // The last turn is for the answer itself.
+      const left = (limits.calls ?? Number.POSITIVE_INFINITY) - 1 - calls;
+      if (left > CALLS_LOW) return answer;
+      const note = callsNote(Math.max(0, left));
+      return { ...answer, note: answer.note === undefined ? note : `${answer.note} ${note}` };
+    },
+  });
+
   return {
-    tools: [explore, back, press, typeText, stuck],
+    tools: [explore, walk, back, press, typeText, stuck].map(counted),
+    listenAgain: () => {
+      calls = 0;
+    },
     record: () => records,
     stuckAccepted: () => acceptedStuck,
     listenerFailed: () => failed,
