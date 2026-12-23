@@ -3,7 +3,7 @@
 
 ## First screen, nothing to scroll
 ```
-Wednesday night, 23 December · Actual Budget · 18:05 to 00:41 · nobody touched it
+Wednesday night, 23 December · Actual Budget · 18:05 to 00:41 · it ran through without a cut
 
   9 jobs opened up.   2 refused.   1 needs you.
 

@@ -227,7 +227,8 @@ function TheNight({ report }: { report: PageReport }) {
     <section aria-labelledby="night">
       <h2 id="night">The night itself</h2>
       <p>
-        From {clock(start.value)} to {clock(end.value)}. Nobody touched it.
+        From {clock(start.value)} to {clock(end.value)}.{" "}
+        {(cutOff.value ?? 0) > 0 ? "It was cut off, and carried on." : "It ran through without a cut."}
       </p>
       <div className="bar" aria-hidden="true">
         {parts.map((part) => (

@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildReport } from "../src/report/build.ts";
+import { buildReport, whole } from "../src/report/build.ts";
 import { reportMarkdown } from "../src/report/markdown.ts";
 import { findPrivate } from "../src/report/private.ts";
 import type { Report } from "../src/report/types.ts";
@@ -235,6 +235,14 @@ describe("buildReport", () => {
     expect(text).toContain(`- ${first.job}: the check could not say.`);
     expect(text).toContain(`${others.length} of ${OPENED.length} |`);
     expect(text).toContain("| 0 of 1 |");
+  });
+
+  it("marks a sentence the log had to cut, and leaves the others alone", () => {
+    const cut =
+      "The card has no variation, so it was not tried: does it work with other values, for a case nobody";
+    expect(whole(cut)).toBe(`${cut}…`);
+    expect(whole(`${cut} named.`)).toBe(`${cut} named.`);
+    expect(whole("swept again, never reached")).toBe("swept again, never reached");
   });
 
   it("does not search the night's working memory, which is never published", async () => {
