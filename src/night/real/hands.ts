@@ -123,6 +123,7 @@ function orderCard(card: JobCard, place: Place, heard: string[]): OrderCard {
     file: card.cause ?? place.app.edit.join(", "),
     edit: place.app.edit,
     ...(place.app.oneTest === undefined ? {} : { oneTest: place.app.oneTest }),
+    ...(place.app.guide === undefined ? {} : { guide: place.app.guide }),
   };
 }
 

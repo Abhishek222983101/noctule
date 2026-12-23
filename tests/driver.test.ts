@@ -280,6 +280,7 @@ type NightOptions = {
   until?: Date;
   limits?: NightLimits;
   resumedFrom?: string;
+  pause?: (ms: number) => Promise<void>;
 };
 
 // One night over a fresh temp folder; the folder is removed afterwards.
@@ -299,6 +300,7 @@ async function night(
         now: options.now ?? (() => new Date(T0)),
         until: options.until ?? new Date(T0 + 8 * HOUR),
         ...(options.limits !== undefined ? { limits: options.limits } : {}),
+        ...(options.pause !== undefined ? { pause: options.pause } : {}),
         ...(options.resumedFrom !== undefined ? { resumedFrom: options.resumedFrom } : {}),
       });
       return { summary, lines: logRef.current.read(), durable };
@@ -928,6 +930,69 @@ describe("the edges of watch 2", () => {
     expect(summary.outcomes[0]?.outcome).toBe("needs_a_person");
     expect(summary.endedBecause).toBe("room");
     expect(w.counts.get("fix")).toBeUndefined();
+  });
+
+  // A clock that only moves while the night waits.
+  const clock = () => {
+    let at = T0;
+    return {
+      now: () => new Date(at),
+      pause: async (ms: number) => {
+        at += ms;
+      },
+    };
+  };
+
+  it("short of memory for a moment: the night waits and goes on", async () => {
+    let looks = 0;
+    const w = world({
+      room: () => {
+        looks += 1;
+        return looks < 6 ? { ok: false, sentence: "0.3 GB of memory." } : { ok: true, sentence: "3 GB." };
+      },
+    });
+    const until = new Date(T0 + HOUR);
+    const { summary, lines } = await night({
+      cards: [card("budget-set-amount")],
+      parts: w.parts,
+      until,
+      ...clock(),
+    });
+    expect(summary.outcomes[0]?.outcome).toBe("opened_up");
+    expect(linesOf(lines, "wait.started")[0]?.say).toContain("waiting for room");
+  });
+
+  it("short of memory for half an hour: no new work starts", async () => {
+    const w = world({ room: () => ({ ok: false, sentence: "0.3 GB of memory." }) });
+    const { summary } = await night({ cards: [card("budget-set-amount")], parts: w.parts, ...clock() });
+    expect(summary.endedBecause).toBe("room");
+    expect(w.counts.get("fix")).toBeUndefined();
+  });
+
+  it("jobs done early: the routes are guarded until dawn, and the pauses are counted as waiting", async () => {
+    const w = world();
+    const until = new Date(T0 + 2 * HOUR);
+    const { lines } = await night({ cards: [card("budget-set-amount")], parts: w.parts, until, ...clock() });
+    const rounds = linesOf(lines, "step.done").filter((line) => line.say.includes("kept guard"));
+    expect(rounds).toHaveLength(4);
+    expect(rounds[0]?.say).toContain("1 of 1 opened routes still work");
+    expect(linesOf(lines, "wait.started")).toHaveLength(4);
+    expect(linesOf(lines, "wait.done")).toHaveLength(4);
+  });
+
+  it("a route that breaks under guard is named, and dawn judges it", async () => {
+    const w = world({ replay: async () => ({ ok: false, sentence: "gone.", evidence: [] }) });
+    const until = new Date(T0 + HOUR);
+    const { summary, lines } = await night({
+      cards: [card("budget-set-amount")],
+      parts: w.parts,
+      until,
+      ...clock(),
+    });
+    expect(
+      lines.some((line) => line.say.includes("0 of 1 opened routes still work; not budget-set-amount")),
+    ).toBe(true);
+    expect(summary.outcomes[0]?.outcome).toBe("refused");
   });
 
   it("the cleaning watch runs when there are routes and time", async () => {

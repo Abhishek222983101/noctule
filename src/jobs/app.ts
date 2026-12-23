@@ -26,6 +26,9 @@ export type App = {
   // that names it lets nobody run the whole suite inside a repair: that costs
   // minutes and memory, and the Referee runs it afterwards anyway.
   oneTest?: string;
+  // How this app does things, in the order of every repair: its own controls,
+  // names, tests. About the app, never about one job.
+  guide?: string[];
   // The bench of an app that is also changed; an app that is only looked at
   // has none.
   bench?: BenchSettings;
@@ -43,6 +46,7 @@ const FIELDS = [
   "edit",
   "checks",
   "oneTest",
+  "guide",
   "bench",
   "fresh",
 ] as const;
@@ -260,6 +264,12 @@ export function parseApp(value: unknown, where: string, folder: string): App {
   checksAt(value.checks, problems);
   if (value.oneTest !== undefined && !(isText(value.oneTest) && value.oneTest.includes("<file"))) {
     problems.push("oneTest must be a command with <file> in it, or <file and where from>");
+  }
+  if (
+    value.guide !== undefined &&
+    !(Array.isArray(value.guide) && value.guide.length > 0 && value.guide.every(isText))
+  ) {
+    problems.push("guide must be a list of sentences");
   }
   benchAt(value.bench, problems);
   freshAt(value.fresh, problems);

@@ -37,6 +37,11 @@ function index(order: string, part: string): number {
 }
 
 describe("workOrder", () => {
+  it("carries how this app does things, under the house rules", () => {
+    const order = workOrder({ ...realCard(), guide: ["Use the app's own Button."] });
+    expect(order).toMatch(/## House rules\n.+\n- Use the app's own Button\.\n\n## Where it may edit/);
+  });
+
   it("says how to run one test file, only when the app says so", () => {
     const oneTest = "yarn workspace web test <file>";
     expect(workOrder({ ...realCard(), oneTest })).toContain(
