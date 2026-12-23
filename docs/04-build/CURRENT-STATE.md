@@ -2,7 +2,7 @@
 > **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
 > Difficulty: 1 easy, 5 very hard.
 
-**Now:** phases 0 to 4 are being closed. Next: phase 5, the night.
+**Now:** phases 0 to 4 are done. Phase 5, the night, is being joined together.
 
 ## P0 Ground
 - [x] **0.1** Public repository and docs · difficulty 1
@@ -42,17 +42,17 @@
 - **Gate 4**, the checks: label-only, action-only, one-row and renamed-copy fixes refused; the real fix passes; an old commit's pass is not accepted.
 
 ## P5 The night
-- [ ] **5.1** Durable steps · difficulty 5
-- [ ] **5.2** Verdict and crew ledger · difficulty 3
+- [x] **5.1** Durable steps · difficulty 5 · a real process killed inside a step and started again five times: finished steps come from disk, one not marked safe to repeat is refused ([#38](https://github.com/Abhishek222983101/noctule/pull/38))
+- [x] **5.2** Verdict and crew ledger · difficulty 3 · six of seven checks is never a pass; an edited line in the verdict ledger is named; open work is still there for a second process ([#35](https://github.com/Abhishek222983101/noctule/pull/35))
 - [ ] **5.3** Night driver · difficulty 5
-- [ ] **5.4** Command line and doctor · difficulty 2
+- [x] **5.4** Command line and doctor · difficulty 2 · every command answers `--help`; the doctor calls each model once and names the fix for what is missing. SonarQube refused it first, for a sort that differs between machines ([#39](https://github.com/Abhishek222983101/noctule/pull/39))
 - [ ] **5.5** Kill and never-a-pass tests · difficulty 5
-- [ ] **5.6** Clean-up lane · difficulty 4
-- [ ] **5.7** Scout (extra) · difficulty 3
+- [x] **5.6** Clean-up lane · difficulty 4 · only issues in files a route runs through, at most four a night, gone from SonarQube's list or not counted ([#36](https://github.com/Abhishek222983101/noctule/pull/36))
+- [x] **5.7** Scout (extra) · difficulty 3 · finds the mouse-only parts of the budget app in its code (16 in `View`, 6 in `Cell`); a card counts only after the Eye finished it once ([#42](https://github.com/Abhishek222983101/noctule/pull/42))
 
 ## P6 Real app
-- [ ] **6.1** 18 job cards · difficulty 3
-- [ ] **6.2** Reset the fork · difficulty 1
+- [x] **6.1** 18 job cards · difficulty 3 · the Eye finished all 18 jobs and every variation in the real app with a real mouse ([#37](https://github.com/Abhishek222983101/noctule/pull/37))
+- [x] **6.2** Reset the fork · difficulty 1 · trial pull request closed; the fork's `master` is the original's commit `0873122`
 - [ ] **6.3** Rehearsal with one kill · difficulty 5
 - [ ] **6.4** Reset and doctor · difficulty 1
 
