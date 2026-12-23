@@ -33,6 +33,8 @@ function fakeDurable(store = new Map<string, unknown>()): { durable: Durable; st
       return result;
     },
     isDone: (key) => store.has(key),
+    // The finished result from disk, silently: no log line, nothing runs.
+    peek: (key) => (store.has(key) ? (store.get(key) as never) : undefined),
   };
   return { durable, store };
 }
@@ -204,7 +206,8 @@ describe("cleanLane", () => {
     expect(result.cleaned).toEqual([{ issue: issue({ key: "k" }), outcome: "cleaned" }]);
     expect(result.skipped).toEqual([]);
     expect(calls).toEqual(["fix", "fix:1:null", "commit", "check", "open", "gate", "gone", "merge"]);
-    expect([...store.keys()].sort()).toEqual([
+    // Code-unit order, the same on every machine.
+    expect([...store.keys()].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))).toEqual([
       "clean-s1234-k-check-1",
       "clean-s1234-k-commit-1",
       "clean-s1234-k-fix-1",
