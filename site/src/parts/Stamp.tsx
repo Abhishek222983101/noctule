@@ -1,344 +1,79 @@
-// @ts-nocheck
-// Stamp, by xevrion: https://21st.dev/@xevrion/components/xevrion-rubber-stamp
-// Borrowed from 21st.dev and fitted to this page. The credits are in docs/03-design/COMPONENTS.md.
-// Rubber stamp — xevrion ui-lab (https://github.com/xevrion/ui-lab). MIT License, Copyright (c) 2026 Yash Bavadiya.
-"use client"
+// A real rubber stamp comes down on the page when the reader gets there, and leaves uneven ink.
+// "Rubber stamp" by xevrion, MIT, Copyright (c) 2026 Yash Bavadiya (21st.dev 52971). Changed: it stamps by scroll, once, with our two answers.
+import { useEffect, useId, useRef, useState } from "react";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 
-import { useSyncExternalStore, useEffect, useId, useRef, useState } from "react"
-import { AnimatePresence, animate, motion, useMotionValue, useTransform, type AnimationPlaybackControls, type MotionValue, type ValueAnimationTransition } from "motion/react"
-import { cn } from "@/lib/utils"
-
-// Motion's useReducedMotion reads the media query on the very first client
-// render, but the server can't know it, so every component that renders
-// differently under reduced motion broke hydration for those users. This
-// reports false during hydration, matching the server HTML, then the real
-// preference straight after, and follows it if it changes.
-const query = "(prefers-reduced-motion: reduce)";
-
-function subscribe(onChange: () => void) {
-  const media = window.matchMedia(query);
-  media.addEventListener("change", onChange);
-  return () => media.removeEventListener("change", onChange);
-}
-
-export function useReducedMotion() {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
-}
-
-export type Verdict = "approved" | "rejected";
-
-type Impression = {
-  id: number;
-  verdict: Verdict;
-  rotate: number;
-  seed: number;
-  x: number;
-  y: number;
-};
+export type Verdict = "passed" | "refused";
+type Impression = { id: number; verdict: Verdict; rotate: number; seed: number; x: number; y: number };
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-// The press accelerates into the paper like a hand pushing down, so the
-// moment of contact lands hard instead of drifting in.
 const EASE_PRESS = [0.55, 0, 1, 0.45] as const;
-// Hand stamps never land square; +-6deg reads as human without looking drunk.
-const MAX_TILT = 6;
-// Nor dead centre: a few px of drift per press.
-const MAX_DRIFT = 4;
-// Where the stamp hovers before it comes down, and where it lifts back to.
 const HOVER_Y = -36;
-const LIFT_Y = -48;
-
-// Small deterministic PRNG, so one seed gives one tilt, drift and ink grain.
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function rollImpression(id: number, verdict: Verdict): Impression {
-  const seed = Math.floor(Math.random() * 10_000);
-  const rand = mulberry32(seed);
-  return {
-    id,
-    verdict,
-    seed,
-    rotate: (rand() * 2 - 1) * MAX_TILT,
-    x: (rand() * 2 - 1) * MAX_DRIFT,
-    y: (rand() * 2 - 1) * MAX_DRIFT,
-  };
-}
-
-// Stamp-pad ink is a physical material: the classic blue-violet office pad
-// for approvals, and the danger red (which is red ink anyway) for
-// rejections. The blue lifts in the dark theme to stay readable.
-const INK: Record<Verdict, string> = {
-  approved: "light-dark(oklch(0.45 0.16 268), oklch(0.7 0.13 268))",
-  rejected: "var(--destructive)",
-};
+const LIFT_Y = -64;
+const INK: Record<Verdict, string> = { passed: "var(--good)", refused: "var(--destructive)" };
+const LABEL: Record<Verdict, string> = { passed: "Passed", refused: "Refused" };
 // The stamp's wooden handle and mount, and the brass ring between them.
 const WOOD_LIGHT = "oklch(0.74 0.085 68)";
 const WOOD = "oklch(0.62 0.095 58)";
 const WOOD_DARK = "oklch(0.5 0.09 50)";
 const BRASS = "oklch(0.8 0.11 85)";
 
-const LABEL: Record<Verdict, string> = {
-  approved: "Approved",
-  rejected: "Rejected",
-};
-
-export function RubberStamp({
-  children,
-  title,
-  onChange,
-  className,
-}: {
-  children: React.ReactNode;
-  // Names the document for screen readers, e.g. "Expense request EXP-2041".
-  title: string;
-  onChange?: (value: Verdict | null) => void;
-  className?: string;
-}) {
-  const reduceMotion = useReducedMotion();
-  const [impression, setImpression] = useState<Impression | null>(null);
-  const [ink, setInk] = useState<Verdict>("approved");
-  const presses = useRef(0);
-  const run = useRef(0);
-  const running = useRef<AnimationPlaybackControls[]>([]);
-
+export function Stamp({ verdict, delay = 0 }: { verdict: Verdict; delay?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { once: true, amount: 0.9 });
+  const still = useReducedMotion() ?? false;
+  const [landed, setLanded] = useState(false);
+  const mark: Impression = verdict === "refused" ? { id: 1, verdict, rotate: -5, seed: 41, x: 2, y: -1 } : { id: 2, verdict, rotate: 4, seed: 77, x: -2, y: 1 };
   const toolY = useMotionValue(LIFT_Y);
   const toolOpacity = useMotionValue(0);
-  const toolRotate = useMotionValue(0);
   const squashX = useMotionValue(1);
   const squashY = useMotionValue(1);
-  const pageY = useMotionValue(0);
-  // 0 when the stamp is at its highest, 1 on the paper.
-  const near = useTransform(
-    () => toolOpacity.get() * (1 - Math.min(1, -toolY.get() / -LIFT_Y)),
-  );
-  const shadowOpacity = useTransform(near, (n) => n * 0.28);
-  const shadowScale = useTransform(near, (n) => 1.15 - n * 0.15);
-
+  const near = useTransform(() => toolOpacity.get() * (1 - Math.min(1, -toolY.get() / -LIFT_Y)));
+  const shadowOpacity = useTransform(near, (n) => n * 0.4);
   useEffect(() => {
-    const list = running.current;
-    return () => list.forEach((c) => c.stop());
-  }, []);
-
-  const verdict = impression?.verdict ?? null;
-
-  const go = (
-    mv: MotionValue<number>,
-    to: number | number[],
-    transition: ValueAnimationTransition<number>,
-  ) => {
-    const c = animate(mv, to, transition);
-    running.current.push(c);
-    return c;
-  };
-
-  const stopAll = () => {
-    running.current.forEach((c) => c.stop());
-    running.current.length = 0;
-  };
-
-  // The whole press runs about 0.6s. It is a staged physical sequence (lift,
-  // press, squash, lift) where no single move is over 200ms, and pressing
-  // again at any point restarts it from wherever the stamp is.
-  const stamp = async (next: Verdict) => {
-    const id = ++run.current;
-    stopAll();
-    const mark = rollImpression(++presses.current, next);
-
-    if (reduceMotion) {
-      toolOpacity.jump(0);
-      setImpression(mark);
-      onChange?.(next);
+    if (!seen) return;
+    if (still) {
+      setLanded(true);
       return;
     }
-
-    setInk(next);
-    toolRotate.jump(mark.rotate);
-    squashX.jump(1);
-    squashY.jump(1);
-    // A press mid-lift carries on from wherever the stamp is.
-    if (toolOpacity.get() === 0) toolY.jump(LIFT_Y);
-
-    // Lifted over the page.
-    await Promise.all([
-      go(toolY, HOVER_Y, { duration: 0.14, ease: EASE_OUT }),
-      go(toolOpacity, 1, { duration: 0.1, ease: EASE_OUT }),
-    ]);
-    if (id !== run.current) return;
-
-    // Down.
-    await go(toolY, 0, { duration: 0.09, ease: EASE_PRESS });
-    if (id !== run.current) return;
-
-    // Contact: the ink lands, the rubber squashes a touch and the page gives
-    // by 1.5px. Kept within 0.95 to 1.03 so it reads as weight, not cartoon.
-    setImpression(mark);
-    onChange?.(next);
-    navigator.vibrate?.(8);
-    go(squashY, [1, 0.95, 1], { duration: 0.16, ease: EASE_OUT });
-    go(squashX, [1, 1.03, 1], { duration: 0.16, ease: EASE_OUT });
-    go(pageY, [0, 1.5, 0], { duration: 0.18, ease: EASE_OUT });
-
-    // Held a beat on the paper, then lifted away. The fade trails the lift
-    // so you see it leave rather than vanish in place.
-    go(toolY, LIFT_Y, { duration: 0.2, delay: 0.08, ease: EASE_OUT });
-    go(toolOpacity, 0, { duration: 0.16, delay: 0.14, ease: EASE_OUT });
-  };
-
-  const undo = () => {
-    if (!impression) return;
-    run.current++;
-    stopAll();
-    go(toolOpacity, 0, { duration: 0.12, ease: EASE_OUT });
-    setImpression(null);
-    onChange?.(null);
-  };
-
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    const key = e.key.toLowerCase();
-    if (key === "a") stamp("approved");
-    else if (key === "r") stamp("rejected");
-    else if (key === "u") undo();
-    else return;
-    e.preventDefault();
-  };
-
+    let over = false;
+    const press = async (): Promise<void> => {
+      await new Promise((done) => setTimeout(done, delay));
+      if (over) return;
+      await Promise.all([animate(toolY, HOVER_Y, { duration: 0.22, ease: EASE_OUT }), animate(toolOpacity, 1, { duration: 0.14, ease: EASE_OUT })]);
+      if (over) return;
+      await animate(toolY, 0, { duration: 0.1, ease: EASE_PRESS });
+      if (over) return;
+      setLanded(true);
+      dispatchEvent(new CustomEvent("noctule:stamp", { detail: verdict }));
+      animate(squashY, [1, 0.95, 1], { duration: 0.16, ease: EASE_OUT });
+      animate(squashX, [1, 1.03, 1], { duration: 0.16, ease: EASE_OUT });
+      animate(toolY, LIFT_Y, { duration: 0.28, delay: 0.14, ease: EASE_OUT });
+      animate(toolOpacity, 0, { duration: 0.2, delay: 0.22, ease: EASE_OUT });
+    };
+    void press();
+    return () => {
+      over = true;
+    };
+  }, [seen, still, delay, verdict, toolY, toolOpacity, squashX, squashY]);
   return (
-    <div
-      className={cn(
-        "flex w-[min(440px,100%)] flex-col items-center gap-6",
-        className,
-      )}
-      onKeyDown={onKeyDown}
-    >
-      <motion.article
-        tabIndex={0}
-        aria-label={`${title}, ${verdict ? LABEL[verdict].toLowerCase() : "pending"}`}
-        aria-description="Press A to approve, R to reject, U to undo."
-        aria-keyshortcuts="A R U"
-        style={{ y: pageY }}
-        className="relative w-full rounded-2xl bg-background p-6 shadow-raised outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-foreground"
-      >
-        {children}
-
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-6 bottom-5 h-14 w-[168px]"
-        >
-          {/* The box a form leaves for the stamp. It stays under the ink,
-              the way a printed box does on paper. */}
-          <div className="absolute inset-0 flex items-center justify-center rounded-lg border border-dashed border-foreground/15">
-            {/* Fades under a fresh impression so the two words never
-                compete; the box itself stays, like print on paper. */}
-            <span
-              className={cn(
-                "text-[12px] font-medium tracking-[0.14em] text-muted-foreground/70 uppercase transition-[opacity] duration-200 ease-out",
-                impression && "opacity-0",
-              )}
-            >
-              Office use
-            </span>
-          </div>
-
-          <AnimatePresence initial={false}>
-            {impression && (
-              <Ink
-                key={impression.id}
-                mark={impression}
-                reduce={!!reduceMotion}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* The stamp's shadow on the page, tightening and darkening as it
-              comes down: the cue that says "this is about to land". */}
-          <motion.span
-            className="absolute inset-x-2 -bottom-1 h-5 rounded-[50%] bg-black blur-[6px]"
-            style={{ opacity: shadowOpacity, scaleX: shadowScale }}
-          />
-
-          <motion.div
-            style={{
-              y: toolY,
-              opacity: toolOpacity,
-              rotate: toolRotate,
-              scaleX: squashX,
-              scaleY: squashY,
-            }}
-            // Squashes from the rubber face, not the middle of the handle.
-            className="absolute bottom-0 -left-1 w-[176px] origin-bottom"
-          >
-            <StampTool ink={ink} />
-          </motion.div>
-        </div>
-      </motion.article>
-
-      <div className="flex flex-wrap justify-center gap-2">
-        <StampButton
-          shortcut="A"
-          onClick={() => stamp("approved")}
-          active={verdict === "approved"}
-        >
-          Approve
-        </StampButton>
-        <StampButton
-          shortcut="R"
-          onClick={() => stamp("rejected")}
-          active={verdict === "rejected"}
-        >
-          Reject
-        </StampButton>
-        <StampButton shortcut="U" onClick={undo} disabled={!impression}>
-          Undo
-        </StampButton>
+    <div ref={box} className="stamp">
+      <b className="unseen">{LABEL[verdict]}</b>
+      <div aria-hidden="true" data-landed={landed}>
+        <Ink mark={mark} />
       </div>
-
-      <span className="sr-only" aria-live="polite">
-        {verdict ? `${title} ${LABEL[verdict].toLowerCase()}` : ""}
-      </span>
+      <motion.span className="stamp-shadow" style={{ opacity: shadowOpacity }} />
+      <motion.div aria-hidden="true" className="stamp-tool" style={{ y: toolY, opacity: toolOpacity, rotate: mark.rotate, scaleX: squashX, scaleY: squashY }}>
+        <StampTool ink={verdict} />
+      </motion.div>
     </div>
   );
 }
 
-function Ink({ mark, reduce }: { mark: Impression; reduce: boolean }) {
+function Ink({ mark }: { mark: Impression }) {
   const filter = `ink-${useId().replace(/[^a-zA-Z0-9-]/g, "")}`;
   return (
-    <motion.svg
-      viewBox="0 0 168 56"
-      className={cn(
-        "absolute inset-0 size-full overflow-visible",
-        // Ink soaks into the paper: it darkens what is under it in light mode
-        // and brightens it in dark mode, so the printed total shows through.
-        "mix-blend-multiply dark:mix-blend-screen",
-      )}
-      style={{ x: mark.x, rotate: mark.rotate, color: INK[mark.verdict] }}
-      initial={reduce ? { opacity: 0, y: mark.y } : { opacity: 0, y: mark.y, scale: 1.02 }}
-      animate={{ opacity: 0.9, y: mark.y, scale: 1 }}
-      // Lifts off softer and quicker than it went down.
-      exit={
-        reduce
-          ? { opacity: 0, transition: { duration: 0.15 } }
-          : {
-              opacity: 0,
-              y: mark.y - 8,
-              scale: 1.02,
-              transition: { duration: 0.18, ease: EASE_OUT },
-            }
-      }
-      transition={{ duration: 0.1, ease: EASE_OUT }}
-    >
+    <svg viewBox="0 0 168 56" className="stamp-ink" style={{ translate: `${mark.x}px ${mark.y}px`, rotate: `${mark.rotate}deg`, color: INK[mark.verdict] }}>
       <defs>
         <filter
           id={filter}
@@ -414,12 +149,12 @@ function Ink({ mark, reduce }: { mark: Impression; reduce: boolean }) {
           stroke="none"
           fontSize="22"
           fontWeight={800}
-          letterSpacing="3.5"
+          letterSpacing="1.5"
         >
-          {LABEL[mark.verdict].toUpperCase()}
+          {LABEL[mark.verdict]}
         </text>
       </g>
-    </motion.svg>
+    </svg>
   );
 }
 
@@ -473,10 +208,10 @@ function StampTool({ ink }: { ink: Verdict }) {
         dominantBaseline="central"
         fontSize="9"
         fontWeight={800}
-        letterSpacing="1.5"
+        letterSpacing="0.6"
         style={{ fill: INK[ink] }}
       >
-        {LABEL[ink].toUpperCase()}
+        {LABEL[ink]}
       </text>
       {/* Foam cushion and the rubber die, wet with ink. */}
       <rect x="9" y="108" width="158" height="6" fill="oklch(0.3 0.01 60)" />
@@ -485,92 +220,3 @@ function StampTool({ ink }: { ink: Verdict }) {
     </svg>
   );
 }
-
-function StampButton({
-  shortcut,
-  active,
-  disabled,
-  onClick,
-  children,
-}: {
-  shortcut: string;
-  active?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-keyshortcuts={shortcut}
-      aria-pressed={disabled ? undefined : !!active}
-      className="flex h-10 touch-manipulation items-center gap-2.5 rounded-full bg-muted pr-2.5 pl-4 text-sm font-medium text-foreground shadow-raised outline-hidden transition-[scale,opacity] duration-150 ease-out select-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.96] disabled:opacity-50 disabled:active:scale-100 motion-reduce:transition-[opacity]"
-    >
-      {children}
-      {/* A 20px chip 10px in from the pill's edge: 10 + 10 = 20 radius, so
-          a 5px corner keeps it reading as a key rather than a pill. */}
-      <kbd
-        className={cn(
-          "flex size-5 items-center justify-center rounded-[5px] bg-background font-sans text-xs text-muted-foreground shadow-[0_0_0_1px_var(--border)] transition-[color] duration-150 ease-out",
-          active && "text-foreground",
-        )}
-      >
-        {shortcut}
-      </kbd>
-    </button>
-  );
-}
-
-const ITEMS = [
-  { label: "Flights, BOM to GOI", amount: "$486.00" },
-  { label: "Hotel, 2 nights", amount: "$412.00" },
-  { label: "Team dinner", amount: "$96.40" },
-];
-
-export default function RubberStampDemo() {
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  return (
-    <RubberStamp title="Expense request EXP-2041" onChange={setVerdict}>
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="font-mono text-xs text-muted-foreground">EXP-2041</p>
-          <h3 className="mt-1 text-lg font-medium tracking-tight text-foreground">
-            Design offsite, Goa
-          </h3>
-          <p className="mt-0.5 text-sm text-muted-foreground">Priya Shah, Product design</p>
-        </div>
-        <span
-          className={cn(
-            "shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium transition-[color] duration-150 ease-out",
-            verdict === "rejected"
-              ? "text-destructive"
-              : verdict === "approved"
-                ? "text-foreground"
-                : "text-muted-foreground",
-          )}
-        >
-          {verdict ? LABEL[verdict] : "Pending"}
-        </span>
-      </div>
-      <dl className="mt-5 space-y-2 text-sm">
-        {ITEMS.map((item) => (
-          <div key={item.label} className="flex justify-between gap-4">
-            <dt className="text-muted-foreground">{item.label}</dt>
-            <dd className="text-foreground tabular-nums">{item.amount}</dd>
-          </div>
-        ))}
-      </dl>
-      {/* The bottom padding is the stamp's landing zone, so the impression
-          overlaps the total the way a real one would without hiding it. */}
-      <div className="mt-4 flex items-baseline justify-between border-t border-border pt-4 pb-14">
-        <span className="text-sm text-muted-foreground">Total</span>
-        <span className="text-xl font-medium tracking-tight text-foreground tabular-nums">
-          $994.40
-        </span>
-      </div>
-    </RubberStamp>
-  );
-}
-

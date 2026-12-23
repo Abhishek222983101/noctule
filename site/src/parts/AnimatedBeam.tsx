@@ -1,9 +1,7 @@
-// @ts-nocheck
 // AnimatedBeam, by vamsiy78: https://21st.dev/@vamsiy78/components/animated-beam
 // Borrowed from 21st.dev and fitted to this page. The credits are in docs/03-design/COMPONENTS.md.
 // Ballmac UI: Animated Beam. https://ui.ballmac.com/components/animated-beam
 // Based on Magic UI's Animated Beam (MIT, Copyright (c) Magic UI), rewritten: the pulse is a dash that follows the curve with a head-to-tail gradient, token colors, a glow, off-screen pausing and a static reduced-motion state.
-"use client";
 
 import * as React from "react";
 import { useReducedMotion } from "motion/react";
@@ -72,8 +70,8 @@ function AnimatedBeam({
   pathColor = "var(--foreground)",
   pathWidth = 2,
   pathOpacity = 0.1,
-  gradientStartColor = "var(--chart-1)",
-  gradientStopColor = "var(--chart-4)",
+  gradientStartColor = "var(--lamp)",
+  gradientStopColor = "var(--moon)",
   className,
   style,
   ...props
@@ -276,7 +274,5 @@ function AnimatedBeam({
   );
 }
 
-export { AnimatedBeam, type AnimatedBeamProps };
-
-export default AnimatedBeam;
+export { AnimatedBeam };
 

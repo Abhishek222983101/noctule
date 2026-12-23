@@ -151,7 +151,7 @@ function useSmoothWheel(active: boolean, pane: HTMLElement | null) {
  * in step with the scroll, and each photo settles from a zoom as its card
  * rises, like a parallax. With `smooth`, wheel scrolling glides.
  */
-export function StackingCards({ items, top = 88, smooth = true, className }: StackingCardsProps) {
+export function StackingCards({ items, top = 88, smooth = false, className }: StackingCardsProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const count = items.length;
@@ -304,7 +304,7 @@ function Card({
         if (event.target.matches(":focus-visible")) onBring(index);
       }}
       className={cn(
-        "@container relative flex flex-col overflow-clip rounded-lg bg-white",
+        "@container relative flex flex-col overflow-clip rounded-xl bg-card",
         "shadow-[0_0_0_1px_rgba(0,0,0,0.07),0_1px_2px_rgba(0,0,0,0.05),0_-10px_30px_-18px_rgba(0,0,0,0.22)]",
         "dark:bg-[#17171b] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.14),inset_0_1px_0_rgba(255,255,255,0.05),0_-12px_32px_-16px_rgba(0,0,0,0.9)]",
       )}
@@ -317,18 +317,18 @@ function Card({
           className="flex shrink-0 items-center gap-3 border-b border-black/[0.06] px-5 text-left outline-none dark:border-white/10"
           style={{ height: HEAD }}
         >
-          <span className="w-5 text-[13px] text-foreground/40 tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-          <span className="min-w-0 truncate text-[14px] font-medium text-foreground">{item.label}</span>
-          {item.tag && <span className="ml-auto shrink-0 text-[13px] text-foreground/50">{item.tag}</span>}
+          <span className="w-5 text-[13px] text-muted-foreground tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+          <span className="min-w-0 truncate text-[16px] font-medium text-foreground">{item.label}</span>
+          {item.tag && <span className="ml-auto shrink-0 text-[13px] text-muted-foreground">{item.tag}</span>}
         </button>
 
         <div className="grid flex-1 @3xl:grid-cols-[5fr_7fr]">
           <div className="flex min-w-0 flex-col p-5 @3xl:p-8 @3xl:pr-10">
-            <h3 className="text-[22px] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-foreground @3xl:text-[30px] @3xl:leading-[1.1]">
+            <h3 className="text-[22px] leading-[1.15] font-medium tracking-[-0.02em] text-balance text-foreground @3xl:text-[36px] @3xl:leading-[1.1]">
               {item.title}
             </h3>
             {item.description && (
-              <p className="mt-3 max-w-[46ch] text-[15px] leading-relaxed text-pretty text-foreground/60">
+              <p className="mt-3 max-w-[46ch] text-[17px] leading-relaxed text-pretty text-muted-foreground">
                 {item.description}
               </p>
             )}
@@ -336,8 +336,8 @@ function Card({
               <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 @3xl:mt-auto @3xl:pt-8">
                 {item.meta.map((fact) => (
                   <div key={fact.label} className="min-w-0">
-                    <dt className="text-[12px] text-foreground/45">{fact.label}</dt>
-                    <dd className="mt-0.5 text-[13.5px] text-foreground">{fact.value}</dd>
+                    <dt className="text-[14px] text-muted-foreground">{fact.label}</dt>
+                    <dd className="mt-0.5 text-[15px] text-foreground">{fact.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -346,7 +346,7 @@ function Card({
               <a
                 href={item.href}
                 className={cn(
-                  "group/link mt-6 inline-flex h-9 items-center gap-1.5 self-start rounded-md bg-neutral-900 px-3.5 text-[13.5px] font-medium text-white transition-colors outline-none hover:bg-neutral-800 focus-visible:ring-[3px] focus-visible:ring-neutral-900/20 dark:bg-white dark:text-neutral-900 dark:hover:bg-white/90 dark:focus-visible:ring-white/25",
+                  "group/link mt-6 inline-flex h-9 items-center gap-1.5 self-start rounded-md bg-primary px-3.5 text-[15px] font-medium text-primary-foreground transition-colors outline-none hover:opacity-90 focus-visible:ring-[3px] focus-visible:ring-neutral-900/20 dark:bg-white dark:text-neutral-900 dark:hover:bg-white/90 dark:focus-visible:ring-white/25",
                   !item.meta?.length && "@3xl:mt-auto",
                 )}
               >
@@ -361,7 +361,7 @@ function Card({
 
           {(item.media || item.image) && (
             <div className="min-w-0 px-2 pb-2 @3xl:py-2 @3xl:pl-0">
-              <div className="relative aspect-[16/10] h-full w-full overflow-clip rounded-[5px] bg-neutral-100 @3xl:aspect-auto @3xl:min-h-[360px] dark:bg-white/5">
+              <div className="relative aspect-[16/10] h-full w-full overflow-clip rounded-[5px] bg-muted @3xl:aspect-auto @3xl:min-h-[360px] dark:bg-white/5">
                 {item.media ??
                   (item.image && (
                     <motion.img

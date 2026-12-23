@@ -115,6 +115,8 @@
   --font-display: var(--display);
 }
 
+/* In a layer, so that the borrowed parts can still set their own distances. */
+@layer base {
 *,
 *::before,
 *::after {
@@ -174,6 +176,7 @@ kbd,
 samp {
   font-family: var(--mono);
   font-size: 0.94em;
+}
 }
 
 /* The focus ring is part of the product: thick, and it shows on both paper and night. */

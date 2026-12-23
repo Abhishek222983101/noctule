@@ -1,7 +1,5 @@
-// @ts-nocheck
 // SonarGrid, by n1m4mz: https://21st.dev/@n1m4mz/components/sonar-grid
 // Borrowed from 21st.dev and fitted to this page. The credits are in docs/03-design/COMPONENTS.md.
-"use client"
 
 import * as React from "react"
 import { cn } from "@/lib/utils"
@@ -288,6 +286,4 @@ export function SonarGrid({
     </div>
   )
 }
-
-export default SonarGrid
 

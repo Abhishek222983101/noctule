@@ -1,8 +1,6 @@
 // @ts-nocheck
 // WordmarkFooter, by dhxwhy: https://21st.dev/@dhxwhy/components/wordmark-reveal-footer
 // Borrowed from 21st.dev and fitted to this page. The credits are in docs/03-design/COMPONENTS.md.
-"use client";
-
 import * as React from "react";
 import { Check, LoaderCircle } from "lucide-react";
 
@@ -40,8 +38,8 @@ export type WordmarkRevealFooterProps = FooterProps & {
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const EASE_IN = "cubic-bezier(0.55, 0, 0.8, 0.4)";
 export const WORDMARK_TIMING = { lead: 300, stagger: 70, letter: 620, reflection: 400, drop: 400, statusAfter: 500, clocksAfter: 300 } as const;
-const BASE_FONT = "clamp(72px, 15vw, 220px)";
-const TONE = { ok: "bg-chart-2", warn: "bg-chart-4", down: "bg-destructive" } as const;
+const BASE_FONT = "clamp(72px, 24vw, 380px)";
+const TONE = { ok: "bg-good", warn: "bg-lamp", down: "bg-destructive" } as const;
 
 function useReducedMotion() {
   const [reduced, setReduced] = React.useState(true);
@@ -315,7 +313,7 @@ export function WordmarkRevealFooter({
                     className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-sm font-medium outline-none transition-[background-color,color,width] duration-300 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${mailStatus === "done" ? "bg-muted text-foreground" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}
                   >
                     {mailStatus === "sending" && <LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-                    {mailStatus === "done" ? <Check className="size-4 text-chart-2" aria-hidden="true" /> : null}
+                    {mailStatus === "done" ? <Check className="size-4 text-good" aria-hidden="true" /> : null}
                     {mailStatus === "done" ? (newsletter.doneLabel ?? "Subscribed") : (newsletter.buttonLabel ?? "Subscribe")}
                   </button>
                   <p className="sr-only" aria-live="polite">{mailStatus === "done" ? (newsletter.doneLabel ?? "Subscribed") : ""}</p>
@@ -326,7 +324,7 @@ export function WordmarkRevealFooter({
           <div className={`grid gap-6 ${columns.length >= 3 ? "grid-cols-3" : columns.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
             {columns.map((column) => (
               <nav key={column.title} aria-label={column.title} data-column>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{column.title}</p>
+                <p className="text-xs font-medium text-muted-foreground">{column.title}</p>
                 <ul className="mt-3 space-y-2">
                   {column.links.map((link) => (
                     <li key={link.label}>
@@ -371,7 +369,7 @@ export function WordmarkRevealFooter({
           role="img"
           aria-label={wordmark}
           onPointerLeave={() => setHover(-1)}
-          className="relative mt-auto select-none pt-8 font-extrabold @3xl:pt-12 leading-none tracking-[-0.04em] [--glint:color-mix(in_oklch,var(--color-foreground)_42%,var(--color-background))] [--wm:var(--color-foreground)] dark:[--glint:var(--color-foreground)] dark:[--wm:color-mix(in_oklch,var(--color-foreground)_90%,transparent)]"
+          className="relative mt-auto select-none pt-8 font-display font-medium @3xl:pt-12 leading-none tracking-[-0.04em] [--glint:color-mix(in_oklch,var(--color-foreground)_42%,var(--color-background))] [--wm:var(--color-foreground)] dark:[--glint:var(--color-foreground)] dark:[--wm:color-mix(in_oklch,var(--color-foreground)_90%,transparent)]"
           style={{ fontSize }}
         >
           <div ref={rowRef} data-row className="relative whitespace-nowrap" style={{ clipPath: `inset(-100% 0 ${descent}px 0)`, marginBottom: `${-descent}px` }}>
@@ -432,7 +430,7 @@ export function WordmarkRevealFooter({
 
         <div data-legal className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 text-xs text-muted-foreground">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            {brand && <span>© {new Date().getFullYear()} {brand.name}</span>}
+            
             {legal?.map((link) => (
               <a key={link.label} href={link.href} className="rounded-sm outline-none transition-colors motion-reduce:transition-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">{link.label}</a>
             ))}
