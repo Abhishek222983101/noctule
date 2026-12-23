@@ -245,7 +245,12 @@ function dropOldIndexes(homes: string, session: string): void {
     if (old === session) continue;
     const home = join(homes, old);
     const spaces = join(home, "workspaces");
-    const inside = existsSync(spaces) ? readdirSync(spaces).map((one) => join(spaces, one)) : [];
+    // Tirion leaves lock files beside its workspaces, and a file has no cache.
+    const inside = existsSync(spaces)
+      ? readdirSync(spaces, { withFileTypes: true })
+          .filter((one) => one.isDirectory())
+          .map((one) => join(spaces, one.name))
+      : [];
     for (const place of [home, ...inside]) rmSync(join(place, "cache"), { recursive: true, force: true });
   }
 }
