@@ -1,0 +1,608 @@
+// Part 8.1: the morning report's facts (docs/03-design/REPORT-SPEC.md,
+// DATA-MODEL §8). buildReport reads only the night folder and writes
+// report.json and REPORT.md. Every number carries the night-log lines it
+// came from; a fact that lives in a folder file (a recording, a gate answer,
+// a Tirion result) is re-read by the recount instead, so its `from` is empty.
+// Anything the folder does not say stays "not measured": never 0, never a
+// guess.
+
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join, relative } from "node:path";
+import { CHECKS, type CheckId, type CheckState, OUTCOMES, type Outcome, stepKey } from "../canon.ts";
+import { isLogLine, type LogLine } from "../log/line.ts";
+import { resultPath } from "../night/durable.ts";
+import { reportMarkdown } from "./markdown.ts";
+import { findPrivate, findPrivateInFolder } from "./private.ts";
+import type {
+  Cause,
+  CheckFact,
+  Condition,
+  JobReport,
+  Measured,
+  Report,
+  SendBack,
+  SonarFact,
+  Times,
+  WhoSaw,
+} from "./types.ts";
+
+// The outcome of a job.done line: the driver writes say =
+// "<outcomeName(outcome)>: <sentence>" (src/night/driver.ts finish()), and the
+// job comes from line.job, never from the sentence.
+function outcomeOf(line: LogLine): { outcome: Outcome; tail: string } | null {
+  for (const row of OUTCOMES) {
+    if (line.say.startsWith(`${row.name}: `)) {
+      return { outcome: row.id, tail: line.say.slice(row.name.length + 2) };
+    }
+  }
+  return null;
+}
+
+interface FinishedFile {
+  job?: unknown;
+  outcome?: unknown;
+  sentence?: unknown;
+}
+
+// The done step's own stored result (src/night/durable.ts), which a restarted
+// night answers from; the newest one wins, like the driver's finishedRecord.
+function finishedOf(night: string, job: string): FinishedFile | null {
+  for (const word of ["dawn-done", "done"]) {
+    const path = resultPath(join(night, "state"), stepKey(job, word, 1));
+    if (!existsSync(path)) continue;
+    // The file holds { key, at, result } (src/night/durable.ts); the result is
+    // the step's own FinishedJob.
+    const file = readJson(path) as { result?: unknown };
+    if (typeof file.result !== "object" || file.result === null) {
+      throw new Error(`${job}: the done step's result file holds no result`);
+    }
+    return file.result as FinishedFile;
+  }
+  return null;
+}
+
+// The outcome: the durable result when the night folder has it, checked
+// against the line; otherwise the line itself. A job.done line that fits no
+// outcome is an error, never skipped.
+function jobDoneOf(night: string, job: string, done: LogLine): { outcome: Outcome; tail: string; n: number } {
+  const stored = finishedOf(night, job);
+  if (stored !== null) {
+    const outcome = textOf(stored.outcome);
+    const sentence = textOf(stored.sentence);
+    if (outcome === null || !OUTCOMES.some((row) => row.id === outcome) || sentence === null) {
+      throw new Error(`${job}: the done step's result does not hold an outcome and a sentence`);
+    }
+    const fromLine = outcomeOf(done);
+    if (fromLine === null || fromLine.outcome !== outcome) {
+      throw new Error(`${job}: the done step's result and the job.done line disagree`);
+    }
+    return { outcome, tail: sentence, n: done.n };
+  }
+  const fromLine = outcomeOf(done);
+  if (fromLine === null) {
+    throw new Error(`line ${done.n} is a job.done line that names no outcome`);
+  }
+  return { outcome: fromLine.outcome, tail: fromLine.tail, n: done.n };
+}
+
+const HEARD_PHRASES = 3;
+const JOINED_PHRASES = " … ";
+
+const FIXED_LIMITS = [
+  "No disabled person has tested the results yet: we removed keyboard dead ends, we did not prove anyone's experience.",
+  "One screen reader (Orca), one language, desktop size.",
+  "A dead end is judged for the job cards we have: other dead ends exist that we never looked at.",
+  "A hash chain shows edits in the middle of a log; it can't stop its author from writing a new one.",
+  "The voice in our recordings is added afterwards: the words are Orca's.",
+];
+
+interface CardFile {
+  goal?: unknown;
+  cause?: unknown;
+  target?: unknown;
+}
+
+interface RouteFile {
+  arrives?: unknown;
+}
+
+interface CheckResultFile {
+  results?: unknown;
+}
+
+interface GateFile {
+  status?: unknown;
+  conditions?: unknown;
+}
+
+interface TirionFile {
+  usage?: { turn?: { estimated_usd_micros?: unknown; provider_request_attempts?: unknown } };
+}
+
+function measured<T>(value: T, from: number[] = []): Measured<T> {
+  return { value, from };
+}
+
+function notMeasured<T>(): Measured<T> {
+  return { value: null, from: [] };
+}
+
+function textOf(value: unknown): string | null {
+  return typeof value === "string" ? value : null;
+}
+
+function readJson(path: string): unknown {
+  const value: unknown = JSON.parse(readFileSync(path, "utf8"));
+  return value;
+}
+
+// The night log: the report's ground truth. A missing log is an error, a
+// malformed line is an error; nothing is skipped.
+function readLog(night: string): LogLine[] {
+  const file = join(night, "night.jsonl");
+  if (!existsSync(file)) {
+    throw new Error(`${file} is missing: a report is built from the night log`);
+  }
+  return readFileSync(file, "utf8")
+    .split("\n")
+    .filter((raw) => raw !== "")
+    .map((raw) => {
+      let value: unknown;
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        throw new Error(`${file}: a line is not valid JSON`);
+      }
+      if (!isLogLine(value)) throw new Error(`${file}: a line does not fit a night-log line`);
+      return value;
+    });
+}
+
+function jobIdsOf(night: string, lines: LogLine[]): string[] {
+  const ids: string[] = [];
+  const add = (job: unknown): void => {
+    if (typeof job === "string" && !ids.includes(job)) ids.push(job);
+  };
+  for (const line of lines) add(line.job);
+  const jobsDir = join(night, "jobs");
+  if (existsSync(jobsDir)) {
+    for (const name of readdirSync(jobsDir)) add(name);
+  }
+  return ids;
+}
+
+function tryFolders(night: string, job: string): string[] {
+  const base = join(night, "jobs", job);
+  if (!existsSync(base)) return [];
+  return readdirSync(base)
+    .filter((name) => /^try-\d+$/.test(name))
+    .sort((a, b) => Number(a.slice(4)) - Number(b.slice(4)));
+}
+
+function folderHas(folder: string, ...parts: string[]): boolean {
+  return existsSync(join(folder, ...parts));
+}
+
+function pngPictures(night: string, job: string, when: "before" | "after"): string[] {
+  const dir = join(night, "jobs", job, when);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".png"))
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    .map((name) => relative(night, join(dir, name)));
+}
+
+// A recording: `said` per line, exactly what Orca said (DATA-MODEL §3).
+function readRecording(night: string, rel: string): string[] {
+  const path = join(night, rel);
+  if (!existsSync(path)) return [];
+  return readFileSync(path, "utf8")
+    .split("\n")
+    .filter((raw) => raw !== "")
+    .map((raw) => {
+      let value: unknown;
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        throw new Error(`${path}: a line is not valid JSON`);
+      }
+      const said =
+        typeof value === "object" && value !== null ? (value as Record<string, unknown>).said : undefined;
+      if (typeof said !== "string") throw new Error(`${path}: a line does not fit an ear recording`);
+      return said;
+    });
+}
+
+function lastPhrases(said: string[]): Measured<string> {
+  const last = said.slice(-HEARD_PHRASES);
+  return last.length === 0 ? notMeasured() : measured(last.join(JOINED_PHRASES));
+}
+
+// The phrase that names the control: the last one after the fix that carries
+// the route's "arrives" text.
+function controlPhrase(after: string[], route: RouteFile | null): Measured<string> {
+  const arrives = route === null ? null : textOf(route.arrives);
+  if (arrives === null) return notMeasured();
+  const hit = after.findLast((said) => said.includes(arrives));
+  return hit === undefined ? notMeasured() : measured(hit);
+}
+
+// The log lines that point at a file: the recording behind a heard fact.
+function linesReferring(lines: LogLine[], rel: string): number[] {
+  return lines.filter((line) => line.ref !== undefined && line.ref === rel).map((line) => line.n);
+}
+
+function heardOf(night: string, job: string, lines: LogLine[]): JobReport["heard"] {
+  const before = readRecording(night, `jobs/${job}/before/ear.jsonl`);
+  const after = readRecording(night, `jobs/${job}/after/ear.jsonl`);
+  const routePath = join(night, "jobs", job, "route.json");
+  let route: RouteFile | null = null;
+  if (existsSync(routePath)) route = readJson(routePath) as RouteFile;
+  return {
+    before: { ...lastPhrases(before), from: linesReferring(lines, `jobs/${job}/before/ear.jsonl`) },
+    after: { ...lastPhrases(after), from: linesReferring(lines, `jobs/${job}/after/ear.jsonl`) },
+    control: controlPhrase(after, route),
+  };
+}
+
+function checksOf(night: string, job: string): Record<CheckId, CheckFact> {
+  const out = {} as Record<CheckId, CheckFact>;
+  for (const check of CHECKS) out[check.id] = { state: notMeasured(), sentence: notMeasured() };
+  const last = tryFolders(night, job).at(-1);
+  if (last === undefined) return out;
+  const checksPath = join(night, "jobs", job, last, "checks.json");
+  if (!existsSync(checksPath)) return out;
+  const file = readJson(checksPath) as CheckResultFile;
+  if (!Array.isArray(file.results)) return out;
+  for (const one of file.results) {
+    if (typeof one !== "object" || one === null) {
+      throw new Error(`${job}/${last}/checks.json: a result is not an object`);
+    }
+    const row = one as Record<string, unknown>;
+    const check = textOf(row.check);
+    const state = textOf(row.state);
+    const sentence = textOf(row.sentence);
+    if (check === null || state === null || sentence === null) {
+      throw new Error(`${job}/${last}/checks.json: a result misses its check, state or sentence`);
+    }
+    if (state !== "passed" && state !== "failed" && state !== "unclear") {
+      throw new Error(`${job}/${last}/checks.json: "${state}" is not a check state`);
+    }
+    const id = check as CheckId;
+    if (out[id] === undefined) continue;
+    out[id] = { state: measured<CheckState>(state, []), sentence: measured(sentence, []) };
+  }
+  return out;
+}
+
+function sendBacksOf(lines: LogLine[], job: string): SendBack[] {
+  const out: SendBack[] = [];
+  for (const line of lines) {
+    if (line.did !== "fix.sent_back" || line.job !== job) continue;
+    // The sentence starts with the who; the reason is what follows the first
+    // ": " without the who (src/night/driver.ts).
+    const cut = line.say.indexOf(": ");
+    const reason = cut === -1 ? line.say : line.say.slice(cut + 2);
+    out.push({ reason: measured(reason, [line.n]) });
+  }
+  return out;
+}
+
+function pullRequestOf(lines: LogLine[], job: string): JobReport["pullRequest"] {
+  const opened = [...lines].reverse().find((line) => line.did === "pr.opened" && line.job === job);
+  const merged = [...lines].reverse().find((line) => line.did === "pr.merged" && line.job === job);
+  // Round 2 pushes to the pull request round 1 opened (src/night/driver.ts),
+  // so a job can merge without a pr.opened line of its own.
+  if (opened === undefined && merged === undefined) return null;
+  const url = opened?.ref;
+  // The pull request number is the last number of its address.
+  const numberMatch = typeof url === "string" ? /(\d+)\/?$/.exec(url) : null;
+  return {
+    url: typeof url === "string" ? measured(url, [opened?.n ?? 0]) : notMeasured(),
+    number: numberMatch !== null ? measured(Number(numberMatch[1]), [opened?.n ?? 0]) : notMeasured(),
+    merged:
+      merged !== undefined
+        ? measured(true, opened === undefined ? [merged.n] : [merged.n, opened.n])
+        : notMeasured(),
+  };
+}
+
+// SonarQube's answer as it came back, never translated (DATA-MODEL §6).
+function sonarOf(night: string, job: string): SonarFact | null {
+  const last = tryFolders(night, job).at(-1);
+  if (last === undefined) return null;
+  const gatePath = join(night, "jobs", job, last, "gate.json");
+  if (!existsSync(gatePath)) return null;
+  const file = readJson(gatePath) as GateFile;
+  if (textOf(file.status) === null || !Array.isArray(file.conditions)) {
+    throw new Error(`${job}/${last}/gate.json: a gate answer misses its status or conditions`);
+  }
+  const commit = textOf((file as { commit?: unknown }).commit);
+  const conditions: Condition[] = file.conditions.map((one) => {
+    if (typeof one !== "object" || one === null) {
+      throw new Error(`${job}/${last}/gate.json: a condition is not an object`);
+    }
+    const row = one as Record<string, unknown>;
+    const metric = textOf(row.metric);
+    const status = textOf(row.status);
+    if (metric === null || status === null) {
+      throw new Error(`${job}/${last}/gate.json: a condition misses its metric or status`);
+    }
+    return {
+      metric,
+      status,
+      actual: textOf(row.actual) ?? "",
+      limit: textOf(row.limit) ?? "",
+    };
+  });
+  return {
+    commit: commit === null ? notMeasured() : measured(commit),
+    status: measured(textOf(file.status) ?? "", []),
+    conditions: measured(conditions, []),
+  };
+}
+
+function cardOf(night: string, job: string): CardFile | null {
+  const path = join(night, "jobs", job, "card.json");
+  return existsSync(path) ? (readJson(path) as CardFile) : null;
+}
+
+// Tirion's own counts, from the result file of every try (src/hands/judge.ts).
+function tirionFacts(night: string, jobs: string[]): { cost: Measured<number>; requests: Measured<number> } {
+  let micros = 0;
+  let requests = 0;
+  let counted = 0;
+  for (const job of jobs) {
+    for (const one of tryFolders(night, job)) {
+      const path = join(night, "jobs", job, one, "tirion.json");
+      if (!existsSync(path)) continue;
+      const turn = (readJson(path) as TirionFile).usage?.turn;
+      if (
+        typeof turn?.estimated_usd_micros !== "number" ||
+        typeof turn.provider_request_attempts !== "number"
+      ) {
+        continue;
+      }
+      counted += 1;
+      micros += turn.estimated_usd_micros;
+      requests += turn.provider_request_attempts;
+    }
+  }
+  return {
+    cost: counted === 0 ? notMeasured() : measured(micros / 1_000_000),
+    requests: counted === 0 ? notMeasured() : measured(requests),
+  };
+}
+
+function waitingOf(lines: LogLine[]): { value: Measured<number>; from: number[] } {
+  let started: LogLine | null = null;
+  let ms = 0;
+  const from: number[] = [];
+  let counted = false;
+  for (const line of lines) {
+    if (line.did === "wait.started") {
+      started = line;
+      continue;
+    }
+    if (line.did !== "wait.done" || started === null) continue;
+    const span = Date.parse(line.t) - Date.parse(started.t);
+    if (Number.isFinite(span) && span >= 0) {
+      counted = true;
+      ms += span;
+      from.push(started.n, line.n);
+    }
+    started = null;
+  }
+  return { value: counted ? measured(ms, from) : notMeasured(), from };
+}
+
+// The gate's step lines carry ms: the time the night spent waiting for
+// SonarQube's analysis (src/night/durable.ts times the step). Waiting is
+// never counted as work.
+function gateWaitingOf(lines: LogLine[]): { value: Measured<number>; from: number[] } {
+  let ms = 0;
+  const from: number[] = [];
+  let counted = false;
+  for (const line of lines) {
+    if ((line.did !== "step.done" && line.did !== "step.reused") || line.who !== "gate") continue;
+    if (typeof line.ms !== "number" || line.ms < 0) continue;
+    counted = true;
+    ms += line.ms;
+    from.push(line.n);
+  }
+  return { value: counted ? measured(ms, from) : notMeasured(), from };
+}
+
+// A power cut: the gap between the last line the night wrote and the
+// night.resumed that followed it.
+function cutOffOf(lines: LogLine[]): { value: Measured<number>; from: number[] } {
+  let ms = 0;
+  const from: number[] = [];
+  let counted = false;
+  lines.forEach((line, index) => {
+    if (line.did !== "night.resumed" || index === 0) return;
+    const before = lines[index - 1];
+    if (before === undefined) return;
+    const gap = Date.parse(line.t) - Date.parse(before.t);
+    if (Number.isFinite(gap) && gap >= 0) {
+      counted = true;
+      ms += gap;
+      from.push(before.n, line.n);
+    }
+  });
+  return { value: counted ? measured(ms, from) : notMeasured(), from };
+}
+
+function timesOf(lines: LogLine[]): Times {
+  const start = lines.find((line) => line.did === "night.started");
+  const end = [...lines].reverse().find((line) => line.did === "night.ended");
+  // The night log's own wait lines win; without them, the gate's step time is
+  // the waiting the driver records.
+  const pairs = waitingOf(lines);
+  const waiting = pairs.value.value !== null ? pairs : gateWaitingOf(lines);
+  const cutOff = cutOffOf(lines);
+  let working = notMeasured<number>();
+  if (
+    start !== undefined &&
+    end !== undefined &&
+    waiting.value.value !== null &&
+    cutOff.value.value !== null
+  ) {
+    const total = Date.parse(end.t) - Date.parse(start.t);
+    if (Number.isFinite(total)) {
+      working = measured(total - waiting.value.value - cutOff.value.value, [
+        start.n,
+        end.n,
+        ...waiting.from,
+        ...cutOff.from,
+      ]);
+    }
+  }
+  return {
+    start: start !== undefined ? measured(start.t, [start.n]) : notMeasured(),
+    end: end !== undefined ? measured(end.t, [end.n]) : notMeasured(),
+    working,
+    waiting: waiting.value,
+    cutOff: cutOff.value,
+  };
+}
+
+// One fix, many doors: the jobs that name the same component, biggest first.
+function causesOf(jobs: JobReport[], cards: Map<string, CardFile | null>): Cause[] {
+  const byCause = new Map<string, Cause>();
+  for (const job of jobs) {
+    const card = cards.get(job.job) ?? null;
+    const cause = card === null ? null : textOf(card.cause);
+    if (cause === null) continue;
+    let entry = byCause.get(cause);
+    if (entry === undefined) {
+      entry = { cause, controls: [], jobs: [] };
+      byCause.set(cause, entry);
+    }
+    entry.jobs.push(job.job);
+    const control = card === null ? null : textOf(card.target);
+    if (control !== null && !entry.controls.includes(control)) entry.controls.push(control);
+  }
+  return [...byCause.values()].sort(
+    (a, b) => b.jobs.length - a.jobs.length || (a.cause < b.cause ? -1 : a.cause > b.cause ? 1 : 0),
+  );
+}
+
+function whoSawOf(night: string, jobs: string[]): WhoSaw {
+  const saw: WhoSaw = { onlySonar: [], onlyEar: [], both: [] };
+  for (const job of jobs) {
+    const heard =
+      folderHas(night, "jobs", job, "before", "ear.jsonl") ||
+      folderHas(night, "jobs", job, "after", "ear.jsonl");
+    const sonar = tryFolders(night, job).some((one) => folderHas(night, "jobs", job, one, "gate.json"));
+    if (heard && sonar) saw.both.push(job);
+    else if (heard) saw.onlyEar.push(job);
+    else if (sonar) saw.onlySonar.push(job);
+  }
+  return saw;
+}
+
+// Always there, never empty: the fixed facts of docs/05-judges/LIMITS.md plus
+// what tonight left out.
+function notCheckedOf(jobs: JobReport[]): string[] {
+  const out = [...FIXED_LIMITS];
+  for (const job of jobs) {
+    if (job.outcome.value !== "opened_up") continue;
+    for (const check of CHECKS) {
+      const state = job.checks[check.id].state.value;
+      if (state === null) out.push(`The check ${check.id} of ${job.job} never ran.`);
+      else if (state !== "passed") out.push(`The check ${check.id} of ${job.job} did not pass.`);
+    }
+  }
+  return out;
+}
+
+function jobOf(night: string, job: string, lines: LogLine[]): JobReport {
+  const card = cardOf(night, job);
+  const goal = card === null ? null : textOf(card.goal);
+  const done = [...lines].reverse().find((line) => line.did === "job.done" && line.job === job);
+  const outcome = done === undefined ? null : jobDoneOf(night, job, done);
+  const doneLine = outcome === null ? [] : [outcome.n];
+  return {
+    job,
+    outcome: outcome === null ? notMeasured() : measured(outcome.outcome, doneLine),
+    goal: goal === null ? notMeasured() : measured(goal),
+    heard: heardOf(night, job, lines),
+    pictures: { before: pngPictures(night, job, "before"), after: pngPictures(night, job, "after") },
+    checks: checksOf(night, job),
+    tries: measured(tryFolders(night, job).length),
+    sendBacks: sendBacksOf(lines, job),
+    pullRequest: pullRequestOf(lines, job),
+    sonar: sonarOf(night, job),
+    saidNo: outcome?.outcome === "refused" ? measured(outcome.tail, doneLine) : notMeasured(),
+    question: outcome?.outcome === "needs_a_person" ? measured(outcome.tail, doneLine) : notMeasured(),
+    reason: outcome?.outcome === "unclear" ? measured(outcome.tail, doneLine) : notMeasured(),
+  };
+}
+
+// The whole report, computed from the folder and nothing else. Exported for
+// verifyNight, which recounts it the same way.
+export function computeReport(night: string, now: () => Date = () => new Date()): Report {
+  const lines = readLog(night);
+  const jobs = jobIdsOf(night, lines);
+  const jobReports = jobs.map((job) => jobOf(night, job, lines));
+  const cards = new Map(jobs.map((job) => [job, cardOf(night, job)]));
+  const tirion = tirionFacts(night, jobs);
+  const app = basename(night).replace(/^\d{4}-\d{2}-\d{2}-/, "");
+  return {
+    night: basename(night),
+    app,
+    builtAt: now().toISOString(),
+    times: timesOf(lines),
+    jobs: jobReports,
+    causes: causesOf(jobReports, cards),
+    whoSaw: whoSawOf(night, jobs),
+    map: { before: mapFiles(night, "before"), after: mapFiles(night, "after") },
+    cost: tirion.cost,
+    requests: tirion.requests,
+    notChecked: notCheckedOf(jobReports),
+    lastHash: lastHashOf(lines),
+  };
+}
+
+function mapFiles(night: string, when: "before" | "after"): string[] {
+  const dir = join(night, "map");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(`-${when}.json`) || name.endsWith(`-${when}.png`))
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+    .map((name) => relative(night, join(dir, name)));
+}
+
+function lastHashOf(lines: LogLine[]): Measured<string> {
+  const last = lines.at(-1);
+  return last === undefined ? notMeasured() : measured(last.hash, [last.n]);
+}
+
+export interface BuildInput {
+  night: string;
+  now?: () => Date;
+}
+
+// Nothing private may reach report.json, REPORT.md or any file of the night
+// folder (DATA-MODEL §9). A finding is refused, never redacted.
+function privateSentences(reportJson: string, markdown: string, night: string): string[] {
+  return [
+    ...findPrivate(reportJson).map((one) => one.sentence),
+    ...findPrivate(markdown).map((one) => one.sentence),
+    ...findPrivateInFolder(night),
+  ];
+}
+
+export function buildReport(input: BuildInput): Report {
+  const report = computeReport(input.night, input.now);
+  const reportJson = `${JSON.stringify(report, null, 2)}\n`;
+  const markdown = reportMarkdown(report);
+  const private_ = privateSentences(reportJson, markdown, input.night);
+  if (private_.length > 0) {
+    throw new Error(`nothing private may be written: ${private_.join("; ")}`);
+  }
+  writeFileSync(join(input.night, "report.json"), reportJson);
+  writeFileSync(join(input.night, "REPORT.md"), markdown);
+  return report;
+}

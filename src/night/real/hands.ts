@@ -9,6 +9,7 @@ import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import {
   branchOf,
   changedFiles,
+  commitAll,
   diff,
   head,
   isClean,
@@ -339,14 +340,14 @@ export function handsParts(place: Place, tools?: HandsTools): HandsParts {
     if (outside.length > 0) {
       throw new Error(`commit ${card.id}: ${outside.join(", ")} is outside the folders Hands may edit`);
     }
-    // -A, not the list: a rename leaves an old path that no longer exists,
-    // and every changed path is inside the edit folders anyway, or we threw.
-    await runGit(place.work, ["add", "-A"]);
-    await runGit(place.work, [
-      "commit",
-      "-m",
-      `${oneLine(card.goal)}\n\n${trailer}\nTirion-Session: ${session}`,
-    ]);
+    // commitAll stages -A (a rename leaves an old path that no longer
+    // exists, and every changed path is inside the edit folders anyway, or we
+    // threw), names the author when the machine has none, and takes the
+    // message whole.
+    await commitAll(place.work, oneLine(card.goal), {
+      "Noctule-Try": trailer.slice("Noctule-Try: ".length),
+      "Tirion-Session": session,
+    });
     const sha = await head(place.work);
     await writeDiff(place, card.id, tryNumber, sha);
     return { commit: sha, files: await changedFiles(place.work, `${sha}^`, sha) };
