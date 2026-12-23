@@ -2,7 +2,7 @@
 > **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
 > Difficulty: 1 easy, 5 very hard.
 
-**Now:** phases 0 to 4 are done. Phase 5, the night, is being joined together.
+**Now:** phases 0 to 6, 8 and 9 are done. The official night (7.3) is running until 21:46 on 23 December. The site (10.9), the closing of the night (7.4), the second night (11.2) and the hand-in (12) are open.
 
 ## P0 Ground
 - [x] **0.1** Public repository and docs · difficulty 1
@@ -58,9 +58,9 @@
 - [x] **6.4** Reset and doctor · difficulty 1 · the app back on its untouched commit, doctor says ready
 
 ## P7 Official night
-- [x] **7.1** Freeze · difficulty 1 · tag `night-2`, in a folder nobody else works in. `night-1` was the first start
+- [x] **7.1** Freeze · difficulty 1 · tag `night-2`, and `night-3` after one repair of our own at 18:27, in a folder nobody else works in. `night-1` was the first start
 - [x] **7.2** Start · difficulty 2 · 23 Dec 15:34, 19 jobs, 6.2 hours. A first start at 14:57 was stopped by us after two jobs, for a fault in our listener ([#62](https://github.com/Abhishek222983101/noctule/pull/62))
-- [ ] **7.3** Watch, hands off, 6 h · difficulty 2
+- [ ] **7.3** Watch, 6 h · difficulty 2 · not hands off all the way: started again by hand at 18:12, after our film render filled the memory, and at 18:28, after a repair of one function. Both are in [LIMITS](../05-judges/LIMITS.md)
 - [ ] **7.4** Close and verify · difficulty 2
 
 ## P8 Report
@@ -84,6 +84,7 @@
 - [ ] **10.6** Keyboard, phone, no-3D checks · difficulty 3
 - [x] **10.7** Noctule on its own site · difficulty 2 · 21 lit, 4 dark; the four are the example we left broken on purpose
 - [x] **10.8** New look: one job's night in few words, real borrowed parts with credit, seven bats with a character, report with the result first · difficulty 4 · live; every control reached by keyboard at three widths, contrast at least 4.5:1, 51 to 61 pictures a second on the build laptop
+- [ ] **10.9** Same picture on every computer · difficulty 4 · the 51 to 61 above was measured on the NVIDIA chip only; on the Intel chip of the same laptop the live 3D was too slow and went still. The street is now filmed from our own 3D scene and played back: 50 to 60 on the Intel chip. Also new: one minute of what it is, a table to try with keyboard or mouse, and [five minutes for judges](https://noctule-night.vercel.app/judges/)
 
 ## P11 Second night
 - [x] **11.1** Replay without a model · difficulty 3 · `noctule replay`; a test follows every file it loads, and none can reach a model

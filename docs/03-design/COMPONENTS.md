@@ -14,9 +14,6 @@ Each was taken from its author's published source and fitted: our colours and ty
 | Waveform player | [xevrion](https://21st.dev/@xevrion/components/xevrion-waveform-player), MIT | 00:00 | One bar for each line Orca said |
 | Rubber stamp | [xevrion](https://21st.dev/@xevrion/components/xevrion-rubber-stamp), Yash Bavadiya, MIT | 02:40 | Stamps by scroll, with our two answers |
 | Hold to Confirm | [ddoemonn](https://21st.dev/@ddoemonn/components/hold-to-confirm) | 03:00, the switch | The hold drives a breaker |
-| Animated Beam | [vamsiy78](https://21st.dev/@vamsiy78/components/animated-beam), after Magic UI, MIT | 04:30 | Four beams around Omega |
-| Aperture scroll hero | [deliverwebsite](https://21st.dev/@deliverwebsite/components/aperture-scroll-hero) | 06:40, night into day | Opens onto the next section, no text of its own |
-| Prestige stacking cards | [vora-aryan](https://21st.dev/@vora-aryan/components/prestige-stacking-cards), Prestige UI, MIT | What we got wrong | "Then" and "Now" in place of a photo; it leaves the wheel alone |
 | Team Fan | [vovalopuh13](https://21st.dev/@vovalopuh13/components/cd-team-fan) | Nobody marks their own work | What each may and may not do, in place of skill bars |
 | Dot Matrix Clock | [dharunkumar290](https://21st.dev/@dharunkumar290/components/dot-clock) | Clock in the bar | Only its dot font |
 | Morphing Scroll Navbar | [laziekiki](https://21st.dev/@laziekiki/components/morphing-scroll-navbar) | The bar | One capsule, three widths |
@@ -44,13 +41,15 @@ Where no licence is shown at the source, the author and the link are given here 
 | [Build Pipeline](https://21st.dev/@ibrandify/components/build-pipeline) | Checks that fill in one by one |
 | [Accordion](https://21st.dev/@boardui/components/accordion) | The questions. Ours is the browser's own `details`, so it works without JavaScript |
 | [Scroll timeline](https://21st.dev/@ibrandify/components/scroll-timeline) | The hours at the side |
+| [Aperture scroll hero](https://21st.dev/@deliverwebsite/components/aperture-scroll-hero) | 06:40: a small window between two words that opens onto the desk |
+| [Animated Beam](https://21st.dev/@vamsiy78/components/animated-beam), after Magic UI | 04:30: work moving along a wire between the desks, round Omega |
 | [Lantern Hero](https://21st.dev/@nikhiljainsam/components/lantern-hero) | The lamp that shows the house |
 
 ## Looked at and left out
-[Story scroll](https://21st.dev/@boudjadjasamira/components/story-scroll) tips whole sections over, [Sticky stack](https://21st.dev/@xevrion/components/xevrion-sticky-stack) and [Scroll horizontal](https://21st.dev/@motiondotdev/components/motion-scroll-horizontal) do what the stacking cards and the crew already do. A second effect for the same job makes a page harder to read, not better.
+[Story scroll](https://21st.dev/@boudjadjasamira/components/story-scroll) tips whole sections over, [Sticky stack](https://21st.dev/@xevrion/components/xevrion-sticky-stack) and [Scroll horizontal](https://21st.dev/@motiondotdev/components/motion-scroll-horizontal) do what the crew already does. [Prestige stacking cards](https://21st.dev/@vora-aryan/components/prestige-stacking-cards) showed our mistakes until 23 December: five screens of scrolling for five sentences. A second effect for the same job makes a page harder to read, not better.
 
 ## Libraries
-Three.js (picture), Motion (movement), Lucide (icons), Tailwind CSS (borrowed parts). All MIT or ISC. The picture is loaded after the words, and the page is complete without it.
+Three.js (the street, which is filmed once and shown as film; live with `?3d`), Motion (movement), Lucide (icons), Tailwind CSS (borrowed parts). All MIT or ISC. The picture is loaded after the words, and the page is complete without it.
 
 ## Type and pictures
 Familjen Grotesk, Hanken Grotesk and Commit Mono: SIL Open Font Licence. The house, the seven bats and the rooms are drawn by code in this repository. The seven portraits on the cards are photographs of that scene. No picture or model was bought or generated.

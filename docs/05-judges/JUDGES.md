@@ -1,5 +1,7 @@
 # For judges
-Everything here runs from a fresh clone, with no key and no account. You need Node 22 and git.
+Rather click than type? [The same tour on the site](https://noctule-night.vercel.app/judges/), five minutes, each point of your score sheet with its proof.
+
+Everything here runs from a fresh clone, with no key and no account, except the Tirion plugin. You need Node 22 and git.
 
 No time to run it? [GitHub runs these same commands on a clean machine](https://github.com/Abhishek222983101/noctule/actions/workflows/judges.yml) after every change.
 
@@ -18,7 +20,7 @@ Rather pull it yourself? Run `node src/cli.ts demo --folder /tmp/night`, kill it
 
 What is real there: the browser, the keyboard walks, the checks, Omega's steps and verdicts, git. What stands in: the fixes were recorded, the listener is simulated, SonarQube is not asked. The output says so too. With Docker, `--orca` uses the real screen reader.
 
-## Can our check fail? (20 seconds)
+## Can our check fail? (7 seconds)
 ```bash
 node src/cli.ts break till-change-price
 ```

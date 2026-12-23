@@ -1,0 +1,909 @@
+/* The end of the page: a window opens onto a desk at sunrise, and then the lights of the house go round once more. */
+.opening {
+  height: 210svh;
+}
+
+.opening-anchor {
+  position: absolute;
+  bottom: 100svh;
+}
+
+.opening-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 720px;
+  overflow: hidden;
+}
+
+.opening-line {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.3em;
+  padding-top: 15svh;
+  color: var(--moon);
+  font: 500 clamp(2.25rem, 4.4vw, 4.25rem) / 1.1 var(--display);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-shadow: 0 2px 28px rgb(8 14 12 / 0.75);
+}
+
+.opening-line span {
+  opacity: calc(1 - var(--open, 0) * 1.6);
+}
+
+.opening-line span:first-child {
+  translate: calc(var(--open, 0) * -40vw);
+}
+
+.opening-line span:last-child {
+  translate: calc(var(--open, 0) * 40vw);
+}
+
+.opening-line i {
+  width: 0.92em;
+  height: 1.2em;
+  border-radius: 4px;
+  box-shadow: 0 0 0 5px #2a1c15, 0 0 0 7px rgb(243 201 105 / 0.55), 0 0 44px 10px rgb(243 201 105 / 0.42);
+  opacity: calc(1 - var(--open, 0) * 6);
+}
+
+/* ---------- 07:00, the desk ---------- */
+.desk {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  padding: 108px max(40px, calc((100vw - 1360px) / 2)) 40px;
+  background: #2a1a12 url("/film/wide/desk.webp") 50% 50% / cover;
+  color: var(--moon);
+}
+
+.desk .words {
+  align-self: start;
+  padding-top: 5svh;
+  text-shadow: 0 2px 22px rgb(20 9 4 / 0.85), 0 1px 3px rgb(20 9 4 / 0.6);
+}
+
+.desk .words p {
+  max-width: 27em;
+  margin-top: 20px;
+  font-size: 1.125rem;
+}
+
+.desk .trial {
+  width: fit-content;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: rgb(24 12 6 / 0.72);
+  color: var(--lamp);
+  font-size: 1rem !important;
+  text-shadow: none;
+}
+
+.desk .acts {
+  margin-top: 28px !important;
+}
+
+.desk .go {
+  text-shadow: none;
+}
+
+/* Warm air over the cup. */
+.steam {
+  position: absolute;
+  left: 59%;
+  top: 1%;
+  width: 90px;
+  height: 150px;
+  background: radial-gradient(closest-side, rgb(255 236 214 / 0.2), transparent) 30% 70% / 60px 90px no-repeat, radial-gradient(closest-side, rgb(255 236 214 / 0.16), transparent) 70% 40% / 50px 100px no-repeat;
+  animation: steam 5s ease-in-out infinite;
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    translate: 0 20px;
+    scale: 0.8 0.7;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 16px -46px;
+    scale: 1.25 1.2;
+  }
+}
+
+.sheet-pile {
+  position: relative;
+  align-self: center;
+  isolation: isolate;
+}
+
+.sheet-pile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 3px;
+  background: #d9cfb8;
+  rotate: -2.4deg;
+  box-shadow: 14px 22px 34px -6px rgb(12 5 2 / 0.7);
+}
+
+.sheet {
+  --muted-foreground: var(--ink-soft);
+  --border: rgb(60 40 24 / 0.18);
+  --good: var(--pass-paper);
+  position: relative;
+  padding: 30px 40px 34px;
+  border-radius: 3px;
+  /* The bars of the window fall over the paper too. */
+  background: linear-gradient(118deg, transparent 57%, rgb(70 40 20 / 0.2) 58.5% 62%, transparent 63.5%), linear-gradient(38deg, transparent 30%, rgb(70 40 20 / 0.17) 31.5% 34.5%, transparent 36%), var(--grain), linear-gradient(200deg, #fbf3df, #f0e4c9);
+  color: var(--ink);
+  rotate: 1.1deg;
+  box-shadow: 10px 16px 26px -4px rgb(12 5 2 / 0.6);
+}
+
+.sheet-title {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+  font: 500 2rem / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+
+.sheet li {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 52px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.3;
+}
+
+.sheet i {
+  width: 18px;
+  height: 24px;
+  border: 2px solid #3a2a22;
+  background: linear-gradient(90deg, transparent 45%, #3a2a22 45% 55%, transparent 55%), linear-gradient(transparent 45%, #3a2a22 45% 55%, transparent 55%), #1b2622;
+}
+
+.sheet i[data-lit="true"] {
+  background: linear-gradient(90deg, transparent 45%, #3a2a22 45% 55%, transparent 55%), linear-gradient(transparent 45%, #3a2a22 45% 55%, transparent 55%), #f0b93e;
+}
+
+.sheet small {
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+}
+
+.sheet [data-outcome="opened_up"] small {
+  color: var(--good);
+  font-weight: 600;
+}
+
+/* ---------- what we got wrong ---------- */
+.day {
+  position: relative;
+  z-index: 3;
+  color: var(--moon);
+  background: var(--night-deep);
+}
+
+.day > section {
+  position: relative;
+  padding: 120px max(40px, calc((100vw - 1360px) / 2));
+}
+
+.day h2 + p {
+  margin-top: 20px;
+  max-width: 32em;
+  font-size: 1.125rem;
+}
+
+/* Lamp light, with the dots of a page that is ticked off. */
+.wrong {
+  background: radial-gradient(circle, rgb(74 42 10 / 0.2) 1.3px, transparent 1.6px) 0 0 / 24px 24px, radial-gradient(90% 70% at 78% 0, #ffe3a0, transparent 70%), linear-gradient(#f3c969, #e8b04c);
+  color: #1c1409;
+}
+
+.wrong .aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0 48px;
+  margin-bottom: 48px;
+}
+
+.wrong .aside h2 {
+  grid-column: 1 / -1;
+}
+
+.wrong .drawn {
+  color: inherit;
+  font-weight: 600;
+}
+
+.slips {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.slips > li {
+  --tile: #14201c;
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 24px;
+  border-radius: 18px;
+  background: var(--tile);
+  color: var(--moon);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.12) inset, 0 22px 40px -22px rgb(58 30 4 / 0.8);
+}
+
+.slips > [data-slip="count"],
+.slips > [data-slip="pace"] {
+  grid-column: span 3;
+}
+
+.slips > [data-slip="pace"] {
+  --tile: #3b2219;
+}
+
+.slips > [data-slip="lost"] {
+  --tile: #20332c;
+}
+
+.slips > [data-slip="memory"] {
+  --tile: #46211a;
+}
+
+.slip-art {
+  display: grid;
+  place-items: center;
+  height: 220px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background: radial-gradient(circle, rgb(238 236 226 / 0.09) 1px, transparent 1.3px) 0 0 / 18px 18px, rgb(5 10 8 / 0.42);
+}
+
+.slip-art svg {
+  width: min(84%, 420px);
+  height: 170px;
+  overflow: visible;
+}
+
+.slips h3,
+.slips p,
+.slips dl {
+  margin-inline: 12px;
+}
+
+.slips h3 {
+  font-size: 1.5rem;
+  line-height: 1.12;
+}
+
+.slips p {
+  margin-top: 10px;
+  color: #cfd2c6;
+}
+
+.slips dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.slips dt {
+  font-size: 0.9375rem;
+  color: #b9beb1;
+}
+
+.slips dd {
+  font: 500 1.125rem / 1.2 var(--display);
+}
+
+.slips div:first-child > dd {
+  color: #cfd2c6;
+  text-decoration: line-through;
+  text-decoration-color: var(--refuse-night);
+  text-decoration-thickness: 2px;
+}
+
+.slips div:last-child > dd {
+  color: var(--lamp);
+}
+
+.slips > [data-slip="open"] {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  padding: 16px;
+  background: #fff3d2;
+  color: #1c1409;
+}
+
+.slips [data-slip="open"] img {
+  width: 132px;
+  height: 132px;
+  border-radius: 12px;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.slips [data-slip="open"] p {
+  color: #4a3a20;
+  max-width: 48em;
+}
+
+/* The small drawings. They only move while they are on the screen. */
+.slip-art .lit,
+.slip-art .step {
+  fill: var(--lamp);
+}
+
+.slip-art .dark {
+  fill: #0a110f;
+  stroke: rgb(238 236 226 / 0.16);
+}
+
+.slip-art .late {
+  fill: var(--lamp);
+  animation: late 5s infinite both;
+}
+
+@keyframes late {
+  0%,
+  22% {
+    fill: #0a110f;
+  }
+  34%,
+  100% {
+    fill: var(--lamp);
+  }
+}
+
+.slip-art text {
+  fill: #cfd2c6;
+  font: 500 15px var(--sans);
+}
+
+.slip-art .track {
+  fill: none;
+  stroke: rgb(238 236 226 / 0.22);
+  stroke-width: 2;
+}
+
+.slip-art .rush {
+  fill: var(--refuse-night);
+  animation: rush 0.9s linear infinite;
+}
+
+@keyframes rush {
+  to {
+    translate: 284px 0;
+  }
+}
+
+.slip-art .step {
+  animation: step 3.5s infinite both;
+}
+
+@keyframes step {
+  0%,
+  100% {
+    opacity: 0.22;
+    translate: 0 0;
+  }
+  6% {
+    opacity: 1;
+    translate: 0 3px;
+  }
+  14%,
+  22% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  34% {
+    opacity: 0.22;
+  }
+}
+
+.slip-art .wander,
+.slip-art .straight {
+  fill: none;
+  stroke: var(--refuse-night);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  animation: draw 6s infinite both;
+}
+
+.slip-art .straight {
+  stroke: var(--lamp);
+}
+
+.slip-art .dot {
+  fill: var(--moon);
+}
+
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  60%,
+  90% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.slip-art .line {
+  fill: #b9beb1;
+}
+
+.slip-art .back {
+  fill: var(--lamp);
+  transform-origin: 18px 0;
+  animation: back 5s infinite both;
+}
+
+@keyframes back {
+  0%,
+  24% {
+    transform: scaleX(0);
+  }
+  38%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.slip-art .snap {
+  stroke: var(--refuse-night);
+  stroke-width: 3;
+  stroke-dasharray: 9 7;
+}
+
+.slip-art .tank {
+  fill: none;
+  stroke: rgb(238 236 226 / 0.4);
+  stroke-width: 2;
+}
+
+.slip-art .fill {
+  fill: var(--refuse-night);
+  transform-origin: 24px 0;
+  animation: fill 5s infinite both;
+}
+
+@keyframes fill {
+  0% {
+    transform: scaleX(0.3);
+    fill: var(--lamp);
+  }
+  52%,
+  60% {
+    transform: scaleX(1);
+    fill: var(--refuse-night);
+  }
+  61%,
+  74% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(0.3);
+    fill: var(--lamp);
+  }
+}
+
+.slip-art .pulse {
+  fill: none;
+  stroke: var(--moon);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: draw 5s infinite both;
+}
+
+.wrong:not([data-seen]) .slip-art * {
+  animation-play-state: paused;
+}
+
+/* ---------- the hand of cards, under a lamp ---------- */
+.day .fan-scene {
+  padding-inline: 0;
+  overflow: hidden;
+  background: radial-gradient(circle, rgb(238 236 226 / 0.1) 1px, transparent 1.4px) 0 0 / 26px 26px, conic-gradient(from 157deg at 50% -12%, transparent, rgb(243 201 105 / 0.2) 10deg 36deg, transparent 46deg), radial-gradient(60% 46% at 50% 74%, rgb(243 201 105 / 0.24), transparent), linear-gradient(#1a2b25, #0d1613);
+}
+
+.fan-words {
+  padding-inline: max(40px, calc((100vw - 1360px) / 2));
+}
+
+.fan-words p {
+  color: var(--moon-soft);
+}
+
+.fan {
+  position: relative;
+  height: 540px;
+  margin-top: 40px;
+}
+
+.fan-card {
+  position: absolute;
+  top: 48px;
+  left: calc(50% - 116px);
+  width: 232px;
+  height: 340px;
+  perspective: 1000px;
+}
+
+.fan-card button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.fan-front,
+.fan-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 16px;
+  border-radius: 16px;
+  background: #f8f1de;
+  box-shadow: 0 0 0 1px rgb(21 28 25 / 0.2), 0 24px 36px -14px rgb(0 0 0 / 0.75);
+  backface-visibility: hidden;
+}
+
+.fan-front img {
+  width: 100%;
+  height: 242px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: var(--night);
+  object-fit: cover;
+}
+
+.fan b {
+  padding-inline: 8px;
+  font: 500 1.5rem / 1.1 var(--display);
+  letter-spacing: -0.03em;
+}
+
+.fan small {
+  padding-inline: 8px;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.fan-back {
+  gap: 4px;
+  padding: 20px 12px;
+  background: var(--lamp);
+  color: #1c1409;
+  rotate: y 180deg;
+}
+
+.fan-back small {
+  margin-top: 20px;
+  color: #5a4110;
+}
+
+.fan-back span {
+  padding-inline: 8px;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+/* ---------- run it: the wall of the house ---------- */
+.day .run {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 64px;
+  --brick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='56'%3E%3Cg fill='none' stroke='%23160d08' stroke-opacity='.55' stroke-width='3'%3E%3Cpath d='M0 1.5h96M0 29.5h96M24 1.5v28M72 29.5v28'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.025'%3E%3Cpath d='M26 3h70v25H26zM0 31h70v25H0z'/%3E%3C/g%3E%3C/svg%3E");
+  background: radial-gradient(52% 60% at 74% 24%, rgb(243 201 105 / 0.3), transparent), linear-gradient(rgb(20 10 5 / 0.1), rgb(14 8 5 / 0.72)), var(--brick), #5a3425;
+}
+
+.run .words p {
+  color: #e9dccb;
+}
+
+.run .go {
+  margin-top: 28px;
+}
+
+.run .terminal {
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8), 0 0 80px -10px rgb(243 201 105 / 0.28);
+}
+
+.run pre {
+  overflow-x: auto;
+  padding: 8px;
+  font: 1rem / 2 var(--mono);
+}
+
+.run code {
+  white-space: pre;
+}
+
+.questions {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 16px;
+}
+
+.questions details {
+  border-radius: 14px;
+  background: rgb(18 11 8 / 0.82);
+  box-shadow: 0 0 0 1px rgb(238 236 226 / 0.1);
+  interpolate-size: allow-keywords;
+  transition: box-shadow var(--quick);
+}
+
+.questions details[open] {
+  box-shadow: 0 0 0 1px rgb(243 201 105 / 0.6), 0 0 44px -14px rgb(243 201 105 / 0.6);
+}
+
+.questions details::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 0.35s var(--ease), content-visibility 0.35s allow-discrete;
+}
+
+.questions details[open]::details-content {
+  height: auto;
+}
+
+.questions summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 84px;
+  padding: 12px 24px;
+  font: 500 1.25rem / 1.2 var(--display);
+  letter-spacing: -0.02em;
+  list-style: none;
+  cursor: pointer;
+}
+
+/* A window for every question. An open question is a lit one. */
+.questions summary::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 32px;
+  border: 2px solid #8a6a50;
+  background: linear-gradient(90deg, transparent 45%, #8a6a50 45% 55%, transparent 55%), linear-gradient(transparent 45%, #8a6a50 45% 55%, transparent 55%), #0e1613;
+}
+
+.questions [open] summary::before {
+  background: linear-gradient(90deg, transparent 45%, #6b4d33 45% 55%, transparent 55%), linear-gradient(transparent 45%, #6b4d33 45% 55%, transparent 55%), var(--lamp);
+  box-shadow: 0 0 18px rgb(243 201 105 / 0.7);
+}
+
+.questions p {
+  padding: 0 24px 24px 66px;
+  color: #ded6c9;
+}
+
+/* ---------- the end: the next night begins ---------- */
+.foot {
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  background: linear-gradient(#0a110f, #12201b 48%, #2c2a22 76%, #7a4a33);
+}
+
+/* The moon hangs where the rings start. */
+.foot-moon {
+  position: absolute;
+  left: 36%;
+  top: 64px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fdf6e0, #e9dfc2 60%, #cdbf9b);
+  box-shadow: 0 0 60px 8px rgb(243 226 176 / 0.28);
+}
+
+.foot-roofs {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(130px, 13vw, 240px);
+  pointer-events: none;
+}
+
+.foot-roofs .far {
+  fill: #1b2822;
+}
+
+.foot-roofs .near {
+  fill: #070c0a;
+}
+
+.foot-roofs .mast {
+  fill: none;
+  stroke: #070c0a;
+  stroke-width: 2;
+}
+
+.foot-roofs .lights {
+  fill: var(--lamp);
+  filter: drop-shadow(0 0 5px rgb(243 201 105 / 0.8));
+}
+
+.foot .foot-sound {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  mask-image: radial-gradient(60% 90% at 37% 14%, #000, transparent);
+}
+
+.foot footer {
+  position: relative;
+  padding-bottom: clamp(56px, 7vw, 120px);
+  background: none;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 960px), (prefers-reduced-motion: reduce) {
+  .opening,
+  .opening-stage {
+    position: relative;
+    height: auto;
+    min-height: 0;
+  }
+
+  .opening-anchor {
+    top: 0;
+    bottom: auto;
+  }
+
+  .opening-line {
+    display: none;
+  }
+
+  .desk {
+    position: relative;
+    min-height: 100svh;
+  }
+}
+
+@media (max-width: 960px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 32px;
+    padding: 96px 20px 72svh;
+    background-image: url("/film/tall/desk.webp");
+    background-position: 50% 100%;
+  }
+
+  .steam {
+    display: none;
+  }
+
+  .sheet {
+    padding: 22px 20px;
+    rotate: none;
+  }
+
+  .sheet li {
+    grid-template-columns: 20px 1fr;
+  }
+
+  .sheet small {
+    grid-column: 2;
+    margin-top: -12px;
+  }
+
+  .day > section {
+    padding: 80px 20px;
+  }
+
+  .wrong .aside {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .slips > li:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+
+  .slip-art {
+    height: 180px;
+  }
+
+  .slips > [data-slip="open"] {
+    grid-template-columns: 1fr;
+  }
+
+  .fan-words {
+    padding-inline: 20px;
+  }
+
+  .foot-moon {
+    left: auto;
+    right: 28px;
+    top: 40px;
+  }
+
+  /* On a phone the hand is laid out in a row you can push along. */
+  .fan {
+    display: flex;
+    gap: 12px;
+    height: auto;
+    margin-top: 40px;
+    padding: 8px 20px 32px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 20px;
+  }
+
+  .fan-card {
+    position: static;
+    flex: none;
+    scroll-snap-align: start;
+    transform: none !important;
+  }
+
+  .day .run,
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .day .run {
+    gap: 40px;
+  }
+
+  .run pre {
+    font-size: 0.875rem;
+  }
+
+  .questions summary {
+    padding-inline: 16px;
+    font-size: 1.125rem;
+  }
+
+  .questions p {
+    padding: 0 16px 20px 58px;
+  }
+}

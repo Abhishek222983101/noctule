@@ -28,6 +28,8 @@ const readPalette = (): Palette => {
   };
 };
 
+const filmed = (): boolean => (window as { noctuleHour?: number }).noctuleHour !== undefined;
+
 export function startStage(box: HTMLElement, floors: string[], nightTime: () => number, forced: boolean): void {
   const palette = readPalette();
   const calmly = matchMedia("(prefers-reduced-motion: reduce)");
@@ -428,7 +430,8 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     const s = Math.min(0.06, ms / 1000);
     clock = time;
     const goal = at ?? (calmly.matches ? START : nightTime());
-    now = still ? goal : now + (goal - now) * Math.min(1, ms / 150);
+    // While it is filmed the camera is exactly where the hour says.
+    now = still || filmed() ? goal : now + (goal - now) * Math.min(1, ms / 150);
     if (Math.abs(goal - now) < 0.02) now = goal;
     const share = still ? 0 : between(nightTime(), 1808, 1848);
     if (Math.abs(share - earned) > 0.004 || (share === 1 && earned !== 1) || (share === 0 && earned !== 0)) {

@@ -46,7 +46,7 @@ export function Listen({ takes }: ListenProps) {
     const timer = setTimeout(() => {
       if (at + 1 < lines.length) setAt(at + 1);
       else setPlaying(false);
-    }, line.ms);
+    }, Math.max(line.ms, sound.lasts(line.said)));
     return () => clearTimeout(timer);
   }, [playing, at, line, lines.length]);
 
