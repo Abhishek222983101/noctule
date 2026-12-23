@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { JsonObject, Message, ModelProvider, ModelToolSchema, ToolCall } from "@future-agi/omega-core";
 import { OmegaFinalResponseRequiredError } from "@future-agi/omega-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { LIMITS } from "../src/canon.ts";
 import type { JobCard } from "../src/jobs/card.ts";
 import { blindCard } from "../src/jobs/views.ts";
 import type { EarResult } from "../src/senses/ear/ear.ts";
@@ -160,6 +161,51 @@ afterEach(() => {
 });
 
 describe("the Ear's listen", () => {
+  it("does not call a page a dead end when the keys ran out before all of it was heard", async () => {
+    const page = Array.from({ length: LIMITS.EAR_KEYS + 50 }, (_, at) => `stop ${at}`);
+    const walk = { toolCalls: [call("explore", { key: "Tab", times: 40 })] };
+    const run = setup(
+      page,
+      [
+        ...Array.from({ length: LIMITS.EAR_KEYS / 40 }, () => walk),
+        { toolCalls: [call("stuck", { what_was_missing: "the keys are gone" })] },
+        { content: "STUCK. All keys had been used." },
+        // Omega asks once whether that is really all.
+        { content: "STUCK. All keys had been used." },
+      ],
+      false,
+    );
+    const result = await run.listen();
+    expect(result).toMatchObject({
+      result: "unclear",
+      claim: "STUCK. All keys had been used.",
+      agreed: false,
+    });
+    expect(result.why).toContain("used all its keys");
+  });
+
+  it("is stopped at its time limit, and that is unclear, even when the model never answers", async () => {
+    const silent: ModelProvider = {
+      id: "silent",
+      supports: ["text"],
+      generate: (request) =>
+        new Promise((_, reject) => {
+          request.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+        }),
+    };
+    const result = await listen({
+      card: CARD,
+      listener: fakeListener(join(folder, "ear.jsonl"), ["one"]),
+      provider: silent,
+      shortcuts: [],
+      finished: async () => true,
+      maxMs: 80,
+    });
+    expect(result.result).toBe("unclear");
+    expect(result.agreed).toBe(false);
+    expect(result.why).toContain("took longer than");
+  });
+
   it("finish the job", async () => {
     const run = setup(
       ["one", "two", "three", "four", "five", "six", "seven"],

@@ -23,6 +23,8 @@ export type EarToolSet = {
   readonly listenAgain: () => void;
   // Every key pressed or typed, in order, with what the page said.
   readonly record: () => readonly Heard[];
+  // True when no key is left: another run could hear nothing.
+  readonly keysSpent: () => boolean;
   // True only after an accepted stuck call.
   readonly stuckAccepted: () => boolean;
   // The listener's failure, from the first one on: every tool answers the
@@ -481,7 +483,15 @@ export function earTools(
       if (what === undefined || what.trim() === "") {
         return { heard: [], refused: "stuck needs what_was_missing" };
       }
-      if (!cameRound && keysLeft() > 0) {
+      // With the keys spent and the page not heard to its end, nobody knows
+      // what the rest of it says: that is unclear, never a dead end.
+      if (!cameRound && keysLeft() === 0) {
+        return {
+          heard: [],
+          refused: `stuck is refused: the keys are spent and the page was never heard to its end`,
+        };
+      }
+      if (!cameRound) {
         return {
           heard: [],
           refused: `stuck is refused until you go once through the page with Tab, from the first stop to the first stop; ${keysUsed} of ${limits.keys} keys are spent`,
@@ -513,6 +523,7 @@ export function earTools(
       calls = 0;
     },
     record: () => records,
+    keysSpent: () => keysLeft() === 0,
     stuckAccepted: () => acceptedStuck,
     listenerFailed: () => failed,
   };
