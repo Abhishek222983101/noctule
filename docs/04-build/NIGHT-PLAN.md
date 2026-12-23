@@ -23,7 +23,7 @@ Left out, and why: starting a payee's rule and describing a tag. A keyboard gets
 ## Two starts
 | Start | Tag | What happened |
 |---|---|---|
-| 24 December, 02:07 | `night-4` | Stopped by hand at 02:39. On the first job that needs a repair, the listener heard the whole page twice and used up its 12 minutes both times, so the job ended "unclear" and never reached Tirion. Three jobs that already work ended "fine". No repair had started |
+| 24 December, 02:07 | `night-4` | Stopped by hand at 02:39. On the first job that needs a repair, the listener heard the whole page twice and used up its 12 minutes both times, so the job ended "unclear" and never reached Tirion. Four jobs that already work ended "fine". No repair had started |
 | 24 December, 02:39 | `night-5` | The official one. When the whole page was heard, the time or the keys are used up and a last look finds the job not done, that now counts as a dead end. A listening takes at most 8 minutes |
 
 The first start counts for nothing but this lesson. Its hours are not added to the second.
