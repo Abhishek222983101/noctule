@@ -3,25 +3,25 @@
 @import "@fontsource/atkinson-hyperlegible-mono/400.css";
 
 :root {
-  --night: #1b2145;
-  --night-deep: #12172f;
-  --wall: #2c3566;
-  --lamp: #ffd66b;
-  --copper: #c46a2b;
-  --copper-dark: #a3521b;
-  --copper-lit: #f0a36b;
-  --dawn: #ff9e7a;
-  --paper: #f4f1fa;
-  --sheet: #fdfcff;
-  --ink: #1a1d33;
-  --ink-soft: #4a4e6b;
-  --line: #cfcbe0;
-  --moon: #e9ecff;
-  --moon-soft: #b4bbe4;
-  --refuse-paper: #b3263e;
-  --refuse-night: #ff7d8f;
-  --pass-paper: #1c6b4a;
-  --pass-night: #7fe0b2;
+  --night: #15211d;
+  --night-deep: #0a110f;
+  --wall: #4b372e;
+  --lamp: #f3c969;
+  --copper: #b8643a;
+  --copper-dark: #7d3f22;
+  --copper-lit: #e6a883;
+  --dawn: #e2b199;
+  --paper: #e4e7e0;
+  --sheet: #f8f8f3;
+  --ink: #151c19;
+  --ink-soft: #46514c;
+  --line: #c3cac1;
+  --moon: #eeece2;
+  --moon-soft: #b0bab1;
+  --refuse-paper: #9d2f27;
+  --refuse-night: #f28e7c;
+  --pass-paper: #22603d;
+  --pass-night: #93d3a7;
 
   --sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
