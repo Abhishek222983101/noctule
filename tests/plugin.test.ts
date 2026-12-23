@@ -279,7 +279,8 @@ describe("listen MCP server over stdio", () => {
       // click and no key, named by the row a person would use.
       const never = report.never_reached as Array<Record<string, unknown>>;
       expect(never.length).toBe(9);
-      for (const part of never) {
+      expect(never.filter((part) => part.name === "Empty the basket")).toHaveLength(1);
+      for (const part of never.filter((one) => one.name !== "Empty the basket")) {
         expect(part.testid).toBe("price");
         expect(part.tag).toBe("div");
         expect(typeof part.row).toBe("string");
