@@ -33,7 +33,7 @@
 | The second night needs no model | `noctule replay` on a finished demo night: 3 of 3 routes work, 7 s. One fix taken out on a scratch branch: that job is "locked out again", with the last good commit; the two others still work by a shorter way and raise no alarm, 22 s. A test follows every file the command loads: none can reach a model or Tirion | 23 Dec |
 | The plugin installs from GitHub | `tirion plugins marketplace add Abhishek222983101/noctule`, then `install`, in an empty Tirion home. On the demo till it names all eight prices no key reaches | 23 Dec |
 | Noctule on its own website | 21 controls lit, 4 dark. The four are the amounts we left broken on purpose, to let a visitor feel it ([the map](evidence/own-site/map.txt)) | 23 Dec |
-| 6 h unattended | | |
+| The night on the real app | | |
 | Dead ends opened up | | |
 | Nothing done twice in Noctule itself | 20 nights on the demo till, killed 26 times: once inside each of the ten kinds of step, then at random moments. 20 of 20 ended with 3 opened up and 1 fine already, 0 things twice ([every cut](evidence/kills.json), `npm run kills -- --times 20`). After later changes, 12 more: 11 were cut, 14 times, and ended well; in one the step was over before the cut fell, so it counts for nothing ([second set](evidence/kills-second.json)) | 23 Dec |
 | The whole crew with the real screen reader | `noctule demo --orca`: Orca says "Change price of Oat milk, currently £1.85. button" on the repaired page. All three repaired jobs heard ([every phrase](evidence/demo-orca/till-change-price.jsonl)), 3 min 32 s | 23 Dec |

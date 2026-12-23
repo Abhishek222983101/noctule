@@ -35,6 +35,9 @@ export type EarResult = {
   driver: Listener["driver"];
   // True when the agent said DONE and the finished check said no.
   wrongDone?: boolean;
+  // True when a fault cut the listening off: the box, Orca or the model. It
+  // says nothing about the page.
+  broken?: boolean;
 };
 
 export type EarArgs = {
@@ -250,6 +253,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
                 ? TURNS_WHY
                 : "",
       wrongDone: result === "unclear" && SAYS_DONE.test(claim),
+      broken: failed !== undefined,
       keys: record.length,
       phrases: record.map((one) => one.said),
       turns,
@@ -267,6 +271,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       why: clock.aborted
         ? `the listening was stopped: it took longer than ${Math.round(limitMs / 60_000)} minutes`
         : plainReason(error, set.listenerFailed()),
+      broken: !clock.aborted,
       keys: set.record().length,
       phrases: set.record().map((one) => one.said),
       turns,

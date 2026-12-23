@@ -395,6 +395,39 @@ describe("the ear part", () => {
     expect(opened).toHaveLength(2);
   });
 
+  it("does not count one fault as a listening", async () => {
+    const { place, opened } = earPlace();
+    const parts = lookParts(
+      place,
+      bench,
+      earTools({ opened, listeners: [] }, (attempt) => {
+        if (attempt === 1) return earSaid({ result: "unclear", agreed: false, why: "no answer" });
+        if (attempt === 2) {
+          return earSaid({ result: "unclear", agreed: false, why: "fetch failed", broken: true });
+        }
+        return earSaid();
+      }),
+    );
+    const heard = await parts.ear(demoCard("till-add-item"));
+    expect(heard.result).toBe("finished");
+    expect(opened).toHaveLength(3);
+  });
+
+  it("stops after a box that never opens, with the reason", async () => {
+    const { place, opened } = earPlace();
+    const parts = lookParts(place, bench, {
+      ...earTools({ opened, listeners: [] }, () => earSaid()),
+      openListener: async (options) => {
+        opened.push(options);
+        throw new Error("fetch failed");
+      },
+    });
+    const heard = await parts.ear(demoCard("till-add-item"));
+    expect(heard.result).toBe("unclear");
+    expect(heard.says).toBe("fetch failed");
+    expect(opened).toHaveLength(3);
+  });
+
   it("comes back unclear with the reason after two dead boxes", async () => {
     const { place, opened } = earPlace();
     const parts = lookParts(
@@ -568,7 +601,8 @@ describe("the ear part", () => {
     const heard = await parts.ear(demoCard("till-add-item"));
     expect(heard.result).toBe("unclear");
     expect(heard.says).toContain(NO_KEY);
-    expect(opened).toHaveLength(2);
+    // Two attempts, and the one fault that is forgiven.
+    expect(opened).toHaveLength(3);
   });
 
   it("builds the provider from the place's own environment, then cleans it up", async () => {
