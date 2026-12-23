@@ -107,6 +107,21 @@ function browserListener(
   };
 }
 
+// A trap: Tab goes round a few stops of its own and never leaves them, and
+// the page's first stop is never met.
+function trapListener(record: string, stops: readonly string[]): Listener {
+  const base = fakeListener(record, stops);
+  let at = 0;
+  return {
+    ...base,
+    press: async (key: string) => {
+      at = (at + 1) % stops.length;
+      return appendHeard(record, { key, said: stops[at] ?? "", ms: 1, driver: "tree" });
+    },
+    atStart: async () => false,
+  };
+}
+
 function byName(set: EarToolSet, name: string) {
   const found = set.tools.find((one) => one.name === name);
   if (found === undefined) throw new Error(`the Ear has no tool ${name}`);
@@ -431,6 +446,122 @@ describe("the Ear's tools", () => {
     expect(set.listenerFailed()).toBe(first.refused);
   });
 
+  it("walk hears a page of 90 stops in one call", async () => {
+    const stops = Array.from({ length: 90 }, (_, one) => `stop ${one + 1}`);
+    const listener = fakeListener(join(folder, "ear.jsonl"), stops);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    const answer = await call(set, "walk", {});
+    expect(answer.refused).toBeUndefined();
+    expect(answer.note).toContain("You have heard the whole page by Tab, 90 stops");
+    // Every phrase of the round: stops 2 to 90, the press that left the
+    // page, and the first stop where the round came round.
+    expect(answer.heard.map((one) => one.said)).toEqual([...stops.slice(1), "", "stop 1"]);
+    expect(set.record().length).toBe(91);
+    expect((await call(set, "stuck", { what_was_missing: "nothing" })).accepted).toBe(true);
+  });
+
+  it("walk from the middle of the page and hear only the full round", async () => {
+    const stops = Array.from({ length: 90 }, (_, one) => `stop ${one + 1}`);
+    const listener = fakeListener(join(folder, "ear.jsonl"), stops);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    await call(set, "explore", { key: "Tab", times: 30 });
+    const answer = await call(set, "walk", {});
+    expect(answer.refused).toBeUndefined();
+    expect(answer.note).toContain("You have heard the whole page by Tab, 90 stops");
+    // The way from stop 31 to the end and back, 61 keys, is heard by nobody:
+    // heard holds the full round from the first stop, 91 keys.
+    expect(answer.heard.map((one) => one.said)).toEqual([...stops.slice(1), "", "stop 1"]);
+    expect(set.record().length).toBe(30 + 61 + 91);
+    expect((await call(set, "stuck", { what_was_missing: "nothing" })).accepted).toBe(true);
+  });
+
+  it("walk a second time after the round came round", async () => {
+    const listener = fakeListener(join(folder, "ear.jsonl"), ["one", "two", "three"]);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    expect((await call(set, "walk", {})).note).toContain("3 stops");
+    const again = await call(set, "walk", {});
+    expect(again.refused).toBeUndefined();
+    expect(again.note).toContain("You have heard the whole page by Tab, 3 stops");
+    expect(again.heard.map((one) => one.said)).toEqual(["two", "three", "", "one"]);
+    expect(set.record().length).toBe(8);
+  });
+
+  it("end a walk on a page where Tab goes round in the same few stops", async () => {
+    const listener = trapListener(join(folder, "ear.jsonl"), [
+      "Name, edit text",
+      "OK, button",
+      "Cancel, button",
+    ]);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    const answer = await call(set, "walk", {});
+    expect(answer.refused).toBeUndefined();
+    expect(answer.note).toBe("Tab goes round in the same few stops and does not leave them.");
+    expect(set.record().length).toBe(60);
+    expect((await call(set, "stuck", { what_was_missing: "nothing" })).refused).toContain("refused");
+  });
+
+  it("walk through a long row of controls that all sound the same", async () => {
+    const stops = ["Budget, link", ...Array.from({ length: 40 }, () => "button"), "Save, button"];
+    const listener = fakeListener(join(folder, "ear.jsonl"), stops);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    const answer = await call(set, "walk", {});
+    expect(answer.note).toContain("You have heard the whole page by Tab, 42 stops");
+    expect((await call(set, "stuck", { what_was_missing: "a name" })).accepted).toBe(true);
+  });
+
+  it("say how many calls are left near the end, and start over on a second listening", async () => {
+    const listener = fakeListener(join(folder, "ear.jsonl"), ["one", "two", "three"]);
+    const set = earTools(listener, { keys: 400, typeChars: 200, calls: 9 }, []);
+    const first = await call(set, "press", { keys: ["Enter"], why: "try" });
+    expect(first.note).toBeUndefined();
+    const second = await call(set, "walk", {});
+    expect(second.note).toContain("You have heard the whole page by Tab");
+    expect(second.note).toContain("You have 6 calls left.");
+    set.listenAgain();
+    expect((await call(set, "press", { keys: ["Enter"], why: "try" })).note).toBeUndefined();
+  });
+
+  it("stop a walk when the keys run out and say so", async () => {
+    const stops = Array.from({ length: 30 }, (_, one) => `stop ${one + 1}`);
+    const listener = fakeListener(join(folder, "ear.jsonl"), stops);
+    const set = earTools(listener, { keys: 10, typeChars: 200 }, []);
+    const answer = await call(set, "walk", {});
+    expect(answer.note).toBe("The keys ran out before the page came round.");
+    expect(answer.heard.map((one) => one.said)).toEqual(stops.slice(1, 11));
+    expect(set.record().length).toBe(10);
+    expect((await call(set, "walk", {})).refused).toContain("used up");
+  });
+
+  it("stop a walk at its cap and leave the round open", async () => {
+    const stops = Array.from({ length: 300 }, (_, one) => `stop ${one + 1}`);
+    const listener = fakeListener(join(folder, "ear.jsonl"), stops);
+    const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
+    const answer = await call(set, "walk", {});
+    expect(answer.note).toBe("The page did not come round within 220 Tab presses.");
+    expect(set.record().length).toBe(220);
+    expect((await call(set, "stuck", { what_was_missing: "nothing" })).refused).toContain("refused");
+  });
+
+  it("say when the listener fails in a walk, and refuse the calls after it", async () => {
+    const stops = Array.from({ length: 30 }, (_, one) => `stop ${one + 1}`);
+    const base = fakeListener(join(folder, "ear.jsonl"), stops);
+    let presses = 0;
+    const breaking: Listener = {
+      ...base,
+      press: async (key: string) => {
+        presses += 1;
+        if (presses > 5) throw new Error("orca stopped");
+        return base.press(key);
+      },
+    };
+    const set = earTools(breaking, { keys: 400, typeChars: 200 }, []);
+    const answer = await call(set, "walk", {});
+    expect(answer.refused).toContain("the listener failed: orca stopped");
+    expect(answer.heard.length).toBe(5);
+    expect((await call(set, "walk", {})).refused).toBe(answer.refused);
+    expect(set.listenerFailed()).toBe(answer.refused);
+  });
+
   it("send every inputSchema to the provider as a proper JSON schema", async () => {
     const listener = fakeListener(join(folder, "ear.jsonl"), ["one"]);
     const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
@@ -457,7 +588,7 @@ describe("the Ear's tools", () => {
       "finish the goal",
       { providers: [provider], maxTurns: 3 },
     );
-    expect(seen.map((one) => one.name)).toEqual(["explore", "back", "press", "type_text", "stuck"]);
+    expect(seen.map((one) => one.name)).toEqual(["explore", "walk", "back", "press", "type_text", "stuck"]);
     const schemas = Object.fromEntries(seen.map((one) => [one.name, one.inputSchema]));
     for (const schema of Object.values(schemas)) {
       expect(schema.type).toBe("object");

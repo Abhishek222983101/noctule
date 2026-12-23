@@ -36,8 +36,8 @@ export type GateParts = {
 
 // The token names the night runs with. They come from the place's
 // environment and are handed to the clients only; they are never written.
-const GITHUB_TOKEN = "GITHUB_TOKEN";
-const SONAR_TOKEN = "SONAR_TOKEN";
+export const GITHUB_TOKEN = "GITHUB_TOKEN";
+export const SONAR_TOKEN = "SONAR_TOKEN";
 
 // An optional field a full job card carries and a card-shaped object does
 // not: read it when it is there, leave it out when it is not.
@@ -145,6 +145,35 @@ function authEnv(url: string, token: string): Record<string, string> {
   };
 }
 
+// The base branch of the working copy to the merged commit: fetched, and
+// moved only when that is a fast-forward. Afterwards the working copy is on
+// the base branch, clean, so the next job sees the merged code. Called again
+// after a cut, it does the same and makes nothing twice. The clean-up lane
+// uses it too, after its own merge.
+export async function moveBase(place: Place, token: string): Promise<string> {
+  const base = safeRef("merge", place.config.base);
+  const origin = (await runGit(place.work, ["remote", "get-url", "origin"])).trim();
+  const env = authEnv(origin, token);
+  await runGit(place.work, ["fetch", "origin", base], env);
+  const fetched = (await runGit(place.work, ["rev-parse", "FETCH_HEAD"])).trim();
+  const local = (await runGit(place.work, ["rev-parse", `refs/heads/${base}`])).trim();
+  if (fetched !== local) {
+    if (!(await isAncestor(place.work, local, fetched))) {
+      throw new Error(`merge: ${base} cannot fast-forward to ${fetched}`);
+    }
+    if ((await branchOf(place.work)) === base) {
+      await runGit(place.work, ["merge", "--ff-only", "FETCH_HEAD"]);
+    } else {
+      await runGit(place.work, ["update-ref", `refs/heads/${base}`, fetched]);
+    }
+  }
+  if ((await branchOf(place.work)) !== base) await runGit(place.work, ["switch", base]);
+  if (!(await isClean(place.work))) {
+    throw new Error(`merge: the working copy is left unclean on ${base}`);
+  }
+  return (await runGit(place.work, ["rev-parse", `refs/heads/${base}`])).trim();
+}
+
 // False when git says the first commit is not an ancestor of the second.
 async function isAncestor(dir: string, maybeAncestor: string, descendant: string): Promise<boolean> {
   try {
@@ -243,38 +272,13 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
       job: card.id,
       commit,
       results: [...checked.results, sonarCheck],
+      // The evidence paths of the checks and of the gate's own receipt are
+      // relative to the night folder.
+      root: place.night,
       ledgerFile,
     });
     return { word: verdict.word, sentence: verdict.sentence };
   };
-
-  // The base branch of the working copy to the merged commit: fetched, and
-  // moved only when that is a fast-forward. Afterwards the working copy is
-  // on the base branch, clean, so the next job sees the merged code. Called
-  // again after a cut, it does the same and makes nothing twice.
-  async function moveBase(): Promise<string> {
-    const base = safeRef("merge", place.config.base);
-    const origin = (await runGit(place.work, ["remote", "get-url", "origin"])).trim();
-    const env = authEnv(origin, place.env[GITHUB_TOKEN] ?? "");
-    await runGit(place.work, ["fetch", "origin", base], env);
-    const fetched = (await runGit(place.work, ["rev-parse", "FETCH_HEAD"])).trim();
-    const local = (await runGit(place.work, ["rev-parse", `refs/heads/${base}`])).trim();
-    if (fetched !== local) {
-      if (!(await isAncestor(place.work, local, fetched))) {
-        throw new Error(`merge: ${base} cannot fast-forward to ${fetched}`);
-      }
-      if ((await branchOf(place.work)) === base) {
-        await runGit(place.work, ["merge", "--ff-only", "FETCH_HEAD"]);
-      } else {
-        await runGit(place.work, ["update-ref", `refs/heads/${base}`, fetched]);
-      }
-    }
-    if ((await branchOf(place.work)) !== base) await runGit(place.work, ["switch", base]);
-    if (!(await isClean(place.work))) {
-      throw new Error(`merge: the working copy is left unclean on ${base}`);
-    }
-    return (await runGit(place.work, ["rev-parse", `refs/heads/${base}`])).trim();
-  }
 
   const merge = async (card: GateCard, opened: Opened, commit: string): Promise<{ commit: string }> => {
     const word = lastWord(ledgerFile, commit);
@@ -284,7 +288,7 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
       );
     }
     await github.merge(opened.number, commit);
-    return { commit: await moveBase() };
+    return { commit: await moveBase(place, place.env[GITHUB_TOKEN] ?? "") };
   };
 
   return { open, gate, decide, merge };

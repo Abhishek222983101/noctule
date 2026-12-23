@@ -51,7 +51,8 @@ export type EarArgs = {
 // live in the tools' code, not here.
 const INSTRUCTIONS =
   "You use a computer by keyboard and screen reader only. You cannot see the screen. " +
-  "You only know what is spoken. Try to finish the goal the way a patient, skilled person would. " +
+  "You only know what is spoken. Start with walk to hear the whole page once, then decide where to go. " +
+  "Try to finish the goal the way a patient, skilled person would. " +
   "A button with no name tells you nothing. When it is done, answer DONE and the evidence you heard. " +
   "If there is no way, call stuck first; when it is accepted, answer STUCK and say in one or two " +
   "plain sentences what you heard and what was missing. Never guess that something worked.";
@@ -133,7 +134,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
   const prompt = earPrompt(args.card);
   const set: EarToolSet = earTools(
     args.listener,
-    { keys: LIMITS.EAR_KEYS, typeChars: TYPE_CHARS },
+    { keys: LIMITS.EAR_KEYS, typeChars: TYPE_CHARS, calls: LIMITS.EAR_TURNS },
     args.shortcuts,
   );
   let claim = "";
@@ -188,6 +189,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
     const firstByTurns = outcome.result === "gave_up" && outcome.byTurns === true;
     let secondByTurns = false;
     if (outcome.result === "gave_up") {
+      set.listenAgain();
       let second = await attempt(prompt + SECOND_LISTENING);
       secondByTurns = second.result === "gave_up" && second.byTurns === true;
       if (second.result === "gave_up" && !second.settled) {
