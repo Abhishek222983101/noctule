@@ -38,6 +38,7 @@ Pictures are taken with animations off and the pointer parked, at 1440 × 900.
 
 | Tool | Does |
 |---|---|
+| `walk()` | Hears the whole page once with Tab, from the first stop until it comes round, at most 220 keys. A round is what `stuck` needs |
 | `explore(key, times ≤ 40)` | Presses one key many times, returns every phrase |
 | `back(times)` | Shift+Tab |
 | `press(keys ≤ 12, why)` | Presses keys one by one |
