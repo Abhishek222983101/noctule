@@ -401,6 +401,15 @@ export async function demoParts({
     writeFileSync(join(folder, "merged.json"), `${JSON.stringify([...mergedJobs], null, 2)}\n`);
   };
 
+  // The keys that finish the job now, kept like a real night keeps them: the
+  // second night presses them again.
+  const keepRoute = (job: string, commit: string): void => {
+    const keys = routes.get(job) ?? [];
+    if (keys.length === 0) return;
+    const route = { job, keys, commit, made: new Date().toISOString() };
+    writeFileSync(join(folder, "jobs", job, "route.json"), `${JSON.stringify(route, null, 2)}\n`);
+  };
+
   // True when the act a start line names really happened, looked up on disk.
   const actDone = async (one: Effect): Promise<boolean> => {
     if (one.what === "patch applied") {
@@ -921,6 +930,7 @@ export async function demoParts({
       if (existing?.merged && existing.merge_commit_sha !== null) {
         mergedJobs.add(card.id);
         writeMerged();
+        keepRoute(card.id, existing.merge_commit_sha);
         return { commit: existing.merge_commit_sha };
       }
       startEffect("merge", card.id, { number: opened.number, commit });
@@ -952,6 +962,7 @@ export async function demoParts({
       doneEffect("merge", card.id, { number: opened.number, commit: merged });
       mergedJobs.add(card.id);
       writeMerged();
+      keepRoute(card.id, merged);
       return { commit: merged };
     },
 

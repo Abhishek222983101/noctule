@@ -441,8 +441,8 @@ sequenceDiagram
 
 ## 15. The second night
 Every job that opened up leaves its **route**: the exact keys that finish it. From then on:
-- each night starts by replaying all known routes, in Chromium, with **no model at all**;
-- a route that breaks becomes the first job of the night, with the last good commit next to it;
+- `noctule replay <night>` presses all its routes again, in Chromium, with **no model at all**;
+- when the old keys no longer do it, the page is walked again: either the way has moved, or somebody is locked out again, and then the last good commit is named;
 - only new leads cost anything.
 
 This is why a team would leave it on. The first night costs a little. Every night after that costs almost nothing and catches the day a keyboard user got locked out again.
