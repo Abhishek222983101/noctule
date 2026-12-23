@@ -1,0 +1,102 @@
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button","ms":1176,"driver":"orca","i":0}
+{"key":"Tab","said":"Rename budget. button","ms":1049,"driver":"orca","i":1}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1052,"driver":"orca","i":2}
+{"key":"Tab","said":"Budget. visited link. (Current page)","ms":1073,"driver":"orca","i":3}
+{"key":"Tab","said":"Reports. link","ms":1050,"driver":"orca","i":4}
+{"key":"Tab","said":"Schedules. link","ms":1073,"driver":"orca","i":5}
+{"key":"Tab","said":"Accounts. link","ms":1060,"driver":"orca","i":6}
+{"key":"Tab","said":"Collapse all groups. button","ms":1088,"driver":"orca","i":7}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1055,"driver":"orca","i":8}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1046,"driver":"orca","i":9}
+{"key":"Tab","said":"90,697.83. link. Browse mode","ms":1041,"driver":"orca","i":10}
+{"key":"Tab","said":"Collapse On budget. expanded button. Focus mode","ms":1063,"driver":"orca","i":11}
+{"key":"Tab","said":"On budget 10,261.78. link. Browse mode","ms":1078,"driver":"orca","i":12}
+{"key":"Tab","said":"Bank of America. Focus mode","ms":1094,"driver":"orca","i":13}
+{"key":"Tab","said":"Collapse Off budget. expanded button","ms":1131,"driver":"orca","i":14}
+{"key":"Tab","said":"Off budget 80,436.05. link. Browse mode","ms":1050,"driver":"orca","i":15}
+{"key":"Tab","said":"Vanguard 401k. Focus mode","ms":1055,"driver":"orca","i":16}
+{"key":"Tab","said":"Settings. link. Browse mode","ms":1137,"driver":"orca","i":17}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1076,"driver":"orca","i":18}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1063,"driver":"orca","i":19}
+{"key":"Tab","said":"Notifications. button","ms":1043,"driver":"orca","i":20}
+{"key":"Tab","said":"No server. button","ms":1058,"driver":"orca","i":21}
+{"key":"Tab","said":"Help. button","ms":1069,"driver":"orca","i":22}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1064,"driver":"orca","i":23}
+{"key":"Tab","said":"Take the tour. button","ms":1042,"driver":"orca","i":24}
+{"key":"Tab","said":"Today. button","ms":1079,"driver":"orca","i":25}
+{"key":"Tab","said":"Previous month. button","ms":1070,"driver":"orca","i":26}
+{"key":"Tab","said":"Next month. button","ms":1056,"driver":"orca","i":27}
+{"key":"Tab","said":"Collapse month summary. button","ms":1066,"driver":"orca","i":28}
+{"key":"Tab","said":"View notes. button","ms":1053,"driver":"orca","i":29}
+{"key":"Tab","said":"Menu. button","ms":1054,"driver":"orca","i":30}
+{"key":"Tab","said":"Collapse month summary. button","ms":1063,"driver":"orca","i":31}
+{"key":"Tab","said":"View notes. button","ms":1062,"driver":"orca","i":32}
+{"key":"Tab","said":"Menu. button","ms":1042,"driver":"orca","i":33}
+{"key":"Tab","said":"Collapse month summary. button","ms":1070,"driver":"orca","i":34}
+{"key":"Tab","said":"View notes. button","ms":1066,"driver":"orca","i":35}
+{"key":"Tab","said":"Menu. button","ms":1066,"driver":"orca","i":36}
+{"key":"Tab","said":"Expand. button","ms":1057,"driver":"orca","i":37}
+{"key":"Tab","said":"Menu. button","ms":1040,"driver":"orca","i":38}
+{"key":"Tab","said":"tab","ms":1027,"driver":"orca","i":39}
+{"key":"Tab","said":"Open budget menu for Usual Expenses group. button","ms":1054,"driver":"orca","i":40}
+{"key":"Tab","said":"View notes. button","ms":1080,"driver":"orca","i":41}
+{"key":"Tab","said":"button","ms":1060,"driver":"orca","i":42}
+{"key":"Tab","said":"Edit budgeted amount for Food 400.00. button","ms":1086,"driver":"orca","i":43}
+{"key":"Tab","said":"636.61. button","ms":1064,"driver":"orca","i":44}
+{"key":"Tab","said":"View notes. button","ms":1061,"driver":"orca","i":45}
+{"key":"Tab","said":"button","ms":1060,"driver":"orca","i":46}
+{"key":"Tab","said":"Edit budgeted amount for Restaurants 300.00. button","ms":1060,"driver":"orca","i":47}
+{"key":"Tab","said":"312.71. button","ms":1054,"driver":"orca","i":48}
+{"key":"Tab","said":"View notes. button","ms":1084,"driver":"orca","i":49}
+{"key":"Tab","said":"button","ms":1066,"driver":"orca","i":50}
+{"key":"Tab","said":"Edit budgeted amount for Entertainment 100.00. button","ms":1048,"driver":"orca","i":51}
+{"key":"Tab","said":"12.30. button","ms":1046,"driver":"orca","i":52}
+{"key":"Tab","said":"View notes. button","ms":1060,"driver":"orca","i":53}
+{"key":"Tab","said":"button","ms":1081,"driver":"orca","i":54}
+{"key":"Tab","said":"Edit budgeted amount for Clothing 30.00. button","ms":1072,"driver":"orca","i":55}
+{"key":"Tab","said":"-177.00. button","ms":1071,"driver":"orca","i":56}
+{"key":"Tab","said":"View notes. button","ms":1069,"driver":"orca","i":57}
+{"key":"Tab","said":"button","ms":1054,"driver":"orca","i":58}
+{"key":"Tab","said":"Edit budgeted amount for General 500.00. button","ms":1078,"driver":"orca","i":59}
+{"key":"Tab","said":"1,024.18. button","ms":1037,"driver":"orca","i":60}
+{"key":"Tab","said":"View notes. button","ms":1040,"driver":"orca","i":61}
+{"key":"Tab","said":"button","ms":1067,"driver":"orca","i":62}
+{"key":"Tab","said":"Edit budgeted amount for Gift 75.00. button","ms":1037,"driver":"orca","i":63}
+{"key":"Tab","said":"-249.05. button","ms":1055,"driver":"orca","i":64}
+{"key":"Tab","said":"View notes. button","ms":1044,"driver":"orca","i":65}
+{"key":"Tab","said":"button","ms":1057,"driver":"orca","i":66}
+{"key":"Tab","said":"Edit budgeted amount for Medical 100.00. button","ms":1058,"driver":"orca","i":67}
+{"key":"Tab","said":"-194.25. button","ms":1061,"driver":"orca","i":68}
+{"key":"Tab","said":"View notes. button","ms":1071,"driver":"orca","i":69}
+{"key":"Tab","said":"button","ms":1056,"driver":"orca","i":70}
+{"key":"Tab","said":"Edit budgeted amount for Savings 1,201.17. button","ms":1049,"driver":"orca","i":71}
+{"key":"Tab","said":"4,791.28. button","ms":1067,"driver":"orca","i":72}
+{"key":"Tab","said":"Open budget menu for Bills group. button","ms":1066,"driver":"orca","i":73}
+{"key":"Shift+Tab","said":"tab. tab. 4,791.28. button","ms":1053,"driver":"orca","i":74}
+{"key":"Shift+Tab","said":"tab. tab. Edit budgeted amount for Savings 1,201.17. button","ms":1045,"driver":"orca","i":75}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1055,"driver":"orca","i":76}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1060,"driver":"orca","i":77}
+{"key":"Shift+Tab","said":"tab. tab. -194.25. button","ms":1042,"driver":"orca","i":78}
+{"key":"Shift+Tab","said":"tab. tab. Edit budgeted amount for Medical 100.00. button","ms":1051,"driver":"orca","i":79}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1038,"driver":"orca","i":80}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1058,"driver":"orca","i":81}
+{"key":"Shift+Tab","said":"tab. tab. -249.05. button","ms":1063,"driver":"orca","i":82}
+{"key":"Shift+Tab","said":"tab. tab. Edit budgeted amount for Gift 75.00. button","ms":1058,"driver":"orca","i":83}
+{"key":"Enter","said":"Gift. entry. 75.00. selected. Focus mode","ms":1144,"driver":"orca","i":84}
+{"key":"100","said":"","ms":1007,"driver":"orca","i":85}
+{"key":"Enter","said":"Medical. entry. 100.00. selected","ms":1141,"driver":"orca","i":86}
+{"key":"Shift+Tab","said":"tab. tab. Gift. entry. 100.00. selected","ms":1163,"driver":"orca","i":87}
+{"key":"Enter","said":"Medical. entry. 100.00. selected","ms":1120,"driver":"orca","i":88}
+{"key":"Shift+Tab","said":"tab. tab. Gift. entry. 100.00. selected","ms":1206,"driver":"orca","i":89}
+{"key":"Escape","said":"escape","ms":1031,"driver":"orca","i":90}
+{"key":"Shift+Tab","said":"tab. tab. General. entry. 500.00. selected","ms":1232,"driver":"orca","i":91}
+{"key":"Escape","said":"escape","ms":1029,"driver":"orca","i":92}
+{"key":"Tab","said":"Gift. entry. 100.00. selected","ms":1195,"driver":"orca","i":93}
+{"key":"Tab","said":"Medical. entry. 100.00. selected","ms":1151,"driver":"orca","i":94}
+{"key":"Escape","said":"escape","ms":1032,"driver":"orca","i":95}
+{"key":"Shift+Tab","said":"tab. tab. Gift. entry. 100.00. selected","ms":1179,"driver":"orca","i":96}
+{"key":"Enter","said":"Medical. entry. 100.00. selected","ms":1179,"driver":"orca","i":97}
+{"key":"Escape","said":"escape","ms":1027,"driver":"orca","i":98}
+{"key":"Tab","said":"Savings. entry. 1,201.17. selected","ms":1120,"driver":"orca","i":99}
+{"key":"Shift+Tab","said":"tab. tab. Medical. entry. 100.00. selected","ms":1130,"driver":"orca","i":100}
+{"key":"Shift+Tab","said":"tab. tab. Gift. entry. 100.00. selected","ms":1137,"driver":"orca","i":101}
