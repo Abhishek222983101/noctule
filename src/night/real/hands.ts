@@ -17,12 +17,12 @@ import {
   switchTo,
   uncommittedFiles,
 } from "../../bench/git.ts";
-import { LIMITS, branchName, sessionName } from "../../canon.ts";
-import { sendBack, workOrder, type HandsCard as OrderCard } from "../../hands/order.ts";
+import { branchName, LIMITS, sessionName } from "../../canon.ts";
+import { type HandsCard as OrderCard, sendBack, workOrder } from "../../hands/order.ts";
 import { type HandsResult, type RunOptions, runTirion } from "../../hands/run.ts";
 import type { JobCard } from "../../jobs/card.ts";
 import type { Fixed, Listened, NightParts, Swept } from "../parts.ts";
-import { tryFolder, type Place } from "../place.ts";
+import { type Place, tryFolder } from "../place.ts";
 import type { StepContext } from "../types.ts";
 
 export type FixAsk = {
@@ -90,32 +90,44 @@ function oneLine(text: string): string {
     .join(" ");
 }
 
+// What the Ear actually heard, never what should have been heard: mustHear
+// is the referee's knowledge and reaches Tirion through no word here.
+function heardOf(heard: string[]): string[] {
+  if (heard.length === 0) return ["(nothing was said)"];
+  return heard.map((phrase) => (phrase.trim() === "" ? "(silence)" : phrase));
+}
+
 // What Tirion may see, built field by field so the variation cannot get in by
-// copying the card. The card does not name a source file; what the night can
-// honestly name is the folders the app's own code sits in.
+// copying the card.
 function orderCard(card: JobCard, place: Place, heard: string[]): OrderCard {
   return {
     goal: card.goal,
     mouse: card.mouse,
-    heard: heard.length > 0 ? heard : card.mustHear,
+    heard: heardOf(heard),
     component: card.target,
-    file: place.app.edit.join(", "),
+    file: card.cause ?? place.app.edit.join(", "),
     edit: place.app.edit,
   };
 }
 
 // The prompt of one turn: the work order, or a send-back to the same
-// session, or the word to an interrupted Tirion.
+// session. A resumed step cannot know whether the earlier order ever reached
+// Tirion, so it carries the whole prompt again below the word of
+// interruption.
 function promptFor(card: JobCard, ask: FixAsk, context: StepContext, place: Place): string {
-  if (context.resumed) return RESUMED_PROMPT;
   const card2 = orderCard(card, place, ask.listened.heard);
   const reason = ask.reason === null ? "" : ask.reason.trim();
-  if (ask.round > 1 && reason !== "") return sendBack(ask.reason ?? "", card2);
-  const order = workOrder(card2);
-  if (ask.try > 1 && reason !== "") {
-    return `${order}\n\n## What was tried before and why it was refused\n\n${oneLine(ask.reason ?? "")}\n`;
+  let prompt: string;
+  if (ask.round > 1 && reason !== "") prompt = sendBack(ask.reason ?? "", card2);
+  else {
+    const order = workOrder(card2);
+    prompt =
+      ask.try > 1 && reason !== ""
+        ? `${order}\n\n## What was tried before and why it was refused\n\n${oneLine(ask.reason ?? "")}\n`
+        : order;
   }
-  return order;
+  if (!context.resumed) return prompt;
+  return `${RESUMED_PROMPT}\n\nThis was the order:\n${prompt}`;
 }
 
 // turn.json for the hooks: the fence's allowed folders, the settings folder,
@@ -261,8 +273,11 @@ export function handsParts(place: Place, tools?: HandsTools): HandsParts {
     const trailer = `Noctule-Try: ${card.id}/${tryNumber}.${round}`;
     // Looks first: the commit may already exist from an earlier process.
     const existing = await findTryCommit(place.work, trailer);
+    const session = sessionName(basename(place.night), card.id, tryNumber);
     if (existing !== null) {
+      // A cut between the commit and the patch: the patch is written here too.
       const files = await changedFiles(place.work, `${existing}^`, existing);
+      await writeDiff(place, card.id, tryNumber, existing);
       return { commit: existing, files };
     }
     const { changed, error } = await uncommittedFiles(place.work);
@@ -276,23 +291,29 @@ export function handsParts(place: Place, tools?: HandsTools): HandsParts {
     // -A, not the list: a rename leaves an old path that no longer exists,
     // and every changed path is inside the edit folders anyway, or we threw.
     await runGit(place.work, ["add", "-A"]);
-    await runGit(place.work, ["commit", "-m", `${oneLine(card.goal)}\n\n${trailer}`]);
+    await runGit(place.work, [
+      "commit",
+      "-m",
+      `${oneLine(card.goal)}\n\n${trailer}\nTirion-Session: ${session}`,
+    ]);
     const sha = await head(place.work);
-    const folder = tryFolder(place, card.id, tryNumber);
-    mkdirSync(folder, { recursive: true });
-    const patch = await diff(place.work, `${sha}^`, sha);
-    writeFileSync(join(folder, "diff.patch"), patch);
+    await writeDiff(place, card.id, tryNumber, sha);
     return { commit: sha, files: await changedFiles(place.work, `${sha}^`, sha) };
   };
 
   const giveUp = async (card: JobCard): Promise<void> => {
     const folder = newestTryFolder(place, card.id);
     const leftover = await leftoverPatch(place.work);
-    if (leftover !== "") {
+    const left = join(folder, "left.patch");
+    if (leftover !== "" && !keepsBigger(left, leftover)) {
+      // Called again after a cut: an empty or smaller patch never replaces
+      // what is already saved.
       mkdirSync(folder, { recursive: true });
-      writeFileSync(join(folder, "left.patch"), leftover);
+      writeFileSync(left, leftover);
     }
     await runGit(place.work, ["reset", "--hard"]);
+    // -fd, never -x: what git ignores, such as node_modules, is not ours to
+    // delete.
     await runGit(place.work, ["clean", "-fd"]);
     await switchTo(place.work, safeRef("giveUp", place.config.base));
   };
@@ -329,6 +350,25 @@ function insideRoots(path: string, roots: string[]): boolean {
     const rel = relative(root, path);
     return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel));
   });
+}
+
+// The commit's own changes as one patch, in the try's folder.
+async function writeDiff(place: Place, job: string, tryNumber: number, sha: string): Promise<void> {
+  const folder = tryFolder(place, job, tryNumber);
+  mkdirSync(folder, { recursive: true });
+  const patch = await diff(place.work, `${sha}^`, sha);
+  writeFileSync(join(folder, "diff.patch"), patch);
+}
+
+// False when the saved patch already holds at least as much as the new one.
+function keepsBigger(existing: string, fresh: string): boolean {
+  let saved: string;
+  try {
+    saved = readFileSync(existing, "utf8");
+  } catch {
+    return false;
+  }
+  return fresh === "" || saved.length >= fresh.length;
 }
 
 // The newest try folder this job already has; try-1 when it has none.

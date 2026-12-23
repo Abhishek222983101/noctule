@@ -1,37 +1,25 @@
 // Part 5.3c: the real Gate of the night. It only connects what exists: the
 // GitHub side and the SonarQube side from src/gate, the plain refusal words
 // from src/gate/words.ts, the git helpers from src/bench, and the verdict
-// part, which is reached lazily and may be injected for tests. Nothing here
-// needs more of a job than its id and its goal: the clean-up lane calls
-// open, gate and merge with a card-shaped object too.
+// part src/night/verdict.ts. Nothing here needs more of a job than its id
+// and its goal: the clean-up lane calls open, gate and merge with a
+// card-shaped object too.
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { branchOf, changedFiles, runGit, safeRef } from "../../bench/git.ts";
-import { CHECKS, type CheckId, type CheckState, branchName } from "../../canon.ts";
+import { dirname, join } from "node:path";
+import { branchOf, changedFiles, isClean, runGit, safeRef } from "../../bench/git.ts";
+import { branchName, CHECKS, type CheckId, type CheckState, isJobId, LIMITS } from "../../canon.ts";
 import { bodyFor, createGitHub, type GitHub } from "../../gate/github.ts";
 import { createSonar, type GateResult, type Sonar } from "../../gate/sonar.ts";
 import { type RefusalDetails, refusalWords } from "../../gate/words.ts";
-import type { Checked, Decided, NightParts, Opened } from "../parts.ts";
-import type { Place } from "../place.ts";
 import type { CheckResult } from "../../referee/result.ts";
-
-// What src/night/verdict.ts answers. It is written on another branch, so it
-// is imported lazily in decide and may be injected here for tests.
-export type VerdictDecide = (input: {
-  job: string;
-  commit: string;
-  results: CheckResult[];
-  ledgerFile: string;
-  now?: Date;
-}) =>
-  | Promise<{ word: Decided["word"]; sentence: string; reasons: string[]; entry: unknown }>
-  | { word: Decided["word"]; sentence: string; reasons: string[]; entry: unknown };
+import type { Checked, Decided, Opened } from "../parts.ts";
+import type { Place } from "../place.ts";
+import { decide as decideVerdict, lastWord, type Verdict } from "../verdict.ts";
 
 export type GateTools = {
   github?: GitHub;
   sonar?: Sonar;
-  decide?: VerdictDecide;
 };
 
 // Only what every caller has, the clean-up lane included. A full job card is
@@ -58,9 +46,33 @@ function cardText(card: GateCard, field: string): string {
   return typeof value === "string" ? value : "";
 }
 
-function cardList(card: GateCard, field: string): string[] {
-  const value = (card as Record<string, unknown>)[field];
-  return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
+// The last phrases the Ear heard before the job was fixed, from its own
+// recording. Nothing recorded is said so, plainly, never claimed otherwise.
+function earWords(place: Place, job: string, count: number): string {
+  const file = join(place.night, "jobs", job, "before", "ear.jsonl");
+  let lines: string[];
+  try {
+    lines = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((line) => line.trim() !== "");
+  } catch {
+    return "";
+  }
+  const phrases: string[] = [];
+  for (const line of lines) {
+    try {
+      const row = JSON.parse(line) as { said?: unknown; key?: unknown };
+      // Silence is what the Ear recorded, and often it is the finding: it is
+      // never mistaken for nothing recorded.
+      const said = typeof row.said === "string" ? row.said : "";
+      const key = typeof row.key === "string" ? row.key : "";
+      phrases.push(said !== "" ? said : key === "" ? "(silence)" : `${key}: (silence)`);
+    } catch {
+      // A line that is not JSON makes the whole recording unreadable.
+      return "";
+    }
+  }
+  return phrases.slice(-count).join("; ");
 }
 
 // The seven checks for the pull request body; one the night has not run yet
@@ -75,6 +87,8 @@ function checkStates(checked: Checked): Record<CheckId, CheckState> {
 }
 
 // The sonarqube receipt, made from the gate's answer for the same commit.
+// The evidence path is named the way the night log names files: relative to
+// the night's folder.
 export function checkFromGate(gate: GateResult, commit: string, ref: string): CheckResult {
   if (gate.commit !== commit) {
     return {
@@ -85,7 +99,8 @@ export function checkFromGate(gate: GateResult, commit: string, ref: string): Ch
       ms: 0,
     };
   }
-  const state: CheckState = gate.state === "passed" ? "passed" : gate.state === "refused" ? "failed" : "unclear";
+  const state: CheckState =
+    gate.state === "passed" ? "passed" : gate.state === "refused" ? "failed" : "unclear";
   const sentence =
     state === "passed"
       ? `SonarQube passed this commit: the gate said ${gate.status ?? "OK"}.`
@@ -93,6 +108,30 @@ export function checkFromGate(gate: GateResult, commit: string, ref: string): Ch
         ? gate.words.join(" ")
         : `SonarQube gave no verdict: ${gate.reason ?? "the answer said nothing"}.`;
   return { check: "sonarqube", state, sentence, evidence: [ref], ms: 0 };
+}
+
+// Where a commit's gate.json belongs: in the try the commit's own trailer
+// names, and for a commit without one — the clean-up lane's — beside the
+// others, under its commit id.
+async function gateTarget(place: Place, commit: string): Promise<{ file: string; ref: string }> {
+  let message = "";
+  try {
+    message = await runGit(place.work, ["log", "-1", "--format=%B", commit]);
+  } catch {
+    // Unreadable here: the clean-up lane's place then.
+  }
+  for (const line of message.split("\n")) {
+    const match = /^Noctule-Try: (\S+)\/(\d+)\.\d+\s*$/.exec(line.trim());
+    const job = match?.[1] ?? "";
+    const tryNumber = Number(match?.[2] ?? 0);
+    if (isJobId(job) && tryNumber >= 1 && tryNumber <= LIMITS.TRIES_MAX) {
+      return {
+        file: join(place.night, "jobs", job, `try-${tryNumber}`, "gate.json"),
+        ref: `jobs/${job}/try-${tryNumber}/gate.json`,
+      };
+    }
+  }
+  return { file: join(place.night, "gates", `${commit}.json`), ref: `gates/${commit}.json` };
 }
 
 // The token reaches git as an http extraHeader in the environment, never in
@@ -132,20 +171,24 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
       ...(place.env[SONAR_TOKEN] === undefined ? {} : { token: place.env[SONAR_TOKEN] }),
     });
   const ledgerFile = join(place.night, "verdicts.jsonl");
-  const gateFile = join(place.night, "gate.json");
 
   const open = async (card: GateCard, commit: string, checked: Checked): Promise<Opened> => {
     const branch = branchName(card.id);
     await github.pushBranch(place.work, branch, commit);
     const heard = checked.results.find((row) => row.check === "heard");
+    const ear = earWords(place, card.id, 3);
+    const cause = cardText(card, "cause");
+    const wrong = [`Nobody could finish this without a mouse: ${card.goal}.`];
+    if (ear !== "") wrong.push(ear);
+    if (cause !== "") wrong.push(cause);
     const made = await github.openPullRequest({
       branch,
       base: safeRef("open", place.config.base),
       title: card.goal,
       body: bodyFor({
         job: card.id,
-        whatWasWrong: cardText(card, "cause") || card.goal,
-        heardBefore: cardList(card, "mustHear").join("; "),
+        whatWasWrong: wrong.join(" "),
+        heardBefore: ear === "" ? "not recorded" : ear,
         heardAfter: heard === undefined ? "" : heard.sentence,
         checks: checkStates(checked),
         howToRepeat: cardText(card, "start"),
@@ -155,8 +198,9 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
   };
 
   // The refusal in words for Tirion: what was measured, what the limit is,
-  // and where the copies or the uncovered lines are. A lost detail answer
-  // loses no verdict: the conditions still speak.
+  // and where the copies or the uncovered lines are, for every file the pull
+  // request changes. A lost detail answer loses no verdict: the conditions
+  // still speak.
   async function wordsFor(gate: GateResult): Promise<string[]> {
     const details: RefusalDetails = {};
     try {
@@ -165,7 +209,9 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
       // No issue words then; the conditions still speak.
     }
     try {
-      const files = await changedFiles(place.work, `${gate.commit}^`, gate.commit);
+      const base = safeRef("gate", place.config.base);
+      const together = (await runGit(place.work, ["merge-base", base, gate.commit])).trim();
+      const files = await changedFiles(place.work, together, gate.commit);
       const groups = await Promise.all(
         files.map((path) => sonar.duplicatedBlocks(gate.pullRequest, path).catch(() => [])),
       );
@@ -179,56 +225,33 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
   const gate = async (opened: Opened, commit: string): Promise<GateResult> => {
     const result = await sonar.gateFor({ pullRequest: opened.number, commit });
     if (result.state === "refused") result.words = await wordsFor(result);
-    mkdirSync(place.night, { recursive: true });
-    writeFileSync(gateFile, `${JSON.stringify(result, null, 2)}\n`);
+    const target = await gateTarget(place, commit);
+    mkdirSync(dirname(target.file), { recursive: true });
+    writeFileSync(target.file, `${JSON.stringify(result, null, 2)}\n`);
     return result;
   };
 
-  const decide = async (card: GateCard, commit: string, checked: Checked, gate: GateResult): Promise<Decided> => {
-    const sonarCheck = checkFromGate(gate, commit, gateFile);
-    const decideVerdict: VerdictDecide = tools?.decide ?? (await loadVerdict());
-    const answer = await decideVerdict({
+  const decide = async (
+    card: GateCard,
+    commit: string,
+    checked: Checked,
+    gate: GateResult,
+  ): Promise<Decided> => {
+    const target = await gateTarget(place, commit);
+    const sonarCheck = checkFromGate(gate, commit, target.ref);
+    const verdict: Verdict = decideVerdict({
       job: card.id,
       commit,
       results: [...checked.results, sonarCheck],
       ledgerFile,
     });
-    return { word: answer.word, sentence: answer.sentence };
+    return { word: verdict.word, sentence: verdict.sentence };
   };
 
-  // The last verdict the ledger holds for this commit decides. No ledger, no
-  // promote: nothing merges without one.
-  async function lastWord(commit: string): Promise<Decided["word"] | null> {
-    let lines: string[] = [];
-    try {
-      lines = readFileSync(ledgerFile, "utf8").split("\n").filter((line) => line.trim() !== "");
-    } catch {
-      return null;
-    }
-    let word: Decided["word"] | null = null;
-    for (const line of lines) {
-      let row: unknown;
-      try {
-        row = JSON.parse(line);
-      } catch {
-        throw new Error(`merge: the verdict ledger has a line that is not JSON`);
-      }
-      if (typeof row !== "object" || row === null) {
-        throw new Error("merge: the verdict ledger has a line that is not an entry");
-      }
-      const entry = row as Record<string, unknown>;
-      if (typeof entry.word !== "string" || typeof entry.commit !== "string") {
-        throw new Error("merge: a verdict entry has no commit or no word");
-      }
-      if (entry.commit.toLowerCase() === commit.toLowerCase()) {
-        word = entry.word as Decided["word"];
-      }
-    }
-    return word;
-  }
-
   // The base branch of the working copy to the merged commit: fetched, and
-  // moved only when that is a fast-forward.
+  // moved only when that is a fast-forward. Afterwards the working copy is
+  // on the base branch, clean, so the next job sees the merged code. Called
+  // again after a cut, it does the same and makes nothing twice.
   async function moveBase(): Promise<string> {
     const base = safeRef("merge", place.config.base);
     const origin = (await runGit(place.work, ["remote", "get-url", "origin"])).trim();
@@ -236,20 +259,25 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
     await runGit(place.work, ["fetch", "origin", base], env);
     const fetched = (await runGit(place.work, ["rev-parse", "FETCH_HEAD"])).trim();
     const local = (await runGit(place.work, ["rev-parse", `refs/heads/${base}`])).trim();
-    if (fetched === local) return local;
-    if (!(await isAncestor(place.work, local, fetched))) {
-      throw new Error(`merge: ${base} cannot fast-forward to ${fetched}`);
+    if (fetched !== local) {
+      if (!(await isAncestor(place.work, local, fetched))) {
+        throw new Error(`merge: ${base} cannot fast-forward to ${fetched}`);
+      }
+      if ((await branchOf(place.work)) === base) {
+        await runGit(place.work, ["merge", "--ff-only", "FETCH_HEAD"]);
+      } else {
+        await runGit(place.work, ["update-ref", `refs/heads/${base}`, fetched]);
+      }
     }
-    if ((await branchOf(place.work)) === base) {
-      await runGit(place.work, ["merge", "--ff-only", "FETCH_HEAD"]);
-    } else {
-      await runGit(place.work, ["update-ref", `refs/heads/${base}`, fetched]);
+    if ((await branchOf(place.work)) !== base) await runGit(place.work, ["switch", base]);
+    if (!(await isClean(place.work))) {
+      throw new Error(`merge: the working copy is left unclean on ${base}`);
     }
-    return fetched;
+    return (await runGit(place.work, ["rev-parse", `refs/heads/${base}`])).trim();
   }
 
   const merge = async (card: GateCard, opened: Opened, commit: string): Promise<{ commit: string }> => {
-    const word = await lastWord(commit);
+    const word = lastWord(ledgerFile, commit);
     if (word !== "promote") {
       throw new Error(
         `merge ${card.id}: the last verdict for ${commit} is ${word === null ? "missing" : `"${word}"`}, not promote`,
@@ -260,15 +288,4 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
   };
 
   return { open, gate, decide, merge };
-}
-
-// The verdict part of the night, reached only when it is needed: a night
-// without a verdict never reads it, and a test never imports it.
-async function loadVerdict(): Promise<VerdictDecide> {
-  // The path is held in a variable on purpose: the verdict part is written on
-  // another branch, so the module is looked for only when it is needed, and
-  // nothing here fails to compile before it exists.
-  const path = "../verdict.ts";
-  const verdict = (await import(path)) as { decide: VerdictDecide };
-  return verdict.decide;
 }

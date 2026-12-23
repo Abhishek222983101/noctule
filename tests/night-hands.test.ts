@@ -11,9 +11,9 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { HandsResult, RunOptions } from "../src/hands/run.ts";
 import type { JobCard } from "../src/jobs/card.ts";
-import { handsParts, type FixAsk } from "../src/night/real/hands.ts";
 import type { Listened, Swept } from "../src/night/parts.ts";
-import { tryFolder, type Place } from "../src/night/place.ts";
+import { type Place, tryFolder } from "../src/night/place.ts";
+import { type FixAsk, handsParts } from "../src/night/real/hands.ts";
 import type { StepContext } from "../src/night/types.ts";
 
 const FAKE = fileURLToPath(new URL("./fixtures/fake-tirion.ts", import.meta.url));
@@ -28,6 +28,7 @@ const CARD: JobCard = {
   mouse: [{ click: "row(Oat milk) > price" }, { type: "2.10" }, { press: "Enter" }],
   target: "row(Oat milk) > price",
   mustHear: ["Oat milk"],
+  cause: "src/price.js",
   finished: { read: "row(Oat milk) > price", equals: "£2.10", after: "reload" },
   variation: { row: "Cheddar cheese", value: "5.25", equals: "£5.25" },
 };
@@ -65,6 +66,7 @@ beforeEach(() => {
   mkdirSync(join(root, "app"));
   mkdirSync(join(root, NIGHT), { recursive: true });
   git(work, ["init", "-b", "main"]);
+  writeFileSync(join(work, ".gitignore"), "node_modules/\n");
   writeFileSync(join(work, "README.md"), "the app\n");
   git(work, ["add", "-A"]);
   git(work, ["commit", "-m", "the app as it is"]);
@@ -118,7 +120,10 @@ function git(dir: string, args: string[]): string {
 // finished turn in the measured shape.
 type RunOver = Partial<Omit<HandsResult, "costUsd">> & { costUsd?: number | undefined; marker?: string };
 
-function recordedRun(over: RunOver = {}): { calls: RunOptions[]; run: (o: RunOptions) => Promise<HandsResult> } {
+function recordedRun(over: RunOver = {}): {
+  calls: RunOptions[];
+  run: (o: RunOptions) => Promise<HandsResult>;
+} {
   const calls: RunOptions[] = [];
   return {
     calls,
@@ -149,7 +154,10 @@ function recordedRun(over: RunOver = {}): { calls: RunOptions[]; run: (o: RunOpt
         hookStops: 0,
         ...rest,
       };
+      // The provider's own measurement; absent in the tests that took it away
+      // on purpose, so hands.ts must work the cost out from the tokens.
       if (costUsd !== undefined) answer.costUsd = costUsd;
+      else if (!("costUsd" in over)) answer.costUsd = 0.01;
       return answer;
     },
   };
@@ -176,8 +184,14 @@ describe("handsParts fix", () => {
     expect(order).toContain("Change the price of Oat milk to 2.10");
     expect(order).toContain("what a listener heard, word for word");
     expect(order).toContain("the price of Oat milk");
+    expect(order).toContain("which component the control comes from: row(Oat milk) > price");
+    expect(order).toContain("The file to change");
+    expect(order).toContain("src/price.js");
     expect(order).not.toContain("Cheddar cheese");
-    const turn = JSON.parse(readFileSync(join(place.night, "state", "turn.json"), "utf8")) as Record<string, unknown>;
+    const turn = JSON.parse(readFileSync(join(place.night, "state", "turn.json"), "utf8")) as Record<
+      string,
+      unknown
+    >;
     expect(turn.allowed).toEqual(["src/"]);
     expect(turn.settings).toBe(place.appFolder);
     expect(turn.url).toBe("http://127.0.0.1:4173/");
@@ -196,6 +210,36 @@ describe("handsParts fix", () => {
     await expect(parts.fix(CARD, ask(), CONTEXT)).rejects.toThrow(/clean/);
   });
 
+  it("nothing heard is said so, and mustHear reaches no word of the order", async () => {
+    // A word only the referee knows; the goal does not hold it.
+    const referee: JobCard = { ...CARD, mustHear: ["the amount row says paid"] };
+    const run = recordedRun({ marker: "works" });
+    await handsParts(place, { run: run.run }).fix(
+      referee,
+      ask({ listened: { ...LISTENED, heard: [] } }),
+      CONTEXT,
+    );
+    const prompt = run.calls[0]?.prompt ?? "";
+    expect(prompt).toContain("(nothing was said)");
+    expect(prompt).not.toContain("the amount row says paid");
+    expect(readFileSync(join(tryFolder(place, JOB, 1), "order.md"), "utf8")).toBe(prompt);
+  });
+
+  it("a silent phrase among the heard ones is named silence", async () => {
+    const referee: JobCard = { ...CARD, mustHear: ["the amount row says paid"] };
+    const run = recordedRun({ marker: "works" });
+    await handsParts(place, { run: run.run }).fix(
+      referee,
+      ask({ listened: { ...LISTENED, heard: ["Price, edit text", "   ", "Enter"] } }),
+      CONTEXT,
+    );
+    const prompt = run.calls[0]?.prompt ?? "";
+    expect(prompt).toContain("Price, edit text");
+    expect(prompt).toContain("(silence)");
+    expect(prompt).toContain("Enter");
+    expect(prompt).not.toContain("the amount row says paid");
+  });
+
   it("an interrupted turn goes back to the same session with the refusals kept", async () => {
     writeFileSync(join(place.work, "half-made.js"), "half\n");
     const expected = SESSION(1);
@@ -208,8 +252,18 @@ describe("handsParts fix", () => {
     const fixed = await handsParts(place, { run: run.run }).fix(CARD, ask(), { ...CONTEXT, resumed: true });
     expect(fixed.result).toBe("finished");
     expect(run.calls[0]?.session).toBe(expected);
-    expect(run.calls[0]?.prompt).toBe("You were interrupted. Look at your own changes and carry on.");
-    const turn = JSON.parse(readFileSync(join(place.night, "state", "turn.json"), "utf8")) as Record<string, unknown>;
+    // The word of interruption, and the whole order again below it: what the
+    // earlier process may never have delivered.
+    expect(
+      run.calls[0]?.prompt.startsWith("You were interrupted. Look at your own changes and carry on."),
+    ).toBe(true);
+    expect(run.calls[0]?.prompt).toContain("This was the order:");
+    expect(run.calls[0]?.prompt).toContain("# Work order");
+    expect(readFileSync(join(tryFolder(place, JOB, 1), "order.md"), "utf8")).toBe(run.calls[0]?.prompt);
+    const turn = JSON.parse(readFileSync(join(place.night, "state", "turn.json"), "utf8")) as Record<
+      string,
+      unknown
+    >;
     expect(turn.refusals).toBe(3);
   });
 
@@ -256,7 +310,10 @@ describe("handsParts fix", () => {
     const run = recordedRun({ costUsd: undefined });
     const unknown = {
       ...place,
-      config: { ...place.config, models: { ...place.config.models, hands: { ...place.config.models.hands, model: "madeup-9" } } },
+      config: {
+        ...place.config,
+        models: { ...place.config.models, hands: { ...place.config.models.hands, model: "madeup-9" } },
+      },
     };
     const fixed = await handsParts(unknown, { run: run.run }).fix(CARD, ask(), CONTEXT);
     expect(fixed.costUsd).toBe(0);
@@ -312,6 +369,7 @@ describe("handsParts commit", () => {
     const message = git(place.work, ["log", "-1", "--format=%B"]);
     expect(message).toContain("Change the price of Oat milk to 2.10");
     expect(message).toContain(`Noctule-Try: ${JOB}/1.1`);
+    expect(message).toContain(`Tirion-Session: ${SESSION(1)}`);
     const patch = readFileSync(join(tryFolder(place, JOB, 1), "diff.patch"), "utf8");
     expect(patch).toContain("price.js");
   });
@@ -321,10 +379,13 @@ describe("handsParts commit", () => {
     writeFileSync(join(place.work, "src", "price.js"), "2.10\n");
     const parts = handsParts(place);
     const first = await parts.commit(CARD, 2, 1);
-    // Nothing changed any more: the second look must find the commit.
+    // Nothing changed any more: the second look must find the commit, and a
+    // cut between the commit and its patch is healed here too.
+    rmSync(join(tryFolder(place, JOB, 2), "diff.patch"), { force: true });
     const second = await parts.commit(CARD, 2, 1);
     expect(first).toEqual(second);
     expect(second.commit).not.toBeNull();
+    expect(readFileSync(join(tryFolder(place, JOB, 2), "diff.patch"), "utf8")).toContain("price.js");
   });
 
   it("refuses a change outside the edit folders", async () => {
@@ -347,6 +408,11 @@ describe("handsParts giveUp", () => {
     mkdirSync(join(place.work, "src"), { recursive: true });
     writeFileSync(join(place.work, "src", "tracked.js"), "half\n");
     writeFileSync(join(place.work, "untracked.js"), "new file\n");
+    mkdirSync(join(place.work, "node_modules"), { recursive: true });
+    writeFileSync(join(place.work, "node_modules", "lib.js"), "ignored\n");
+    await parts.giveUp(CARD);
+    // A cut, then the second run: nothing is lost, nothing ignored is
+    // deleted.
     await parts.giveUp(CARD);
     expect(git(place.work, ["branch", "--show-current"]).trim()).toBe("main");
     expect(git(place.work, ["status", "--porcelain"]).trim()).toBe("");
@@ -355,6 +421,7 @@ describe("handsParts giveUp", () => {
     const left = readFileSync(join(tryFolder(place, JOB, 1), "left.patch"), "utf8");
     expect(left).toContain("tracked.js");
     expect(left).toContain("new file\n");
+    expect(existsSync(join(place.work, "node_modules", "lib.js"))).toBe(true);
   });
 
   it("a clean tree needs no patch and still goes back", async () => {

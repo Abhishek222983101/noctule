@@ -54,12 +54,22 @@ describe("loadConfig", () => {
   });
 
   it("refuses a baseUrl that is not a url", () => {
-    const file = write(JSON.stringify({ ...GOOD, models: { ...GOOD.models, ear: { ...GOOD.models.ear, baseUrl: "api.example" } } }));
+    const file = write(
+      JSON.stringify({
+        ...GOOD,
+        models: { ...GOOD.models, ear: { ...GOOD.models.ear, baseUrl: "api.example" } },
+      }),
+    );
     expect(() => loadConfig(file)).toThrow(/models\.ear\.baseUrl/);
   });
 
   it("refuses a keyEnv that is not an environment variable name", () => {
-    const file = write(JSON.stringify({ ...GOOD, models: { ...GOOD.models, hands: { ...GOOD.models.hands, keyEnv: "sk-live-123" } } }));
+    const file = write(
+      JSON.stringify({
+        ...GOOD,
+        models: { ...GOOD.models, hands: { ...GOOD.models.hands, keyEnv: "sk-live-123" } },
+      }),
+    );
     expect(() => loadConfig(file)).toThrow(/models\.hands\.keyEnv/);
   });
 

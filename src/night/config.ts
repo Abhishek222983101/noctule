@@ -58,7 +58,7 @@ export function loadConfig(file: string): NightConfig {
   const seen = object("the file", raw);
   unknownFields("the file", seen, FIELDS);
   const repo = text("repo", seen.repo);
-  if (!OWNER_NAME.test(repo)) fail('repo', 'must be "owner/name", like "octocat/noctule"');
+  if (!OWNER_NAME.test(repo)) fail("repo", 'must be "owner/name", like "octocat/noctule"');
   const base = text("base", seen.base);
   const sonar = object("sonar", seen.sonar);
   unknownFields("sonar", sonar, ["project", "organization"]);
