@@ -11,8 +11,10 @@ import { basename, join, relative } from "node:path";
 import { CHECKS, type CheckId, type CheckState, OUTCOMES, type Outcome, stepKey } from "../canon.ts";
 import { isLogLine, type LogLine } from "../log/line.ts";
 import { resultPath } from "../night/durable.ts";
+import { bulletinText } from "./bulletin.ts";
 import { reportMarkdown } from "./markdown.ts";
 import { findPrivate, findPrivateInFolder } from "./private.ts";
+import { deadEndsForSonar } from "./sonar.ts";
 import type {
   Cause,
   CheckFact,
@@ -288,6 +290,15 @@ function sendBacksOf(lines: LogLine[], job: string): SendBack[] {
   return out;
 }
 
+// The pull request number is the last part of its address.
+function pullNumber(url: string): number | null {
+  const last = url
+    .split("/")
+    .filter((part) => part !== "")
+    .at(-1);
+  return last !== undefined && /^\d+$/.test(last) ? Number(last) : null;
+}
+
 function pullRequestOf(lines: LogLine[], job: string): JobReport["pullRequest"] {
   const opened = [...lines].reverse().find((line) => line.did === "pr.opened" && line.job === job);
   const merged = [...lines].reverse().find((line) => line.did === "pr.merged" && line.job === job);
@@ -295,11 +306,10 @@ function pullRequestOf(lines: LogLine[], job: string): JobReport["pullRequest"] 
   // so a job can merge without a pr.opened line of its own.
   if (opened === undefined && merged === undefined) return null;
   const url = opened?.ref;
-  // The pull request number is the last number of its address.
-  const numberMatch = typeof url === "string" ? /(\d+)\/?$/.exec(url) : null;
+  const number = typeof url === "string" ? pullNumber(url) : null;
   return {
     url: typeof url === "string" ? measured(url, [opened?.n ?? 0]) : notMeasured(),
-    number: numberMatch !== null ? measured(Number(numberMatch[1]), [opened?.n ?? 0]) : notMeasured(),
+    number: number !== null ? measured(number, [opened?.n ?? 0]) : notMeasured(),
     merged:
       merged !== undefined
         ? measured(true, opened === undefined ? [merged.n] : [merged.n, opened.n])
@@ -584,25 +594,30 @@ export interface BuildInput {
   now?: () => Date;
 }
 
-// Nothing private may reach report.json, REPORT.md or any file of the night
-// folder (DATA-MODEL §9). A finding is refused, never redacted.
-function privateSentences(reportJson: string, markdown: string, night: string): string[] {
-  return [
-    ...findPrivate(reportJson).map((one) => one.sentence),
-    ...findPrivate(markdown).map((one) => one.sentence),
+export const REPORT_FILES = {
+  json: "report.json",
+  markdown: "REPORT.md",
+  bulletin: "bulletin.txt",
+  sonar: "dead-ends.sonar.json",
+} as const;
+
+// Nothing private may reach a file of the night folder (DATA-MODEL, "Never on
+// disk"). A finding is refused, never redacted.
+export function buildReport(input: BuildInput): Report {
+  const { night } = input;
+  const report = computeReport(night, input.now);
+  const json = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`;
+  const files: [string, string][] = [
+    [REPORT_FILES.json, json(report)],
+    [REPORT_FILES.markdown, reportMarkdown(report)],
+    [REPORT_FILES.bulletin, bulletinText(report)],
+    [REPORT_FILES.sonar, json(deadEndsForSonar({ night, report }).document)],
+  ];
+  const found = [
+    ...files.flatMap(([, text]) => findPrivate(text).map((one) => one.sentence)),
     ...findPrivateInFolder(night),
   ];
-}
-
-export function buildReport(input: BuildInput): Report {
-  const report = computeReport(input.night, input.now);
-  const reportJson = `${JSON.stringify(report, null, 2)}\n`;
-  const markdown = reportMarkdown(report);
-  const private_ = privateSentences(reportJson, markdown, input.night);
-  if (private_.length > 0) {
-    throw new Error(`nothing private may be written: ${private_.join("; ")}`);
-  }
-  writeFileSync(join(input.night, "report.json"), reportJson);
-  writeFileSync(join(input.night, "REPORT.md"), markdown);
+  if (found.length > 0) throw new Error(`nothing private may be written: ${found.join("; ")}`);
+  for (const [name, text] of files) writeFileSync(join(night, name), text);
   return report;
 }

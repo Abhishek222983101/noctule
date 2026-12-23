@@ -506,6 +506,7 @@ runs/2026-12-23-actual/
 | `noctule break <job>` | Take one fix out and watch the check go red |
 | `noctule verify <night>` | Check the log's chain, the report's numbers, and the pull requests against GitHub and SonarQube |
 | `noctule report <night>` | Build the morning report |
+| `noctule plugin listen`, `noctule plugin stop` | The two things the Tirion plugin calls: hear a page, and replay the project's known jobs before a turn ends |
 
 ---
 

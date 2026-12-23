@@ -1,0 +1,1017 @@
+{
+ "night": "2026-12-23-actual",
+ "app": "actual",
+ "builtAt": "2026-12-23T06:03:57.684Z",
+ "times": {
+  "start": {
+   "value": "2026-12-23T21:01:00.000Z",
+   "from": [
+    1
+   ]
+  },
+  "end": {
+   "value": "2026-12-24T02:24:00.000Z",
+   "from": [
+    229
+   ]
+  },
+  "working": {
+   "value": 19319964,
+   "from": [
+    1,
+    229,
+    109,
+    148,
+    179,
+    15,
+    16
+   ]
+  },
+  "waiting": {
+   "value": 36,
+   "from": [
+    109,
+    148,
+    179
+   ]
+  },
+  "cutOff": {
+   "value": 60000,
+   "from": [
+    15,
+    16
+   ]
+  }
+ },
+ "jobs": [
+  {
+   "job": "budget-set-amount",
+   "outcome": {
+    "value": "opened_up",
+    "from": [
+     116
+    ]
+   },
+   "goal": {
+    "value": "Change the budgeted amount for Gift to 100",
+    "from": []
+   },
+   "heard": {
+    "before": {
+     "value": "Gift, 75.00 \u2026 View notes, button \u2026 an unnamed button",
+     "from": []
+    },
+    "after": {
+     "value": "Gift, 75.00 \u2026 Edit budgeted amount for Gift, 75.00, button",
+     "from": []
+    },
+    "control": {
+     "value": "Edit budgeted amount for Gift, 75.00, button",
+     "from": []
+    }
+   },
+   "pictures": {
+    "before": [
+     "jobs/budget-set-amount/before/eye.png"
+    ],
+    "after": [
+     "jobs/budget-set-amount/after/eye.png"
+    ]
+   },
+   "checks": {
+    "heard": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "Orca names the budgeted amount of budget-set-amount.",
+      "from": []
+     }
+    },
+    "saved": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "100.00 is still there after a reload.",
+      "from": []
+     }
+    },
+    "variation": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "Medical works too, nobody told us to try it.",
+      "from": []
+     }
+    },
+    "red_without": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "With the fix taken out, the keyboard stops again.",
+      "from": []
+     }
+    },
+    "looks_same": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "The screen looks the same, apart from the focus ring.",
+      "from": []
+     }
+    },
+    "own_tests": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "The app's own type check, lint and tests pass.",
+      "from": []
+     }
+    },
+    "sonarqube": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "SonarQube passed this exact commit.",
+      "from": []
+     }
+    }
+   },
+   "tries": {
+    "value": 1,
+    "from": []
+   },
+   "sendBacks": [],
+   "pullRequest": {
+    "url": {
+     "value": "https://github.com/actualbudget/actual/pull/123",
+     "from": [
+      105
+     ]
+    },
+    "number": {
+     "value": 123,
+     "from": [
+      105
+     ]
+    },
+    "merged": {
+     "value": true,
+     "from": [
+      113,
+      105
+     ]
+    }
+   },
+   "sonar": {
+    "commit": {
+     "value": "1c11852a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2c3",
+     "from": []
+    },
+    "status": {
+     "value": "OK",
+     "from": []
+    },
+    "conditions": {
+     "value": [
+      {
+       "metric": "new_duplicated_lines_density",
+       "status": "OK",
+       "actual": "1.2",
+       "limit": "3"
+      }
+     ],
+     "from": []
+    }
+   },
+   "saidNo": {
+    "value": null,
+    "from": []
+   },
+   "question": {
+    "value": null,
+    "from": []
+   },
+   "reason": {
+    "value": null,
+    "from": []
+   }
+  },
+  {
+   "job": "merge-two-payees",
+   "outcome": {
+    "value": "opened_up",
+    "from": [
+     155
+    ]
+   },
+   "goal": {
+    "value": "Set the budgeted amount for Medical to 35",
+    "from": []
+   },
+   "heard": {
+    "before": {
+     "value": "Medical, 35.00 \u2026 an unnamed button",
+     "from": []
+    },
+    "after": {
+     "value": "Medical, 35.00 \u2026 Edit budgeted amount for Medical, 35.00, button",
+     "from": []
+    },
+    "control": {
+     "value": "Edit budgeted amount for Medical, 35.00, button",
+     "from": []
+    }
+   },
+   "pictures": {
+    "before": [
+     "jobs/merge-two-payees/before/eye.png"
+    ],
+    "after": [
+     "jobs/merge-two-payees/after/eye.png"
+    ]
+   },
+   "checks": {
+    "heard": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "Orca names the budgeted amount of merge-two-payees.",
+      "from": []
+     }
+    },
+    "saved": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "100.00 is still there after a reload.",
+      "from": []
+     }
+    },
+    "variation": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "Medical works too, nobody told us to try it.",
+      "from": []
+     }
+    },
+    "red_without": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "With the fix taken out, the keyboard stops again.",
+      "from": []
+     }
+    },
+    "looks_same": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "The screen looks the same, apart from the focus ring.",
+      "from": []
+     }
+    },
+    "own_tests": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "The app's own type check, lint and tests pass.",
+      "from": []
+     }
+    },
+    "sonarqube": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "SonarQube passed this exact commit.",
+      "from": []
+     }
+    }
+   },
+   "tries": {
+    "value": 2,
+    "from": []
+   },
+   "sendBacks": [
+    {
+     "reason": {
+      "value": "sent it back to Hands: the variation failed for Medical.",
+      "from": [
+       127
+      ]
+     }
+    }
+   ],
+   "pullRequest": {
+    "url": {
+     "value": null,
+     "from": []
+    },
+    "number": {
+     "value": null,
+     "from": []
+    },
+    "merged": {
+     "value": true,
+     "from": [
+      152
+     ]
+    }
+   },
+   "sonar": {
+    "commit": {
+     "value": "1c11852a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2c3",
+     "from": []
+    },
+    "status": {
+     "value": "OK",
+     "from": []
+    },
+    "conditions": {
+     "value": [
+      {
+       "metric": "new_duplicated_lines_density",
+       "status": "OK",
+       "actual": "1.2",
+       "limit": "3"
+      }
+     ],
+     "from": []
+    }
+   },
+   "saidNo": {
+    "value": null,
+    "from": []
+   },
+   "question": {
+    "value": null,
+    "from": []
+   },
+   "reason": {
+    "value": null,
+    "from": []
+   }
+  },
+  {
+   "job": "add-category-row",
+   "outcome": {
+    "value": "opened_up",
+    "from": [
+     186
+    ]
+   },
+   "goal": {
+    "value": "Add a category row named Food",
+    "from": []
+   },
+   "heard": {
+    "before": {
+     "value": "Food, 0.00 \u2026 an unnamed button",
+     "from": []
+    },
+    "after": {
+     "value": "Food, 0.00 \u2026 Add a category named Food, button",
+     "from": []
+    },
+    "control": {
+     "value": "Add a category named Food, button",
+     "from": []
+    }
+   },
+   "pictures": {
+    "before": [
+     "jobs/add-category-row/before/eye.png"
+    ],
+    "after": [
+     "jobs/add-category-row/after/eye.png"
+    ]
+   },
+   "checks": {
+    "heard": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "Orca names the budgeted amount of add-category-row.",
+      "from": []
+     }
+    },
+    "saved": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "100.00 is still there after a reload.",
+      "from": []
+     }
+    },
+    "variation": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "Medical works too, nobody told us to try it.",
+      "from": []
+     }
+    },
+    "red_without": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "With the fix taken out, the keyboard stops again.",
+      "from": []
+     }
+    },
+    "looks_same": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "The screen looks the same, apart from the focus ring.",
+      "from": []
+     }
+    },
+    "own_tests": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "The app's own type check, lint and tests pass.",
+      "from": []
+     }
+    },
+    "sonarqube": {
+     "state": {
+      "value": "passed",
+      "from": []
+     },
+     "sentence": {
+      "value": "SonarQube passed this exact commit.",
+      "from": []
+     }
+    }
+   },
+   "tries": {
+    "value": 1,
+    "from": []
+   },
+   "sendBacks": [],
+   "pullRequest": {
+    "url": {
+     "value": "https://github.com/actualbudget/actual/pull/123",
+     "from": [
+      175
+     ]
+    },
+    "number": {
+     "value": 123,
+     "from": [
+      175
+     ]
+    },
+    "merged": {
+     "value": true,
+     "from": [
+      183,
+      175
+     ]
+    }
+   },
+   "sonar": {
+    "commit": {
+     "value": "1c11852a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2c3",
+     "from": []
+    },
+    "status": {
+     "value": "OK",
+     "from": []
+    },
+    "conditions": {
+     "value": [
+      {
+       "metric": "new_duplicated_lines_density",
+       "status": "OK",
+       "actual": "1.2",
+       "limit": "3"
+      }
+     ],
+     "from": []
+    }
+   },
+   "saidNo": {
+    "value": null,
+    "from": []
+   },
+   "question": {
+    "value": null,
+    "from": []
+   },
+   "reason": {
+    "value": null,
+    "from": []
+   }
+  },
+  {
+   "job": "open-ally-account",
+   "outcome": {
+    "value": "fine_already",
+    "from": [
+     58
+    ]
+   },
+   "goal": {
+    "value": "Open the Ally Savings account",
+    "from": []
+   },
+   "heard": {
+    "before": {
+     "value": null,
+     "from": []
+    },
+    "after": {
+     "value": null,
+     "from": []
+    },
+    "control": {
+     "value": null,
+     "from": []
+    }
+   },
+   "pictures": {
+    "before": [
+     "jobs/open-ally-account/before/eye.png"
+    ],
+    "after": []
+   },
+   "checks": {
+    "heard": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "saved": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "variation": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "red_without": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "looks_same": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "own_tests": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "sonarqube": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    }
+   },
+   "tries": {
+    "value": 0,
+    "from": []
+   },
+   "sendBacks": [],
+   "pullRequest": null,
+   "sonar": null,
+   "saidNo": {
+    "value": null,
+    "from": []
+   },
+   "question": {
+    "value": null,
+    "from": []
+   },
+   "reason": {
+    "value": null,
+    "from": []
+   }
+  },
+  {
+   "job": "export-transactions-csv",
+   "outcome": {
+    "value": "refused",
+    "from": [
+     200
+    ]
+   },
+   "goal": {
+    "value": "Export the transactions as CSV",
+    "from": []
+   },
+   "heard": {
+    "before": {
+     "value": "Export, button \u2026 a link, button",
+     "from": []
+    },
+    "after": {
+     "value": null,
+     "from": []
+    },
+    "control": {
+     "value": null,
+     "from": []
+    }
+   },
+   "pictures": {
+    "before": [
+     "jobs/export-transactions-csv/before/eye.png"
+    ],
+    "after": []
+   },
+   "checks": {
+    "heard": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "saved": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "variation": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "red_without": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "looks_same": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "own_tests": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "sonarqube": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    }
+   },
+   "tries": {
+    "value": 3,
+    "from": []
+   },
+   "sendBacks": [
+    {
+     "reason": {
+      "value": "sent it back to Hands: the shared table breaks for every list",
+      "from": [
+       191
+      ]
+     }
+    },
+    {
+     "reason": {
+      "value": "sent it back to Hands: the shared table breaks for every list",
+      "from": [
+       194
+      ]
+     }
+    },
+    {
+     "reason": {
+      "value": "sent it back to Hands: the shared table breaks for every list",
+      "from": [
+       197
+      ]
+     }
+    }
+   ],
+   "pullRequest": null,
+   "sonar": null,
+   "saidNo": {
+    "value": "the third try failed: the shared table breaks for every list",
+    "from": [
+     200
+    ]
+   },
+   "question": {
+    "value": null,
+    "from": []
+   },
+   "reason": {
+    "value": null,
+    "from": []
+   }
+  },
+  {
+   "job": "rename-account-title",
+   "outcome": {
+    "value": "needs_a_person",
+    "from": [
+     209
+    ]
+   },
+   "goal": {
+    "value": "Merge two payees into one",
+    "from": []
+   },
+   "heard": {
+    "before": {
+     "value": "Merge payees, button",
+     "from": []
+    },
+    "after": {
+     "value": null,
+     "from": []
+    },
+    "control": {
+     "value": null,
+     "from": []
+    }
+   },
+   "pictures": {
+    "before": [
+     "jobs/rename-account-title/before/eye.png"
+    ],
+    "after": []
+   },
+   "checks": {
+    "heard": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "saved": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "variation": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "red_without": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "looks_same": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "own_tests": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    },
+    "sonarqube": {
+     "state": {
+      "value": null,
+      "from": []
+     },
+     "sentence": {
+      "value": null,
+      "from": []
+     }
+    }
+   },
+   "tries": {
+    "value": 0,
+    "from": []
+   },
+   "sendBacks": [],
+   "pullRequest": null,
+   "sonar": null,
+   "saidNo": {
+    "value": null,
+    "from": []
+   },
+   "question": {
+    "value": "after merging, focus could go to the list or to the search box.",
+    "from": [
+     209
+    ]
+   },
+   "reason": {
+    "value": null,
+    "from": []
+   }
+  }
+ ],
+ "causes": [
+  {
+   "cause": "packages/desktop-client/src/components/table.tsx",
+   "controls": [
+    "row(Gift) > budget",
+    "row(Medical) > budget",
+    "row(Food) > add"
+   ],
+   "jobs": [
+    "budget-set-amount",
+    "merge-two-payees",
+    "add-category-row"
+   ]
+  },
+  {
+   "cause": "packages/desktop-client/src/components/export.tsx",
+   "controls": [
+    "row(Export) > button"
+   ],
+   "jobs": [
+    "export-transactions-csv"
+   ]
+  }
+ ],
+ "whoSaw": {
+  "onlySonar": [],
+  "onlyEar": [
+   "export-transactions-csv",
+   "rename-account-title"
+  ],
+  "both": [
+   "budget-set-amount",
+   "merge-two-payees",
+   "add-category-row"
+  ]
+ },
+ "map": {
+  "before": [
+   "map/budget-before.json"
+  ],
+  "after": [
+   "map/budget-after.json"
+  ]
+ },
+ "cost": {
+  "value": 4.46,
+  "from": []
+ },
+ "requests": {
+  "value": 34,
+  "from": []
+ },
+ "notChecked": [
+  "No disabled person has tested the results yet: we removed keyboard dead ends, we did not prove anyone's experience.",
+  "One screen reader (Orca), one language, desktop size.",
+  "A dead end is judged for the job cards we have: other dead ends exist that we never looked at.",
+  "A hash chain shows edits in the middle of a log; it can't stop its author from writing a new one.",
+  "The voice in our recordings is added afterwards: the words are Orca's."
+ ],
+ "lastHash": {
+  "value": "1ff98e189634713127ba19944aef55794f88e47193c46033fc2d450198a78542",
+  "from": [
+   229
+  ]
+ },
+ "trial": true
+}

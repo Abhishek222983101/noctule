@@ -1,0 +1,124 @@
+/* Every colour, size and time of the site, the report and the pictures. Nothing is written anywhere else. */
+@import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
+@import "@fontsource/atkinson-hyperlegible-mono/400.css";
+
+:root {
+  --night: #1b2145;
+  --night-deep: #12172f;
+  --wall: #2c3566;
+  --lamp: #ffd66b;
+  --copper: #c46a2b;
+  --copper-dark: #a3521b;
+  --copper-lit: #f0a36b;
+  --dawn: #ff9e7a;
+  --paper: #f4f1fa;
+  --sheet: #fdfcff;
+  --ink: #1a1d33;
+  --ink-soft: #4a4e6b;
+  --line: #cfcbe0;
+  --moon: #e9ecff;
+  --moon-soft: #b4bbe4;
+  --refuse-paper: #b3263e;
+  --refuse-night: #ff7d8f;
+  --pass-paper: #1c6b4a;
+  --pass-night: #7fe0b2;
+
+  --sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 40px;
+  --s6: 64px;
+  --s7: 104px;
+  --s8: 168px;
+
+  --quick: 160ms ease-out;
+  --light: 420ms ease-out;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--s5);
+}
+
+body {
+  margin: 0;
+  font: 400 1.125rem / 1.55 var(--sans);
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--mono);
+  font-size: 0.94em;
+}
+
+/* The focus ring is part of the product: thick, and it shows on both paper and night. */
+:focus-visible {
+  outline: 3px solid var(--copper);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--sheet);
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
