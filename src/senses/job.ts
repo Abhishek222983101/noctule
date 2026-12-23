@@ -121,7 +121,12 @@ async function typeInto(page: Page, text: string, keys: string[]): Promise<void>
 
 // Gets a later click step's element under the focus with Tab alone. The
 // presses it took are part of the route, so they come back with it.
-async function reach(page: Page, card: JobCard, address: string, limits: WalkLimits): Promise<WalkResult | null> {
+async function reach(
+  page: Page,
+  card: JobCard,
+  address: string,
+  limits: WalkLimits,
+): Promise<WalkResult | null> {
   try {
     return await walk(page, { ...card, target: address }, { tabs: REACH_TABS, arrows: limits.arrows });
   } catch {
@@ -237,7 +242,7 @@ async function once(
           route: routeKeys(walked.heard, keys ?? [], prefix),
           ...shared,
         },
-        used: keys !== null && keys.includes("Space") ? "Space" : "Enter",
+        used: keys?.includes("Space") ? "Space" : "Enter",
       };
     }
     return {
@@ -246,7 +251,7 @@ async function once(
         sentence: `${at} The job finished, but the card must hear ${card.mustHear.join(", ")}, and what was said was "${arrivedName}".`,
         ...shared,
       },
-      used: keys !== null && keys.includes("Space") ? "Space" : "Enter",
+      used: keys?.includes("Space") ? "Space" : "Enter",
     };
   }
   return {
@@ -255,7 +260,7 @@ async function once(
       sentence: `${at} The job did not finish: ${outcome.sentence}`,
       ...shared,
     },
-    used: keys !== null && keys.includes("Space") ? "Space" : "Enter",
+    used: keys?.includes("Space") ? "Space" : "Enter",
   };
 }
 
