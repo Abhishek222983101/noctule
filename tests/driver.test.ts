@@ -1012,11 +1012,18 @@ describe("the edges of watch 2", () => {
 });
 
 describe("dawn", () => {
-  it("a broken map or clean-up is logged, and the jobs and the dawn go on", async () => {
+  it("a broken clean-up or last map is logged, and the jobs and the dawn go on", async () => {
     const broken = async (): Promise<never> => {
       throw new Error("no answer.");
     };
-    const w = world({ map: broken, clean: broken });
+    let maps = 0;
+    const w = world({
+      map: async () => {
+        maps += 1;
+        return maps === 1 ? { lit: 1, dark: 1, evidence: [] } : broken();
+      },
+      clean: broken,
+    });
     const { summary, lines } = await night({ cards: [card("budget-set-amount")], parts: w.parts });
     expect(summary.outcomes[0]?.outcome).toBe("opened_up");
     const failed = linesOf(lines, "step.failed").map((line) => line.say);

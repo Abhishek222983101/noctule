@@ -468,7 +468,7 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
     await finish(row, "unclear", reasonOf(error));
   }
 
-  // Work beside the jobs: a map, the clean-up. When it breaks, the log says so
+  // Work beside the jobs: the map after, the clean-up. When it breaks, the log says so
   // and the night goes on; it never costs the jobs or the dawn.
   async function beside(what: string, work: () => Promise<unknown>): Promise<void> {
     try {
@@ -488,14 +488,14 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
   // thrown error of one job never ends the night.
   async function watchListening(): Promise<void> {
     await watchLine("listening", "every job was tried on the untouched app");
-    await beside("the lights-off map", () =>
-      durable.once(
-        nightKey("map-before"),
-        plain(
-          "eye",
-          () => parts.map("before"),
-          (m) => said("eye", `drew the lights-off map: ${m.lit} lit, ${m.dark} dark.`),
-        ),
+    // Without this one nothing goes on: it opens every screen, so when it fails
+    // the app is not standing.
+    await durable.once(
+      nightKey("map-before"),
+      plain(
+        "eye",
+        () => parts.map("before"),
+        (m) => said("eye", `drew the lights-off map: ${m.lit} lit, ${m.dark} dark.`),
       ),
     );
     for (const row of cards) {
