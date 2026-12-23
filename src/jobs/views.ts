@@ -58,8 +58,9 @@ function swapWords(text: string, from: string, to: string, whole = false): strin
   return replaced ? out.join(" ") : text;
 }
 
-// In an address, a name step changes only when it is exactly the name; a
-// longer name like "Gift cards" stays whole.
+// In an address, only the first name step (the row) changes when it is exactly
+// the name; a longer name like "Gift cards" stays whole. Later, only text(...)
+// and button(...) may repeat the row name, and they change with it.
 function swapAddress(text: string, from: string, to: string): string | undefined {
   let steps: Address;
   try {
@@ -68,12 +69,11 @@ function swapAddress(text: string, from: string, to: string): string | undefined
     return undefined;
   }
   let replaced = false;
-  const out = steps.map((step): AddressStep => {
-    if (step.kind === "name" && step.name === from) {
-      replaced = true;
-      return { kind: "name", role: step.role, name: to };
-    }
-    return step;
+  const out = steps.map((step, at): AddressStep => {
+    if (step.kind !== "name" || step.name !== from) return step;
+    if (at > 0 && step.role !== "text" && step.role !== "button") return step;
+    replaced = true;
+    return { kind: "name", role: step.role, name: to };
   });
   return replaced ? addressText(out) : text;
 }
