@@ -212,6 +212,12 @@ async function compareCommits(input: LooksSameInput, page: Page): Promise<CheckA
     await openPage(page, `${input.url}${input.url.includes("?") ? "&" : "?"}${mark}`, input.ready);
     if (input.prepare !== undefined) await runMouse(page, input.prepare);
   };
+  // A page that is open while the bench switches gets the change pushed into it
+  // by the dev server, and that can hold up our next load for half a minute.
+  // So the page is left before every switch, there and back.
+  const leave = async (): Promise<void> => {
+    await page.goto("about:blank");
+  };
   const after = join(input.shots, "after.png");
   const steady = join(input.shots, "steady.png");
   // The stability pair first, at the commit the fix is judged at: an animated
@@ -229,10 +235,12 @@ async function compareCommits(input: LooksSameInput, page: Page): Promise<CheckA
     );
   }
   const before = join(input.shots, "before.png");
+  await leave();
   const unchecked = await input.bench.at(input.before, async (seen) => {
     if (seen.unchecked.length > 0) return seen.unchecked;
     await load();
     await shoot(page, before);
+    await leave();
     return seen.unchecked;
   });
   if (unchecked.length > 0) {

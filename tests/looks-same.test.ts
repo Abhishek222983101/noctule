@@ -218,6 +218,50 @@ describe("looksSame", () => {
     }
   });
 
+  it("no page is open while the bench switches, there or back", async () => {
+    let openPages = 0;
+    const counter = createServer((req, res) => {
+      if (req.url?.startsWith("/open")) openPages += 1;
+      if (req.url?.startsWith("/left")) openPages -= 1;
+      res.setHeader("access-control-allow-origin", "*");
+      res.end();
+    });
+    await new Promise<void>((resolve) => counter.listen(0, "127.0.0.1", () => resolve()));
+    const count = `http://127.0.0.1:${(counter.address() as { port: number }).port}`;
+    const page = WITH_BUTTON.replace(
+      "</body>",
+      `<script>fetch("${count}/open"); addEventListener("pagehide", () => navigator.sendBeacon("${count}/left"));</script></body>`,
+    );
+    expect(page).toContain("/left");
+    writeFileSync(join(root, "page.html"), page);
+    const commit = await commitAll(root, "a page that says when it is left");
+    const open = await openFor(commit);
+    const seen: number[] = [];
+    const look = async (): Promise<void> => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      seen.push(openPages);
+    };
+    const watched: Bench = {
+      ...open.bench,
+      at: async (where, fn) => {
+        await look();
+        return open.bench.at(where, async (fresh) => {
+          const result = await fn(fresh);
+          await look();
+          return result;
+        });
+      },
+    };
+    try {
+      const result = await looksSame(input({ ...open, bench: watched }, commit, commit));
+      expect(result.state, result.sentence).toBe("passed");
+      expect(seen).toEqual([0, 0]);
+    } finally {
+      await open.bench.close();
+      counter.close();
+    }
+  }, 30_000);
+
   it("an animated page is unclear", async () => {
     const open = await openFor(commits.get("animated") ?? "");
     try {
