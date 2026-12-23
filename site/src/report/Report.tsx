@@ -10,7 +10,7 @@ import { ImageCompare } from "./parts/ImageCompare.tsx";
 import { JobsTable, type JobRow } from "./parts/JobsTable.tsx";
 import { Skyline } from "./parts/Skyline.tsx";
 import { TorchMap } from "./parts/TorchMap.tsx";
-import { ServerIsland } from "./ServerIsland.tsx";
+import { ServerIsland } from "../lib/ServerIsland.tsx";
 import "./report.css";
 
 const REPO = "https://github.com/Abhishek222983101/noctule";

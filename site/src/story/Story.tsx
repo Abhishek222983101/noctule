@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { CHECKS } from "../../../src/canon.ts";
-import { Island } from "../lib/island.tsx";
+import { ServerIsland as Island } from "../lib/ServerIsland.tsx";
 import { Aperture } from "../parts/Aperture.tsx";
 import { Bar } from "../parts/Bar.tsx";
 import { Keyboard } from "../parts/Keyboard.tsx";
