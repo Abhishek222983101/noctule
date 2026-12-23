@@ -1,0 +1,26 @@
+{
+  "id": "reports-open-month",
+  "goal": "See the purchases of November from the calendar report",
+  "start": "/reports",
+  "ready": {
+    "text": "Transaction Calendar"
+  },
+  "mouse": [
+    {
+      "click": "text(November 2026)"
+    }
+  ],
+  "target": "text(November 2026)",
+  "mustHear": ["November"],
+  "finished": {
+    "screen": "/reports/calendar/",
+    "shows": "text(11/2026)"
+  },
+  "prepare": [
+    {
+      "click": "text(Transaction Calendar)"
+    }
+  ],
+  "cause": "packages/desktop-client/src/components/reports/graphs/CalendarGraph.tsx",
+  "by": "hand"
+}

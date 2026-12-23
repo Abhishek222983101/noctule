@@ -8,13 +8,13 @@
 | 1 | `budget-set-amount` | Change the budgeted amount for Gift to 100 | `Cell` with `onExpose`, `table.tsx` | 13 |
 | 2 | `payees-rename-payee` | Rename the payee Kroger to Kroger Market | the same `Cell` | 20 |
 | 3 | `tags-describe-tag` | Change what the tag #clothing stands for | the same `Cell` | 17 |
-| 4 | `payees-merge-two` | Merge two payees that are the same shop | `SelectCell`, `table.tsx`. A styled box with no role | 20 |
+| 4 | `payees-merge-two` | Merge the payee Publix into Kroger | `SelectCell`, `table.tsx`. A styled box with no role | 20 |
 | 5 | `tags-delete-tag` | Delete the tag #dining-out | the same `SelectCell` | 17 |
-| 6 | `rules-delete-rule` | Delete a rule you no longer want | the same `SelectCell` | 4 |
+| 6 | `payees-delete-payee` | Delete the payee Extra Watery | the same `SelectCell` | 20 |
 | 7 | `payees-add-rule` | Start a rule for the payee Kroger | `CellButton`, `table.tsx` | 20 |
 | 8 | `tags-open-purchases` | See every purchase tagged #groceries | the same `CellButton` | 17 |
 | 9 | `budget-open-spent` | See the purchases behind what was spent on Food | `ExpenseCategoryMonth`, `budget/envelope/` | 13 |
-| 10 | `budget-hold-money` | Hold 50 of the leftover money for next month | `ToBudgetAmount`, `budget/envelope/budgetsummary/` | 3 |
+| 10 | `budget-release-held` | Take back the money held for next month | `ToBudgetAmount`, `budget/envelope/budgetsummary/` | 3 |
 | 11 | `budget-fold-group` | Fold away the Bills group | `SidebarGroup`, `budget/` | 3 |
 | 12 | `budget-show-months` | Show three months side by side | `MonthCountSelector`, `budget/` | 3 |
 | 13 | `reports-open-month` | Open the purchases of one month from the calendar report | `CalendarGraph`, `reports/graphs/` | 22 |
@@ -29,8 +29,12 @@ A crew that finds a dead end everywhere is not listening. These must come back `
 |---|---|---|
 | `budget-open-last-month` | Look at last month's budget | ←, a published shortcut |
 | `accounts-open-account` | Open the Ally Savings account | Arrow keys in the side list |
-| `accounts-add-purchase` | Add a purchase of 12.50 at Kroger | T, a published shortcut |
+| `accounts-add-purchase` | Add a purchase of 12.57 at Kroger | T, a published shortcut |
 | `schedules-open-schedule` | Open a schedule to change it | Tab |
+
+`rules-delete-rule` was planned and dropped on 23 Dec: all four rules of the demo data belong to schedules, and the app refuses to delete those.
+
+**Checked on 23 Dec:** the Eye finished all 18 jobs, and every hidden variation, with a real mouse.
 
 ## Rules for a good job card
 1. **A goal a person would say out loud.** No component names, no "button".

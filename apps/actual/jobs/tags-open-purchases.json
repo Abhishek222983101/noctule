@@ -1,0 +1,24 @@
+{
+  "id": "tags-open-purchases",
+  "goal": "See every purchase tagged #groceries",
+  "start": "/tags",
+  "ready": {
+    "text": "#clothing"
+  },
+  "mouse": [
+    {
+      "click": "row(#groceries) > text(View Transactions)"
+    }
+  ],
+  "target": "row(#groceries) > text(View Transactions)",
+  "mustHear": ["#groceries"],
+  "finished": {
+    "screen": "/accounts",
+    "shows": "button(Delete filter)"
+  },
+  "variation": {
+    "row": "#clothing"
+  },
+  "cause": "packages/desktop-client/src/components/table.tsx",
+  "by": "hand"
+}
