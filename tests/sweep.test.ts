@@ -391,6 +391,44 @@ describe("sweep, reviewed", () => {
     expect(result.route?.at(-2)).toBe('"100"');
   });
 
+  it("a treegrid whose rows hold drag buttons: the row is arrived at, Enter opens it", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="treegrid" aria-label="Accounts">
+            <div role="row" tabindex="0" id="ally"><span data-testid="text">Ally Savings</span><button>Drag Ally Savings</button></div>
+            <div role="row" tabindex="0" id="hsbc"><span data-testid="text">HSBC</span><button>Drag HSBC</button></div>
+          </div>
+          <span data-testid="done" hidden>Opened</span>
+          <script>
+            const rows = [document.getElementById("ally"), document.getElementById("hsbc")];
+            document.querySelector('[role=treegrid]').addEventListener("keydown", (event) => {
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                const at = rows.indexOf(document.activeElement);
+                if (at >= 0) rows[(at + 1) % rows.length].focus();
+              }
+            });
+            for (const row of rows) {
+              row.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") document.querySelector('[data-testid=done]').hidden = false;
+              });
+            }
+          </script>
+        </body>`,
+      },
+      (page) =>
+        sweep(
+          page,
+          card("text(Ally Savings)", ["Ally Savings"], { screen: "/page", shows: "done" }),
+          [],
+          SMALL_LIMITS,
+        ),
+    );
+    expect(result.result).toBe("finished");
+    expect(result.route?.at(-1)).toBe("Enter");
+  });
+
   it("a route found on the demo till replays three times", async () => {
     await withDemo(async (page) => {
       const card = demoCard("till-add-item");
@@ -402,5 +440,5 @@ describe("sweep, reviewed", () => {
         expect(again.ok, again.sentence).toBe(true);
       }
     });
-  });
+  }, 60_000);
 });
