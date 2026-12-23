@@ -219,9 +219,13 @@ function drained(stream: Readable): Promise<void> {
 // The hook as the command line runs it: drain the payload, decide, and put
 // the words on stderr, where the hook contract reads them. The exit code is
 // the answer: 0 let go, 1 let go with the reason, 2 send Tirion back.
-export async function runStopHook(): Promise<0 | 1 | 2> {
-  await drained(process.stdin);
-  const { code, say } = await decideStop(process.cwd());
-  process.stderr.write(say);
+export async function runStopHook(
+  input: Readable = process.stdin,
+  workspace: string = process.cwd(),
+  tell: (words: string) => void = (words) => void process.stderr.write(words),
+): Promise<0 | 1 | 2> {
+  await drained(input);
+  const { code, say } = await decideStop(workspace);
+  tell(say);
   return code;
 }

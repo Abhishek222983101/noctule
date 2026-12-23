@@ -183,17 +183,20 @@ function checkJobArguments(args: unknown): { job: unknown; url: string } | null 
 // The whole session: stdin until it ends, one JSON-RPC answer per request
 // line. Only the answers go out; anything else is a fault to the caller, and
 // stdout stays the protocol.
-export async function runMcp(): Promise<void> {
+export async function runMcp(
+  input: AsyncIterable<unknown> = process.stdin,
+  send: (line: string) => void = (line) => void process.stdout.write(line),
+): Promise<void> {
   const decoder = new TextDecoder();
   let buffer = "";
-  for await (const chunk of process.stdin) {
+  for await (const chunk of input) {
     buffer += decoder.decode(chunk as Buffer, { stream: true });
     let at = buffer.indexOf("\n");
     while (at !== -1) {
       const line = buffer.slice(0, at).trim();
       buffer = buffer.slice(at + 1);
       const out = await answer(line);
-      if (out !== null) process.stdout.write(`${out}\n`);
+      if (out !== null) send(`${out}\n`);
       at = buffer.indexOf("\n");
     }
   }

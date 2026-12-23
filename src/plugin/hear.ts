@@ -129,6 +129,8 @@ async function clickTakers(page: Page): Promise<Pressable[]> {
 // What the map calls dark, said the way a person would say it: the name the
 // part carries, or the row it sits in. Built where the elements live, so the
 // identities are the tour's own.
+/* v8 ignore start -- runs inside the browser page, which Node's coverage
+   cannot see; tests/plugin-parts.test.ts reads its answers. */
 const DARK_PARTS = ({ dark }: { dark: number[] }): Unreached[] => {
   const store = (window as unknown as MapHeld).__noctuleMap;
   if (store === undefined || store.partEls === undefined) return [];
@@ -171,6 +173,7 @@ const DARK_PARTS = ({ dark }: { dark: number[] }): Unreached[] => {
   }
   return out;
 };
+/* v8 ignore stop */
 
 // One Tab press, read the way the walk reads a stop. A stop on nothing has
 // none; null when the page was replaced under the tour.
@@ -247,12 +250,7 @@ export async function hear(options: {
           url: page.url(),
           simulated: true,
           stops,
-          never_reached: await page.evaluate(
-            /* v8 ignore start -- see clickTakers. */
-            DARK_PARTS,
-            /* v8 ignore stop */
-            { dark },
-          ),
+          never_reached: await page.evaluate(DARK_PARTS, { dark }),
           round,
           trap,
           note: NOTE,

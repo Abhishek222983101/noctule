@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import addCard from "../demo-app/jobs/till-add-item.json" with { type: "json" };
 import priceCard from "../demo-app/jobs/till-change-price.json" with { type: "json" };
@@ -12,8 +13,8 @@ import { startDemo } from "../demo-app/server.ts";
 import { LIMITS } from "../src/canon.ts";
 import { run } from "../src/commands/plugin.ts";
 import { checkJob, hear } from "../src/plugin/hear.ts";
-import { answer } from "../src/plugin/listen.ts";
-import { changedInterfaceFiles, decideStop, readCards } from "../src/plugin/stop.ts";
+import { answer, runMcp } from "../src/plugin/listen.ts";
+import { changedInterfaceFiles, decideStop, readCards, runStopHook } from "../src/plugin/stop.ts";
 
 const BROWSER = 40_000;
 let demo: { url: string; close: () => Promise<void> };
@@ -216,6 +217,28 @@ describe("the Stop hook's decision", () => {
     const said = await decideStop(root);
     expect(said.code).toBe(1);
     expect(said.say).toContain("could not check the known jobs");
+  });
+});
+
+describe("the two streams", () => {
+  it("answers each request line, however the bytes arrive, and nothing else", async () => {
+    const lines = `${JSON.stringify({ id: "ü", method: "tools/list" })}\n{"method":"notifications/x"}\nbad\n`;
+    const bytes = Buffer.from(lines);
+    const sent: string[] = [];
+    // Cut in the middle of the two bytes of the letter.
+    const cut = bytes.indexOf(0xc3) + 1;
+    await runMcp(Readable.from([bytes.subarray(0, cut), bytes.subarray(cut)]), (line) => sent.push(line));
+    expect(sent).toHaveLength(2);
+    expect(sent.map((line) => (JSON.parse(line) as Reply).id)).toEqual(["ü", null]);
+    expect(sent.every((line) => line.endsWith("\n"))).toBe(true);
+  });
+
+  it("the hook reads its payload, tells Tirion why, and answers with the code", async () => {
+    put("a.html", "x");
+    put(".noctule/jobs/a.json", "{ torn");
+    const told: string[] = [];
+    expect(await runStopHook(Readable.from(["{}"]), root, (words) => told.push(words))).toBe(2);
+    expect(told.join("")).toContain("a.json");
   });
 });
 
