@@ -8,7 +8,7 @@ Noctule is a night crew of AI agents. While you sleep, it uses your web app with
 
 **[The story, scroll it](https://noctule-night.vercel.app)** · **[Five minutes for judges](https://noctule-night.vercel.app/judges/)** · [Check the log in your browser](https://noctule-night.vercel.app/proof/) · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [Limits, said straight](docs/05-judges/LIMITS.md)
 
-Video: added when it is up.
+**[Watch the demo, 2 min 59 s](https://www.youtube.com/watch?v=6SrNq2c3s_4)**
 
 - **A repair that went all the way, on the real app.** Tirion's fix passed all seven checks, the seventh being SonarQube, and was [merged on our fork](https://github.com/Abhishek222983101/actual/pull/2) in the rehearsal before the night.
 - **9 dead ends found on the real app**, with [no false alarm on the 3 control jobs](docs/05-judges/PROOFS.md).
