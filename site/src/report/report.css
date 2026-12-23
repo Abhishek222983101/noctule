@@ -1,0 +1,618 @@
+/* The morning report. Paper, ink, and light only where a keyboard gets through. */
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main,
+.top,
+.trial,
+footer {
+  width: min(100% - 2 * var(--s3), 64rem);
+  margin-inline: auto;
+}
+
+a {
+  color: var(--copper-dark);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1.5px;
+}
+
+a:hover {
+  text-decoration-thickness: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s3);
+  top: var(--s2);
+  padding: var(--s2) var(--s3);
+  background: var(--ink);
+  color: var(--sheet);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+  z-index: 2;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: var(--s4);
+}
+
+.mark {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.trial {
+  padding: var(--s2) var(--s3);
+  border: 2px dashed var(--copper-dark);
+}
+
+h1 {
+  max-width: 15ch;
+  margin-block: var(--s6) var(--s5);
+  font-size: clamp(2.75rem, 8.5vw, 6.25rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+h1 .rest {
+  color: var(--ink-soft);
+}
+
+h2 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+}
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+h4 {
+  font-size: 1rem;
+}
+
+section {
+  margin-top: var(--s7);
+}
+
+section > p,
+.needs p,
+.plain p,
+.notes {
+  max-width: 62ch;
+}
+
+section > h2 + p {
+  margin-top: var(--s2);
+}
+
+/* The house front: one window per job. */
+.facade {
+  margin-inline: calc(50% - 50vw);
+  padding: var(--s4) max(var(--s3), calc(50vw - 32rem)) var(--s5);
+  background: var(--night);
+  color: var(--moon);
+}
+
+.legend {
+  color: var(--moon-soft);
+}
+
+.facade ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--s4) var(--s3);
+  margin-top: var(--s4);
+}
+
+.facade a {
+  display: grid;
+  gap: var(--s1);
+  height: 100%;
+  align-content: start;
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.3;
+}
+
+.facade a:focus-visible {
+  outline-color: var(--moon);
+  box-shadow: none;
+}
+
+.facade .goal {
+  font-size: 1rem;
+}
+
+.facade a:hover .goal {
+  text-decoration: underline;
+}
+
+.facade .word {
+  color: var(--moon-soft);
+  font-size: 0.9375rem;
+}
+
+.pane {
+  display: block;
+  position: relative;
+  background: var(--night-deep);
+  border: 2px solid var(--wall);
+}
+
+.facade .pane {
+  height: 6.5rem;
+  margin-bottom: var(--s2);
+}
+
+/* The cross bars of a window. */
+.pane::before,
+.pane::after {
+  content: "";
+  position: absolute;
+  background: var(--wall);
+}
+
+.pane::before {
+  inset: 0 auto 0 calc(50% - 1px);
+  width: 2px;
+}
+
+.pane::after {
+  inset: 38% 0 auto;
+  height: 2px;
+}
+
+[data-lit="true"] .pane,
+.job .pane {
+  background: var(--lamp);
+}
+
+[data-lit="true"] .pane::before,
+[data-lit="true"] .pane::after,
+.job .pane::before,
+.job .pane::after {
+  background: var(--night);
+}
+
+/* What you have to do. */
+.needs {
+  margin-top: var(--s5);
+}
+
+.needs article {
+  margin-top: var(--s3);
+  padding: var(--s4);
+  background: var(--sheet);
+  border: 2px solid var(--ink);
+}
+
+.needs article p {
+  margin-top: var(--s2);
+}
+
+/* One job that opened up. */
+.job {
+  margin-top: var(--s3);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+}
+
+.job summary {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  gap: var(--s3);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  cursor: pointer;
+  list-style: none;
+}
+
+.job summary::-webkit-details-marker {
+  display: none;
+}
+
+.job summary .pane {
+  height: 2.25rem;
+  border-color: var(--night);
+}
+
+.job summary:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.job .meta {
+  color: var(--ink-soft);
+}
+
+.job .body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s5);
+  padding: var(--s2) var(--s4) var(--s5);
+}
+
+.heard {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+
+.heard figure {
+  padding: var(--s4);
+}
+
+.heard figcaption {
+  font: 700 1rem / 1.3 var(--sans);
+  margin-bottom: var(--s3);
+}
+
+.heard li + li {
+  margin-top: var(--s2);
+}
+
+.heard .dark {
+  background: var(--night);
+  color: var(--moon);
+}
+
+.heard .dark li:last-child {
+  color: var(--refuse-night);
+}
+
+.heard .lit {
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.heard [data-control="true"] {
+  margin-inline: calc(-1 * var(--s2));
+  padding: var(--s1) var(--s2);
+  background: var(--lamp);
+}
+
+.checks {
+  width: 100%;
+  border-collapse: collapse;
+  line-height: 1.4;
+}
+
+.checks caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: var(--s2);
+}
+
+.checks th {
+  width: 42%;
+  font-weight: 400;
+  text-align: left;
+}
+
+.checks th,
+.checks td {
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.state {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.state[data-state="passed"] {
+  color: var(--pass-paper);
+}
+
+.state[data-state="failed"] {
+  color: var(--refuse-paper);
+}
+
+.sonar ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin-top: var(--s2);
+}
+
+.sent li {
+  margin-top: var(--s1);
+  padding-left: var(--s3);
+  border-left: 3px solid var(--refuse-paper);
+}
+
+/* Before and after pictures: side by side as they are, one over the other with the slider. */
+.frames {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+.compare[data-on] .frames {
+  position: relative;
+  display: block;
+}
+
+.compare[data-on] img + img {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 0 var(--at, 50%));
+}
+
+.compare[data-on] .frames::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--at, 50%) - 1.5px);
+  width: 3px;
+  background: var(--copper);
+}
+
+.compare input {
+  width: 100%;
+  margin-top: var(--s2);
+  accent-color: var(--copper-dark);
+}
+
+.compare figcaption {
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+}
+
+.causes,
+.plain,
+.notes {
+  margin-top: var(--s4);
+}
+
+.causes li {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.2fr) 2fr auto;
+  gap: var(--s1) var(--s4);
+  align-items: center;
+  padding-block: var(--s3);
+  border-top: 1px solid var(--line);
+}
+
+.causes code {
+  overflow-wrap: anywhere;
+}
+
+.bays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bays i {
+  width: 14px;
+  height: 20px;
+  background: var(--lamp);
+  border: 2px solid var(--night);
+}
+
+.plain li {
+  padding-block: var(--s3);
+  border-top: 1px solid var(--line);
+}
+
+.plain p {
+  margin-top: var(--s1);
+}
+
+.who {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  margin-top: var(--s4);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+}
+
+.who > div {
+  padding: var(--s4);
+}
+
+.who > div + div {
+  border-left: 1px solid var(--line);
+}
+
+.who > div > p {
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+}
+
+.who .n {
+  font-size: 2.5rem;
+  font-weight: 800;
+  display: block;
+  line-height: 1.1;
+}
+
+.who ul {
+  margin-top: var(--s3);
+}
+
+.who li {
+  padding-block: var(--s1);
+}
+
+.bar {
+  display: flex;
+  height: 2.5rem;
+  margin-top: var(--s4);
+  border: 2px solid var(--ink);
+}
+
+.bar span {
+  min-width: 4px;
+}
+
+[data-kind="work"] {
+  --kind: var(--night);
+}
+
+[data-kind="wait"] {
+  --kind: var(--copper);
+}
+
+[data-kind="cut"] {
+  --kind: var(--refuse-paper);
+}
+
+.bar span {
+  background: var(--kind);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s4);
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts [data-kind] dt::before {
+  content: "";
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.5em;
+  background: var(--kind);
+}
+
+.facts dd {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.notes li {
+  padding: var(--s2) 0 var(--s2) var(--s4);
+  position: relative;
+}
+
+.notes li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.05em;
+  width: 10px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--night);
+}
+
+.recount pre {
+  margin-block: var(--s3);
+  padding: var(--s3) var(--s4);
+  overflow-x: auto;
+  background: var(--night);
+  color: var(--moon);
+}
+
+.hash {
+  overflow-wrap: anywhere;
+}
+
+footer {
+  margin-top: var(--s7);
+  padding-block: var(--s5);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 46rem) {
+  section {
+    margin-top: var(--s6);
+  }
+
+  h1 {
+    margin-block: var(--s5) var(--s4);
+  }
+
+  .facade ul {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .facade .pane {
+    height: 4.5rem;
+  }
+
+  .heard,
+  .frames,
+  .who {
+    grid-template-columns: 1fr;
+  }
+
+  .who > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .causes li {
+    grid-template-columns: 1fr;
+  }
+
+  .job summary {
+    grid-template-columns: 1.5rem 1fr;
+    padding: var(--s3);
+  }
+
+  .job .meta {
+    grid-column: 2;
+  }
+
+  .job .body {
+    padding: var(--s2) var(--s3) var(--s4);
+  }
+
+  .checks tr {
+    display: grid;
+    padding-block: var(--s2);
+    border-top: 1px solid var(--line);
+  }
+
+  .checks th,
+  .checks td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+}
+
+@media print {
+  .facade,
+  .heard .dark {
+    background: none;
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+
+  .skip {
+    display: none;
+  }
+
+  .job,
+  .needs article {
+    break-inside: avoid;
+  }
+}
