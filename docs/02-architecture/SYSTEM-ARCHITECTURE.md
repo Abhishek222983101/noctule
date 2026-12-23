@@ -503,6 +503,7 @@ runs/2026-12-23-actual/
 | `noctule map <url>` | The lights-off map of one page |
 | `noctule demo` | The small app, start to finish. No keys needed |
 | `noctule demo --kill` | The same, killed halfway through and restarted |
+| `noctule replay <night> --app <app>` | The second night: press every known route again, with no model |
 | `noctule break <job>` | Take one fix out and watch the check go red |
 | `noctule verify <night>` | Check the log's chain, the report's numbers, and the pull requests against GitHub and SonarQube |
 | `noctule report <night>` | Build the morning report |
