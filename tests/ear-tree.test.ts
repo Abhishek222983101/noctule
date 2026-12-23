@@ -7,16 +7,34 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Page } from "playwright";
 import { describe, expect, it } from "vitest";
+import { startDemo } from "../demo-app/server.ts";
 import { BenchFault } from "../src/bench/browser.ts";
-import type { MouseStep } from "../src/jobs/card.ts";
-import type { FinishedCheck, Listener } from "../src/senses/ear/listener.ts";
-import { ALLOWED_KEYS } from "../src/senses/ear/listener.ts";
+import { type Finished, type JobCard, type MouseStep, parseCard } from "../src/jobs/card.ts";
+import { ALLOWED_KEYS, type Listener } from "../src/senses/ear/listener.ts";
 import { openTree } from "../src/senses/ear/tree.ts";
 import { startSite } from "./helpers/site.ts";
 
 const READY = "READY";
+
+// A card that is not already done on the small page: the price read never
+// equals 99.99, so alreadyDone() says no and the listener may start.
+function smallCard(rule: Finished, extra: Partial<JobCard> = {}): JobCard {
+  return parseCard(
+    {
+      id: "ear-tree-test",
+      goal: "hear the stops of the page",
+      start: "/page",
+      ready: { text: READY },
+      mouse: [{ click: "text(READY)" }],
+      target: "text(READY)",
+      mustHear: ["button"],
+      finished: rule,
+      ...extra,
+    },
+    "test",
+  );
+}
 
 // Six stops in tab order: three buttons, two entries, one check box. The
 // first button changes the page where it stands; focus stays with it.
@@ -60,7 +78,7 @@ const VANISH_PAGE = `<!doctype html>
 
 type WithEarOptions = {
   prepare?: MouseStep[];
-  finished?: FinishedCheck;
+  card: JobCard;
   body?: (n: number) => string;
 };
 
@@ -79,8 +97,8 @@ async function withEar<T>(
       url: `${site.origin}/page`,
       ready: READY,
       prepare: options.prepare ?? [],
+      card: options.card,
       record,
-      ...(options.finished === undefined ? {} : { finished: options.finished }),
     });
     return await run(listener, { record });
   } finally {
@@ -91,8 +109,10 @@ async function withEar<T>(
 }
 
 describe("the Ear's tree listener", () => {
+  const CARD = smallCard({ read: "text(75.00)", equals: "99.99", after: "reload" });
+
   it("hears each stop in Orca's order and knows when it is back at the start", async () => {
-    await withEar({}, async (listener) => {
+    await withEar({ card: CARD }, async (listener) => {
       expect(await listener.atStart()).toBe(false); // no Tab has been pressed
       expect((await listener.press("Tab")).said).toBe("Rename budget. button");
       expect(await listener.atStart()).toBe(true); // on the first stop
@@ -111,7 +131,7 @@ describe("the Ear's tree listener", () => {
   });
 
   it("hears typing as the entry it changed", async () => {
-    await withEar({ prepare: [{ click: "text(Gift)" }, { type: "7" }] }, async (listener) => {
+    await withEar({ card: CARD, prepare: [{ click: "text(Gift)" }, { type: "7" }] }, async (listener) => {
       const heard = await listener.type("8");
       expect(heard.said).toBe("Gift. entry. 7875.00");
       expect(heard.key).toBe("8");
@@ -121,7 +141,7 @@ describe("the Ear's tree listener", () => {
   });
 
   it("hears silence when the page changes but focus does not", async () => {
-    await withEar({}, async (listener) => {
+    await withEar({ card: CARD }, async (listener) => {
       expect((await listener.press("Tab")).said).toBe("Rename budget. button");
       expect((await listener.press("Enter")).said).toBe("");
       expect((await listener.press("Escape")).said).toBe("");
@@ -130,7 +150,7 @@ describe("the Ear's tree listener", () => {
   });
 
   it("hears silence when the focused element is gone", async () => {
-    await withEar({ body: () => VANISH_PAGE }, async (listener) => {
+    await withEar({ card: CARD, body: () => VANISH_PAGE }, async (listener) => {
       expect((await listener.press("Tab")).said).toBe("Vanish. button");
       expect((await listener.press("Enter")).said).toBe("");
       expect(await listener.atStart()).toBe(false);
@@ -138,14 +158,14 @@ describe("the Ear's tree listener", () => {
   });
 
   it("hears a state change on the focused element", async () => {
-    await withEar({ prepare: [{ press: "Tab" }] }, async (listener) => {
+    await withEar({ card: CARD, prepare: [{ press: "Tab" }] }, async (listener) => {
       for (let stop = 0; stop < 5; stop += 1) await listener.press("Tab");
       expect((await listener.press("Space")).said).toBe("check box. checked");
     });
   });
 
   it("refuses a key outside ALLOWED_KEYS before anything is pressed", async () => {
-    await withEar({}, async (listener) => {
+    await withEar({ card: CARD }, async (listener) => {
       await expect(listener.press("F1")).rejects.toThrow("not a key the Ear may press");
       await expect(listener.press("Control+Alt+Delete")).rejects.toThrow("not a key the Ear may press");
     });
@@ -179,7 +199,7 @@ describe("the Ear's tree listener", () => {
   });
 
   it("writes one record line per key and per typing, in order", async () => {
-    await withEar({}, async (listener, files) => {
+    await withEar({ card: CARD }, async (listener, files) => {
       await listener.press("Tab");
       await listener.type("a");
       const heard = await listener.press("Backspace");
@@ -193,49 +213,60 @@ describe("the Ear's tree listener", () => {
     });
   });
 
-  // A small check of our own, the shape src/jobs/finished.ts will really
-  // have: it reads the page and says what it found.
-  const seesMarker: FinishedCheck = async (page: Page) => {
-    const found = (await page.evaluate(
-      "document.body.innerText.includes('after reload') ? 'after reload' : 'no marker'",
-    )) as string;
-    return { ok: true, found };
-  };
-
-  it("reads finished after a reload only when the rule says so", async () => {
-    const hits = { count: 0 };
-    const body = (n: number) => {
-      hits.count = n;
-      return n === 1 ? EAR_PAGE : `${EAR_PAGE}<b>after reload</b>`;
-    };
-    await withEar({ body, finished: seesMarker }, async (listener) => {
-      expect(await listener.finished({ read: "text(after reload)", equals: "yes", after: "reload" })).toEqual(
-        { ok: true, found: "after reload" },
-      );
-      expect(hits.count).toBeGreaterThan(1); // the rule made it reload
-      expect(await listener.finished({ there: "text(after reload)", after: "reload" })).toEqual({
-        ok: true,
-        found: "after reload",
-      });
-      expect(await listener.finished({ gone: "text(nowhere)", after: "reload" })).toEqual({
-        ok: true,
-        found: "after reload",
-      });
-      const before = hits.count;
-      expect(await listener.finished({ screen: "/a.png", shows: "text(after reload)" })).toEqual({
-        ok: true,
-        found: "after reload",
-      });
-      expect(hits.count).toBe(before); // a screen rule reads without reloading
+  it("refuses a key after finished() has run", async () => {
+    await withEar({ card: CARD }, async (listener) => {
+      expect(await listener.finished()).toEqual({ ok: false, found: "75.00" });
+      await expect(listener.press("Tab")).rejects.toThrow("after finished()");
     });
   });
 
-  it("throws when it has no finished check to read with", async () => {
-    await withEar({}, async (listener) => {
-      await expect(listener.finished({ screen: "/a.png", shows: "text(after reload)" })).rejects.toThrow(
-        "no finished check",
-      );
-    });
+  it("refuses to start when the job is already done", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "noctule-ear-tree-"));
+    const site = await startSite({ "/page": () => EAR_PAGE });
+    try {
+      await expect(
+        openTree({
+          url: `${site.origin}/page`,
+          ready: READY,
+          prepare: [],
+          card: smallCard({ there: "text(READY)", after: "reload" }),
+          record: join(folder, "record.jsonl"),
+        }),
+      ).rejects.toThrow("already finished before anyone started");
+    } finally {
+      await site.close();
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
+  it("answers finished only after the reload the rule asks for", async () => {
+    let hits = 0;
+    const body = (n: number) => {
+      hits = n;
+      return n === 1 ? EAR_PAGE : `${EAR_PAGE}<b>after reload</b>`;
+    };
+    await withEar(
+      { card: smallCard({ there: "text(after reload)", after: "reload" }), body },
+      async (listener) => {
+        expect(await listener.finished()).toEqual({ ok: true, found: "1 match" });
+        expect(hits).toBeGreaterThan(1); // the rule made it reload
+      },
+    );
+  });
+
+  it("answers a screen rule without reloading", async () => {
+    let hits = 0;
+    const body = (n: number) => {
+      hits = n;
+      return EAR_PAGE;
+    };
+    await withEar(
+      { card: smallCard({ screen: "/elsewhere/", shows: "text(READY)" }), body },
+      async (listener) => {
+        expect(await listener.finished()).toEqual({ ok: false, found: "/page" });
+        expect(hits).toBe(1); // a screen rule reads without reloading
+      },
+    );
   });
 
   // A port of this machine that nothing listens on, so connecting to it is
@@ -250,12 +281,14 @@ describe("the Ear's tree listener", () => {
 
   it("leaves nothing running when the page cannot be opened", async () => {
     const folder = mkdtempSync(join(tmpdir(), "noctule-ear-tree-"));
+    const port = await aClosedPort();
     try {
       await expect(
         openTree({
-          url: `http://127.0.0.1:${await aClosedPort()}/page`,
+          url: `http://127.0.0.1:${port}/page`,
           ready: READY,
           prepare: [],
+          card: CARD,
           record: join(folder, "record.jsonl"),
         }),
       ).rejects.toThrow(BenchFault);
@@ -263,4 +296,69 @@ describe("the Ear's tree listener", () => {
       rmSync(folder, { recursive: true, force: true });
     }
   });
+
+  it("on the demo till: the payment job by keys is finished, the price job is not", async () => {
+    const server = await startDemo();
+    const folder = mkdtempSync(join(tmpdir(), "noctule-ear-tree-"));
+    const record = join(folder, "record.jsonl");
+    const jobs = (id: string): JobCard => parseCard(JSON.parse(readDemoCard(id)), `demo-app/jobs/${id}.json`);
+    const payment = parseCard(
+      {
+        id: "till-take-payment",
+        goal: "Take payment for the basket",
+        start: "/",
+        ready: { text: "Oat milk" },
+        mouse: [{ click: "text(Take payment)" }],
+        target: "text(Take payment)",
+        mustHear: ["payment"],
+        prepare: [{ click: "row(Oat milk) > add" }],
+        finished: { gone: "line(Oat milk)", after: "reload" },
+      },
+      "test",
+    );
+    let listener: Listener | undefined;
+    try {
+      listener = await openTree({
+        url: `${server.url}/`,
+        ready: "Oat milk",
+        prepare: payment.prepare ?? [],
+        card: payment,
+        record,
+      });
+      // Tab to "Take payment", then press it.
+      let reached = false;
+      for (let tab = 0; tab < 20 && !reached; tab += 1) {
+        if ((await listener.press("Tab")).said.includes("Take payment")) reached = true;
+      }
+      expect(reached).toBe(true);
+      await listener.press("Enter");
+      expect(await listener.finished()).toEqual({ ok: true, found: "no match" });
+      await listener.close();
+      listener = undefined;
+
+      // The price job is a dead end for keys: it is not finished.
+      listener = await openTree({
+        url: `${server.url}/`,
+        ready: "Oat milk",
+        prepare: [],
+        card: jobs("till-change-price"),
+        record,
+      });
+      for (let tab = 0; tab < 3; tab += 1) await listener.press("Tab");
+      expect((await listener.finished()).ok).toBe(false);
+      await listener.close();
+      listener = undefined;
+    } finally {
+      if (listener !== undefined) await listener.close();
+      await server.close();
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
 });
+
+// The four cards of the demo till, read the way the tests do.
+import { readFileSync } from "node:fs";
+
+function readDemoCard(id: string): string {
+  return readFileSync(new URL(`../demo-app/jobs/${id}.json`, import.meta.url), "utf8");
+}

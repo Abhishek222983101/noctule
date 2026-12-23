@@ -9,10 +9,11 @@ import { createInterface } from "node:readline";
 import { orca } from "@guidepup/guidepup";
 import type { Browser, ElementHandle, Page } from "playwright";
 import { firefox } from "playwright";
-import { find, parseAddress, resolve } from "../../../jobs/address.ts";
-import type { Finished, MouseStep } from "../../../jobs/card.ts";
-import { checkKey } from "../listener.ts";
-import { answerLine, parseRequest, stripKeyPrefix, wantsReload } from "./protocol.ts";
+import type { JobCard } from "../../../jobs/card.ts";
+import { alreadyDone, finished } from "../../../jobs/finished.ts";
+import { runMouse } from "../../../jobs/steps.ts";
+import { checkKey, focusIsOutside } from "../listener.ts";
+import { answerLine, parseRequest, stripKeyPrefix } from "./protocol.ts";
 
 /* v8 ignore start -- the box runs in its container: the protocol around it is
    tested with a fake docker (tests/ear-orca.test.ts) and the real box is our
@@ -21,7 +22,9 @@ import { answerLine, parseRequest, stripKeyPrefix, wantsReload } from "./protoco
 type BoxState = {
   browser: Browser | undefined;
   page: Page | undefined;
+  url: string;
   ready: string;
+  card: JobCard | undefined;
   // The element the first Tab reached, kept as a handle; the page is never
   // touched to find it, and there is none before that first Tab.
   firstStop: ElementHandle<Element> | undefined;
@@ -41,22 +44,13 @@ async function refuse(id: number, error: string): Promise<void> {
   await write(answerLine({ id, ok: false, error }));
 }
 
-// The same mouse steps the tree driver runs; both become src/jobs/steps.ts
-// after the merge.
-async function runPrepare(page: Page, steps: MouseStep[]): Promise<void> {
-  for (const step of steps) {
-    if ("click" in step) {
-      const locator = await find(page, parseAddress(step.click));
-      await locator.click();
-    } else if ("type" in step) {
-      await page.keyboard.type(step.type);
-    } else {
-      await page.keyboard.press(step.press);
-    }
-  }
-}
-
-async function openBox(state: BoxState, url: string, ready: string, prepare: MouseStep[]): Promise<void> {
+async function openBox(
+  state: BoxState,
+  url: string,
+  ready: string,
+  prepare: Parameters<typeof runMouse>[1],
+  card: JobCard,
+): Promise<void> {
   // Orca reads the window on xvfb: never headless.
   const browser = await firefox.launch({ headless: false });
   try {
@@ -64,12 +58,19 @@ async function openBox(state: BoxState, url: string, ready: string, prepare: Mou
     const page = await context.newPage();
     await page.goto(url, { waitUntil: "domcontentloaded" });
     await page.getByText(ready, { exact: true }).first().waitFor({ state: "visible" });
-    await runPrepare(page, prepare);
+    // The prepare steps are done with the mouse before anyone listens.
+    await runMouse(page, prepare);
+    // A card whose work is already done proves nothing.
+    if (await alreadyDone(page, card)) {
+      throw new Error("already finished before anyone started");
+    }
     await orca.start({ capture: "initial" });
     await page.bringToFront();
     state.browser = browser;
     state.page = page;
+    state.url = url;
     state.ready = ready;
+    state.card = card;
   } catch (error) {
     await browser.close();
     throw error;
@@ -92,9 +93,9 @@ async function pressBox(state: BoxState, key: string): Promise<{ said: string; o
   const page = state.page;
   let outside = false;
   if (page !== undefined) {
-    // The page itself may have lost the focus to Firefox's own buttons,
-    // past the last stop; the first stop is only remembered inside the page.
-    outside = (await page.evaluate("document.hasFocus()")) !== true;
+    // The focus may have left the page to Firefox's own buttons, past the
+    // last stop; the first stop is only remembered inside the page.
+    outside = (key === "Tab" || key === "Shift+Tab") && (await focusIsOutside(page));
     if (key === "Tab" && state.firstStop === undefined && !outside) {
       state.firstStop = await focusedHandle(page);
     }
@@ -118,32 +119,12 @@ async function atStartBox(state: BoxState): Promise<boolean> {
   }
 }
 
-// The one place a finished rule is turned into done and found. It is a
-// placeholder until src/jobs/finished.ts arrives from its branch; that merge
-// replaces this whole function body with a call of its check.
-async function check(page: Page, rule: Finished, ready: string): Promise<Record<string, unknown>> {
-  if (wantsReload(rule)) {
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.getByText(ready, { exact: true }).first().waitFor({ state: "visible" });
-  }
-  if ("screen" in rule) {
-    throw new Error("the screen rule is not a check the box can make yet");
-  }
-  if ("read" in rule) {
-    const locator = await find(page, parseAddress(rule.read));
-    const read = (await locator.textContent()) ?? "";
-    return { done: read === rule.equals, found: read };
-  }
-  if ("there" in rule) {
-    try {
-      await find(page, parseAddress(rule.there));
-      return { done: true, found: rule.there };
-    } catch {
-      return { done: false, found: "" };
-    }
-  }
-  const gone = (await resolve(page, parseAddress(rule.gone)).count()) === 0;
-  return { done: gone, found: gone ? "" : rule.gone };
+// The job card decides with src/jobs/finished.ts; the answer carries the
+// result the listener passes on. The check may reload the page, so the box
+// presses nothing after it that could matter.
+async function check(page: Page, card: JobCard, url: string): Promise<Record<string, unknown>> {
+  const answer = await finished(page, card, url);
+  return { done: answer.ok, found: answer.found };
 }
 
 async function closeBox(state: BoxState): Promise<void> {
@@ -183,7 +164,7 @@ async function handle(state: BoxState, line: string): Promise<void> {
   try {
     switch (request.name) {
       case "open":
-        await openBox(state, request.url, request.ready, request.prepare);
+        await openBox(state, request.url, request.ready, request.prepare, request.card);
         await answer(request.id, {});
         return;
       case "press": {
@@ -202,8 +183,9 @@ async function handle(state: BoxState, line: string): Promise<void> {
         return;
       case "finished": {
         const page = state.page;
-        if (page === undefined) throw new Error("the box has no page to read");
-        await answer(request.id, await check(page, request.rule, state.ready));
+        const card = state.card;
+        if (page === undefined || card === undefined) throw new Error("the box has no page to read");
+        await answer(request.id, await check(page, card, state.url));
         return;
       }
       case "close":
@@ -218,7 +200,14 @@ async function handle(state: BoxState, line: string): Promise<void> {
 
 /* v8 ignore stop */
 
-const state: BoxState = { browser: undefined, page: undefined, ready: "", firstStop: undefined };
+const state: BoxState = {
+  browser: undefined,
+  page: undefined,
+  url: "",
+  ready: "",
+  card: undefined,
+  firstStop: undefined,
+};
 const lines = createInterface({ input: process.stdin });
 lines.on("line", (line) => {
   void handle(state, line);

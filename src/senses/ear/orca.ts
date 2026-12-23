@@ -9,11 +9,10 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Finished } from "../../jobs/card.ts";
 import { isAlive, startTicks } from "../../process.ts";
 import type { BoxAnswer, BoxRequest } from "./box/protocol.ts";
 import { parseAnswer } from "./box/protocol.ts";
-import type { FinishedCheck, Heard, Listener, OpenOptions } from "./listener.ts";
+import type { Heard, Listener, OpenOptions } from "./listener.ts";
 import { appendHeard, checkKey } from "./listener.ts";
 
 export type OrcaOptions = OpenOptions & {
@@ -25,6 +24,9 @@ export type OrcaOptions = OpenOptions & {
 
 export type OrcaLimits = { open: number; key: number; finished: number };
 
+// The finished limit must outlast finished()'s own longest wait: the ready
+// text after the reload may take up to the bench's 25 s, and the value or
+// screen up to another 5 s, so the box can still answer an error.
 const LIMITS: OrcaLimits = { open: 90_000, key: 15_000, finished: 40_000 };
 const LABEL = "noctule=ear";
 const BOX_SCRIPT = "/box/src/senses/ear/box/inside.ts";
@@ -312,12 +314,19 @@ export async function openOrca(options: OrcaOptions): Promise<Listener> {
   // The box must have its page listening before anything is pressed; when
   // it does not get there, the container is cleaned up here.
   try {
-    await ask("open", { url: options.url, ready: options.ready, prepare: options.prepare }, limits.open);
+    await ask(
+      "open",
+      { url: options.url, ready: options.ready, prepare: options.prepare, card: options.card },
+      limits.open,
+    );
   } catch (error) {
     await shutdown();
     throw error;
   }
 
+  // The finished check may reload the page, so it is the last thing a
+  // listener does: no key may be pressed after it.
+  let ended = false;
   let closed = false;
 
   async function shutdown(): Promise<void> {
@@ -340,6 +349,7 @@ export async function openOrca(options: OrcaOptions): Promise<Listener> {
   return {
     driver: "orca",
     press: async (key: string): Promise<Heard> => {
+      if (ended) throw new Error("no key may be pressed after finished() ran");
       checkKey(key);
       const started = Date.now();
       const answer = await ask("press", { key }, limits.key);
@@ -353,14 +363,16 @@ export async function openOrca(options: OrcaOptions): Promise<Listener> {
       });
     },
     type: async (text: string): Promise<Heard> => {
+      if (ended) throw new Error("no key may be pressed after finished() ran");
       const started = Date.now();
       const answer = await ask("type", { text }, limits.key);
       const said = await saidOf(answer, text);
       return appendHeard(options.record, { key: text, said, ms: Date.now() - started, driver: "orca" });
     },
     atStart: async (): Promise<boolean> => atOf(await ask("atStart", {}, limits.key)),
-    finished: async (rule: Finished): Promise<{ ok: boolean; found: string }> => {
-      const answer = await ask("finished", { rule }, limits.finished);
+    finished: async (): Promise<{ ok: boolean; found: string }> => {
+      ended = true;
+      const answer = await ask("finished", {}, limits.finished);
       if (!answer.ok) throw new Error(answer.error);
       if (typeof answer.found !== "string") {
         throw new Error("the Ear's box answered the finished check without what it found");
@@ -380,7 +392,3 @@ export async function openOrca(options: OrcaOptions): Promise<Listener> {
     },
   };
 }
-
-// The check src/jobs/finished.ts will really own; the box reads the rule
-// itself, so the listener hands it over untouched.
-export type { FinishedCheck };

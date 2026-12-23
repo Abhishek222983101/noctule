@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Finished } from "../src/jobs/card.ts";
+import { parseCard } from "../src/jobs/card.ts";
 import { startTicks } from "../src/process.ts";
 import {
   ANSWER_MARK,
@@ -14,9 +14,22 @@ import {
   parseAnswer,
   parseRequest,
   stripKeyPrefix,
-  wantsReload,
 } from "../src/senses/ear/box/protocol.ts";
 import { boxImage, openOrca, ownerLabel, runArgs } from "../src/senses/ear/orca.ts";
+
+const CARD = parseCard(
+  {
+    id: "ear-orca-test",
+    goal: "hear what the box says",
+    start: "/",
+    ready: { text: "READY" },
+    mouse: [{ click: "text(READY)" }],
+    target: "text(READY)",
+    mustHear: ["banner"],
+    finished: { there: "text(READY)", after: "reload" },
+  },
+  "test",
+);
 
 const DOCKER = [process.execPath, join(import.meta.dirname, "fixtures", "ear-docker.ts")];
 const BOX = join(import.meta.dirname, "fixtures", "ear-box.ts");
@@ -97,19 +110,40 @@ describe("the Ear's box protocol", () => {
 
   it("reads the open, type, finished and close requests", () => {
     expect(
-      parseRequest(JSON.stringify({ id: 1, name: "open", url: "http://x/", ready: "READY", prepare: [] })),
-    ).toEqual({ request: { id: 1, name: "open", url: "http://x/", ready: "READY", prepare: [] } });
+      parseRequest(
+        JSON.stringify({
+          id: 1,
+          name: "open",
+          url: "http://x/",
+          ready: "READY",
+          prepare: [],
+          card: { id: "x" },
+        }),
+      ),
+    ).toEqual({
+      request: {
+        id: 1,
+        name: "open",
+        url: "http://x/",
+        ready: "READY",
+        prepare: [],
+        card: { id: "x" },
+      },
+    });
     expect(parseRequest(JSON.stringify({ id: 2, name: "type", text: "75" }))).toEqual({
       request: { id: 2, name: "type", text: "75" },
     });
-    const rule = { read: "text(x)", equals: "y", after: "reload" };
-    expect(parseRequest(JSON.stringify({ id: 3, name: "finished", rule }))).toEqual({
-      request: { id: 3, name: "finished", rule },
+    expect(parseRequest(JSON.stringify({ id: 3, name: "finished" }))).toEqual({
+      request: { id: 3, name: "finished" },
     });
     expect(parseRequest(JSON.stringify({ id: 4, name: "close" }))).toEqual({
       request: { id: 4, name: "close" },
     });
     const noUrl = parseRequest(JSON.stringify({ id: 1, name: "open", ready: "READY", prepare: [] }));
+    const noCard = parseRequest(
+      JSON.stringify({ id: 1, name: "open", url: "http://x/", ready: "READY", prepare: [] }),
+    );
+    if (!("request" in noCard)) expect(noCard.error).toContain("card");
     if (!("request" in noUrl)) expect(noUrl.error).toContain("url");
     const noText = parseRequest(JSON.stringify({ id: 1, name: "type" }));
     if (!("request" in noText)) expect(noText.error).toContain("text");
@@ -124,17 +158,9 @@ describe("the Ear's box protocol", () => {
       answer: { id: 9, ok: true, done: true, found: "the value" },
     });
   });
-
-  it("knows which finished rules read after a reload", () => {
-    expect(wantsReload({ read: "text(the value)", equals: "the value", after: "reload" })).toBe(true);
-    expect(wantsReload({ gone: "text(nowhere)", after: "reload" })).toBe(true);
-    expect(wantsReload({ screen: "/a.png", shows: "text(the value)" })).toBe(false);
-  });
 });
 
 describe("the Orca listener", () => {
-  const RULE: Finished = { read: "text(the value)", equals: "the value", after: "reload" };
-
   it("does a normal round trip and starts docker with the exact argument array", async () => {
     const fake = startFake({});
     try {
@@ -143,6 +169,7 @@ describe("the Orca listener", () => {
         ready: READY,
         prepare: [],
         record: fake.record,
+        card: CARD,
         docker: DOCKER,
       });
       const heard = await listener.press("Tab");
@@ -153,8 +180,9 @@ describe("the Orca listener", () => {
       expect(heard.i).toBe(0);
       expect((await listener.type("7")).said).toBe("75.007");
       expect(await listener.atStart()).toBe(true);
-      expect(await listener.finished(RULE)).toEqual({ ok: true, found: "the value" });
       await expect(listener.press("F1")).rejects.toThrow("not a key the Ear may press");
+      expect(await listener.finished()).toEqual({ ok: true, found: "the value" });
+      await expect(listener.press("Tab")).rejects.toThrow("after finished()");
       await listener.close();
       await listener.close(); // twice is fine
 
@@ -179,7 +207,7 @@ describe("the Orca listener", () => {
     });
     try {
       await expect(
-        openOrca({ url: URL, ready: READY, prepare: [], record: fake.record, docker: DOCKER }),
+        openOrca({ url: URL, ready: READY, prepare: [], card: CARD, record: fake.record, docker: DOCKER }),
       ).rejects.toThrow("another Ear is listening");
       const log = dockerLog(fake);
       expect(log.some((argv) => argv[0] === "run")).toBe(false);
@@ -200,6 +228,7 @@ describe("the Orca listener", () => {
         ready: READY,
         prepare: [],
         record: fake.record,
+        card: CARD,
         docker: DOCKER,
       });
       await listener.close();
@@ -217,7 +246,7 @@ describe("the Orca listener", () => {
     const fake = startFake({ EAR_FAKE_FAIL: "ps" });
     try {
       await expect(
-        openOrca({ url: URL, ready: READY, prepare: [], record: fake.record, docker: DOCKER }),
+        openOrca({ url: URL, ready: READY, prepare: [], card: CARD, record: fake.record, docker: DOCKER }),
       ).rejects.toThrow("cannot list the Ear's containers");
     } finally {
       stopFake(fake);
@@ -232,7 +261,7 @@ describe("the Orca listener", () => {
     });
     try {
       await expect(
-        openOrca({ url: URL, ready: READY, prepare: [], record: fake.record, docker: DOCKER }),
+        openOrca({ url: URL, ready: READY, prepare: [], card: CARD, record: fake.record, docker: DOCKER }),
       ).rejects.toThrow('cannot remove the Ear container "noctule-ear-old"');
     } finally {
       stopFake(fake);
@@ -247,6 +276,7 @@ describe("the Orca listener", () => {
           url: URL,
           ready: READY,
           prepare: [],
+          card: CARD,
           record: fake.record,
           docker: [join(fake.folder, "no-such-docker")],
         }),
@@ -264,6 +294,7 @@ describe("the Orca listener", () => {
         ready: READY,
         prepare: [],
         record: fake.record,
+        card: CARD,
         docker: DOCKER,
       });
       expect((await listener.press("Tab")).outside).toBeUndefined();
@@ -291,6 +322,7 @@ describe("the Orca listener", () => {
         ready: READY,
         prepare: [],
         record: fake.record,
+        card: CARD,
         docker: DOCKER,
         limits: { key: 200 },
       });
@@ -309,6 +341,7 @@ describe("the Orca listener", () => {
           ready: READY,
           prepare: [],
           record: fake.record,
+          card: CARD,
           docker: DOCKER,
           limits: { open: 200 },
         }),
@@ -326,6 +359,7 @@ describe("the Orca listener", () => {
         ready: READY,
         prepare: [],
         record: fake.record,
+        card: CARD,
         docker: DOCKER,
       });
       await expect(listener.press("Tab")).rejects.toThrow("not an answer");
@@ -342,6 +376,7 @@ describe("the Orca listener", () => {
         ready: READY,
         prepare: [],
         record: fake.record,
+        card: CARD,
         docker: DOCKER,
       });
       await expect(listener.press("Tab")).rejects.toThrow("stopped before answering");
@@ -360,6 +395,7 @@ describe("the Orca listener", () => {
         ready: READY,
         prepare: [],
         record: fake.record,
+        card: CARD,
         docker: DOCKER,
       });
       await expect(listener.press("Tab")).rejects.toThrow("without a phrase");

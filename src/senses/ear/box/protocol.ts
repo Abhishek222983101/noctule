@@ -3,15 +3,15 @@
 // handling. Everything here runs without Orca and is tested directly
 // (tests/ear-orca.test.ts); inside.ts only adds the browser and Orca.
 
-import type { Finished, MouseStep } from "../../../jobs/card.ts";
+import type { JobCard, MouseStep } from "../../../jobs/card.ts";
 import { checkKey } from "../listener.ts";
 
 export type BoxRequest =
-  | { id: number; name: "open"; url: string; ready: string; prepare: MouseStep[] }
+  | { id: number; name: "open"; url: string; ready: string; prepare: MouseStep[]; card: JobCard }
   | { id: number; name: "press"; key: string }
   | { id: number; name: "type"; text: string }
   | { id: number; name: "atStart" }
-  | { id: number; name: "finished"; rule: Finished }
+  | { id: number; name: "finished" }
   | { id: number; name: "close" };
 
 // A request is either read, or refused with its id when there was one.
@@ -54,11 +54,20 @@ export function parseRequest(line: string): Parsed {
   const kind = name as RequestName;
   switch (kind) {
     case "open": {
-      const { url, ready, prepare } = value;
-      if (!isText(url) || !isText(ready) || !Array.isArray(prepare)) {
-        return { id, error: "an open request carries url, ready and prepare" };
+      const { url, ready, prepare, card } = value;
+      if (!isText(url) || !isText(ready) || !Array.isArray(prepare) || !isObject(card)) {
+        return { id, error: "an open request carries url, ready, prepare and card" };
       }
-      return { request: { id, name: "open", url, ready, prepare: prepare as MouseStep[] } };
+      return {
+        request: {
+          id,
+          name: "open",
+          url,
+          ready,
+          prepare: prepare as MouseStep[],
+          card: card as unknown as JobCard,
+        },
+      };
     }
     case "press": {
       const { key } = value;
@@ -77,13 +86,8 @@ export function parseRequest(line: string): Parsed {
     }
     case "atStart":
       return { request: { id, name: "atStart" } };
-    case "finished": {
-      const { rule } = value;
-      if (!isObject(rule)) {
-        return { id, error: "a finished request carries the card's finished rule" };
-      }
-      return { request: { id, name: "finished", rule: rule as unknown as Finished } };
-    }
+    case "finished":
+      return { request: { id, name: "finished" } };
     case "close":
       return { request: { id, name: "close" } };
   }
@@ -146,9 +150,4 @@ export function stripKeyPrefix(key: string, phrase: string): string {
     if (!said.startsWith(head)) return said;
     said = said.slice(head.length);
   }
-}
-
-// The finished rules that read only after a reload of the page.
-export function wantsReload(rule: Finished): boolean {
-  return "after" in rule && rule.after === "reload";
 }

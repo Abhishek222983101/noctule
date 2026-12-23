@@ -7,12 +7,10 @@
 import type { Page } from "playwright";
 import type { BenchBrowser } from "../../bench/browser.ts";
 import { openBrowser, openPage } from "../../bench/browser.ts";
-import { find, parseAddress } from "../../jobs/address.ts";
-import type { Finished, MouseStep } from "../../jobs/card.ts";
-import type { FinishedCheck, Heard, Listener, OpenOptions } from "./listener.ts";
-import { appendHeard, checkKey } from "./listener.ts";
-
-export type TreeOptions = OpenOptions & { finished?: FinishedCheck };
+import { alreadyDone, finished } from "../../jobs/finished.ts";
+import { runMouse } from "../../jobs/steps.ts";
+import type { Heard, Listener, OpenOptions } from "./listener.ts";
+import { appendHeard, checkKey, focusIsOutside } from "./listener.ts";
 
 // Only the fields of the CDP answers this module reads; everything else in
 // them is ignored, so the shapes stay as small as the use.
@@ -156,27 +154,18 @@ function isSilence(before: Snapshot | undefined, after: Snapshot | undefined): b
   return before.backendId === after.backendId && before.said === after.said;
 }
 
-// Prepare steps are done with the mouse before the listener starts.
-async function runPrepare(page: Page, steps: MouseStep[]): Promise<void> {
-  for (const step of steps) {
-    if ("click" in step) {
-      const locator = await find(page, parseAddress(step.click));
-      await locator.click();
-    } else if ("type" in step) {
-      await page.keyboard.type(step.type);
-    } else {
-      await page.keyboard.press(step.press);
-    }
-  }
-}
-
-export async function openTree(options: TreeOptions): Promise<Listener> {
+export async function openTree(options: OpenOptions): Promise<Listener> {
   const bench: BenchBrowser = await openBrowser(
     options.profile === undefined ? {} : { profile: options.profile },
   );
   try {
     await openPage(bench.page, options.url, { text: options.ready });
-    await runPrepare(bench.page, options.prepare);
+    // The prepare steps are done with the mouse before anyone listens.
+    await runMouse(bench.page, options.prepare);
+    // A card whose work is already done proves nothing.
+    if (await alreadyDone(bench.page, options.card)) {
+      throw new Error("already finished before anyone started");
+    }
   } catch (error) {
     await bench.close();
     throw error;
@@ -188,20 +177,28 @@ export async function openTree(options: TreeOptions): Promise<Listener> {
   // The element the first Tab reached, kept as its backend id; the page is
   // never touched, and there is no answer before that first Tab.
   let firstStopId: number | undefined;
+  // The finished check may reload the page, so it is the last thing a
+  // listener does: no key may be pressed after it.
+  let ended = false;
+  function afterFinished(): void {
+    if (ended) throw new Error("no key may be pressed after finished() ran");
+  }
   return {
     driver: "tree",
     press: async (key: string): Promise<Heard> => {
+      afterFinished();
       checkKey(key);
       const before = await snapshot(page, cdp);
       const started = Date.now();
       await page.keyboard.press(key);
       const after = await settle(page, cdp);
-      if (key === "Tab" && firstStopId === undefined && after !== undefined) {
+      // The focus may have left the page, past its last stop; the first stop
+      // is only remembered inside the page.
+      const outside = (key === "Tab" || key === "Shift+Tab") && (await focusIsOutside(page));
+      if (key === "Tab" && firstStopId === undefined && !outside && after !== undefined) {
         firstStopId = after.backendId;
       }
       const said = isSilence(before, after) ? "" : (after?.said ?? "");
-      // A Tab that lands on nothing has left the page: past the last stop.
-      const outside = key === "Tab" && after === undefined;
       return appendHeard(options.record, {
         key,
         said,
@@ -211,6 +208,7 @@ export async function openTree(options: TreeOptions): Promise<Listener> {
       });
     },
     type: async (text: string): Promise<Heard> => {
+      afterFinished();
       const before = await snapshot(page, cdp);
       const started = Date.now();
       await page.keyboard.type(text);
@@ -223,15 +221,11 @@ export async function openTree(options: TreeOptions): Promise<Listener> {
       const focused = await snapshot(page, cdp);
       return focused?.backendId === firstStopId;
     },
-    finished: async (rule: Finished): Promise<{ ok: boolean; found: string }> => {
-      if (options.finished === undefined) {
-        throw new Error("the Ear has no finished check to read with");
-      }
-      if ("after" in rule && rule.after === "reload") {
-        await page.reload({ waitUntil: "domcontentloaded" });
-        firstStopId = undefined; // backend ids do not survive a reload
-      }
-      return options.finished(page);
+    finished: async (): Promise<{ ok: boolean; found: string }> => {
+      ended = true;
+      firstStopId = undefined; // backend ids do not survive the reload
+      const answer = await finished(page, options.card, options.url);
+      return { ok: answer.ok, found: answer.found };
     },
     close: () => bench.close(),
   };
