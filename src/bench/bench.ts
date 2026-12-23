@@ -11,11 +11,13 @@ import {
   fsyncSync,
   openSync,
   readFileSync,
+  realpathSync,
   renameSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { basename, isAbsolute, join, relative, sep } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { acquireLock, releaseLock } from "../lock.ts";
 import { BenchFault } from "./browser.ts";
 import { answers, type Freshness, fileIsFresh, type Serves, servesFiles } from "./fresh.ts";
@@ -218,8 +220,40 @@ function refuseUnproven(files: string[], root: string, seen: Freshness): void {
   }
 }
 
+// The git top level of the folder this module runs from, as real paths, or
+// null when it is not inside a repository (a copied-out bench has none).
+async function runningFrom(): Promise<string | null> {
+  const here = dirname(fileURLToPath(import.meta.url));
+  try {
+    return realpathSync((await runGit(here, ["rev-parse", "--show-toplevel"])).trim());
+  } catch {
+    return null;
+  }
+}
+
+// The bench switches versions with git, so it must never sit on the
+// repository whose checkout is running it: switching there would swap the
+// code that is running. Refused before anything is started.
+async function refuseOwnRepository(folder: string): Promise<void> {
+  const mine = await runningFrom();
+  if (mine === null) return;
+  let theirs: string;
+  try {
+    theirs = realpathSync((await runGit(folder, ["rev-parse", "--show-toplevel"])).trim());
+  } catch {
+    return; // not a git repository, so there is nothing to switch
+  }
+  if (theirs === mine) {
+    throw new Error(
+      `the bench can't switch versions of Noctule itself; use a copy of the app in its own ` +
+        `repository (${folder} is the repository this bench runs from)`,
+    );
+  }
+}
+
 export async function openBench(app: BenchApp, options: BenchOptions = {}): Promise<Bench> {
   const { folder, root, serves: servesKind, ready } = app.bench;
+  await refuseOwnRepository(folder);
   const lockPath = `${folder}.lock`;
   acquireLock(lockPath);
   const readyTimeoutMs = options.readyTimeoutMs ?? READY_TIMEOUT_MS;

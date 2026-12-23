@@ -3,17 +3,22 @@
 // back. Every test builds its own git repository and its own server in a fresh
 // temporary folder and cleans everything up.
 import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { type Bench, openBench } from "../src/bench/bench.ts";
 import { BenchFault } from "../src/bench/browser.ts";
+import { copyApp } from "../src/bench/copy.ts";
 import { viteSource } from "../src/bench/fresh.ts";
 import { commitAll, git } from "../src/bench/git.ts";
+import { loadApp } from "../src/jobs/app.ts";
 import { isAlive } from "../src/process.ts";
+
+const DEMO = fileURLToPath(new URL("../demo-app", import.meta.url));
 
 const READY = "bench ready";
 const FRESH_MS = 400;
@@ -649,3 +654,60 @@ it("at() works into a commit where the proof file itself differs", async () => {
   expect(served).toBe("two\n");
   expect(await bench.current()).toEqual({ commit: mainHead, branch: "main" });
 }, 20_000);
+
+it("openBench refuses the repository that runs the bench itself", async () => {
+  const repo = realpathSync(process.cwd());
+  await expect(
+    openBench({
+      url: "http://127.0.0.1:1",
+      bench: {
+        folder: repo,
+        start: ["node", "-e", ""],
+        serves: "plain",
+        root: repo,
+        ready: READY,
+        proof: "package.json",
+      },
+    }),
+  ).rejects.toThrow(/can't switch versions of Noctule itself/);
+  // Refused before anything started: no lock left behind.
+  expect(existsSync(`${repo}.lock`)).toBe(false);
+}, 20_000);
+
+it("loadApp and openBench run the demo till on a clone, at() into another till.js and back", async () => {
+  // A copy of the repository's demo-app in its own repository, with its own
+  // port: the bench must never sit on Noctule's own checkout.
+  const holder = newDir("noctule-bench-demo-");
+  const clone = await copyApp(DEMO, join(holder, "till"));
+  const port = await freePort();
+  const appFile = join(clone, "app.json");
+  const raw = JSON.parse(readFileSync(appFile, "utf8")) as {
+    url: string;
+    bench: { start: string[] };
+  };
+  raw.url = `http://127.0.0.1:${port}`;
+  raw.bench.start = ["node", "server.ts", String(port)];
+  writeFileSync(appFile, `${JSON.stringify(raw, null, 2)}\n`);
+  await commitAll(clone, "The demo app with its bench");
+
+  const app = loadApp(clone);
+  if (app.bench === undefined) throw new Error("the demo app.json has no bench");
+  const bench = await openBench(
+    { url: app.url, bench: app.bench },
+    { readyTimeoutMs: 5_000, freshTimeoutMs: FRESH_MS },
+  );
+  benches.push(bench);
+  const original = readFileSync(join(clone, "till.js"), "utf8");
+  const mainHead = (await bench.current()).commit;
+
+  // Another till.js on a branch: at() must serve that one and go back to
+  // main, where the first till is still served.
+  await git(clone, ["switch", "-c", "next"]);
+  writeFileSync(join(clone, "till.js"), "// another till\n");
+  const other = await commitAll(clone, "Another till");
+  await git(clone, ["switch", "main"]);
+  const served = await bench.at(other, async () => await (await fetch(`${app.url}/till.js`)).text());
+  expect(served).toBe("// another till\n");
+  expect(await bench.current()).toEqual({ commit: mainHead, branch: "main" });
+  expect(await (await fetch(`${app.url}/till.js`)).text()).toBe(original);
+}, 30_000);
