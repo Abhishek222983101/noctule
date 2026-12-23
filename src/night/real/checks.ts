@@ -73,6 +73,18 @@ function reasonFor(results: CheckResult[], notRun: CheckId[]): string {
   return parts.length === 0 ? "every check passed" : parts.join(" ");
 }
 
+// A check answer must name a canon check, a state the canon knows, and the
+// files its proof lives in; anything else is an answer of nothing.
+function isValidResult(value: unknown): value is CheckResult {
+  if (typeof value !== "object" || value === null) return false;
+  const row = value as Partial<CheckResult>;
+  return (
+    CHECKS.some((one) => one.id === row.check) &&
+    (row.state === "passed" || row.state === "failed" || row.state === "unclear") &&
+    Array.isArray(row.evidence)
+  );
+}
+
 function dodgeReason(found: Dodge[]): string {
   const list = found.map((dodge) => `${dodge.sentence} (${dodge.file}:${dodge.line})`);
   return `the diff dodges the checks: ${list.join("; ")}.`;
@@ -100,7 +112,8 @@ async function settled(
   const checked: Checked = {
     results: results.map((result) => ({
       ...result,
-      evidence: result.evidence.map((file) => rel(place.night, file)),
+      // An answer of nothing has no evidence list to make relative.
+      evidence: (Array.isArray(result.evidence) ? result.evidence : []).map((file) => rel(place.night, file)),
     })),
     verdict,
     reason,
@@ -299,7 +312,7 @@ export function checkParts(
         redWithout: { card, open, bench, before, shortcuts, shots },
       });
       if (first.verdict !== "passed") {
-        return settled(
+        return await settled(
           place,
           folder,
           commit,
@@ -307,6 +320,26 @@ export function checkParts(
           first.results,
           first.verdict,
           reasonFor(first.results, first.notRun),
+        );
+      }
+      // An answer that claims a pass must hold the whole first four: a check
+      // that is neither answered nor named as left out did not run, and
+      // anything left out is never counted as passed either.
+      const answered = new Set(first.results.map((one) => one.check));
+      const expected: CheckId[] =
+        swept.route.length > 0
+          ? ["saved", "heard", "variation", "red_without"]
+          : ["heard", "variation", "red_without"];
+      const missing = expected.filter((one) => !answered.has(one) && !first.notRun.includes(one));
+      if (first.notRun.length > 0 || missing.length > 0) {
+        return await settled(
+          place,
+          folder,
+          commit,
+          swept.route,
+          first.results,
+          "unclear",
+          `the first four answered a pass, but these did not run: ${[...missing, ...first.notRun].join(", ")}.`,
         );
       }
       const looks = await all.looksSame({
@@ -320,6 +353,17 @@ export function checkParts(
         fix: commit,
         shots,
       });
+      if (!isValidResult(looks)) {
+        return await settled(
+          place,
+          folder,
+          commit,
+          swept.route,
+          first.results,
+          "unclear",
+          "looks_same answered nothing.",
+        );
+      }
       const own = await all.ownTests({
         app: { dir: place.work, checks: place.app.checks },
         diff,
@@ -327,10 +371,21 @@ export function checkParts(
         replay: all.replayRoute,
         shots,
       });
+      if (!isValidResult(own)) {
+        return await settled(
+          place,
+          folder,
+          commit,
+          swept.route,
+          [...first.results, looks],
+          "unclear",
+          "own_tests answered nothing.",
+        );
+      }
       const everything = [...first.results, looks, own];
       const failed = everything.some((result) => result.state === "failed");
       const unclear = everything.some((result) => result.state === "unclear");
-      return settled(
+      return await settled(
         place,
         folder,
         commit,

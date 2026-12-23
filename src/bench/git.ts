@@ -123,6 +123,18 @@ function trailerText(message: string, trailers: Record<string, string>): string 
   return lines.length === 0 ? message : `${message}\n\n${lines.join("\n")}`;
 }
 
+// The extra arguments one commit needs for an author: none when the
+// repository or the machine already names one, else the night's own, so a
+// commit also works on a clean machine with no git identity at all.
+export async function commitIdentity(dir: string): Promise<string[]> {
+  try {
+    if ((await runGit(dir, ["config", "user.email"])).trim() !== "") return [];
+  } catch {
+    // No identity set anywhere: git answers with a failure.
+  }
+  return ["-c", "user.name=Noctule", "-c", "user.email=noctule@localhost"];
+}
+
 // Stages everything in the directory, commits once, and answers the new head.
 export async function commitAll(
   dir: string,
@@ -130,7 +142,8 @@ export async function commitAll(
   trailers: Record<string, string> = {},
 ): Promise<string> {
   await runGit(dir, ["add", "-A"]);
-  await runGit(dir, ["commit", "-m", trailerText(message, trailers)]);
+  // The identity's -c flags come before the subcommand, like git wants them.
+  await runGit(dir, [...(await commitIdentity(dir)), "commit", "-m", trailerText(message, trailers)]);
   return head(dir);
 }
 
