@@ -22,6 +22,7 @@
 - `idempotent: true` on a tool is silently ignored. It has to be inside `annotations`. A warning would save an hour.
 - The default checkpoint store is memory. The first `kill -9` teaches you that. The quickstart could say it.
 - `ChatCompletionsCompatibleProvider` tries a server error four times in about five seconds, and a 429 once. We lost two long runs to that. `createRetryingModelProvider` alone doesn't change it for a 429, even with a budget; it needs `withRefusedRetry`, which we only found in the type file. One line in the provider's docs would do.
+- When the last allowed turn ends without text, `runAgent` throws `OmegaFinalResponseRequiredError`. It names the turn, but not the messages or the tokens used until then, so the cost of that run can't be counted. Both on the error would help.
 - A recipe for "run an outside coding agent as a durable step" is missing. Ours is in `src/hands/`.
 
 ## SonarQube Cloud

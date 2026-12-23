@@ -42,6 +42,7 @@ Every agent is missing a sense, so none can mark its own work.
 | Part | Seen working |
 |---|---|
 | Finding a dead end | Sweep and real Orca both fail on the untouched budget app, and both finish on a repaired version |
+| An agent that only hears | On the untouched app it gives up and says why. On the repaired one it types 100 and hears "Gift. entry. 100.00" |
 | No false alarms | Three other jobs on the same screens finish by keyboard |
 | Tirion behind our hooks | Said it was done after adding a label. Refused, sent back, then built a real button |
 | Checks | Label-only, one-row and renamed-copy fixes are refused. The real fix passes |

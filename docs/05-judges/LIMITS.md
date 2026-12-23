@@ -28,3 +28,7 @@
 - It also called a repaired cell dead, because it read a hidden label as if a person could see it. "Finished" now reads only what is visible.
 - Our first map lit the wrong cells. We found it by listing every stop by hand and comparing.
 - With one of the four checks not run, the answer could still have been "passed". Found in review: it is "unclear" now.
+- Our Orca went deaf. After the keyboard had passed through Firefox's own buttons and come back into the page, focus stuck on the first stop and Orca only echoed "tab". We saw it with Firefox under Playwright. Seven cures were tried on a small page without effect; one works: a click the app can't notice, then the focus back where it was.
+- Two runs once wrote into one evidence file. Seen by counting its lines, and separated before it was published.
+- The Ear's first three tries on the big page ended as "unclear". It wandered in the browser's buttons until its turns were used up. Its tools now tell it where the page ends.
+- The Ear can lose its way. In the run with Orca it also opened the app's file list by accident. That is why its word alone never makes a dead end: the sweep has to agree.
