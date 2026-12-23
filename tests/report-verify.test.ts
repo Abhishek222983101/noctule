@@ -3,6 +3,7 @@
 // and SonarQube when they are given, and the private scan. Fixture:
 // night-small.
 
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -143,6 +144,39 @@ describe("verifyNight", () => {
     const found = answerFor(answers, "nothing private");
     expect(found.ok).toBe(false);
     expect(found.sentence).toContain("card.json");
+  });
+
+  it("takes no verdicts for an answer only when the log says nothing was judged", async () => {
+    const night = await small();
+    rmSync(join(night, "verdicts.jsonl"));
+    const log = join(night, "night.jsonl");
+    const quiet = rawLines(log).filter((raw) => !/verdict|decide/.test(raw));
+    writeFileSync(log, `${quiet.join("\n")}\n`);
+    const answer = answerFor(await verifyNight({ night }), "the verdicts chain");
+    expect(answer.ok).toBe(true);
+    expect(answer.sentence).toContain("no repair came as far as a verdict");
+  });
+
+  it("lets one named path stand, says so, and still finds everything else", async () => {
+    const night = await built();
+    const at = "/home/someone/app/cache";
+    const note = join(night, "note.json");
+    const allow = (sha256: string): void =>
+      writeFileSync(
+        join(night, "allowed-paths.json"),
+        JSON.stringify([{ file: "note.json", sha256, why: "the lines are chained" }]),
+      );
+    writeFileSync(note, JSON.stringify({ at }));
+    allow(createHash("sha256").update(at).digest("hex"));
+    const good = answerFor(await verifyNight({ night }), "nothing private");
+    expect(good.ok).toBe(true);
+    expect(good.sentence).toContain("note.json that the owner let stand");
+    writeFileSync(note, JSON.stringify({ at, other: "/home/someone/else" }));
+    expect(answerFor(await verifyNight({ night }), "nothing private").ok).toBe(false);
+    writeFileSync(note, JSON.stringify({ at, call: "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ12345678" }));
+    expect(answerFor(await verifyNight({ night }), "nothing private").ok).toBe(false);
+    allow("not a fingerprint");
+    expect(answerFor(await verifyNight({ night }), "nothing private").sentence).toContain("not checked");
   });
 
   it("refuses a pull request that is not merged at the commit the gate judged", async () => {

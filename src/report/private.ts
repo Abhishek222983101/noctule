@@ -1,7 +1,8 @@
 // Part 8.1: nothing private in the report or the night folder (DATA-MODEL
 // §9, last rule). findPrivate names what it found; an empty list is clean.
 
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 export interface PrivateFinding {
@@ -65,23 +66,55 @@ const MAX_SCAN_BYTES = 1_000_000;
 // never published (DATA-MODEL §2, .gitignore), so it may name local folders.
 const NEVER_PUBLISHED = "state";
 
+// What the owner let stand: a path of the computer in a file whose text may not
+// change, because its lines are chained. Only a home path can be let through,
+// never a token or an address, and the list names it by its fingerprint.
+export const ALLOWED_FILE = "allowed-paths.json";
+export interface AllowedPath {
+  file: string;
+  sha256: string;
+  why: string;
+}
+const WHOLE_PATH = /\/(?:home|Users)\/[A-Za-z0-9._/-]+/g;
+
+export function allowedPaths(folder: string): AllowedPath[] {
+  const path = join(folder, ALLOWED_FILE);
+  if (!existsSync(path)) return [];
+  const rows: unknown = JSON.parse(readFileSync(path, "utf8"));
+  const fits = (row: Partial<AllowedPath> | null): boolean =>
+    typeof row?.file === "string" && /^[0-9a-f]{64}$/.test(row.sha256 ?? "") && (row.why ?? "") !== "";
+  if (!Array.isArray(rows) || !rows.every(fits)) {
+    throw new Error(`${ALLOWED_FILE}: each row needs a file, a sha256 and a why`);
+  }
+  return rows as AllowedPath[];
+}
+
+function withoutAllowed(text: string, file: string, allowed: AllowedPath[]): string {
+  const own = new Set(allowed.filter((row) => row.file === file).map((row) => row.sha256));
+  if (own.size === 0) return text;
+  return text.replace(WHOLE_PATH, (path) =>
+    own.has(createHash("sha256").update(path).digest("hex")) ? "" : path,
+  );
+}
+
 // The whole night folder: every file buildReport or verifyNight answers for.
 export function findPrivateInFolder(folder: string): string[] {
   const sentences: string[] = [];
-  scan(folder, folder, sentences);
+  scan(folder, folder, sentences, allowedPaths(folder));
   return sentences;
 }
 
-function scan(root: string, dir: string, sentences: string[]): void {
+function scan(root: string, dir: string, sentences: string[], allowed: AllowedPath[]): void {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
       if (dir === root && name === NEVER_PUBLISHED) continue;
-      scan(root, path, sentences);
+      scan(root, path, sentences, allowed);
       continue;
     }
     if (!TEXT_SUFFIX.test(name) || statSync(path).size > MAX_SCAN_BYTES) continue;
-    for (const finding of findPrivate(readFileSync(path, "utf8"))) {
+    const text = withoutAllowed(readFileSync(path, "utf8"), relative(root, path), allowed);
+    for (const finding of findPrivate(text)) {
       sentences.push(`${relative(root, path)}: ${finding.sentence}`);
     }
   }

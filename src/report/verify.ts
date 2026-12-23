@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { verifyChain } from "../log/verify.ts";
 import { verifyVerdicts } from "../night/verdict.ts";
 import { computeReport } from "./build.ts";
-import { findPrivateInFolder } from "./private.ts";
+import { allowedPaths, findPrivateInFolder } from "./private.ts";
 import type { Report } from "./types.ts";
 
 export interface Answer {
@@ -65,9 +65,22 @@ function chainAnswer(night: string): Answer {
   }
 }
 
+// What the log says once the Referee has begun to decide on a repair.
+const JUDGED = /gave the verdict |\/(?:re)?decide#/;
+
+// No file is right only when the log agrees that nothing was ever judged.
+function withoutVerdicts(night: string): Answer {
+  const what = "the verdicts chain";
+  const log = join(night, "night.jsonl");
+  if (!existsSync(log) || JUDGED.test(readFileSync(log, "utf8"))) {
+    return notChecked(what, "verdicts.jsonl is missing");
+  }
+  return { what, ok: true, sentence: "no repair came as far as a verdict, and the log says the same" };
+}
+
 function verdictAnswer(night: string): Answer {
   const file = join(night, "verdicts.jsonl");
-  if (!existsSync(file)) return notChecked("the verdicts chain", "verdicts.jsonl is missing");
+  if (!existsSync(file)) return withoutVerdicts(night);
   const check = verifyVerdicts(file);
   return { what: "the verdicts chain", ok: check.ok, sentence: check.sentence };
 }
@@ -168,12 +181,22 @@ function recountAnswers(night: string): Answer[] {
 // report.json and REPORT.md are written into the night folder, so the folder
 // scan answers for them too.
 function privateAnswer(night: string): Answer {
-  const found = findPrivateInFolder(night);
+  const what = "nothing private";
+  let found: string[];
+  let allowed: string[];
+  try {
+    found = findPrivateInFolder(night);
+    allowed = allowedPaths(night).map((row) => row.file);
+  } catch (error) {
+    return notChecked(what, messageOf(error));
+  }
   if (found.length === 0) {
+    const but =
+      allowed.length === 0 ? "" : `, but for a path in ${allowed.join(", ")} that the owner let stand`;
     return {
-      what: "nothing private",
+      what,
       ok: true,
-      sentence: "no private text was found in what the night publishes (state/ is not published)",
+      sentence: `no private text was found in what the night publishes (state/ is not published)${but}`,
     };
   }
   return {

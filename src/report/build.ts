@@ -9,6 +9,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { CHECKS, type CheckId, type CheckState, OUTCOMES, type Outcome, stepKey } from "../canon.ts";
+import { withoutHome } from "../homePath.ts";
 import { isLogLine, type LogLine } from "../log/line.ts";
 import { resultPath } from "../night/durable.ts";
 import { bulletinText } from "./bulletin.ts";
@@ -157,7 +158,7 @@ function readLog(night: string): LogLine[] {
         throw new Error(`${file}: a line is not valid JSON`);
       }
       if (!isLogLine(value)) throw new Error(`${file}: a line does not fit a night-log line`);
-      return value;
+      return { ...value, say: withoutHome(value.say) };
     });
 }
 
