@@ -85,7 +85,7 @@ export type JobState = (typeof JOB_STATES)[number];
 export const LIMITS = {
   TRIES_MAX: 3,
   TIRION_TIMEOUT: 25 * 60_000,
-  TIRION_REQUESTS: 60,
+  TIRION_REQUESTS: 100,
   STOP_HOOK_REFUSALS: 4,
   SWEEP_TABS: 400,
   EAR_KEYS: 400,
