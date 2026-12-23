@@ -157,16 +157,12 @@
    "sendBacks": [],
    "pullRequest": {
     "url": {
-     "value": "https://github.com/actualbudget/actual/pull/123",
-     "from": [
-      105
-     ]
+     "value": null,
+     "from": []
     },
     "number": {
-     "value": 123,
-     "from": [
-      105
-     ]
+     "value": null,
+     "from": []
     },
     "merged": {
      "value": true,
@@ -493,16 +489,12 @@
    "sendBacks": [],
    "pullRequest": {
     "url": {
-     "value": "https://github.com/actualbudget/actual/pull/123",
-     "from": [
-      175
-     ]
+     "value": null,
+     "from": []
     },
     "number": {
-     "value": 123,
-     "from": [
-      175
-     ]
+     "value": null,
+     "from": []
     },
     "merged": {
      "value": true,

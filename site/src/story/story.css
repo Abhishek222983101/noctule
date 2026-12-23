@@ -1563,6 +1563,13 @@ section {
   background: var(--grain), var(--paper);
 }
 
+/* The window is the whole screen by now: the paper goes on without a gap. */
+@media (prefers-reduced-motion: no-preference) {
+  .day {
+    margin-top: -45svh;
+  }
+}
+
 .day {
   position: relative;
   z-index: 3;

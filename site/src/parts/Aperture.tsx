@@ -47,7 +47,7 @@ export function Aperture({ start, end }: { start: string; end: string }) {
   const left = useTransform(openness, [0, 1], ["0vw", "-40vw"]);
   const right = useTransform(openness, [0, 1], ["0vw", "40vw"]);
   const fade = useTransform(openness, [0, 0.7], [1, 0]);
-  const bars = useTransform(openness, [0, 0.25], [1, 0]);
+  const bars = useTransform(openness, [0, 0.05], [1, 0]);
   return (
     <div ref={sectionRef} className="aperture" data-still={still}>
       <div ref={stageRef} className="aperture-stage">
