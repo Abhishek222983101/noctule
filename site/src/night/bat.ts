@@ -1,11 +1,12 @@
 // One bat, as a puppet: a furry body, a face that can feel something, ears and wing arms with weight.
 // Whoever animates it only says what it wants (look there, hand here, ears up). The springs do the rest.
 import {
-  BufferAttribute, BufferGeometry, CapsuleGeometry, type CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, DoubleSide, Group, LatheGeometry, type Material, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, type Object3D, SphereGeometry, TubeGeometry, Vector2, Vector3,
+  BufferAttribute, BufferGeometry, CapsuleGeometry, type CanvasTexture, CatmullRomCurve3, Color, ConeGeometry, DoubleSide, Group, LatheGeometry, type Material, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, type Object3D, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3,
 } from "three";
 import { type Fur, fur } from "./fur.ts";
 import { Spring } from "./spring.ts";
 import { drawn } from "./surfaces.ts";
+import { makeWing } from "./wing.ts";
 
 export type Shape = {
   tall: number;
@@ -18,6 +19,8 @@ export type Shape = {
   /** No hair between these heights: something is worn there. */
   worn?: [number, number];
   arms?: boolean;
+  /** How far the folded wings reach, 1 as usual. */
+  reach?: number;
   /** What the arms wear. Without it, short fur. */
   sleeve?: Material;
   /** Half-closed eyes when at rest, 0 to 1. */
@@ -35,6 +38,8 @@ export type Pose = {
   mouth: number;
   smile: number;
   ears: { l: number; r: number };
+  /** Wings: 0 folded, 1 wide. */
+  flare: number;
   left: Vector3;
   right: Vector3;
 };
@@ -95,7 +100,7 @@ function ear(high: number, wide: number, side: number, inside: boolean, coat: Co
   const mixed = new Color();
   for (let j = 0; j <= up; j += 1) {
     const v = j / up;
-    const half = wide * (1 - v) ** 0.52 * (0.5 + 1.15 * v) * (inside ? 0.93 : 1);
+    const half = wide * (1 - v) ** 0.72 * (0.78 + 0.85 * v) * (inside ? 0.92 : 1);
     for (let i = 0; i <= across; i += 1) {
       const u = (i / across) * 2 - 1;
       const fold = 0.03 * Math.sin(v * 26) * (1 - Math.abs(u)) * (inside ? 1 : 0) * high;
@@ -197,7 +202,7 @@ export function makeBat(shape: Shape, layers = 14): Bat {
       tint.lerp(belly, Math.min(1, snout * 0.95 + cheek * 0.55));
       tint.lerp(dark, bump(x, y, z, 0, 0.75, 0.62, 0.42) * 0.45 + socket * 0.35);
       colours.set([tint.r, tint.g, tint.b], n * 3);
-      const bare = Math.max(bump(x, y, z, 0, -0.24, 0.97, 0.3), bump(Math.abs(x), y, z, 0.4, 0.14, 0.9, 0.22) * 0.9);
+      const bare = Math.max(bump(x, y, z, 0, -0.3, 0.97, 0.4), bump(Math.abs(x), y, z, 0.4, 0.14, 0.9, 0.22) * 0.9);
       long[n] = Math.max(0.05, (0.62 + cheek * 0.6) * (1 - bare * 0.92));
     }
     ball.computeVertexNormals();
@@ -213,7 +218,10 @@ export function makeBat(shape: Shape, layers = 14): Bat {
   const eyeZ = big * 0.79;
   const eye = big * 0.28;
   const wet = new MeshPhysicalMaterial({ map: eyeball(), roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4 });
-  const lidInk = new MeshStandardMaterial({ color: coat.clone().multiplyScalar(0.72), roughness: 0.8 });
+  const lidInk = new MeshStandardMaterial({ color: coat.clone().multiplyScalar(0.86), roughness: 0.95 });
+  const lash = new TorusGeometry(eye * 1.08, eye * 0.05, 6, 28, Math.PI);
+  lash.rotateX(Math.PI / 2);
+  const lashInk = new MeshStandardMaterial({ color: new Color(0.07, 0.03, 0.025), roughness: 0.7 });
   const shine = new MeshBasicMaterial({ color: 0xffffff });
   const glintInk = new MeshBasicMaterial({ color: new Color(1, 0.72, 0.4), transparent: true, opacity: 0 });
   const lidTop = new SphereGeometry(eye * 1.09, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -226,6 +234,7 @@ export function makeBat(shape: Shape, layers = 14): Bat {
     const globe = part(new SphereGeometry(eye, 24, 18), wet);
     globe.castShadow = false;
     const top = part(lidTop, lidInk);
+    top.add(part(lash, lashInk));
     const low = part(lidLow, lidInk);
     const spark = new Mesh(new SphereGeometry(eye * 0.15, 8, 6), shine);
     spark.position.set(-eye * 0.34, eye * 0.4, eye * 0.86);
@@ -252,11 +261,11 @@ export function makeBat(shape: Shape, layers = 14): Bat {
   const lip = new Group();
   lip.position.set(0, -big * 0.38, big * 1.27);
   for (const side of [-1, 1]) {
-    const curve = new CatmullRomCurve3([new Vector3(0, big * 0.07, big * 0.075), new Vector3(side * big * 0.07, -big * 0.005, big * 0.05), new Vector3(side * big * 0.17, 0, -big * 0.02), new Vector3(side * big * 0.25, big * 0.075, -big * 0.14)]);
-    const line = part(new TubeGeometry(curve, 14, big * 0.0135, 5), dark);
+    const curve = new CatmullRomCurve3([new Vector3(0, big * 0.045, big * 0.1), new Vector3(side * big * 0.09, -big * 0.012, big * 0.09), new Vector3(side * big * 0.2, big * 0.012, big * 0.03), new Vector3(side * big * 0.3, big * 0.1, -big * 0.07)]);
+    const line = part(new TubeGeometry(curve, 14, big * 0.017, 6), dark);
     line.name = "smile";
     lip.add(line);
-    const fang = part(new ConeGeometry(big * 0.026, big * 0.085, 7), new MeshStandardMaterial({ color: new Color(0.92, 0.88, 0.78), roughness: 0.35 }), side * big * 0.085, -big * 0.035, big * 0.045);
+    const fang = part(new ConeGeometry(big * 0.034, big * 0.125, 8), new MeshStandardMaterial({ color: new Color(0.92, 0.88, 0.78), roughness: 0.35 }), side * big * 0.115, -big * 0.06, big * 0.085);
     fang.rotation.x = Math.PI;
     lip.add(fang);
   }
@@ -297,13 +306,22 @@ export function makeBat(shape: Shape, layers = 14): Bat {
     root.add(foot);
   }
 
-  // Wing arms: two bones and a hand, and the skin that hangs from them.
+  // Arms: two bones and a hand.
+  const thumbs: Mesh[] = [];
   const shoulder = neck * 0.86;
   const reach = tall * 0.235;
-  const membrane = new MeshPhysicalMaterial({ color: coat.clone().multiplyScalar(0.36), roughness: 0.62, side: DoubleSide, sheen: 0.7, sheenRoughness: 0.35, sheenColor: coat.clone().multiplyScalar(0.7) });
+  const membrane = new MeshPhysicalMaterial({ color: coat.clone().multiplyScalar(0.4), roughness: 0.55, side: DoubleSide, sheen: 1, sheenRoughness: 0.35, sheenColor: coat.clone().multiplyScalar(0.8) });
+  // The wings stay folded on the back. They open a little when their owner has something to say.
+  const wings = (shape.arms === false ? [] : [-1, 1]).map((side) => ({ wing: makeWing(side, membrane, skin, body, 0.8), open: new Spring(1.7, 0.3), sway: new Spring(1.1, 0.16) }));
+  for (const { wing } of wings) {
+    const claw = new Mesh(new ConeGeometry(0.045, 0.2, 7), new MeshStandardMaterial({ color: new Color(0.13, 0.08, 0.06), roughness: 0.35 }));
+    claw.castShadow = true;
+    claw.name = "thumb";
+    wing.joints[2]?.set(0, 0, 0);
+    body.add(claw);
+    thumbs.push(claw);
+  }
   const sleeve = shape.sleeve ?? new MeshPhysicalMaterial({ color: coat.clone().multiplyScalar(0.62), roughness: 0.95, sheen: 1, sheenRoughness: 0.45, sheenColor: coat.clone() });
-  const ACROSS = 9;
-  const DOWN = 6;
   const hands = { left: new Group(), right: new Group() };
   const arms = (shape.arms === false ? [] : [-1, 1]).map((side) => {
     const from = new Vector3(side * profile(shoulder) * 0.86, shoulder, 0.02);
@@ -320,32 +338,19 @@ export function makeBat(shape: Shape, layers = 14): Bat {
     const thumb = part(new CapsuleGeometry(0.03, 0.085, 3, 7), skin, -side * 0.085, 0.04, 0.06);
     thumb.rotation.set(1, 0, side * 0.7);
     hand.add(thumb);
-    const sheetShape = new BufferGeometry();
-    const points = new Float32Array((ACROSS + 1) * (DOWN + 1) * 3);
-    const index: number[] = [];
-    for (let j = 0; j < DOWN; j += 1) for (let i = 0; i < ACROSS; i += 1) {
-      const a = j * (ACROSS + 1) + i;
-      index.push(a, a + 1, a + ACROSS + 1, a + 1, a + ACROSS + 2, a + ACROSS + 1);
-    }
-    sheetShape.setAttribute("position", new BufferAttribute(points, 3));
-    sheetShape.setIndex(index);
-    const skinSheet = cast(new Mesh(sheetShape, membrane));
-    skinSheet.frustumCulled = false;
-    // The long finger, folded back along the arm.
-    const rod = part(new CapsuleGeometry(0.026, 1, 3, 6), skin);
-    body.add(upper, lower, elbowBall, hand, skinSheet, rod);
+    body.add(upper, lower, elbowBall, hand);
     const speed = 3 + side * 0.15;
     return {
-      side, from, upper, lower, elbowBall, hand, sheetShape, points, rod,
-      x: new Spring(speed, 0.62), y: new Spring(speed, 0.62), z: new Spring(speed, 0.62), hang: new Spring(1.6, 0.3), aft: new Spring(1.7, 0.26),
-      elbow: new Vector3(), tip: new Vector3(),
+      side, from, upper, lower, elbowBall, hand,
+      x: new Spring(speed, 0.62), y: new Spring(speed, 0.62), z: new Spring(speed, 0.62),
+      elbow: new Vector3(),
     };
   });
 
   const relaxed = (side: number): Vector3 => new Vector3(side * girth * 1.02, neck * 0.46, girth * 0.6);
   const pose: Pose = {
     head: { yaw: 0, pitch: 0, roll: 0 }, lean: { x: 0, z: 0 }, turn: 0, bob: 0, look: { x: 0, y: 0 }, open: 1, brow: 0, mouth: 0, smile: 0.4,
-    ears: { l: 0, r: 0 }, left: relaxed(-1), right: relaxed(1),
+    ears: { l: 0, r: 0 }, flare: 0, left: relaxed(-1), right: relaxed(1),
   };
   const s = {
     yaw: new Spring(1.9, 0.6), pitch: new Spring(2.1, 0.6), roll: new Spring(1.8, 0.5), leanX: new Spring(1.5, 0.5), leanZ: new Spring(1.3, 0.5), turn: new Spring(1.4, 0.7), bob: new Spring(3, 0.4),
@@ -362,7 +367,7 @@ export function makeBat(shape: Shape, layers = 14): Bat {
     mesh.scale.y = line.length() / long;
     mesh.quaternion.setFromUnitVectors(up, line.normalize());
   };
-  const reachTo = (arm: (typeof arms)[number], swing: number): void => {
+  const reachTo = (arm: (typeof arms)[number]): void => {
     goal.set(arm.x.x, arm.y.x, arm.z.x);
     const long = Math.min(reach * 2.18, goal.distanceTo(arm.from));
     line.copy(goal).sub(arm.from).normalize();
@@ -376,35 +381,6 @@ export function makeBat(shape: Shape, layers = 14): Bat {
     bone(arm.lower, arm.elbow, goal, reach + 0.06);
     arm.elbowBall.position.copy(arm.elbow);
     arm.hand.position.copy(goal);
-    // The tip of the folded wing hangs behind the elbow and swings after it.
-    arm.tip.set(arm.elbow.x + arm.side * (0.05 + swing * 0.2), Math.max(0.12, arm.elbow.y - reach * 1.7), arm.elbow.z - 0.12 + arm.aft.x * 0.25);
-    bone(arm.rod, goal, arm.tip, 1.05);
-    const hipY = neck * 0.2;
-    for (let j = 0; j <= DOWN; j += 1) {
-      const t = j / DOWN;
-      for (let i = 0; i <= ACROSS; i += 1) {
-        const u = i / ACROSS;
-        const a = u < 0.5 ? arm.from : arm.elbow;
-        const b = u < 0.5 ? arm.elbow : goal;
-        const k = u < 0.5 ? u * 2 : u * 2 - 1;
-        const topX = a.x + (b.x - a.x) * k;
-        const topY = a.y + (b.y - a.y) * k;
-        const topZ = a.z + (b.z - a.z) * k;
-        const scallop = 0.2 * Math.abs(Math.sin(u * Math.PI * 2)) * tall * 0.3;
-        const hipX = arm.side * profile(hipY) * 0.9;
-        const lowX = hipX + (arm.tip.x - hipX) * Math.sin((u * Math.PI) / 2);
-        const lowY = hipY + (arm.tip.y - hipY) * u + scallop;
-        const lowZ = -0.12 + (arm.tip.z + 0.12) * u;
-        const sag = Math.sin(t * Math.PI) * 0.1;
-        const at = (j * (ACROSS + 1) + i) * 3;
-        arm.points[at] = topX + (lowX - topX) * t + arm.side * sag * (0.6 + swing);
-        arm.points[at + 1] = topY + (lowY - topY) * t - 0.02;
-        arm.points[at + 2] = topZ + (lowZ - topZ) * t ** 0.8 - sag;
-      }
-    }
-    const position = arm.sheetShape.getAttribute("position");
-    position.needsUpdate = true;
-    arm.sheetShape.computeVertexNormals();
   };
 
   let lastYaw = 0;
@@ -431,7 +407,7 @@ export function makeBat(shape: Shape, layers = 14): Bat {
     for (const one of ears) {
       const twitch = Math.sin(t * 0.83 + own + one.side * 1.7) > 0.965 ? Math.sin(t * 38) * 0.2 : 0;
       const perk = one.side < 0 ? pose.ears.l : pose.ears.r;
-      one.pivot.rotation.z = one.side * -0.3 + one.swing.to(one.side * (perk < 0 ? perk * 0.9 : perk * -0.14) * -1 - jerk * 0.1 + twitch * 0.4, by) * (perk < 0 ? 1 : 1);
+      one.pivot.rotation.z = one.side * -0.42 + one.swing.to(one.side * (perk < 0 ? perk * 0.9 : perk * -0.14) * -1 - jerk * 0.1 + twitch * 0.4, by) * (perk < 0 ? 1 : 1);
       one.pivot.rotation.x = -0.12 + perk * 0.16;
       one.pivot.rotation.y = one.turn.to(one.side * -0.22 + one.side * perk * 0.25 + twitch, by);
     }
@@ -456,13 +432,30 @@ export function makeBat(shape: Shape, layers = 14): Bat {
     jaw.position.y = -big * (0.4 + mouth * 0.05);
     const smile = s.smile.to(pose.smile, by);
     lip.scale.set(0.8 + smile * 0.35, 0.35 + smile * 1.1, 1);
+    wings.forEach(({ wing, open: opens, sway: sways }, n) => {
+      const flare = opens.to(pose.flare, by);
+      const lag = sways.to(-jerk * 0.12 - drift * 0.4, by) * wing.side;
+      const w = (girth / 0.65) * (shape.reach ?? 1);
+      const h = neck / 1.75;
+      const put = (joint: number, px: number, py: number, pz: number): void => {
+        const out = joint === 0 || joint === 6 ? 0 : 1;
+        wing.joints[joint]?.set(wing.side * (px * w + out * (flare * (joint === 2 ? 0.35 : 0.62) + lag * 0.3)), py * h + (joint === 2 ? flare * 0.3 : out * flare * 0.22), pz - (joint > 2 ? lag * 0.1 : 0));
+      };
+      put(0, 0.3, 1.45, -0.3); put(1, 0.66, 1.02, -0.52); put(2, 1, 1.86, -0.5); put(3, 1.38, 0.62, -0.58); put(4, 1.08, 0.3, -0.62); put(5, 0.74, 0.18, -0.6); put(6, 0.25, 0.5, -0.42);
+      wing.settle(-0.09 + breath * 0.012);
+      const wrist = wing.joints[2];
+      const thumb = thumbs[n];
+      if (wrist !== undefined && thumb !== undefined) {
+        thumb.position.copy(wrist).add(goal.set(wing.side * 0.03, 0.12, 0.03));
+        thumb.rotation.z = wing.side * -0.35;
+      }
+    });
     for (const arm of arms) {
       const want = arm.side < 0 ? pose.left : pose.right;
       arm.x.to(want.x, by);
       arm.y.to(want.y + breath * 0.015, by);
       arm.z.to(want.z, by);
-      arm.aft.to(-arm.z.v * 0.25, by);
-      reachTo(arm, arm.hang.to(-drift * 0.3 - jerk * 0.05, by));
+      reachTo(arm);
     }
   };
   const rest = (): void => {

@@ -18,8 +18,8 @@ export type Street = {
 export function makeStreet(palette: Palette, stuffs: Stuffs, share: number): Street {
   const group = new Group();
   const stones = cobbles();
-  const hook = new Vector3(-26, 12.5, 44.3);
-  const lampAt = new Vector3(-24, 14.2, 44);
+  const hook = new Vector3(-33.6, 11.9, 44.3);
+  const lampAt = new Vector3(-31.2, 14.2, 44);
   const ground = new Reflector(new PlaneGeometry(420, 120), {
     textureWidth: Math.round(innerWidth * share),
     textureHeight: Math.round(innerHeight * share),
@@ -84,7 +84,7 @@ export function makeStreet(palette: Palette, stuffs: Stuffs, share: number): Str
   const iron = palette.night.clone().lerp(palette.moonSoft, 0.12);
   const kit = new Kit(stuffs);
   // Pavement and kerb.
-  kit.box(200, 0.24, 5.2, "plaster", c.clone().multiplyScalar(0.28), [0, 0.02, 2.4], [0, 0, 0], 0.05);
+  kit.box(200, 0.24, 14.2, "plaster", c.clone().multiplyScalar(0.28), [0, 0.02, -2.1], [0, 0, 0], 0.05);
   for (let n = -24; n < 24; n += 1) kit.box(3.6, 0.3, 0.5, "plaster", c.clone().multiplyScalar(0.34 + ((n * 7 + 70) % 5) * 0.02), [n * 3.64, 0.05, 5.2], [0, 0, 0], 0.05);
   // The lamp on the near side: a pole, an arm, a hood.
   const { x, z } = lampAt;
