@@ -61,6 +61,10 @@ export function findPrivate(text: string): PrivateFinding[] {
 const TEXT_SUFFIX = /\.(json|jsonl|md|txt|patch|ts|js)$/;
 const MAX_SCAN_BYTES = 1_000_000;
 
+// The night's own working memory: checkpoints, journals, Tirion's homes. It is
+// never published (DATA-MODEL §2, .gitignore), so it may name local folders.
+const NEVER_PUBLISHED = "state";
+
 // The whole night folder: every file buildReport or verifyNight answers for.
 export function findPrivateInFolder(folder: string): string[] {
   const sentences: string[] = [];
@@ -72,6 +76,7 @@ function scan(root: string, dir: string, sentences: string[]): void {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) {
+      if (dir === root && name === NEVER_PUBLISHED) continue;
       scan(root, path, sentences);
       continue;
     }

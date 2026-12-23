@@ -119,7 +119,7 @@ interface GateFile {
 }
 
 interface TirionFile {
-  usage?: { turn?: { estimated_usd_micros?: unknown; provider_request_attempts?: unknown } };
+  total?: { requests?: unknown; costUsd?: unknown };
 }
 
 function measured<T>(value: T, from: number[] = []): Measured<T> {
@@ -413,30 +413,24 @@ function cardOf(night: string, job: string): CardFile | null {
   return existsSync(path) ? (readJson(path) as CardFile) : null;
 }
 
-// Tirion's own counts, from the result file of every try (src/hands/judge.ts).
+// Tirion's own counts, from the result file of every try
+// (src/night/real/hands.ts). One try with no known price, and the price of the
+// night is not known.
 function tirionFacts(night: string, jobs: string[]): { cost: Measured<number>; requests: Measured<number> } {
-  let micros = 0;
-  let requests = 0;
-  let counted = 0;
-  for (const job of jobs) {
-    for (const one of tryFolders(night, job)) {
-      const path = join(night, "jobs", job, one, "tirion.json");
-      if (!existsSync(path)) continue;
-      const turn = (readJson(path) as TirionFile).usage?.turn;
-      if (
-        typeof turn?.estimated_usd_micros !== "number" ||
-        typeof turn.provider_request_attempts !== "number"
-      ) {
-        continue;
-      }
-      counted += 1;
-      micros += turn.estimated_usd_micros;
-      requests += turn.provider_request_attempts;
-    }
-  }
+  const totals = jobs.flatMap((job) =>
+    tryFolders(night, job)
+      .map((one) => join(night, "jobs", job, one, "tirion.json"))
+      .filter((path) => existsSync(path))
+      .map((path) => (readJson(path) as TirionFile).total),
+  );
+  const sumOf = (values: unknown[]): Measured<number> => {
+    const known = values.filter((value) => typeof value === "number");
+    if (known.length === 0 || known.length < values.length) return notMeasured();
+    return measured(known.reduce((sum, value) => sum + value, 0));
+  };
   return {
-    cost: counted === 0 ? notMeasured() : measured(micros / 1_000_000),
-    requests: counted === 0 ? notMeasured() : measured(requests),
+    cost: sumOf(totals.map((one) => one?.costUsd)),
+    requests: sumOf(totals.map((one) => one?.requests)),
   };
 }
 
@@ -502,24 +496,22 @@ function cutOffOf(lines: LogLine[]): { value: Measured<number>; from: number[] }
 function timesOf(lines: LogLine[]): Times {
   const start = lines.find((line) => line.did === "night.started");
   const end = [...lines].reverse().find((line) => line.did === "night.ended");
-  // The night log's own wait lines win; without them, the gate's step time is
-  // the waiting the driver records.
+  // Its own pauses, and the time SonarQube took. The two never overlap.
   const pairs = waitingOf(lines);
-  const waiting = pairs.value.value !== null ? pairs : gateWaitingOf(lines);
+  const gate = gateWaitingOf(lines);
+  const waited = [pairs, gate].filter((one) => one.value.value !== null);
+  const waitingFrom = waited.flatMap((one) => one.from);
+  const waitingMs = waited.reduce((sum, one) => sum + (one.value.value ?? 0), 0);
   const cutOff = cutOffOf(lines);
   let working = notMeasured<number>();
-  if (
-    start !== undefined &&
-    end !== undefined &&
-    waiting.value.value !== null &&
-    cutOff.value.value !== null
-  ) {
+  if (start !== undefined && end !== undefined) {
     const total = Date.parse(end.t) - Date.parse(start.t);
     if (Number.isFinite(total)) {
-      working = measured(total - waiting.value.value - cutOff.value.value, [
+      // A log without a pause or a cut has none: every line of it is there.
+      working = measured(total - waitingMs - (cutOff.value.value ?? 0), [
         start.n,
         end.n,
-        ...waiting.from,
+        ...waitingFrom,
         ...cutOff.from,
       ]);
     }
@@ -528,7 +520,7 @@ function timesOf(lines: LogLine[]): Times {
     start: start !== undefined ? measured(start.t, [start.n]) : notMeasured(),
     end: end !== undefined ? measured(end.t, [end.n]) : notMeasured(),
     working,
-    waiting: waiting.value,
+    waiting: waited.length === 0 ? notMeasured() : measured(waitingMs, waitingFrom),
     cutOff: cutOff.value,
   };
 }

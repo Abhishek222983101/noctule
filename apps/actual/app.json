@@ -25,7 +25,7 @@
     }
   ],
   "edit": ["packages/desktop-client/src/", "packages/component-library/src/"],
-  "checks": [["yarn", "typecheck"], ["yarn", "workspace", "@actual-app/web", "run", "test", "--run"]],
+  "checks": [["yarn", "typecheck"], ["yarn", "workspace", "@actual-app/web", "run", "test"]],
   "oneTest": "yarn workspace @actual-app/web test <file, from packages/desktop-client>",
   "guide": [
     "A control is the app's own Button from @actual-app/components/button, variant \"bare\", with onPress. Where the markup does not allow it, give the element that has the click role=\"button\", tabIndex={0} and an onKeyDown for Enter and Space that calls the same handler.",
