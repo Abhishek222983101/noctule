@@ -83,7 +83,7 @@ function failureLines(lines: string[]): string {
 function saveEvidence(input: OwnTestsInput, check: string[], lines: string[]): string {
   mkdirSync(input.shots, { recursive: true });
   const file = join(input.shots, `own-tests-${check.join(" ").replace(/[^A-Za-z0-9.-]+/g, "-")}.txt`);
-  writeFileSync(file, `${lines.join("\n")}\n`);
+  writeFileSync(file, `$ ${check.join(" ")}\n${lines.join("\n")}\n`);
   return file;
 }
 
@@ -225,6 +225,9 @@ async function judge(input: OwnTestsInput): Promise<CheckAnswer> {
   }
   const limitMs = input.limitMs ?? TIME_LIMIT_MS;
   const home = process.env.HOME ?? "";
+  // What each command said, kept when it passes too: a pass without its proof
+  // on the disk is no pass (src/night/verdict.ts).
+  const proof: string[] = [];
   for (const check of input.app.checks) {
     const ended = await runOne(input.app, check, limitMs);
     if (ended.state === "unclear") return answer("unclear", ended.why, []);
@@ -236,6 +239,7 @@ async function judge(input: OwnTestsInput): Promise<CheckAnswer> {
         [saveEvidence(input, check, lines)],
       );
     }
+    proof.push(saveEvidence(input, check, [...cleaned(ended.output, home), "ended with 0"]));
   }
   for (const { job, route } of input.routes) {
     const heard = await input.replay(route);
@@ -257,7 +261,7 @@ async function judge(input: OwnTestsInput): Promise<CheckAnswer> {
   return answer(
     "passed",
     `all ${input.app.checks.length} own checks passed, all ${input.routes.length} earlier routes still work, and the diff brings a new test`,
-    [],
+    proof,
   );
 }
 
