@@ -1,0 +1,22 @@
+[
+  {
+    "job": "till-change-price",
+    "deadEnd": true,
+    "why": "The price is a plain div with a click listener only: it has no tabindex, no role and no name, so a keyboard can neither reach it nor operate it. Once open, the input itself works with keys."
+  },
+  {
+    "job": "till-remove-line",
+    "deadEnd": true,
+    "why": "The remove control is a span holding an SVG cross with a click listener only: no name, no tabindex, no keys, so a keyboard user cannot remove a basket line."
+  },
+  {
+    "job": "till-open-sales",
+    "deadEnd": true,
+    "why": "The control is a div with tabindex, role button and a visible focus ring, so the keyboard reaches it, but it has only a click listener: Enter and Space open nothing."
+  },
+  {
+    "job": "till-add-item",
+    "deadEnd": false,
+    "why": "A real button with a clear name; a mouse and a keyboard both finish the job."
+  }
+]
