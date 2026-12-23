@@ -11,11 +11,11 @@
 // .noctule/plugin-stop.json and, at the night's own cap, let go, so a fix
 // nobody can find cannot hold a session for ever.
 
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
 import { openBrowser, openPage } from "../bench/browser.ts";
+import { runGit } from "../bench/git.ts";
 import { LIMITS } from "../canon.ts";
 import { type App, loadApp } from "../jobs/app.ts";
 import { type JobCard, parseCard } from "../jobs/card.ts";
@@ -43,13 +43,10 @@ function plain(error: unknown): string {
 // The interface files git says changed, or null when git cannot tell. Paths
 // come NUL-separated, so spaces and quotes survive; the old path of a rename
 // is the field after the new one and is skipped.
-export function changedInterfaceFiles(workspace: string): string[] | null {
+export async function changedInterfaceFiles(workspace: string): Promise<string[] | null> {
   let out: string;
   try {
-    out = execFileSync("git", ["status", "--porcelain", "-z"], {
-      cwd: workspace,
-      encoding: "utf8",
-    });
+    out = await runGit(workspace, ["status", "--porcelain", "-z"]);
   } catch {
     return null;
   }
@@ -169,7 +166,7 @@ async function checkCard(entry: CardFile, app: App | null): Promise<Verdict> {
 // back. Never throws: a decision that crashed would leave Tirion with
 // silence, which is not an answer.
 export async function decideStop(workspace: string): Promise<{ code: 0 | 1 | 2; say: string }> {
-  const changed = changedInterfaceFiles(workspace);
+  const changed = await changedInterfaceFiles(workspace);
   if (changed !== null && changed.length === 0) return { code: 0, say: "" };
   const cards = readCards(workspace);
   if (cards.length === 0) return { code: 0, say: "" };
@@ -191,7 +188,10 @@ export async function decideStop(workspace: string): Promise<{ code: 0 | 1 | 2; 
     writeRefusals(workspace, refusals + 1);
     const first = broken[0];
     if (first === undefined) return { code: 0, say: "" };
-    const more = broken.length > 1 ? ` ${broken.length - 1} more jobs broke too.` : "";
+    const more =
+      broken.length > 1
+        ? ` ${broken.length - 1} more ${broken.length === 2 ? "job" : "jobs"} broke too.`
+        : "";
     // The send-back carries its own line break: the caller writes say as it is.
     return { code: 2, say: `${first.goal}: ${first.reason}${more}\n` };
   }
