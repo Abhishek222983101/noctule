@@ -11,14 +11,14 @@
 | Our film render took the memory | Nothing else heavy runs on the laptop until the night has ended |
 | A dead process waited for a person | A watcher starts the same night again, and writes down when |
 
-## The jobs: 15
+## The jobs: 13
 | Kind | Jobs |
 |---|---|
 | No key gets there (6) | fold a group, open what was spent, set a budget, show three months, take back held money, open a schedule |
-| Works, but never says for which row (3) | start a payee's rule, describe a tag, open a tag's purchases |
+| Works, but never says for which row (1) | open a tag's purchases |
 | Works already, so the crew must leave them alone (6) | add a purchase, open an account, open the account form, open last month, open a report's month, rename a payee |
 
-Left out, and why: deleting a payee, deleting a tag and merging two payees need two repairs each, because the menu they end in never says which choice is lit. Seeing the purchases of one tag inside an account: the row turns into fields when it is entered, and the tag is gone. That needs a new design, not a repair.
+Left out, and why: starting a payee's rule and describing a tag. A keyboard gets into those tables with Enter, but with the real screen reader in Firefox Enter does not go in (tried by us at 02:02). A name on the cell alone can't repair that. Deleting a payee, deleting a tag and merging two payees need two repairs each, because the menu they end in never says which choice is lit. Seeing the purchases of one tag inside an account: the row turns into fields when it is entered, and the tag is gone. That needs a new design, not a repair.
 
 ## Rules
 - At least 6 hours, one log, from a tag nobody changes afterwards. Nobody touches the folder, the app or its port.
