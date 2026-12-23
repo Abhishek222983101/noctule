@@ -1,0 +1,39 @@
+{
+  "id": "actual",
+  "name": "Actual Budget",
+  "url": "http://localhost:3001",
+  "shortcuts": [
+    {
+      "key": "0",
+      "does": "View current month"
+    },
+    {
+      "key": "ArrowLeft",
+      "does": "View previous month"
+    },
+    {
+      "key": "ArrowRight",
+      "does": "View next month"
+    },
+    {
+      "key": "t",
+      "does": "Add new transaction"
+    },
+    {
+      "key": "f",
+      "does": "Open the filter menu"
+    }
+  ],
+  "edit": ["packages/desktop-client/src/", "packages/component-library/src/"],
+  "checks": [["yarn", "typecheck"], ["yarn", "workspace", "@actual-app/web", "run", "test", "--run"]],
+  "profile": "../../work/profiles/actual",
+  "fresh": { "start": "/", "ready": { "text": "Try the demo" }, "prepare": [{ "click": "text(Try the demo)" }] },
+  "bench": {
+    "folder": "../../work/actual",
+    "start": ["yarn", "start:browser"],
+    "serves": "vite",
+    "root": "../../work/actual/packages/desktop-client",
+    "ready": "Actual",
+    "proof": "src/index.tsx"
+  }
+}

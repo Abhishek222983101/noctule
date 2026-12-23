@@ -1,0 +1,33 @@
+{
+  "id": "budget-set-amount",
+  "goal": "Change the budgeted amount for Gift to 100",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "row(Gift) > budget"
+    },
+    {
+      "type": "100"
+    },
+    {
+      "press": "Enter"
+    }
+  ],
+  "target": "row(Gift) > budget",
+  "mustHear": ["Gift"],
+  "finished": {
+    "read": "row(Gift) > budget",
+    "equals": "100.00",
+    "after": "reload"
+  },
+  "variation": {
+    "row": "Medical",
+    "value": "35",
+    "equals": "35.00"
+  },
+  "cause": "packages/desktop-client/src/components/table.tsx",
+  "by": "hand"
+}
