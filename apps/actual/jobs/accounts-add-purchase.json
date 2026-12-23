@@ -1,0 +1,46 @@
+{
+  "id": "accounts-add-purchase",
+  "goal": "Add a purchase of 12.57 at Kroger to Ally Savings",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "button(Add New)"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "type": "Kroger"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "press": "Tab"
+    },
+    {
+      "type": "12.57"
+    },
+    {
+      "press": "Enter"
+    }
+  ],
+  "target": "button(Add New)",
+  "mustHear": ["Add"],
+  "finished": {
+    "there": "text(4,477.08)",
+    "after": "reload"
+  },
+  "prepare": [
+    {
+      "click": "text(Ally Savings)"
+    }
+  ],
+  "by": "hand"
+}

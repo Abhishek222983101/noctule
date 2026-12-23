@@ -1,0 +1,20 @@
+{
+  "id": "schedules-open-schedule",
+  "goal": "Open the Internet bill schedule to change it",
+  "start": "/schedules",
+  "ready": {
+    "text": "Internet bill"
+  },
+  "mouse": [
+    {
+      "click": "row(Internet bill) > name"
+    }
+  ],
+  "target": "row(Internet bill) > name",
+  "mustHear": ["Internet bill"],
+  "finished": {
+    "screen": "/schedules",
+    "shows": "schedule-edit-modal"
+  },
+  "by": "hand"
+}
