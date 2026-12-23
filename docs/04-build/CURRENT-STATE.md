@@ -27,7 +27,7 @@
 ## P3 Hands and bench
 - [x] **3.1** Bench · difficulty 3 · the budget app went to another version and back in 7.6 s, every changed file proven fresh
 - [x] **3.2** Tirion runner · difficulty 4 · kill -9 on our driver after 2 of 6 files: the next start stopped the leftover Tirion, went on in the same session, wrote the other 4, none twice
-- [ ] **3.3** Stop hook and fence · difficulty 3
+- [x] **3.3** Stop hook and fence · difficulty 3 · real Tirion: a label alone was refused by the Stop hook with what was heard; push, package.json and a move out of the folder were refused by the fence
 
 ## P4 Checks and gate
 - [ ] **4.1** Heard, saved, variation, red without · difficulty 4
