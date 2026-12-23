@@ -2,7 +2,7 @@
 // Skiper 19, by Gurvinder Singh: https://skiper-ui.com
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "motion/react";
 import React, { useRef } from "react";
 
 const Skiper19 = () => {

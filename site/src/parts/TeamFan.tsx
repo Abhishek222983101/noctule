@@ -3,7 +3,7 @@
 // Borrowed from 21st.dev and fitted to this page. The credits are in docs/03-design/COMPONENTS.md.
 "use client"
 import * as React from "react"
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "framer-motion"
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react"
 import { Moon, Sun, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 

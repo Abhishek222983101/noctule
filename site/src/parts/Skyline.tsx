@@ -10,7 +10,7 @@ import {
   useInView,
   useMotionValue,
   useReducedMotion,
-} from "framer-motion";
+} from "motion/react";
 import {
   type KeyboardEvent as RKeyboardEvent,
   type PointerEvent as RPointerEvent,
