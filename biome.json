@@ -12,6 +12,7 @@
     }
   },
   "overrides": [
-    { "includes": ["src/cli.ts"], "linter": { "rules": { "suspicious": { "noConsole": "off" } } } }
+    { "includes": ["src/cli.ts"], "linter": { "rules": { "suspicious": { "noConsole": "off" } } } },
+    { "includes": ["demo-app/**"], "linter": { "rules": { "a11y": "off" } } }
   ]
 }

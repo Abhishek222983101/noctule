@@ -27,6 +27,8 @@ jobs:
         run: npm run check
       - name: Links in the documents
         run: python3 -I _tools/links.py
+      - name: Browser for the tests
+        run: node node_modules/playwright/cli.js install --with-deps --only-shell chromium
       - name: Tests with coverage
         run: npm test
       - name: SonarQube analysis and quality gate
