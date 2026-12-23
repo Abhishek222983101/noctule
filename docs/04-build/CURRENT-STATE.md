@@ -18,22 +18,22 @@
 
 ## P2 Senses
 - [x] **2.1** Browser with fixed starting data · difficulty 2 · two runs from one saved profile start the same and the original stays untouched; bench faults are told apart from app faults
-- [ ] **2.2** Eye · difficulty 2
+- [x] **2.2** Eye · difficulty 2 · finishes the four demo jobs by mouse, and four jobs of the untouched budget app; a job already done proves nothing
 - [ ] **2.3** Sweep · difficulty 3
 - [ ] **2.4** Ear box, real Orca · difficulty 5
 - [ ] **2.5** Ear brain · difficulty 4
 - [ ] **2.6** Lights-off map · difficulty 3
 
 ## P3 Hands and bench
-- [ ] **3.1** Bench · difficulty 3
+- [x] **3.1** Bench · difficulty 3 · the budget app went to another version and back in 7.6 s, every changed file proven fresh
 - [ ] **3.2** Tirion runner · difficulty 4
 - [ ] **3.3** Stop hook and fence · difficulty 3
 
 ## P4 Checks and gate
 - [ ] **4.1** Heard, saved, variation, red without · difficulty 4
 - [ ] **4.2** Looks same, own tests, dodges · difficulty 3
-- [ ] **4.3** GitHub · difficulty 3
-- [ ] **4.4** SonarQube and its words · difficulty 3
+- [x] **4.3** GitHub · difficulty 3 · against a fake GitHub that counts writes: every step done twice gives one branch, one pull request, one merge, also when the answer is lost
+- [x] **4.4** SonarQube and its words · difficulty 3 · against the live server: the commit that passed is passed, an older commit of the same pull request is refused as not ours
 
 ## P5 The night
 - [ ] **5.1** Durable steps · difficulty 5
