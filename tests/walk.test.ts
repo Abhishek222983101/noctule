@@ -8,6 +8,10 @@ import type { JobCard } from "../src/jobs/card.ts";
 import { SWEEP_LIMITS, walk } from "../src/senses/sweep.ts";
 import { type Route, startSite } from "./helpers/site.ts";
 
+// The pages here need only a few stops, so the limits stay small; the limits
+// are a parameter, and the real ones are the sweep's own.
+const LIMIT = { tabs: 30, arrows: 4 };
+
 // walk() only reads the target and the id of a card; the rest is filler.
 function card(target: string): JobCard {
   return {
@@ -233,12 +237,12 @@ describe("walk", () => {
           </script>
         </body>`,
       },
-      (page) => walk(page, card("text(READY)"), SWEEP_LIMITS),
+      (page) => walk(page, card("text(READY)"), LIMIT),
     );
     expect(result.reached).toBe(false);
     expect(result.fullRound).toBe(false);
     expect(result.trap).toBe(false);
-    expect(result.heard).toHaveLength(401);
+    expect(result.heard).toHaveLength(31);
   });
 
   it("native radio buttons: the arrows reach the other radios of the group", async () => {
@@ -281,13 +285,15 @@ describe("walk", () => {
   it("a page with 500 stops goes on: fullRound is false at the limit", async () => {
     const buttons = Array.from({ length: 500 }, (_, n) => `<button>Stop ${n + 1}</button>`).join("");
     const result = await inWalk({ "/page": `<body><span>READY</span>${buttons}</body>` }, (page) =>
-      walk(page, card("button(Stop 500)"), SWEEP_LIMITS),
+      // A limit the page's 500 stops run past.
+      walk(page, card("button(Stop 500)"), { tabs: 50, arrows: 4 }),
     );
     expect(result.reached).toBe(false);
     expect(result.fullRound).toBe(false);
-    // Start, then one stop per Tab up to the limit of 400.
-    expect(result.heard).toHaveLength(401);
-    expect(result.heard[400]?.name).toBe("Stop 400");
+    // Start, then one stop per Tab up to the limit; the page holds more stops
+    // than the limit allows, so no round is ever seen.
+    expect(result.heard).toHaveLength(51);
+    expect(result.heard[50]?.name).toBe("Stop 50");
   });
 
   it("the walk adds no attribute to the page", async () => {

@@ -1,0 +1,236 @@
+// Tests for src/senses/job.ts with real headless Chromium: the four demo jobs
+// decided by keys alone, then small pages for one behaviour at a time. Every
+// test gets its own site or demo server and its own browser, and cleans both
+// up. The limits are a parameter, so the small pages stay quick.
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import type { Page } from "playwright";
+import { describe, expect, it } from "vitest";
+import { startDemo } from "../demo-app/server.ts";
+import { openBrowser, openPage } from "../src/bench/browser.ts";
+import { loadApp } from "../src/jobs/app.ts";
+import type { JobCard } from "../src/jobs/card.ts";
+import { sweep } from "../src/senses/job.ts";
+import type { WalkLimits } from "../src/senses/sweep.ts";
+import { type Route, startSite } from "./helpers/site.ts";
+
+const DEMO = fileURLToPath(new URL("../demo-app", import.meta.url));
+const JOBS = fileURLToPath(new URL("../demo-app/jobs", import.meta.url));
+
+function demoCard(id: string): JobCard {
+  return JSON.parse(readFileSync(`${JOBS}/${id}.json`, "utf8")) as JobCard;
+}
+
+const APP = loadApp(DEMO);
+
+// The till's round is short: a handful of stops.
+const DEMO_LIMITS: WalkLimits = { tabs: 40, arrows: 4 };
+
+async function withDemo<T>(run: (page: Page) => Promise<T>): Promise<T> {
+  const demo = await startDemo();
+  const browser = await openBrowser();
+  try {
+    await openPage(browser.page, new URL("/", demo.url).toString(), { text: "Oat milk" });
+    return await run(browser.page);
+  } finally {
+    await browser.close();
+    await demo.close();
+  }
+}
+
+describe("sweep on the demo till", () => {
+  it("adding an item is finished, with the keys it took", async () => {
+    const result = await withDemo((page) =>
+      sweep(page, demoCard("till-add-item"), APP.shortcuts, DEMO_LIMITS),
+    );
+    expect(result.result).toBe("finished");
+    expect(result.route).toBeDefined();
+    expect(result.route?.at(-1)).toBe("Enter");
+    expect(result.fullRound).toBe(false);
+  });
+
+  it("changing the price is never_reached: the price has no way for keys", async () => {
+    const result = await withDemo((page) =>
+      sweep(page, demoCard("till-change-price"), APP.shortcuts, DEMO_LIMITS),
+    );
+    expect(result.result).toBe("never_reached");
+    expect(result.fullRound).toBe(true);
+    expect(result.sentence).toContain("all the way round");
+    expect(result.sentence).toContain("Oat milk");
+  });
+
+  it("removing a line is never_reached: the remove cross has no way for keys", async () => {
+    const result = await withDemo((page) =>
+      sweep(page, demoCard("till-remove-line"), APP.shortcuts, DEMO_LIMITS),
+    );
+    expect(result.result).toBe("never_reached");
+    expect(result.fullRound).toBe(true);
+  });
+
+  it("opening the sales list is reached_but_dead: Tab gets there, no key does the job", async () => {
+    const result = await withDemo((page) =>
+      sweep(page, demoCard("till-open-sales"), APP.shortcuts, DEMO_LIMITS),
+    );
+    expect(result.result).toBe("reached_but_dead");
+    expect(result.sentence).toContain("Open today's sales");
+  });
+});
+
+// A card with only what sweep() reads.
+function card(target: string, mustHear: string[], finished: JobCard["finished"]): JobCard {
+  return {
+    id: "sweep-test",
+    goal: "sweep test",
+    start: "/page",
+    ready: { text: "READY" },
+    mouse: [{ click: target }],
+    target,
+    mustHear,
+    finished,
+  };
+}
+
+// The small pages walk only a few stops and try a few arrows.
+const SMALL_LIMITS: WalkLimits = { tabs: 8, arrows: 2 };
+
+async function inSweep<T>(routes: Record<string, Route>, run: (page: Page) => Promise<T>): Promise<T> {
+  const site = await startSite(routes);
+  const browser = await openBrowser();
+  try {
+    await openPage(browser.page, `${site.origin}/page`, { text: "READY" });
+    return await run(browser.page);
+  } finally {
+    await browser.close();
+    await site.close();
+  }
+}
+
+describe("sweep on small pages", () => {
+  it("a job that is already done proves nothing: an error, never a pass", async () => {
+    const done = `<body><span>READY</span><span data-testid="done">Done</span></body>`;
+    await expect(
+      inSweep({ "/page": done }, (page) =>
+        sweep(page, card("done", [], { screen: "/page", shows: "done" }), [], SMALL_LIMITS),
+      ),
+    ).rejects.toThrow("already finished before anyone started");
+  });
+
+  it("reached and the job works, but the thing has no name: reached_but_silent", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="button" tabindex="0" data-testid="go"></div>
+          <span data-testid="done" hidden>Done</span>
+          <script>
+            const go = document.querySelector('[data-testid=go]');
+            go.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                document.querySelector('[data-testid=done]').hidden = false;
+              }
+            });
+          </script>
+        </body>`,
+      },
+      (page) => sweep(page, card("go", ["Go"], { screen: "/page", shows: "done" }), [], SMALL_LIMITS),
+    );
+    expect(result.result).toBe("reached_but_silent");
+    expect(result.sentence).toContain('what was said was ""');
+  });
+
+  it("reached and named, but no key does anything: reached_but_dead", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="button" tabindex="0" data-testid="go">Open</div>
+          <span data-testid="done" hidden>Done</span>
+          <script>
+            document.querySelector('[data-testid=go]').addEventListener("click", () => {
+              document.querySelector('[data-testid=done]').hidden = false;
+            });
+          </script>
+        </body>`,
+      },
+      (page) => sweep(page, card("go", ["Open"], { screen: "/page", shows: "done" }), [], SMALL_LIMITS),
+    );
+    expect(result.result).toBe("reached_but_dead");
+  });
+
+  it("a published shortcut finishes the job when Tab cannot get there", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span>
+          <span data-testid="sales-list" hidden>Today's sales</span>
+          <script>
+            document.addEventListener("keydown", (event) => {
+              if (event.key === "F2") document.querySelector('[data-testid=sales-list]').hidden = false;
+            });
+          </script>
+        </body>`,
+      },
+      (page) =>
+        sweep(
+          page,
+          card("sales-list", [], { screen: "/page", shows: "sales-list" }),
+          [{ key: "F2", does: "open the sales list" }],
+          SMALL_LIMITS,
+        ),
+    );
+    expect(result.result).toBe("finished");
+    expect(result.route).toEqual(["F2"]);
+  });
+
+  it("Space does the job when Enter does nothing", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="button" tabindex="0" data-testid="go">Toggle</div>
+          <span data-testid="done" hidden>Done</span>
+          <script>
+            document.querySelector('[data-testid=go]').addEventListener("keydown", (event) => {
+              if (event.key === " ") {
+                event.preventDefault();
+                document.querySelector('[data-testid=done]').hidden = false;
+              }
+            });
+          </script>
+        </body>`,
+      },
+      (page) => sweep(page, card("go", ["Toggle"], { screen: "/page", shows: "done" }), [], SMALL_LIMITS),
+    );
+    expect(result.result).toBe("finished");
+    // The Enter try is written down too, but Space is what finished it.
+    expect(result.route?.at(-1)).toBe("Space");
+  });
+
+  it("a later click step that Tab cannot reach leaves the job dead", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="button" tabindex="0" data-testid="go">Open</div>
+          <span data-testid="done" hidden>Done</span>
+          <script>
+            document.querySelector('[data-testid=go]').addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                document.querySelector('[data-testid=done]').hidden = false;
+              }
+            });
+          </script>
+        </body>`,
+      },
+      (page) =>
+        sweep(
+          page,
+          {
+            ...card("go", ["Open"], { screen: "/page", shows: "done" }),
+            mouse: [{ click: "go" }, { click: "done" }],
+          },
+          [],
+          SMALL_LIMITS,
+        ),
+    );
+    expect(result.result).toBe("reached_but_dead");
+    expect(result.sentence).toContain("could not be reached");
+  });
+});

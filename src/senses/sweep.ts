@@ -18,6 +18,7 @@ export type WalkResult = {
   trap: boolean;
   heard: Stop[];
   tabs: number;
+  arrows: number;
   ms: number;
 };
 
@@ -37,7 +38,7 @@ async function hear(page: Page, cdp: CDPSession, i: number, key: string, heard: 
   return focus;
 }
 
-type Roamed = { i: number; arrived: boolean; focus: Focus };
+type Roamed = { i: number; arrived: boolean; focus: Focus; arrows: number };
 
 // The arrows inside one widget: ArrowDown, then ArrowRight, each until focus
 // stops changing or leaves the widget. The arrows are walked once per widget;
@@ -53,18 +54,20 @@ async function roam(
 ): Promise<Roamed> {
   let focus = entry;
   let at = i;
+  let pressed = 0;
   for (const key of ARROW_KEYS) {
     let before = focus.id;
     for (let n = 0; n < arrows; n += 1) {
       await page.keyboard.press(key);
       at += 1;
+      pressed += 1;
       focus = await hear(page, cdp, at, key, heard);
-      if (focus.arrived) return { i: at, arrived: true, focus };
+      if (focus.arrived) return { i: at, arrived: true, focus, arrows: pressed };
       if (focus.widget !== widget || focus.id === before) break;
       before = focus.id;
     }
   }
-  return { i: at, arrived: false, focus };
+  return { i: at, arrived: false, focus, arrows: pressed };
 }
 
 export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promise<WalkResult> {
@@ -74,6 +77,7 @@ export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promi
   let fullRound = false;
   let trap = false;
   let tabs = 0;
+  let arrows = 0;
   const cdp = await page.context().newCDPSession(page);
   await install(page);
   try {
@@ -118,6 +122,7 @@ export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promi
         tried.add(focus.widget);
         const roamed = await roam(page, cdp, focus.widget, focus, limits.arrows, heard, i);
         i = roamed.i;
+        arrows += roamed.arrows;
         if (roamed.arrived) {
           reached = true;
           break;
@@ -132,5 +137,5 @@ export async function walk(page: Page, card: JobCard, limits: WalkLimits): Promi
   } finally {
     await uninstall(page);
   }
-  return { reached, fullRound, trap, heard, tabs, ms: Date.now() - started };
+  return { reached, fullRound, trap, heard, tabs, arrows, ms: Date.now() - started };
 }
