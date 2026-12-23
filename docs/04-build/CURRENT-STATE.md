@@ -2,16 +2,16 @@
 > **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
 > Difficulty: 1 easy, 5 very hard.
 
-**Now:** documents finished. Next: 0.2.
+**Now:** phase 1, names and memory.
 
 ## P0 Ground
 - [x] **0.1** Public repository and docs · difficulty 1
-- [ ] **0.2** Project setup, tests, lint · difficulty 1
-- [ ] **0.3** GitHub Actions and SonarQube with coverage · difficulty 2
-- [ ] **0.4** Protect `main` · difficulty 1
+- [x] **0.2** Project setup, tests, lint · difficulty 1 · [#2](https://github.com/Abhishek222983101/noctule/pull/2)
+- [x] **0.3** GitHub Actions and SonarQube with coverage · difficulty 2 · [#3](https://github.com/Abhishek222983101/noctule/pull/3): SonarQube refused our own workflow first, for letting packages run code while installing
+- [x] **0.4** Protect `main` · difficulty 1 · a direct push was refused; untested code was refused at 0% coverage and passed with a test ([#4](https://github.com/Abhishek222983101/noctule/pull/4))
 
 ## P1 Names and memory
-- [ ] **1.1** Canon in code · difficulty 1
+- [x] **1.1** Canon in code · difficulty 1 · a changed limit, a removed row and an added row are each named
 - [ ] **1.2** Tamper-evident log · difficulty 2
 - [ ] **1.3** Job cards and addresses · difficulty 2
 - [ ] **1.4** Demo app · difficulty 2
