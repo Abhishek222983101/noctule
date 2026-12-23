@@ -5,6 +5,8 @@
 // nothing said at all. Every sweep opens its own fresh page.
 
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Page } from "playwright";
@@ -239,3 +241,68 @@ it("the listener's record is written under the job's folder", async () => {
   expect(record.startsWith(join(shots, "heard-record"))).toBe(true);
   expect(readFileSync(record, "utf8")).toContain('"driver":"tree"');
 }, 60_000);
+
+// The control is the first stop, so the route is one Tab and one Enter.
+it.each([
+  ["Open the till on Monday. button", "passed", 'heard "Open the till on Monday. button"'],
+  ["button", "failed", "it does not say Monday"],
+  // A shortcut does the job from anywhere: no control was reached, so none was heard.
+  ["by shortcut", "unclear", "never compared"],
+])(
+  "a way of one single key is still compared: %s",
+  async (phrase, state, sentence) => {
+    const server = createServer((_, reply) => {
+      reply.setHeader("content-type", "text/html");
+      reply.end(
+        `<h1>Shop</h1><button ${phrase === "by shortcut" ? 'tabindex="-1"' : ""} aria-label="Open the till on Monday" onclick="location='/open'">Open</button><script>addEventListener("keydown", (e) => { if (e.key === "m") location = "/open"; })</script>`,
+      );
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/`;
+    const card = parseCard(
+      {
+        id: "shop-open-monday",
+        goal: "Open the till on Monday",
+        start: "/",
+        ready: { text: "Shop" },
+        mouse: [{ click: "button(Open the till on Monday)" }],
+        target: "button(Open the till on Monday)",
+        mustHear: ["Monday"],
+        finished: { screen: "/open", shows: "button(Open the till on Monday)" },
+        cause: "index.html",
+        by: "hand",
+      },
+      "a test",
+    );
+    const speaks: OpenListener = async () => ({
+      driver: "orca",
+      press: (key) =>
+        Promise.resolve({ i: 0, key, said: key === "Tab" ? phrase : "return", ms: 1, driver: "orca" }),
+      type: (text) => Promise.resolve({ i: 0, key: text, said: "", ms: 1, driver: "orca" }),
+      atStart: () => Promise.resolve(false),
+      finished: () => Promise.resolve({ ok: true, found: "/open" }),
+      close: () => Promise.resolve(),
+    });
+    try {
+      const result = await heard({
+        card,
+        url,
+        shortcuts: phrase === "by shortcut" ? [{ key: "m", does: "Open the till on Monday" }] : [],
+        open: async () => {
+          const browser = await openBrowser();
+          browsers.push(browser);
+          await openPage(browser.page, url, { text: "Shop" }, 5_000);
+          return { page: browser.page, close: () => browser.close() };
+        },
+        listener: speaks,
+        shots: newShots(),
+        repeats: 1,
+      });
+      expect(result.sentence).toContain(sentence);
+      expect(result.state).toBe(state);
+    } finally {
+      server.close();
+    }
+  },
+  30_000,
+);
