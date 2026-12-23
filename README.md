@@ -8,6 +8,8 @@ Noctule is a night crew of AI agents. While you sleep, it uses your web app with
 
 **[The story, scroll it](https://noctule-night.vercel.app)** · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [What we got wrong](docs/05-judges/LIMITS.md)
 
+[![A tall brick house at night with a bat hanging from the street lamp. Each window is one control of a real budget app. Beside it: Take away the mouse, 454 controls go dark.](docs/05-judges/pictures/story.webp)](https://noctule-night.vercel.app)
+
 > Built for the WeMakeDevs Night Shift hackathon (17 to 23 December 2026). **The unattended night on the real app is running.** Its results are added here only once it has produced them.
 
 ## For judges
