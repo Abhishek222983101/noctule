@@ -24,5 +24,8 @@ const said = {
   open: open.total,
   closed: closed.total,
 };
-writeFileSync(new URL("../docs/05-judges/evidence/gate-main.json", import.meta.url), `${JSON.stringify(said, null, 2)}\n`);
-console.log(said);
+writeFileSync(
+  new URL("../docs/05-judges/evidence/gate-main.json", import.meta.url),
+  `${JSON.stringify(said, null, 2)}\n`,
+);
+process.stdout.write(`${JSON.stringify(said)}\n`);
