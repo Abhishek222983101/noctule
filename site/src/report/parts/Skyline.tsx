@@ -83,18 +83,22 @@ export function Skyline({ rows, times, step }: Props) {
       const a = (((TURN + turn.get()) * e) * Math.PI) / 180;
       const b = (TILT * e * Math.PI) / 180;
       const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+      const words = w < 480 ? 68 : 84;
+      const foot = 30;
+      const side = 20;
+      // Lying flat, a narrow board makes its squares taller instead of leaving the room empty.
+      const room = ((h - foot - 8) / rows.length) * (columns / (w - words - side));
+      const stretch = 1 + (clamp(room, 1, 2.6) - 1) * (1 - e);
       const flat = (x: number, y: number, z: number): Point => {
         const across = x - columns / 2;
-        const along = y - rows.length / 2;
+        const along = (y - rows.length / 2) * stretch;
         return [across * ca - along * sa, (across * sa + along * ca) * cb - z * sb];
       };
       const corners = [0, TALL * e].flatMap((z) => [flat(0, 0, z), flat(columns, 0, z), flat(0, rows.length, z), flat(columns, rows.length, z)]);
       const [left, right] = [Math.min(...corners.map(([x]) => x)), Math.max(...corners.map(([x]) => x))];
       const [high, low] = [Math.min(...corners.map(([, y]) => y)), Math.max(...corners.map(([, y]) => y))];
-      const words = 84;
-      const foot = 30;
-      const scale = Math.min((w - words - 8) / (right - left), (h - foot - 8) / (low - high));
-      const ox = words + (w - words - 8 - (right - left) * scale) * 0.5 * e - left * scale;
+      const scale = Math.min((w - words - side) / (right - left), (h - foot - 8) / (low - high));
+      const ox = words + (w - words - side - (right - left) * scale) * 0.5 * e - left * scale;
       const oy = 4 + (h - foot - 8 - (low - high) * scale) / 2 - high * scale;
       const at = (x: number, y: number, z: number): Point => {
         const [u, v] = flat(x, y, z);
@@ -137,11 +141,13 @@ export function Skyline({ rows, times, step }: Props) {
       ink.fillStyle = colours.words;
       ink.textBaseline = "middle";
       ink.textAlign = "right";
-      rows.forEach((row, r) => ink.fillText(row.who, ...at(-0.25, r + 0.5, 0)));
+      // Too close together to read, the names step aside; pointing at a bar still says whose it is.
+      const apart = at(0, 1, 0)[1] - at(0, 0, 0)[1];
+      if (apart >= 12) rows.forEach((row, r) => ink.fillText(row.who, ...at(-0.25, r + 0.5, 0)));
       ink.textAlign = "center";
       const every = Math.max(1, Math.ceil(56 / scale));
       times.forEach((time, n) => {
-        if (n % every === 0) ink.fillText(time, ...at(n + 0.5, rows.length + 0.35 + 9 / scale, 0));
+        if (n % every === 0) ink.fillText(time, ...at(n + 0.5, rows.length + (0.35 + 9 / scale) / stretch, 0));
       });
     };
     draw();

@@ -1214,6 +1214,13 @@
   touch-action: pan-y;
 }
 
+@media (max-width: 640px) {
+  .skyline-board {
+    height: 250px;
+    padding: 12px;
+  }
+}
+
 .skyline-board[data-standing="true"] {
   cursor: grab;
 }

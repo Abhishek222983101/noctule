@@ -257,7 +257,7 @@ function OpenedJob({ job, night, first }: { job: JobReport; night: string; first
   );
 }
 
-function Plain({ id, title, intro, jobs, line }: { id: string; title: string; intro: string; jobs: JobReport[]; line: (job: JobReport) => string }) {
+function Plain({ id, title, intro, jobs, line }: { id: string; title: string; intro: ReactNode; jobs: JobReport[]; line: (job: JobReport) => string }) {
   if (jobs.length === 0) return null;
   return (
     <Part id={id} title={title} intro={intro}>
@@ -327,7 +327,7 @@ function Causes({ report }: { report: PageReport }) {
 /** Who had a hand in which job. Counted from what each one leaves behind in the report. */
 function crewOf(report: PageReport): CrewMember[] {
   const { jobs } = report;
-  const stuck = new Set(report.whoSaw.ear);
+  const stuck = new Set(stuckIn(report));
   const traced = new Set(report.causes.flatMap((cause) => cause.jobs));
   const checked = (job: JobReport): boolean => CHECKS.some((check) => job.checks[check.id].state.value !== null);
   const member = (id: string, name: string, tool: string, did: string, has: (job: JobReport) => boolean): CrewMember => ({
@@ -348,7 +348,7 @@ function crewOf(report: PageReport): CrewMember[] {
 function WhoFound({ report }: { report: PageReport }) {
   const name = (id: string): string => report.jobs.find((job) => job.job === id)?.goal.value ?? id;
   const columns = [
-    { title: "The Ear", what: "Stuck in the page. The code may be fine by every rule.", ids: report.whoSaw.ear },
+    { title: "The Ear", what: "Stuck in the page. The code may be fine by every rule.", ids: stuckIn(report) },
     { title: "SonarQube", what: "On its own list of issues, and cleaned up tonight.", ids: report.whoSaw.sonar },
   ];
   return (
@@ -444,6 +444,12 @@ function TheNight({ report }: { report: PageReport }) {
   );
 }
 
+/** What the Ear is sure of. An unclear job is nobody's find: there the listener itself may have failed. */
+const stuckIn = (report: PageReport): string[] => {
+  const unclear = new Set(byOutcome(report, "unclear").map((job) => job.job));
+  return report.whoSaw.ear.filter((id) => !unclear.has(id));
+};
+
 export function Report({ report }: { report: PageReport }) {
   const app = report.appName ?? APPS[report.app] ?? report.app;
   const opened = byOutcome(report, "opened_up");
@@ -493,7 +499,14 @@ export function Report({ report }: { report: PageReport }) {
           jobs={byOutcome(report, "refused")}
           line={(job) => shown(job.saidNo)}
         />
-        <Plain id="unclear" title="Unclear" intro="We can't say, so we don't." jobs={byOutcome(report, "unclear")} line={(job) => shown(job.reason)} />
+        <Plain id="unclear" title="Unclear" intro={
+            <>
+              We can't say, so we don't. <a href={`${REPO}/blob/main/docs/05-judges/LIMITS.md`}>What went wrong</a>
+            </>
+          }
+          jobs={byOutcome(report, "unclear")}
+          line={(job) => shown(job.reason).replaceAll("_", " ")}
+        />
         <Plain
           id="cleaned"
           title="Cleaned"
