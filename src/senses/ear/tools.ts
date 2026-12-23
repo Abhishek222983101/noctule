@@ -73,6 +73,12 @@ const roundNote = (stops: number): string =>
   "Lists and tables may have more inside, with the arrow keys. " +
   "If nothing you heard fits the goal, call stuck.";
 
+// A second walk with nothing done in between costs a minute or two and says
+// the same.
+const SAME_AGAIN =
+  "You have already heard the whole page, and nothing was done since. " +
+  "Go to a stop you heard and try it, or call stuck.";
+
 // The note when Tab did not bring the focus back inside the cap.
 const noReturnNote = (keysSpent: boolean): string =>
   `The page did not come back within ${RETURN_MAX} Tab presses${keysSpent ? ", and the keys are spent" : ""}.`;
@@ -136,6 +142,13 @@ export function earTools(
   let position = 0;
   // True when a Tab has left the page's end since the walk started.
   let leftEnd = false;
+  // True while every key since the first stop was a Tab. Then the first stop
+  // met again is the whole round, also on a page where Tab goes from the last
+  // stop straight to the first and never leaves.
+  let onlyTabs = false;
+  // True when nothing but Tab and Shift+Tab was pressed since the round was
+  // heard: walking again would say the same.
+  let sameSinceRound = false;
   // True when the last Tab or Shift+Tab ended outside the page: a Shift+Tab
   // that comes in from there lands on the end of the page, not its start.
   let lastOutside = false;
@@ -208,6 +221,7 @@ export function earTools(
     phase = "fresh";
     position = 0;
     leftEnd = false;
+    onlyTabs = true;
   };
 
   // After a key that can move focus. A round counts when the walk started on
@@ -240,8 +254,11 @@ export function earTools(
     const at = await atFirstStop();
     if (at === undefined) return undefined;
     if (at) {
-      if (key === "Tab" && phase === "walking" && leftEnd) {
+      if (key === "Tab" && phase === "walking" && (leftEnd || onlyTabs)) {
+        // Without leaving, this Tab is the one past the last stop.
+        if (!leftEnd) roundCompleteStops = position + 1;
         cameRound = true;
+        sameSinceRound = true;
         rounds += 1;
       }
       startAtFirst();
@@ -302,7 +319,9 @@ export function earTools(
       records.push(one);
       keysUsed += 1;
       heard.push(one);
+      if (key !== "Tab") onlyTabs = false;
       if (key !== "Tab" && key !== "Shift+Tab") {
+        sameSinceRound = false;
         if (arrowStall && (ARROW_KEYS as readonly string[]).includes(key)) {
           // Three presses in a row: this one and the two before it said the
           // same, or said nothing.
@@ -399,6 +418,7 @@ export function earTools(
     execute: async (): Promise<ToolAnswer> => {
       if (failed !== undefined) return { heard: [], refused: failed };
       if (keysLeft() === 0) return { heard: [], refused: usedUp() };
+      if (sameSinceRound) return { heard: [], refused: SAME_AGAIN };
       return walkTab();
     },
   });
@@ -468,6 +488,8 @@ export function earTools(
       if (typeof one === "string") return { heard: [], refused: one };
       records.push(one);
       keysUsed += 1;
+      onlyTabs = false;
+      sameSinceRound = false;
       return { heard: [one] };
     },
   });
@@ -521,6 +543,8 @@ export function earTools(
     tools: [explore, walk, back, press, typeText, stuck].map(counted),
     listenAgain: () => {
       calls = 0;
+      // The second run has heard nothing yet.
+      sameSinceRound = false;
     },
     record: () => records,
     keysSpent: () => keysLeft() === 0,
