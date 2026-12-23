@@ -22,6 +22,10 @@ export type App = {
   shortcuts: AppShortcut[];
   edit: string[];
   checks: string[][];
+  // How Tirion runs one test file, with <file> where its path goes. An app
+  // that names it lets nobody run the whole suite inside a repair: that costs
+  // minutes and memory, and the Referee runs it afterwards anyway.
+  oneTest?: string;
   // The bench of an app that is also changed; an app that is only looked at
   // has none.
   bench?: BenchSettings;
@@ -38,6 +42,7 @@ const FIELDS = [
   "shortcuts",
   "edit",
   "checks",
+  "oneTest",
   "bench",
   "fresh",
 ] as const;
@@ -253,6 +258,9 @@ export function parseApp(value: unknown, where: string, folder: string): App {
   }
   editAt(value.edit, problems);
   checksAt(value.checks, problems);
+  if (value.oneTest !== undefined && !(isText(value.oneTest) && value.oneTest.includes("<file"))) {
+    problems.push("oneTest must be a command with <file> in it, or <file and where from>");
+  }
   benchAt(value.bench, problems);
   freshAt(value.fresh, problems);
   if (problems.length > 0) {

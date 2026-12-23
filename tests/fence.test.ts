@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -605,6 +606,51 @@ describe("the fence bookkeeping", () => {
     );
     expect(readRules(state)).toEqual({ app, allowed: [app, writable] });
     expect(readRules(join(state, "nope"))).toEqual({ app: "", allowed: [] });
+    rmSync(state, { recursive: true, force: true });
+  });
+});
+
+describe("an app that says how one test file is run", () => {
+  const one = "yarn workspace web test <file>";
+  const app1 = (): FenceRules => ({ ...rules(), oneTest: one });
+  it.each([
+    "yarn test",
+    "yarn test -- --run src/x.test.ts",
+    "yarn run test",
+    "npm test",
+    "yarn workspace web test",
+  ])("refuses the whole suite, %s, and says what to run", (command) => {
+    const verdict = judge(shellCall(command), app1());
+    expect(verdict.ok).toBe(false);
+    expect(verdict).toMatchObject({ reason: expect.stringContaining(one) });
+  });
+  it.each([
+    "yarn workspace web test src/x.test.ts",
+    "yarn workspace web run test --run src/x.test.ts",
+    "yarn typecheck",
+  ])("lets %s run", (command) => {
+    expect(judge(shellCall(command), app1())).toEqual({ ok: true });
+  });
+});
+
+describe("an app folder that is reached through a link", () => {
+  it.each([
+    ["by the link's name", (door: string) => door],
+    ["by its real name", () => realpathSync(app)],
+  ])("opens the app's files %s, and still nothing outside", (_what, as) => {
+    fresh();
+    const state = mkdtempSync(join(tmpdir(), "fence-door-"));
+    const door = join(root, "door");
+    symlinkSync(app, door, "dir");
+    writeFileSync(join(state, "turn.json"), JSON.stringify({ app: door, allowed: ["src/"] }));
+    const through = readRules(state);
+    const at = as(door);
+    const inApp = (call: FenceCall): FenceCall => ({ ...call, cwd: at });
+    expect(judge(inApp(readCall(join(at, "x.ts"))), through)).toEqual({ ok: true });
+    expect(judge(inApp(writeCall(join(at, "src", "x.ts"))), through)).toEqual({ ok: true });
+    expect(judge(inApp(writeCall(join(at, "x.ts"))), through).ok).toBe(false);
+    expect(judge(inApp(readCall(join(at, "link", "secret.txt"))), through).ok).toBe(false);
+    expect(judge(inApp(readCall(join(outside, "secret.txt"))), through).ok).toBe(false);
     rmSync(state, { recursive: true, force: true });
   });
 });

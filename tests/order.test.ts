@@ -37,6 +37,14 @@ function index(order: string, part: string): number {
 }
 
 describe("workOrder", () => {
+  it("says how to run one test file, only when the app says so", () => {
+    const oneTest = "yarn workspace web test <file>";
+    expect(workOrder({ ...realCard(), oneTest })).toContain(
+      `## How to try your test\n${oneTest}. Only your own file`,
+    );
+    expect(workOrder(realCard())).not.toContain("How to try your test");
+  });
+
   it("has the parts of CREW.md in their order", () => {
     const order = workOrder(realCard());
     let before = -1;

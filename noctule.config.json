@@ -7,17 +7,17 @@
   },
   "models": {
     "hands": {
-      "model": "z-ai/glm-5.3-flash",
+      "model": "stealth/glyph-cluster:free",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "keyEnv": "NOCTULE_MODEL_KEY"
     },
     "handsStrong": {
-      "model": "zai-org/GLM-5.4",
+      "model": "stealth/glyph-cluster:free",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "keyEnv": "NOCTULE_MODEL_KEY"
     },
     "ear": {
-      "model": "z-ai/glm-5.3-flash",
+      "model": "stealth/glyph-cluster:free",
       "baseUrl": "https://api.commandcode.ai/provider/v1",
       "keyEnv": "NOCTULE_MODEL_KEY"
     }

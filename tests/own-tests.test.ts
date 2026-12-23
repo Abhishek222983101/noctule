@@ -193,12 +193,12 @@ describe("ownTests", () => {
     expect(result.sentence).toMatch(/no own checks are configured/);
   });
 
-  it("the checks run with nothing but PATH, HOME, LANG and CI=1", async () => {
+  it("the checks run with nothing but PATH, HOME, LANG, CI=1 and a cap on test workers", async () => {
     const dump = join(root, "env.json");
     const result = await ownTests(input([["node", "env.js", dump]]));
     expect(result.state).toBe("passed");
     const seen = JSON.parse(readFileSync(dump, "utf8")) as Record<string, string>;
-    expect(Object.keys(seen).sort()).toEqual(["CI", "HOME", "LANG", "PATH"]);
+    expect(Object.keys(seen).sort()).toEqual(["CI", "HOME", "LANG", "PATH", "VITEST_MAX_WORKERS"]);
     expect(seen.CI).toBe("1");
   });
 

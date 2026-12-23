@@ -110,10 +110,10 @@ function recordPhrases(record: string): string[] {
 
 // A record file left over from a cut-off run is moved aside, never mixed with
 // this run's listening: ear.cut-1.jsonl, ear.cut-2.jsonl, and so on.
-function moveAside(record: string): void {
+function moveAside(record: string, finished: string): void {
   if (!existsSync(record)) return;
   for (let cut = 1; ; cut += 1) {
-    const aside = record.replace(/\.jsonl$/, `.cut-${cut}.jsonl`);
+    const aside = finished.replace(/\.jsonl$/, `.cut-${cut}.jsonl`);
     if (!existsSync(aside)) {
       renameSync(record, aside);
       return;
@@ -256,7 +256,15 @@ function recordEvidence(place: Place, record: string): string[] {
 // listener's claim agreed with what happened; a dead box is given one new box,
 // and anything still unclear comes back unclear with the reason.
 async function earPart(place: Place, tools: Required<LookTools>, card: JobCard): Promise<Listened> {
-  const record = evidenceFile(place, card, "ear.jsonl");
+  // Written under another name until the listening is over: a night cut off in
+  // the middle must find no finished recording here, or its next one would be
+  // filed as what was heard after a fix.
+  const finished = evidenceFile(place, card, "ear.jsonl");
+  const record = finished.replace(/\.jsonl$/, ".part.jsonl");
+  const evidence = (): string[] => {
+    if (existsSync(record)) renameSync(record, finished);
+    return recordEvidence(place, finished);
+  };
   mkdirSync(dirname(record), { recursive: true });
   const options: OpenOptions = {
     url: new URL(card.start, place.app.url).toString(),
@@ -280,7 +288,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
     try {
       // Every attempt has its own record file: what an earlier listening
       // left behind is moved aside, never mixed with this one.
-      moveAside(record);
+      moveAside(record, finished);
       const listener = await tools.openListener(options);
       let said: EarResult;
       try {
@@ -308,7 +316,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
           result: "finished",
           says: said.claim,
           heard: heardFrom(said, record),
-          evidence: recordEvidence(place, record),
+          evidence: evidence(),
         };
       }
       if (said.result === "stuck" && said.agreed) {
@@ -316,7 +324,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
           result: "stuck",
           says: said.claim,
           heard: heardFrom(said, record),
-          evidence: recordEvidence(place, record),
+          evidence: evidence(),
         };
       }
       return {
@@ -326,7 +334,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
             ? "the listener said nothing that held"
             : `the listener said "${said.claim}", and that did not hold`,
         heard: heardFrom(said, record),
-        evidence: recordEvidence(place, record),
+        evidence: evidence(),
       };
     } catch (error) {
       reason = plain(error);
@@ -337,7 +345,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
     result: "unclear",
     says: reason === "" ? "the listening came back unclear" : reason,
     heard: lastTen(phrases),
-    evidence: recordEvidence(place, record),
+    evidence: evidence(),
   };
 }
 

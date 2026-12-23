@@ -8,7 +8,8 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 import { isMain } from "../../main.ts";
 import { hiddenTextReason, isAssignment, parseSegment, type Segment, splitSegments } from "./shell.ts";
 
-export type FenceRules = { app: string; allowed: string[] };
+// oneTest: how one test file is run. With it, the whole suite is refused.
+export type FenceRules = { app: string; allowed: string[]; oneTest?: string };
 export type FenceCall = { tool_name: string; tool_input: Record<string, unknown>; cwd: string };
 export type Verdict = { ok: true } | { ok: false; reason: string };
 
@@ -589,6 +590,9 @@ function judgeTestCommand(args: string[], rules: FenceRules, cwd: string): Verdi
   return checkPathWords(plain, rules, cwd, args.includes("--fix") ? "edit" : "read");
 }
 
+const wholeSuite = (oneTest: string): string =>
+  `That runs every test of the app, which takes minutes. Run your own test file alone: ${oneTest}.`;
+
 function judgePackage(pm: string, args: string[], rules: FenceRules, cwd: string): Verdict {
   const plain = args.filter((arg) => !(arg.startsWith("-") && arg.length > 1));
   const sub = plain[0];
@@ -596,9 +600,13 @@ function judgePackage(pm: string, args: string[], rules: FenceRules, cwd: string
     // yarn workspace <name> test|lint|typecheck, with or without run.
     const word = plain[2];
     const script = word === "run" ? plain[3] : word;
+    if (script === "test" && rules.oneTest !== undefined && plain.length < (word === "run" ? 5 : 4)) {
+      return refuse(wholeSuite(rules.oneTest));
+    }
     if (script !== undefined && SCRIPTS.has(script)) return judgeTestCommand(args, rules, cwd);
   } else {
     const script = sub === "run" ? plain[1] : sub;
+    if (script === "test" && rules.oneTest !== undefined) return refuse(wholeSuite(rules.oneTest));
     if (script !== undefined && SCRIPTS.has(script)) return judgeTestCommand(args, rules, cwd);
   }
   return refuse(
@@ -661,10 +669,14 @@ export function readRules(state: string | null): FenceRules {
     const turn: unknown = JSON.parse(readFileSync(join(state, "turn.json"), "utf8"));
     if (turn === null || typeof turn !== "object") return empty;
     const card = turn as Record<string, unknown>;
-    const app = typeof card.app === "string" ? card.app : "";
+    // Every path is judged by where it really is, so the app folder must be
+    // too: it may be reached through a link. Only this one is followed. A link
+    // inside the app that leads out of it stays outside.
+    const given = typeof card.app === "string" ? card.app : "";
+    const app = given === "" ? "" : resolvePath("/", given);
     const list = Array.isArray(card.allowed) ? card.allowed : [];
     const allowed = list.filter((p): p is string => typeof p === "string");
-    return { app, allowed };
+    return { app, allowed, ...(typeof card.oneTest === "string" ? { oneTest: card.oneTest } : {}) };
   } catch {
     return empty;
   }

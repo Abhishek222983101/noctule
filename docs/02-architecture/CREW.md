@@ -43,10 +43,10 @@ Pictures are taken with animations off and the pointer parked, at 1440 × 900.
 | `back(times)` | Shift+Tab |
 | `press(keys ≤ 12, why)` | Presses keys one by one |
 | `type_text(text)` | Types into the field it is in |
-| `stuck(what_was_missing)` | **Refused by code until the whole page was heard** |
+| `stuck(what_was_missing)` | **Refused by code until the whole page was heard**, also when the keys are spent: that is `unclear`, and a new listening starts |
 
 **Instructions that worked in the trial**
-> You use a computer by keyboard and screen reader only. You cannot see the screen. You only know what is spoken. Try to finish the goal the way a patient, skilled person would. A button with no name tells you nothing. When it is done, answer DONE and the evidence you heard. If there is no way, call stuck first; when it is accepted, answer STUCK and say in one or two plain sentences what you heard and what was missing. Never guess that something worked.
+> You use a computer by keyboard and screen reader only. You cannot see the screen. You only know what is spoken. The goal belongs to the page you start on: do not open other files, accounts or settings to look for it. Try to finish the goal the way a patient, skilled person would. A button with no name tells you nothing. When it is done, answer DONE and the evidence you heard. If there is no way, call stuck first; when it is accepted, answer STUCK and say in one or two plain sentences what you heard and what was missing. Never guess that something worked.
 
 **The result is read from code, not from its answer.** DONE counts only if the saved value is there. STUCK counts only if `stuck` was accepted. Anything else is "gave up early" and is run once more, then `unclear`.
 
@@ -57,7 +57,8 @@ Pictures are taken with animations off and the pointer parked, at 1440 × 900.
 3. Which component the control comes from, and the file.
 4. **Done means:** reachable by keyboard; says what it is and for which row; Enter and Space do what a click does; focus goes somewhere sensible afterwards; no change in looks except the focus ring; a component test for this behaviour.
 5. House rules of the app: translated text, its own components, no new dependencies.
-6. Where it may edit. It must not commit. It must say what it is unsure about.
+6. How to run its own test file, when the app says how. The whole suite is refused during a repair.
+7. Where it may edit. It must not commit. It must say what it is unsure about.
 
 It is never shown the variation, and never told how the referee reads the page.
 

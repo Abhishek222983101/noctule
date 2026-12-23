@@ -45,6 +45,8 @@ export type EarArgs = {
   // must be the last thing the listener does: no key may be pressed after
   // it, so listen calls it only when the answer can settle the outcome.
   finished: () => Promise<boolean>;
+  // How long the whole listening may take. Left out, it is EAR_TIMEOUT.
+  maxMs?: number;
 };
 
 // The instructions that worked in the trial, CREW.md section Ear. The rules
@@ -52,6 +54,7 @@ export type EarArgs = {
 const INSTRUCTIONS =
   "You use a computer by keyboard and screen reader only. You cannot see the screen. " +
   "You only know what is spoken. Start with walk to hear the whole page once, then decide where to go. " +
+  "The goal belongs to the page you start on: do not open other files, accounts or settings to look for it. " +
   "Try to finish the goal the way a patient, skilled person would. " +
   "A button with no name tells you nothing. When it is done, answer DONE and the evidence you heard. " +
   "If there is no way, call stuck first; when it is accepted, answer STUCK and say in one or two " +
@@ -68,6 +71,7 @@ const SAYS_STUCK = /\bSTUCK\b/;
 const SECOND_LISTENING = " This is your second listening; the focus is wherever the first listening left it.";
 
 // Why both runs ended with no answer from the agent.
+const KEYS_WHY = "The listener used all its keys and came to no answer.";
 const TURNS_WHY = "The listener's agent gave no answer within its turns.";
 
 // The prompt may hold only the blind card: it throws when a field the Ear
@@ -131,6 +135,9 @@ function plainReason(error: unknown, listener: string | undefined): string {
 
 export async function listen(args: EarArgs): Promise<EarResult> {
   const started = Date.now();
+  // One clock for both runs of the agent: past it the listening is unclear.
+  const limitMs = args.maxMs ?? LIMITS.EAR_TIMEOUT;
+  const clock = AbortSignal.timeout(limitMs);
   const prompt = earPrompt(args.card);
   const set: EarToolSet = earTools(
     args.listener,
@@ -153,7 +160,7 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       run = await runAgent(
         { name: "Ear", model: args.provider.id, instructions: INSTRUCTIONS, tools: set.tools },
         promptText,
-        { providers: [args.provider], maxTurns: LIMITS.EAR_TURNS },
+        { providers: [args.provider], maxTurns: LIMITS.EAR_TURNS, run: { signal: clock } },
       );
     } catch (error) {
       // Omega's turn errors say the turn they stopped at, but no token
@@ -188,7 +195,9 @@ export async function listen(args: EarArgs): Promise<EarResult> {
     // Whether the first run ended inside Omega with no answer.
     const firstByTurns = outcome.result === "gave_up" && outcome.byTurns === true;
     let secondByTurns = false;
-    if (outcome.result === "gave_up") {
+    // A second run with no key left could only guess.
+    const spent = outcome.result === "gave_up" && set.keysSpent();
+    if (outcome.result === "gave_up" && !spent) {
       set.listenAgain();
       let second = await attempt(prompt + SECOND_LISTENING);
       secondByTurns = second.result === "gave_up" && second.byTurns === true;
@@ -215,7 +224,14 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       result,
       claim,
       agreed,
-      why: failed !== undefined ? plainReason(undefined, failed) : bothByTurns ? TURNS_WHY : "",
+      why:
+        failed !== undefined
+          ? plainReason(undefined, failed)
+          : spent
+            ? KEYS_WHY
+            : bothByTurns
+              ? TURNS_WHY
+              : "",
       keys: record.length,
       phrases: record.map((one) => one.said),
       turns,
@@ -230,7 +246,9 @@ export async function listen(args: EarArgs): Promise<EarResult> {
       result: "unclear",
       claim,
       agreed: false,
-      why: plainReason(error, set.listenerFailed()),
+      why: clock.aborted
+        ? `the listening was stopped: it took longer than ${Math.round(limitMs / 60_000)} minutes`
+        : plainReason(error, set.listenerFailed()),
       keys: set.record().length,
       phrases: set.record().map((one) => one.said),
       turns,

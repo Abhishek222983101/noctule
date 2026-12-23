@@ -306,6 +306,23 @@ describe("handsParts fix", () => {
     expect(fixed.costUsd).toBeCloseTo(29.7 / 1_000_000, 12);
   });
 
+  it("a model its provider calls free costs 0, and that is a known price", async () => {
+    const run = recordedRun({ costUsd: undefined });
+    const free = {
+      ...place,
+      config: {
+        ...place.config,
+        models: {
+          ...place.config.models,
+          hands: { ...place.config.models.hands, model: "stealth/crux-alpha:free" },
+        },
+      },
+    };
+    const fixed = await handsParts(free, { run: run.run }).fix(CARD, ask(), CONTEXT);
+    expect(fixed.costUsd).toBe(0);
+    expect(fixed.sentence).not.toContain("no price is known");
+  });
+
   it("a model without a listed price costs 0 and the sentence says so", async () => {
     const run = recordedRun({ costUsd: undefined });
     const unknown = {

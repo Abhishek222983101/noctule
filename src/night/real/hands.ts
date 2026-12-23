@@ -74,6 +74,8 @@ function normalized(model: string): string {
 
 function priceOf(model: string): { in: number; out: number; cached?: number } | null {
   const whole = normalized(model);
+  // A provider's own name for a model that costs nothing.
+  if (whole.endsWith(":free")) return { in: 0, out: 0 };
   const bare = whole.includes("/") ? normalized(whole.slice(whole.lastIndexOf("/") + 1)) : whole;
   const price = PRICES[whole] ?? PRICES[bare];
   return price === undefined ? null : price;
@@ -120,6 +122,7 @@ function orderCard(card: JobCard, place: Place, heard: string[]): OrderCard {
     component: card.target,
     file: card.cause ?? place.app.edit.join(", "),
     edit: place.app.edit,
+    ...(place.app.oneTest === undefined ? {} : { oneTest: place.app.oneTest }),
   };
 }
 
@@ -169,6 +172,7 @@ function writeTurn(place: Place, card: TurnCard, session: string): void {
   const turn = {
     app: place.work,
     allowed: place.app.edit,
+    ...(place.app.oneTest === undefined ? {} : { oneTest: place.app.oneTest }),
     settings: place.appFolder,
     card: withoutVariation,
     url: where,
