@@ -2,7 +2,7 @@
 > **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
 > Difficulty: 1 easy, 5 very hard.
 
-**Now:** phases 0 to 6, 8 and 9 are done. The official night (7.3) ran from 15:34 to 21:40 on 23 December, and is closed and checked (7.4). The second night (11.2) and the hand-in (12) are open.
+**Now:** phases 0 to 6, 8 and 9 are done. The official night (7.3) ran from 15:34 to 21:40 on 23 December, and is closed and checked (7.4). The second night (11.2), the video (12.3) and the posts and forms (12.5) are open.
 
 ## P0 Ground
 - [x] **0.1** Public repository and docs · difficulty 1
@@ -81,10 +81,10 @@
 - [x] **10.3** Try-it table and player · difficulty 3 · the small table has the real fault and the real repair; both tried by keyboard and by mouse; two real Orca recordings play at real speed
 - [x] **10.4** Fuse box · difficulty 3 · hold by mouse or Space, or one plain press; the log in it is from a real cut
 - [x] **10.5** Rooms and Nox · difficulty 4 · seven open rooms and Nox; nothing in them glows
-- [ ] **10.6** Keyboard, phone, no-3D checks · difficulty 3
+- [x] **10.6** Keyboard, phone, no-3D checks · difficulty 3 · live site, four pages at 1440, 768 and 390 wide: no sideways scroll, no page error, every control met by Tab or, inside the little keyboard, by arrows (after the last cell of the table focus jumps to the way out; "Hear it" is one Shift+Tab back). Words stay without JavaScript, except the live log on the proof page, which says it needs it. Calm motion and blocked film files both show still pictures
 - [x] **10.7** Noctule on its own site · difficulty 2 · 21 lit, 4 dark; the four are the example we left broken on purpose
 - [x] **10.8** New look: one job's night in few words, real borrowed parts with credit, seven bats with a character, report with the result first · difficulty 4 · live; every control reached by keyboard at three widths, contrast at least 4.5:1, 51 to 61 pictures a second on the build laptop
-- [ ] **10.9** Same picture on every computer · difficulty 4 · the 51 to 61 above was measured on the NVIDIA chip only; on the Intel chip of the same laptop the live 3D was too slow and went still. The street is now filmed from our own 3D scene and played back: 50 to 60 on the Intel chip. Also new: one minute of what it is, a table to try with keyboard or mouse, and [five minutes for judges](https://noctule-night.vercel.app/judges/)
+- [x] **10.9** Same picture on every computer · difficulty 4 · the street is filmed from our own 3D scene and played back. Measured on the live site, headless, one laptop, at 1440 and 390 wide: on the Intel chip the film ran at 24 pictures a second at rest and 21 to 22 while scrolling; with the graphics chip off (software, SwiftShader) 24 and 22 to 25. It moved in every case, no still. Also new: one minute of what it is, a table to try with keyboard or mouse, and [five minutes for judges](https://noctule-night.vercel.app/judges/)
 
 ## P11 Second night
 - [x] **11.1** Replay without a model · difficulty 3 · `noctule replay`; a test follows every file it loads, and none can reach a model
@@ -92,8 +92,8 @@
 - [x] **11.3** Notice a removed fix · difficulty 2 · one fix out on a scratch branch: that job is named with its last good commit, the others raise no alarm
 
 ## P12 Hand-in
-- [ ] **12.1** Real data and proofs everywhere · difficulty 2
-- [ ] **12.2** Final readme · difficulty 2
+- [x] **12.1** Real data and proofs everywhere · difficulty 2 · README, JUDGES and PROOFS: every file link exists, all 27 web links answered; night numbers agree with `noctule verify runs/2026-12-23-actual` and its report
+- [x] **12.2** Final readme · difficulty 2 · strongest facts, live site, judges' tour and three lines to run it are at the top; a place is left for the video
 - [ ] **12.3** Video, 3:00 at most · difficulty 3
 - [x] **12.4** Fresh clone test · difficulty 3 · 23 Dec 18:00, the public repository at `af995f1` in an empty folder, no key: install 50 s, `demo --kill` 3 min 11 s, `break` 7 s, `score` 15 s, all as JUDGES.md says; nothing in the clone changed
 - [ ] **12.5** Posts and forms (owner) · difficulty 1
