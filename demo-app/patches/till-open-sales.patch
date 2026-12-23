@@ -1,0 +1,27 @@
+diff --git a/till.js b/till.js
+--- a/till.js
++++ b/till.js
+@@ -342,9 +342,19 @@ document.getElementById("reset").addEventListener("click", () => {
+   render();
+ });
+
+-document.getElementById("open-sales").addEventListener("click", () => {
+-  salesOpen = !salesOpen;
+-  renderDay();
+-});
++// The panel toggle is a div with role button: a click alone leaves Enter and
++// Space dead, so the keys a button answers are wired here too.
++const openSales = document.getElementById("open-sales");
++const toggleSales = () => {
++  salesOpen = !salesOpen;
++  renderDay();
++};
++openSales.addEventListener("click", toggleSales);
++openSales.addEventListener("keydown", (event) => {
++  if (event.key === "Enter" || event.key === " ") {
++    event.preventDefault();
++    toggleSales();
++  }
++});
+
+ document.getElementById("take-payment").addEventListener("click", takePayment);
