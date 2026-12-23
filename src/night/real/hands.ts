@@ -21,7 +21,9 @@ import { branchName, LIMITS, sessionName } from "../../canon.ts";
 import { type HandsCard as OrderCard, sendBack, workOrder } from "../../hands/order.ts";
 import { type HandsResult, type RunOptions, runTirion } from "../../hands/run.ts";
 import type { JobCard } from "../../jobs/card.ts";
-import type { Fixed, Listened, NightParts, Swept } from "../parts.ts";
+import type { OpenIssue } from "../../leads/sonar.ts";
+import { cleanKey } from "../clean.ts";
+import type { Fixed, Listened, Swept } from "../parts.ts";
 import { type Place, tryFolder } from "../place.ts";
 import type { StepContext } from "../types.ts";
 
@@ -41,7 +43,17 @@ export type HandsTools = {
   tirion?: string;
 };
 
-export type HandsParts = Pick<NightParts, "fix" | "commit" | "giveUp">;
+// The commit and the give-up take only the id and the goal, so the clean-up
+// lane's card-shaped object works too; a full job card fits as it is.
+export type HandsParts = {
+  fix: (card: JobCard, ask: FixAsk, context: StepContext) => Promise<Fixed>;
+  commit: (
+    card: { id: string; goal: string },
+    tryNumber: number,
+    round: number,
+  ) => Promise<{ commit: string; files: string[] } | { commit: null; files: [] }>;
+  giveUp: (card: { id: string; goal: string }) => Promise<void>;
+};
 
 // The turn ends with the Stop hook's word, when it wrote one.
 const LET_GO = ["works", "limit", "bench", "unclear"] as const;
@@ -130,10 +142,14 @@ function promptFor(card: JobCard, ask: FixAsk, context: StepContext, place: Plac
   return `${RESUMED_PROMPT}\n\nThis was the order:\n${prompt}`;
 }
 
+// A card as the turn's hooks see it: a job card, or the one-card order of a
+// SonarQube issue. Only what the fence and the order may read.
+type TurnCard = { start?: string } & Record<string, unknown>;
+
 // turn.json for the hooks: the fence's allowed folders, the settings folder,
 // the card without its variation, the live address and the refusals so far.
 // An old count of the same session is kept; anything else starts at 0.
-function writeTurn(place: Place, card: JobCard, session: string): void {
+function writeTurn(place: Place, card: TurnCard, session: string): void {
   const stateDir = join(place.night, "state");
   mkdirSync(stateDir, { recursive: true });
   const file = join(stateDir, "turn.json");
@@ -147,12 +163,14 @@ function writeTurn(place: Place, card: JobCard, session: string): void {
     // No earlier turn: the count starts at 0.
   }
   const { variation: _hidden, ...withoutVariation } = card;
+  const where =
+    typeof card.start === "string" ? new URL(card.start, place.app.url).toString() : place.app.url;
   const turn = {
     app: place.work,
     allowed: place.app.edit,
     settings: place.appFolder,
     card: withoutVariation,
-    url: new URL(card.start, place.app.url).toString(),
+    url: where,
     refusals,
     session,
   };
@@ -208,65 +226,98 @@ function scrubbed(value: unknown, secrets: string[]): unknown {
   return value;
 }
 
-export function handsParts(place: Place, tools?: HandsTools): HandsParts {
+// One Tirion turn on the working copy: the stop marker cleared, the order and
+// the turn written, the run, the marker read, the cost worked out, the answer
+// saved. fix and fixIssue share it; they differ only in the branch and the
+// prompt, which their callers set.
+async function runTurn(
+  place: Place,
+  order: {
+    job: string;
+    try: number;
+    session: string;
+    prompt: string;
+    strong: boolean;
+    card: TurnCard;
+    context: StepContext;
+  },
+  tools?: HandsTools,
+): Promise<{ result: HandsResult; stop: Fixed["stop"]; costUsd: number; sentence: string }> {
   const run = tools?.run ?? runTirion;
+  const stateDir = join(place.night, "state");
+  // An old marker must not be read as this turn's end.
+  rmSync(join(stateDir, "stop.json"), { force: true });
+  const home = join(stateDir, "home", order.session);
+  const folder = tryFolder(place, order.job, order.try);
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, "order.md"), order.prompt);
+  writeTurn(place, order.card, order.session);
+  const choice = order.strong ? place.config.models.handsStrong : place.config.models.hands;
+  const key = place.env[choice.keyEnv];
+  if (key === undefined || key === "") {
+    throw new Error(`fix ${order.job}: the environment has no ${choice.keyEnv}, so no turn can start`);
+  }
+  const result = await run({
+    session: order.session,
+    dir: place.work,
+    prompt: order.prompt,
+    home,
+    stateDir,
+    provider: { name: "night", baseUrl: choice.baseUrl, model: choice.model, keyEnv: choice.keyEnv, key },
+    ...(tools?.tirion === undefined ? {} : { tirion: tools.tirion }),
+    signal: order.context.signal,
+  });
+  const stop = stopOf(place);
+  const cost = costOf(result, choice.model);
+  let sentence = result.sentence;
+  if (!cost.known) {
+    sentence = `${sentence} Its cost could not be worked out: no price is known for ${choice.model}.`;
+  }
+  if (result.result === "finished" && stop !== "works") {
+    sentence = `${sentence} stop.json says "${stop}", not "works", so nothing counts as fixed.`;
+  }
+  const trimmed = result.says.length > 2_000 ? result.says.slice(0, 2_000) : result.says;
+  writeFileSync(
+    join(folder, "tirion.json"),
+    `${JSON.stringify(scrubbed({ ...result, says: trimmed }, [key, home]), null, 2)}\n`,
+  );
+  return { result, stop, costUsd: cost.costUsd, sentence };
+}
 
+export function handsParts(place: Place, tools?: HandsTools): HandsParts {
   const fix = async (card: JobCard, ask: FixAsk, context: StepContext): Promise<Fixed> => {
     await ontoBranch(place, card.id);
     if (ask.try === 1 && ask.round === 1 && !context.resumed && !(await isClean(place.work))) {
       throw new Error(`fix ${card.id}: try 1 round 1 starts on a clean tree, and it is not clean`);
     }
     const session = sessionName(basename(place.night), card.id, ask.try);
-    const stateDir = join(place.night, "state");
-    // An old marker must not be read as this turn's end.
-    rmSync(join(stateDir, "stop.json"), { force: true });
-    const home = join(stateDir, "home", session);
-    const folder = tryFolder(place, card.id, ask.try);
-    mkdirSync(folder, { recursive: true });
-    const prompt = promptFor(card, ask, context, place);
-    writeFileSync(join(folder, "order.md"), prompt);
-    writeTurn(place, card, session);
-    const choice = ask.strong ? place.config.models.handsStrong : place.config.models.hands;
-    const key = place.env[choice.keyEnv];
-    if (key === undefined || key === "") {
-      throw new Error(`fix ${card.id}: the environment has no ${choice.keyEnv}, so no turn can start`);
-    }
-    const result = await run({
-      session,
-      dir: place.work,
-      prompt,
-      home,
-      stateDir,
-      provider: { name: "night", baseUrl: choice.baseUrl, model: choice.model, keyEnv: choice.keyEnv, key },
-      ...(tools?.tirion === undefined ? {} : { tirion: tools.tirion }),
-      signal: context.signal,
-    });
-    const stop = stopOf(place);
-    const cost = costOf(result, choice.model);
-    let sentence = result.sentence;
-    if (!cost.known) {
-      sentence = `${sentence} Its cost could not be worked out: no price is known for ${choice.model}.`;
-    }
-    if (result.result === "finished" && stop !== "works") {
-      sentence = `${sentence} stop.json says "${stop}", not "works", so nothing counts as fixed.`;
-    }
-    const trimmed = result.says.length > 2_000 ? result.says.slice(0, 2_000) : result.says;
-    writeFileSync(
-      join(folder, "tirion.json"),
-      `${JSON.stringify(scrubbed({ ...result, says: trimmed }, [key, home]), null, 2)}\n`,
+    const turn = await runTurn(
+      place,
+      {
+        job: card.id,
+        try: ask.try,
+        session,
+        prompt: promptFor(card, ask, context, place),
+        strong: ask.strong,
+        card,
+        context,
+      },
+      tools,
     );
     return {
-      result: result.result === "finished" && stop !== "works" ? "failed" : result.result,
-      stop,
-      sentence,
-      changed: result.changed,
-      costUsd: cost.costUsd,
-      session: result.session,
+      result: turn.result.result === "finished" && turn.stop !== "works" ? "failed" : turn.result.result,
+      stop: turn.stop,
+      sentence: turn.sentence,
+      changed: turn.result.changed,
+      costUsd: turn.costUsd,
+      session: turn.result.session,
     };
   };
 
+  // A card as the commit and the give-up see it: only the id and the goal.
+  // A SonarQube issue's clean-up commit passes its own card-shaped object.
   const commit = async (
-    card: JobCard,
+    card: { id: string; goal: string },
     tryNumber: number,
     round: number,
   ): Promise<{ commit: string; files: string[] } | { commit: null; files: [] }> => {
@@ -301,7 +352,7 @@ export function handsParts(place: Place, tools?: HandsTools): HandsParts {
     return { commit: sha, files: await changedFiles(place.work, `${sha}^`, sha) };
   };
 
-  const giveUp = async (card: JobCard): Promise<void> => {
+  const giveUp = async (card: { id: string; goal: string }): Promise<void> => {
     const folder = newestTryFolder(place, card.id);
     const leftover = await leftoverPatch(place.work);
     const left = join(folder, "left.patch");
@@ -335,6 +386,49 @@ async function findTryCommit(work: string, trailer: string): Promise<string | nu
     if (message.split("\n").some((line) => line.trim() === trailer)) return entries[at] ?? "";
   }
   return null;
+}
+
+// What Tirion sees of one SonarQube issue: the rule and the message as the
+// goal, the file as the place to work in, no mouse steps and nothing heard.
+function issueCard(place: Place, issue: OpenIssue): OrderCard {
+  const where = issue.line === null ? issue.file : `${issue.file}:${issue.line}`;
+  return {
+    goal: `Fix the SonarQube issue ${issue.rule}: ${issue.message}`,
+    mouse: [],
+    heard: [],
+    component: issue.rule,
+    file: where,
+    edit: place.app.edit,
+  };
+}
+
+// Hands fixing one SonarQube issue, on the issue's own branch, with the work
+// order of that one issue. Round 2 carries the reason round 1 said no. The
+// clean-up lane calls this through its own fix part; the commit is a step of
+// its own and is not made here.
+export async function fixIssue(
+  place: Place,
+  issue: OpenIssue,
+  ask: { round: 1 | 2; reason: string | null },
+  context: StepContext,
+  tools?: HandsTools,
+): Promise<{ result: unknown; sentence: string; changed: boolean; costUsd: number }> {
+  const job = cleanKey(issue);
+  await ontoBranch(place, job);
+  if (ask.round === 1 && !context.resumed && !(await isClean(place.work))) {
+    throw new Error(`fix ${job}: the working copy is not clean, and a fix starts on a clean tree`);
+  }
+  const card = issueCard(place, issue);
+  const reason = ask.reason === null ? "" : ask.reason.trim();
+  const prompt = ask.round > 1 && reason !== "" ? sendBack(reason, card) : workOrder(card);
+  const session = sessionName(basename(place.night), job, 1);
+  const turn = await runTurn(place, { job, try: 1, session, prompt, strong: false, card, context }, tools);
+  return {
+    result: turn.result.result,
+    sentence: turn.sentence,
+    changed: turn.result.changed.length > 0,
+    costUsd: turn.costUsd,
+  };
 }
 
 // The folders Hands may edit, as absolute roots; a trailing /** is a folder.
