@@ -24,3 +24,7 @@
 - Our own build workflow had two supply-chain risks. SonarQube found both; we had not.
 - Our first address reader wrote marks into the page it was judging. Caught in review: a judge must not touch the evidence.
 - The first demo app had a fourth dead end that nobody planted: after pressing Add with a key, the redraw lost the keyboard's place.
+- The first sweep called "open the Ally Savings account" a dead end. It isn't: arrow keys reach it. Our rule for "arrived" was too strict. The three control jobs are there to catch exactly this.
+- It also called a repaired cell dead, because it read a hidden label as if a person could see it. "Finished" now reads only what is visible.
+- Our first map lit the wrong cells. We found it by listing every stop by hand and comparing.
+- With one of the four checks not run, the answer could still have been "passed". Found in review: it is "unclear" now.

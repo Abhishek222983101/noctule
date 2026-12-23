@@ -1,0 +1,21 @@
+{
+  "id": "budget-open-last-month",
+  "goal": "Look at last month's budget",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "text(Nov)"
+    }
+  ],
+  "target": "text(Nov)",
+  "mustHear": ["Nov"],
+  "finished": {
+    "screen": "/budget",
+    "shows": "selected-budget-month",
+    "equals": "Nov"
+  },
+  "by": "hand"
+}

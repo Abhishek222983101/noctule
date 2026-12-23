@@ -2,7 +2,7 @@
 > **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
 > Difficulty: 1 easy, 5 very hard.
 
-**Now:** phase 1, names and memory.
+**Now:** phases 0 to 4 are being closed. Next: phase 5, the night.
 
 ## P0 Ground
 - [x] **0.1** Public repository and docs · difficulty 1
@@ -22,7 +22,7 @@
 - [x] **2.3** Sweep · difficulty 3 · untouched budget app: Gift's budget is never reached in 86 Tabs, all the way round; three control jobs finish by keyboard
 - [x] **2.4** Ear box, real Orca · difficulty 5 · real Orca, keys only: adding oat milk is finished, changing its price is not, after every stop of the page
 - [x] **2.5** Ear brain · difficulty 4 · hears only words: adds oat milk and says DONE; says STUCK for the price after a full round; the code agrees both times
-- [ ] **2.6** Lights-off map · difficulty 3
+- [x] **2.6** Lights-off map · difficulty 3 · the real budget screen: 90 parts lit, 64 dark, the same as a list of all stops made by hand; a map that disagrees with its own walk is not drawn
 
 ## P3 Hands and bench
 - [x] **3.1** Bench · difficulty 3 · the budget app went to another version and back in 7.6 s, every changed file proven fresh
@@ -34,6 +34,12 @@
 - [x] **4.2** Looks same, own tests, dodges · difficulty 3 · a 1 px shift is found and named; a server that still sends old code never passes; a renamed test is not a new test
 - [x] **4.3** GitHub · difficulty 3 · against a fake GitHub that counts writes: every step done twice gives one branch, one pull request, one merge, also when the answer is lost
 - [x] **4.4** SonarQube and its words · difficulty 3 · against the live server: the commit that passed is passed, an older commit of the same pull request is refused as not ours
+
+### Gates 1 to 4
+- **Gate 1**, log and demo app: every edited, deleted or swapped line of a real log is found and named; a mouse finishes all four demo jobs.
+- **Gate 2**, the real budget app: the Gift job is a dead end by sweep and by real Orca; the repaired version is finished by both; three of three good jobs are found fine.
+- **Gate 3**, Tirion behind the hooks: refused after a label only, let go when the job worked; killed in the middle, the same command finished once.
+- **Gate 4**, the checks: label-only, action-only, one-row and renamed-copy fixes refused; the real fix passes; an old commit's pass is not accepted.
 
 ## P5 The night
 - [ ] **5.1** Durable steps · difficulty 5

@@ -1,0 +1,33 @@
+diff --git a/till.js b/till.js
+index 3227456..dd740af 100644
+--- a/till.js
++++ b/till.js
+@@ -184,8 +184,17 @@ function takePayment() {
+ }
+ 
+ function priceCell(item) {
+-  const cell = el("div", "item-price", money(item.price));
++  const cell = el("button", "item-price", money(item.price));
++  cell.type = "button";
+   cell.dataset.testid = "price";
++  // The price must be reachable without a mouse: as a button it joins the tab
++  // order and Enter/Space open the price input, like the click did.
++  cell.setAttribute("aria-label", `Change price of ${item.name}, currently ${money(item.price)}`);
++  // The global `button` rule doesn't reset the user-agent chrome; keep the
++  // price looking like the plain text it replaced. The focus ring from
++  // `button:focus-visible` in till.css still applies.
++  cell.style.background = "none";
++  cell.style.border = "none";
+   cell.addEventListener("click", () => openPriceInput(cell, item));
+   return cell;
+ }
+@@ -205,6 +214,9 @@ function openPriceInput(cell, item) {
+       if (Number.isFinite(value) && value > 0) {
+         item.price = value;
+         save();
++        // Re-label the input to the button's key so rememberFocus() matches the
++        // re-rendered price button and focus stays with the row just edited.
++        input.setAttribute("aria-label", `Change price of ${item.name}, currently ${money(value)}`);
+         render(rememberFocus());
+         announce(`Price of ${item.name} is now ${money(value)}.`);
+       } else {
