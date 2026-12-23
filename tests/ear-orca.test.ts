@@ -189,6 +189,14 @@ describe("the Orca listener", () => {
       const log = dockerLog(fake);
       const run = log.find((argv) => argv[0] === "run");
       expect(run).toEqual(runArgs(await boxImage(), `noctule-ear-${process.pid}`, ownerLabel()));
+      // No capability and no new privileges for a container that opens web
+      // pages, and the one mount stays read-only.
+      expect(run).toContain("--cap-drop");
+      expect(run).toContain("ALL");
+      expect(run).toContain("--security-opt");
+      expect(run).toContain("no-new-privileges");
+      const mount = run === undefined ? "" : (run[run.indexOf("--mount") + 1] ?? "");
+      expect(mount).toContain("target=/box/src,readonly");
       expect(log.some((argv) => argv[0] === "image" && argv[1] === "inspect")).toBe(true);
       expect(log.some((argv) => argv[0] === "build")).toBe(true); // built when missing
       expect(log.some((argv) => argv[0] === "ps")).toBe(true); // swept before the start
