@@ -6,7 +6,22 @@
 
 Noctule is a night crew of AI agents. While you sleep, it uses your web app with only a keyboard and a screen reader. When it hits a job nobody can finish without a mouse, it fixes the code, proves the job can now be finished, and leaves a pull request for you to read in the morning.
 
-**[The story, scroll it](https://noctule-night.vercel.app)** · **[Five minutes for judges](https://noctule-night.vercel.app/judges/)** · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [Limits, said straight](docs/05-judges/LIMITS.md)
+**[The story, scroll it](https://noctule-night.vercel.app)** · **[Five minutes for judges](https://noctule-night.vercel.app/judges/)** · [Check the log in your browser](https://noctule-night.vercel.app/proof/) · [Morning report](https://noctule-night.vercel.app/morning/) · [The demo till, live](https://noctule-till.vercel.app) · [For judges, no keys needed](docs/05-judges/JUDGES.md) · [Every claim with its proof](docs/05-judges/PROOFS.md) · [Limits, said straight](docs/05-judges/LIMITS.md)
+
+Video: added when it is up.
+
+- **A repair that went all the way, on the real app.** Tirion's fix passed all seven checks, the seventh being SonarQube, and was [merged on our fork](https://github.com/Abhishek222983101/actual/pull/2) in the rehearsal before the night.
+- **9 dead ends found on the real app**, with [no false alarm on the 3 control jobs](docs/05-judges/PROOFS.md).
+- **Pull the plug:** 31 test nights on the small till, killed 40 times, all finished ([evidence](docs/05-judges/evidence/kills.json), [more](docs/05-judges/evidence/kills-second.json)).
+- **A log you can check yourself,** [in the browser](https://noctule-night.vercel.app/proof/). Change a line and the seal breaks.
+
+Try it with no key (Node 22 and git):
+
+```bash
+git clone https://github.com/Abhishek222983101/noctule && cd noctule
+npm ci && npx playwright install chromium
+node src/cli.ts demo --kill
+```
 
 [![A tall brick house at night with a bat hanging from the street lamp. Each window is one control of a real budget app. Beside it: Take away the mouse, 454 controls go dark.](docs/05-judges/pictures/story.webp)](https://noctule-night.vercel.app)
 
