@@ -27,7 +27,11 @@
   "edit": ["packages/desktop-client/src/", "packages/component-library/src/"],
   "checks": [["yarn", "typecheck"], ["yarn", "workspace", "@actual-app/web", "run", "test", "--run"]],
   "profile": "../../work/profiles/actual",
-  "fresh": { "start": "/", "ready": { "text": "Try the demo" }, "prepare": [{ "click": "text(Try the demo)" }] },
+  "fresh": {
+    "start": "/",
+    "ready": { "text": "Try the demo" },
+    "prepare": [{ "click": "text(Try the demo)" }]
+  },
   "bench": {
     "folder": "../../work/actual",
     "start": ["yarn", "start:browser"],
