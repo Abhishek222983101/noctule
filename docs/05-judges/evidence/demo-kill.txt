@@ -1,0 +1,181 @@
+The demo night: four jobs on a small till, three of them impossible without a mouse.
+Real here: the browser, the keyboard walks, the checks, the verdicts, git, the log.
+Stand-ins: the fixes were recorded from an earlier run, the listener is simulated, SonarQube is not asked.
+It will be killed twice: once inside a fix, once inside a merge.
+The demo night: four jobs on a small till, three of them impossible without a mouse.
+Real here: the browser, the keyboard walks, the checks, the verdicts, git, the log.
+Stand-ins: the fixes were recorded from an earlier run, the listener is simulated, SonarQube is not asked.
+13:23 Night: the night began with 4 jobs.
+13:23 Night: starting night/watch-listening#1.
+13:23 Night: the listening watch began: every job was tried on the untouched app.
+13:23 Eye: starting night/map-before#1.
+13:23 Eye: drew the lights-off map: 11 lit, 9 dark.
+13:23 Night: starting till-add-item/started#1.
+13:23 Night: the job began: Add Oat milk to the basket.
+13:23 Eye: starting till-add-item/eye#1.
+13:23 Eye: the mouse could do it: "line(Oat milk)" is still there after the reload.
+13:23 Referee: starting till-add-item/sweep#1.
+13:23 Referee: swept by key and the walk finished: Arrived at "Add Oat milk to basket" after 2 Tab presses and 0 arrow presses. The job
+13:23 Night: starting till-add-item/done#1.
+13:23 Fine already: Arrived at "Add Oat milk to basket" after 2 Tab presses and 0 arrow presses. The job finished: "line(Oat milk)" is still there
+13:23 Night: the job ended: Fine already: Arrived at "Add Oat milk to basket" after 2 Tab presses and 0 arrow presses. The job finished: "line(Oat
+13:23 Night: starting till-change-price/started#1.
+13:23 Night: the job began: Change the price of Oat milk to 2.10.
+13:23 Eye: starting till-change-price/eye#1.
+13:23 Eye: the mouse could do it: "£2.10" is still there after the reload.
+13:23 Referee: starting till-change-price/sweep#1.
+13:23 Referee: swept by key and the walk never reached: Pressed Tab 13 times, all the way round. Change the price of Oat milk to 2.10
+13:23 Ear: starting till-change-price/ear#1.
+13:23 Ear: tried it by sound: Reset demo data (simulated)
+13:23 Ear: starting till-change-price/handoff#1.
+13:23 Ear: handed the dead end to Hands: Reset demo data (simulated)
+13:23 Night: starting till-open-sales/started#1.
+13:23 Night: the job began: Open today's sales.
+13:23 Eye: starting till-open-sales/eye#1.
+13:23 Eye: the mouse could do it: the screen is "/" and "sales-list" is visible.
+13:23 Referee: starting till-open-sales/sweep#1.
+13:23 Referee: swept by key and the walk reached but_dead: Arrived at "Open today's sales" after 10 Tab presses and 0 arrow presses. The job did
+13:23 Ear: starting till-open-sales/ear#1.
+13:23 Ear: tried it by sound: Open today's sales (simulated)
+13:23 Ear: starting till-open-sales/handoff#1.
+13:23 Ear: handed the dead end to Hands: Open today's sales (simulated)
+13:23 Night: starting till-remove-line/started#1.
+13:23 Night: the job began: Remove Oat milk from the basket.
+13:23 Eye: starting till-remove-line/eye#1.
+13:23 Eye: the mouse could do it: "line(Oat milk)" is gone after the reload.
+13:23 Referee: starting till-remove-line/sweep#1.
+13:23 Referee: swept by key and the walk never reached: Pressed Tab 16 times, all the way round. Remove Oat milk from the basket was never
+13:23 Ear: starting till-remove-line/ear#1.
+13:23 Ear: tried it by sound: Add Sourdough loaf to basket (simulated)
+13:23 Ear: starting till-remove-line/handoff#1.
+13:23 Ear: handed the dead end to Hands: Add Sourdough loaf to basket (simulated)
+13:23 Night: starting night/watch-fixing#1.
+13:23 Night: the fixing watch began: dead ends, biggest cause first.
+13:23 Referee: starting till-change-price/sweep-again#1.
+13:23 Referee: swept again, never reached: Pressed Tab 13 times, all the way round. Change the price of Oat milk to 2.10 was never offered. Last
+13:23 Hands: starting till-change-price/fix#1.
+
+*** Killed with SIGKILL inside a fix. Starting again on the same folder. ***
+
+The demo night: four jobs on a small till, three of them impossible without a mouse.
+Real here: the browser, the keyboard walks, the checks, the verdicts, git, the log.
+Stand-ins: the fixes were recorded from an earlier run, the listener is simulated, SonarQube is not asked.
+13:23 Night: the night was resumed after the cut at 13:23 during till-change-price.
+      19 steps were already done; none is repeated.
+13:23 Hands: looked first: the recorded fix was already there.
+13:23 Night Desk: starting till-change-price/commit#1.
+13:23 Night Desk: made commit 4bdac41 with 1 files.
+13:23 Referee: starting till-change-price/sweep-fix#1.
+13:23 Referee: swept the fixed page, finished: Arrived at "Change price of Oat milk, currently £1.85" after 3 Tab presses and 0 arrow presses. The job
+13:23 Referee: starting till-change-price/check#1.
+13:24 Referee: 3 of 3 replays from a fresh page held: "£2.10" is still there after the reload.
+13:24 Referee: 3 of 3 sweeps finished with the same route, and the simulated tree listener heard "Change price of Oat milk, currently £1.85. button" at
+13:24 Referee: The job also works for a case nobody named.
+13:24 Referee: Without the fix no key reaches the control, all the way round the page.
+13:24 Referee: Not one pixel changed.
+13:24 Referee: node --check passed and 0 earlier route(s) still work.
+13:24 Referee: ran the checks and they passed.
+13:24 Night Desk: starting till-change-price/open#1.
+13:24 Night Desk: opened pull request #1 for the job.
+13:24 Night Desk: opened pull request #1.
+13:24 Gate: starting till-change-price/gate#1.
+13:24 Gate: demo stand-in, SonarQube was not asked, passed on commit 4bdac41.
+13:24 Referee: starting till-change-price/decide#1.
+13:24 Referee: gave the verdict promote: six checks passed on commit 4bdac41; SonarQube is not asked in the demo.
+13:24 Night Desk: starting till-change-price/merge#1.
+
+*** Killed with SIGKILL inside a merge. Starting again on the same folder. ***
+
+The demo night: four jobs on a small till, three of them impossible without a mouse.
+Real here: the browser, the keyboard walks, the checks, the verdicts, git, the log.
+Stand-ins: the fixes were recorded from an earlier run, the listener is simulated, SonarQube is not asked.
+13:24 Night: the night was resumed after the cut at 13:24 during till-change-price.
+      26 steps were already done; none is repeated.
+13:24 Night Desk: merged pull request #1 as a90f63e.
+13:24 Night: starting till-change-price/done#1.
+13:24 Opened up: six checks passed on commit 4bdac41; SonarQube is not asked in the demo.
+13:24 Night: the job ended: Opened up: six checks passed on commit 4bdac41; SonarQube is not asked in the demo.
+13:24 Referee: starting till-open-sales/sweep-again#1.
+13:24 Referee: swept again, reached but_dead: Arrived at "Open today's sales" after 18 Tab presses and 0 arrow presses. The job did not finish: the screen
+13:24 Hands: starting till-open-sales/fix#1.
+13:24 Hands: used the recorded fix (demo).
+13:24 Night Desk: starting till-open-sales/commit#1.
+13:24 Night Desk: made commit 2f3945b with 1 files.
+13:24 Referee: starting till-open-sales/sweep-fix#1.
+13:24 Referee: swept the fixed page, finished: Arrived at "Open today's sales" after 18 Tab presses and 0 arrow presses. The job finished: the screen is
+13:24 Referee: starting till-open-sales/check#1.
+13:24 Referee: 3 of 3 replays from a fresh page held: the screen is "/" and "sales-list" is visible.
+13:24 Referee: 3 of 3 sweeps finished with the same route, and the simulated tree listener heard "Open today's sales. button" at the control.
+13:24 Referee: The job also works for a case nobody named.
+13:24 Referee: Without the fix the job does not finish: Arrived at "Open today's sales" after 18 Tab presses and 0 arrow presses. The job did
+13:24 Referee: Not one pixel changed.
+13:24 Referee: node --check passed and 1 earlier route(s) still work.
+13:24 Referee: ran the checks and they passed.
+13:24 Night Desk: starting till-open-sales/open#1.
+13:24 Night Desk: opened pull request #2 for the job.
+13:24 Night Desk: opened pull request #2.
+13:24 Gate: starting till-open-sales/gate#1.
+13:24 Gate: demo stand-in, SonarQube was not asked, passed on commit 2f3945b.
+13:24 Referee: starting till-open-sales/decide#1.
+13:24 Referee: gave the verdict promote: six checks passed on commit 2f3945b; SonarQube is not asked in the demo.
+13:24 Night Desk: starting till-open-sales/merge#1.
+13:24 Night Desk: merged pull request #2 as b38dddf.
+13:24 Night: starting till-open-sales/done#1.
+13:24 Opened up: six checks passed on commit 2f3945b; SonarQube is not asked in the demo.
+13:24 Night: the job ended: Opened up: six checks passed on commit 2f3945b; SonarQube is not asked in the demo.
+13:24 Referee: starting till-remove-line/sweep-again#1.
+13:24 Referee: swept again, never reached: Pressed Tab 24 times, all the way round. Remove Oat milk from the basket was never offered. Last heard: button
+13:24 Hands: starting till-remove-line/fix#1.
+13:24 Hands: used the recorded fix (demo).
+13:24 Night Desk: starting till-remove-line/commit#1.
+13:24 Night Desk: made commit dceb8a3 with 2 files.
+13:24 Referee: starting till-remove-line/sweep-fix#1.
+13:25 Referee: swept the fixed page, finished: Arrived at "Remove Oat milk from basket" after 18 Tab presses and 0 arrow presses. The job finished: "line(Oat
+13:25 Referee: starting till-remove-line/check#1.
+13:25 Referee: 3 of 3 replays from a fresh page held: "line(Oat milk)" is gone after the reload.
+13:25 Referee: 3 of 3 sweeps finished with the same route, and the simulated tree listener heard "Remove Oat milk from basket. button" at the control.
+13:25 Referee: The job also works for a case nobody named.
+13:25 Referee: Without the fix no key reaches the control, all the way round the page.
+13:25 Referee: Not one pixel changed.
+13:25 Referee: node --check passed and 2 earlier route(s) still work.
+13:25 Referee: ran the checks and they passed.
+13:25 Night Desk: starting till-remove-line/open#1.
+13:25 Night Desk: opened pull request #3 for the job.
+13:25 Night Desk: opened pull request #3.
+13:25 Gate: starting till-remove-line/gate#1.
+13:25 Gate: demo stand-in, SonarQube was not asked, passed on commit dceb8a3.
+13:25 Referee: starting till-remove-line/decide#1.
+13:25 Referee: gave the verdict promote: six checks passed on commit dceb8a3; SonarQube is not asked in the demo.
+13:25 Night Desk: starting till-remove-line/merge#1.
+13:25 Night Desk: merged pull request #3 as 5b69342.
+13:25 Night: starting till-remove-line/done#1.
+13:25 Opened up: six checks passed on commit dceb8a3; SonarQube is not asked in the demo.
+13:25 Night: the job ended: Opened up: six checks passed on commit dceb8a3; SonarQube is not asked in the demo.
+13:25 Night: starting night/watch-cleaning#1.
+13:25 Night: the cleaning watch began: issues in files tonight's routes run through.
+13:25 Night: starting night/watch-dawn#1.
+13:25 Night: the dawn watch began: every route was replayed on the final code.
+13:25 Referee: starting till-add-item/dawn#1.
+13:25 Referee: replayed the route at dawn: "line(Oat milk)" is still there after the reload.
+13:25 Referee: starting till-change-price/dawn#1.
+13:25 Referee: replayed the route at dawn: "£2.10" is still there after the reload.
+13:25 Referee: starting till-open-sales/dawn#1.
+13:25 Referee: replayed the route at dawn: the screen is "/" and "sales-list" is visible.
+13:25 Referee: starting till-remove-line/dawn#1.
+13:25 Referee: replayed the route at dawn: "line(Oat milk)" is gone after the reload.
+13:25 Eye: starting night/map-after#1.
+13:25 Eye: drew the lights-off map again: 19 lit, 1 dark.
+13:25 Night: the night ended (finished): 3 opened up, 1 fine already.
+
+till-add-item: Fine already: Arrived at "Add Oat milk to basket" after 2 Tab presses and 0 arrow presses. The job finished: "line(Oat milk)" is still there
+till-change-price: Opened up: six checks passed on commit 4bdac41; SonarQube is not asked in the demo.
+till-open-sales: Opened up: six checks passed on commit 2f3945b; SonarQube is not asked in the demo.
+till-remove-line: Opened up: six checks passed on commit dceb8a3; SonarQube is not asked in the demo.
+
+3 opened up, 1 fine already, 0 left for a person.
+0 things happened twice.
+The log is whole.
+Everything it did: /tmp/noctule-demo-rnsgNQ
+The morning report: /tmp/noctule-demo-rnsgNQ/REPORT.md
+Killed 2 times.
+exit 0

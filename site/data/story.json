@@ -1,0 +1,226 @@
+{
+ "building": [
+  {
+   "name": "More of Budget",
+   "path": "/budget",
+   "at": "2026-12-23T08:03:25.360Z",
+   "windows": "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll llllllll llllllll d uuu l l ddddddddddddddddddddddddddddddddddddddddddddddddd d uuu ddddddddddddd"
+  },
+  {
+   "name": "Budget",
+   "path": "/budget",
+   "at": "2026-12-23T08:02:14.365Z",
+   "windows": "lllllllllllllllllllllllllllluuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu llllllll ulllllll d l l l l lddddddddddddddddddddddddddddd dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd ddddddddddddddddddddddddddddd"
+  },
+  {
+   "name": "Payees",
+   "path": "/payees",
+   "at": "2026-12-23T08:04:15.171Z",
+   "windows": "llllllllllllll llllllllllllll llllllll d l l l l uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu dddddddddddddddddddd"
+  },
+  {
+   "name": "Reports",
+   "path": "/reports",
+   "at": "2026-12-23T08:05:18.487Z",
+   "windows": "llllllllllllllllllllllllllluuuuuuuuuuuuuuuu llllllll llllllll d l l l dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd dddd"
+  },
+  {
+   "name": "Schedules",
+   "path": "/schedules",
+   "at": "2026-12-23T08:05:56.258Z",
+   "windows": "lllllllllllllllllllllll llllllll llllllll d l l l"
+  },
+  {
+   "name": "Tags",
+   "path": "/tags",
+   "at": "2026-12-23T08:06:44.626Z",
+   "windows": "llllllllllllllluuuuuuuuuuuuuuuuu llllllllllllll llllllll d l l l l uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu ddddddddddddddddd"
+  }
+ ],
+ "gift": {
+  "untouched": {
+   "keys": 100,
+   "around": [
+    {
+     "key": "Tab",
+     "said": "242.58. button",
+     "ms": 1070
+    },
+    {
+     "key": "Tab",
+     "said": "View notes. button",
+     "ms": 1061
+    },
+    {
+     "key": "Tab",
+     "said": "button",
+     "ms": 1075
+    },
+    {
+     "key": "Tab",
+     "said": "8.36. button",
+     "ms": 1066
+    },
+    {
+     "key": "Tab",
+     "said": "View notes. button",
+     "ms": 1050
+    },
+    {
+     "key": "Tab",
+     "said": "button",
+     "ms": 1071
+    },
+    {
+     "key": "Tab",
+     "said": "-258.48. button",
+     "ms": 1064
+    },
+    {
+     "key": "Tab",
+     "said": "View notes. button",
+     "ms": 1066
+    },
+    {
+     "key": "Tab",
+     "said": "button",
+     "ms": 1059
+    },
+    {
+     "key": "Tab",
+     "said": "573.37. button",
+     "ms": 1069
+    },
+    {
+     "key": "Tab",
+     "said": "View notes. button",
+     "ms": 1074
+    },
+    {
+     "key": "Tab",
+     "said": "button",
+     "ms": 1064
+    },
+    {
+     "key": "Tab",
+     "said": "-148.13. button",
+     "ms": 1069
+    }
+   ]
+  },
+  "repaired": {
+   "keys": 68,
+   "around": [
+    {
+     "key": "Tab",
+     "said": "View notes. button",
+     "ms": 1067
+    },
+    {
+     "key": "Tab",
+     "said": "button",
+     "ms": 1074
+    },
+    {
+     "key": "Tab",
+     "said": "Edit budgeted amount for General 500.00. button",
+     "ms": 1050
+    },
+    {
+     "key": "Tab",
+     "said": "947.83. button",
+     "ms": 1060
+    },
+    {
+     "key": "Tab",
+     "said": "View notes. button",
+     "ms": 1067
+    },
+    {
+     "key": "Tab",
+     "said": "button",
+     "ms": 1077
+    },
+    {
+     "key": "Tab",
+     "said": "Edit budgeted amount for Gift 75.00. button",
+     "ms": 1069
+    },
+    {
+     "key": "Enter",
+     "said": "Gift. entry. 75.00. selected. Focus mode",
+     "ms": 1174
+    },
+    {
+     "key": "Control+a",
+     "said": "",
+     "ms": 1007
+    },
+    {
+     "key": "100",
+     "said": "",
+     "ms": 1005
+    },
+    {
+     "key": "Enter",
+     "said": "Medical. entry. 100.00. selected",
+     "ms": 1158
+    }
+   ]
+  },
+  "listener": {
+   "untouched": 204,
+   "repaired": 102
+  }
+ },
+ "stop": [
+  {
+   "time": "2026-12-23T02:56:40.183Z",
+   "result": "refused",
+   "sentence": "Change the price of Oat milk to 2.10: Pressed Tab 12 times, all the way round. Change the price of Oat milk to 2.10 was never offered. Last heard: button \"Add Sparkling water to basket\", button \"Add Basmati rice to basket\", button \"Open today's sales\", nothing, button \"Reset demo data\""
+  },
+  {
+   "time": "2026-12-23T02:58:39.955Z",
+   "result": "works",
+   "sentence": "Arrived at \"Change price of Oat milk, currently £1.85\" after 2 Tab presses and 0 arrow presses. The job finished: \"£2.10\" is still there after the reload."
+  }
+ ],
+ "kills": {
+  "nights": 31,
+  "cuts": 40,
+  "good": 31,
+  "twice": 0
+ },
+ "score": {
+  "planted": 3,
+  "map": 2,
+  "walks": 3,
+  "together": 3,
+  "falseAlarms": 0
+ },
+ "deadEndGate": {
+  "pullRequest": 53,
+  "status": "ERROR"
+ },
+ "log": {
+  "before": [
+   "13:23 Ear: starting till-remove-line/handoff#1.",
+   "13:23 Ear: handed the dead end to Hands: Add Sourdough loaf to basket (simulated)",
+   "13:23 Night: starting night/watch-fixing#1.",
+   "13:23 Night: the fixing watch began: dead ends, biggest cause first.",
+   "13:23 Referee: starting till-change-price/sweep-again#1.",
+   "13:23 Referee: swept again, never reached: Pressed Tab 13 times, all the way round. Change the price of Oat milk to 2.10 was never offered. Last",
+   "13:23 Hands: starting till-change-price/fix#1."
+  ],
+  "after": [
+   "13:23 Night: the night was resumed after the cut at 13:23 during till-change-price.",
+   "13:23 Hands: looked first: the recorded fix was already there.",
+   "13:23 Night Desk: starting till-change-price/commit#1.",
+   "13:23 Night Desk: made commit 4bdac41 with 1 files.",
+   "13:23 Referee: starting till-change-price/sweep-fix#1.",
+   "13:23 Referee: swept the fixed page, finished: Arrived at \"Change price of Oat milk, currently £1.85\" after 3 Tab presses and 0 arrow presses. The job",
+   "13:23 Referee: starting till-change-price/check#1."
+  ],
+  "resumed": "19 steps were already done; none is repeated."
+ }
+}

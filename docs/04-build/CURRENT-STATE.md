@@ -76,11 +76,11 @@
 - [x] **9.3** `break` (extra) · difficulty 2 · finishes with the fix, stops without it, finishes again
 
 ## P10 Site
-- [ ] **10.1** Sections and tokens · difficulty 3
-- [ ] **10.2** Building, sky, windows · difficulty 5
-- [ ] **10.3** Try-it table and player · difficulty 3
-- [ ] **10.4** Fuse box · difficulty 3
-- [ ] **10.5** Rooms and Nox · difficulty 4
+- [x] **10.1** Sections and tokens · difficulty 3 · every word is there without JavaScript, numbers made from the evidence by story-data.mjs, live
+- [x] **10.2** Building, sky, windows · difficulty 5 · 761 windows, one per control of six real screens: 307 lit, 454 dark, as the map measured; 3D 140 KB, loaded after the words
+- [x] **10.3** Try-it table and player · difficulty 3 · the small table has the real fault and the real repair; both tried by keyboard and by mouse; two real Orca recordings play at real speed
+- [x] **10.4** Fuse box · difficulty 3 · hold by mouse or Space, or one plain press; the log in it is from a real cut
+- [x] **10.5** Rooms and Nox · difficulty 4 · seven open rooms and Nox; nothing in them glows
 - [ ] **10.6** Keyboard, phone, no-3D checks · difficulty 3
 - [ ] **10.7** Noctule on its own site · difficulty 2
 
