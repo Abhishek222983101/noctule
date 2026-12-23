@@ -26,10 +26,12 @@ Left out, and why: starting a payee's rule and describing a tag. A keyboard gets
 | 24 December, 02:07 | `night-4` | Stopped by hand at 02:39. On the first job that needs a repair, the listener heard the whole page twice and used up its 12 minutes both times, so the job ended "unclear" and never reached Tirion. Four jobs that already work ended "fine". No repair had started |
 | 24 December, 02:39 | `night-5` | The official one. When the whole page was heard, the time or the keys are used up and a last look finds the job not done, that now counts as a dead end. A listening takes at most 8 minutes |
 
+**One stop by hand in the official night, at 04:26.** Tirion's first repair ("Set a budget amount") passed its first three checks. The fourth takes the repair out again, and our bench called itself unsure, because a new test file of the repair doesn't exist in the code before it. The job ended "unclear" and stays so. Every repair that adds a file would have ended the same way. We stopped the night between two steps, repaired that one rule ([pull request 85](https://github.com/Abhishek222983101/noctule/pull/85), tag `night-6`, with a test that repeats the fault) and carried on with the same night, in the step it was in. So this night did not run untouched from start to end.
+
 The first start counts for nothing but this lesson. Its hours are not added to the second.
 
 ## Rules
-- At least 6 hours, one log, from a tag nobody changes afterwards. Nobody touches the folder, the app or its port.
+- At least 6 hours, one log, from a tag nobody changes afterwards. Nobody touches the folder, the app or its port. This rule was broken once, at 04:26: see above.
 - If something breaks, it stays in the log and goes into LIMITS.
 - At most 8 dollars for the models, below the 14 that the plan allows in five hours. Below 1 GB of free disk no new job starts. Three tries a job. All seven checks, SonarQube's gate unchanged.
 - After the last job every opened route is pressed again until morning.
