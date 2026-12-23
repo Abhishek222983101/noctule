@@ -189,6 +189,11 @@ function table(): Array<{ name: string; call: FenceCall; want: string }> {
       want: "ok",
     },
     {
+      name: "reading what changed is allowed",
+      call: { tool_name: "diff_context", tool_input: { paths: ["src"] }, cwd: app },
+      want: "ok",
+    },
+    {
       name: "glob inside the app",
       call: { tool_name: "glob", tool_input: { path: "src" }, cwd: app },
       want: "ok",

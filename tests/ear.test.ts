@@ -300,6 +300,8 @@ describe("the Ear's listen", () => {
     // The key spent before the failure is still in the unclear answer.
     expect(result.keys).toBe(1);
     expect(result.phrases.length).toBe(1);
+    // The plain reason names the error.
+    expect(result.why).toBe("the provider is down");
   });
 
   it("give unclear when the finished check fails, never stuck", async () => {
@@ -307,6 +309,7 @@ describe("the Ear's listen", () => {
     const result = await run.listen();
     expect(result.result).toBe("unclear");
     expect(result.agreed).toBe(false);
+    expect(result.why).toBe("the check cannot read the page");
   });
 
   it("give unclear on a listener failure, whatever the agent says", async () => {
@@ -331,6 +334,7 @@ describe("the Ear's listen", () => {
     });
     expect(result.result).toBe("unclear");
     expect(result.agreed).toBe(false);
+    expect(result.why).toBe("the listener failed: orca stopped");
   });
 
   it("show the agent nothing but the blind card", async () => {
@@ -341,15 +345,19 @@ describe("the Ear's listen", () => {
     expect(checkPrompt(prompt ?? "")).toBe(prompt);
   });
 
-  it("keep the key out of every error", async () => {
+  it("keep the key and the home path out of every error", async () => {
     const run = setup(["one"], [], false);
     (run.provider as unknown as { generate: () => Promise<never> }).generate = async () => {
-      throw new Error("denied for key sk-ear-secret");
+      throw new Error("denied for key sk-ear-secret at /home/earname/state");
     };
     let thrown: unknown;
     try {
-      await run.listen();
+      const result = await run.listen();
       thrown = undefined;
+      // The reason keeps its words, but no secret and no person's folder.
+      expect(result.why).toContain("denied");
+      expect(result.why).not.toContain("sk-ear-secret");
+      expect(result.why).not.toContain("/home/earname");
     } catch (error) {
       thrown = error;
     }

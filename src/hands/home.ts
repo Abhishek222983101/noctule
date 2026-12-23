@@ -17,7 +17,7 @@ export type HookSpec = {
   timeout: number;
 };
 
-// The hook files of this folder; they arrive in other branches.
+// The hook files of this folder.
 const STOP_HOOK = fileURLToPath(new URL("./hooks/stop.ts", import.meta.url));
 const FENCE_HOOK = fileURLToPath(new URL("./hooks/fence.ts", import.meta.url));
 

@@ -82,6 +82,8 @@ describe("the file lock", () => {
     acquireLock(path);
     releaseLock(path);
     acquireLock(path);
+    // The lock taken again is this process's own, so the pid can fail.
+    expect(JSON.parse(readFileSync(path, "utf8")).pid).toBe(process.pid);
     releaseLock(path);
   });
 });

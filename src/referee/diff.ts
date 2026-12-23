@@ -40,7 +40,7 @@ function unquote(path: string): string {
     if (body === '"') return '"';
     if (body === "t") return "\t";
     if (body === "n") return "\n";
-    if (body.startsWith("x")) return String.fromCharCode(parseInt(body.slice(1), 16));
+    if (body.startsWith("x")) return String.fromCharCode(Number.parseInt(body.slice(1), 16));
     return body;
   });
 }
