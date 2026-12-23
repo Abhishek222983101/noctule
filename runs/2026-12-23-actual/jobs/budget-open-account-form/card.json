@@ -1,0 +1,22 @@
+{
+  "id": "budget-open-account-form",
+  "goal": "Start adding a new account",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "sidebar-add-account"
+    }
+  ],
+  "target": "sidebar-add-account",
+  "mustHear": [
+    "account"
+  ],
+  "finished": {
+    "screen": "/budget",
+    "shows": "text(Add account group)"
+  },
+  "by": "hand"
+}

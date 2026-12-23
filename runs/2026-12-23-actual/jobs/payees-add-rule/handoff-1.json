@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "payees-add-rule",
+  "says": "STUCK. I found Kroger on the Payees page (heard “Housy House. Create rule. Kroger. Create rule. Movies. Create rule”), but after pressing Enter to activate it I only heard “return” and no announcement of a rule editor or confirmation that a rule for Kroger was started.",
+  "evidence": [
+    "jobs/payees-add-rule/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T11:40:41.745Z",
+  "file": ""
+}

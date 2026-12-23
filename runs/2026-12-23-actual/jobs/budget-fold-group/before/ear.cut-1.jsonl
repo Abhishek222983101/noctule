@@ -1,0 +1,360 @@
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button","ms":1123,"driver":"orca","i":0}
+{"key":"Tab","said":"Rename budget. button","ms":1039,"driver":"orca","i":1}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1043,"driver":"orca","i":2}
+{"key":"Tab","said":"Budget. visited link. (Current page)","ms":1054,"driver":"orca","i":3}
+{"key":"Tab","said":"Reports. link","ms":1059,"driver":"orca","i":4}
+{"key":"Tab","said":"Schedules. link","ms":1054,"driver":"orca","i":5}
+{"key":"Tab","said":"Accounts. link","ms":1068,"driver":"orca","i":6}
+{"key":"Tab","said":"Collapse all groups. button","ms":1064,"driver":"orca","i":7}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1052,"driver":"orca","i":8}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1059,"driver":"orca","i":9}
+{"key":"Tab","said":"31,526.70. link. Browse mode","ms":1063,"driver":"orca","i":10}
+{"key":"Tab","said":"Collapse On budget. expanded button. Focus mode","ms":1064,"driver":"orca","i":11}
+{"key":"Tab","said":"On budget 4,110.96. link. Browse mode","ms":1063,"driver":"orca","i":12}
+{"key":"Tab","said":"Bank of America. Focus mode","ms":1075,"driver":"orca","i":13}
+{"key":"Tab","said":"Collapse Off budget. expanded button","ms":1122,"driver":"orca","i":14}
+{"key":"Tab","said":"Off budget 27,415.74. link. Browse mode","ms":1050,"driver":"orca","i":15}
+{"key":"Tab","said":"Vanguard 401k. Focus mode","ms":1050,"driver":"orca","i":16}
+{"key":"Tab","said":"Settings. link. Browse mode","ms":1135,"driver":"orca","i":17}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1069,"driver":"orca","i":18}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1061,"driver":"orca","i":19}
+{"key":"Tab","said":"Notifications. button","ms":1057,"driver":"orca","i":20}
+{"key":"Tab","said":"No server. button","ms":1058,"driver":"orca","i":21}
+{"key":"Tab","said":"Help. button","ms":1064,"driver":"orca","i":22}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1047,"driver":"orca","i":23}
+{"key":"Tab","said":"Take the tour. button","ms":1058,"driver":"orca","i":24}
+{"key":"Tab","said":"Today. button","ms":1070,"driver":"orca","i":25}
+{"key":"Tab","said":"Previous month. button","ms":1070,"driver":"orca","i":26}
+{"key":"Tab","said":"Next month. button","ms":1063,"driver":"orca","i":27}
+{"key":"Tab","said":"Collapse month summary. button","ms":1051,"driver":"orca","i":28}
+{"key":"Tab","said":"View notes. button","ms":1064,"driver":"orca","i":29}
+{"key":"Tab","said":"Menu. button","ms":1059,"driver":"orca","i":30}
+{"key":"Tab","said":"Collapse month summary. button","ms":1084,"driver":"orca","i":31}
+{"key":"Tab","said":"View notes. button","ms":1067,"driver":"orca","i":32}
+{"key":"Tab","said":"Menu. button","ms":1057,"driver":"orca","i":33}
+{"key":"Tab","said":"Collapse month summary. button","ms":1072,"driver":"orca","i":34}
+{"key":"Tab","said":"View notes. button","ms":1140,"driver":"orca","i":35}
+{"key":"Tab","said":"Menu. button","ms":1054,"driver":"orca","i":36}
+{"key":"Tab","said":"Expand. button","ms":1047,"driver":"orca","i":37}
+{"key":"Tab","said":"Menu. button","ms":1050,"driver":"orca","i":38}
+{"key":"Tab","said":"tab","ms":1029,"driver":"orca","i":39}
+{"key":"Tab","said":"Open budget menu for Usual Expenses group. button","ms":1141,"driver":"orca","i":40}
+{"key":"Tab","said":"View notes. button","ms":1173,"driver":"orca","i":41}
+{"key":"Tab","said":"button","ms":1121,"driver":"orca","i":42}
+{"key":"Tab","said":"248.53. button","ms":1209,"driver":"orca","i":43}
+{"key":"Tab","said":"View notes. button","ms":1136,"driver":"orca","i":44}
+{"key":"Tab","said":"button","ms":1189,"driver":"orca","i":45}
+{"key":"Tab","said":"55.04. button","ms":1153,"driver":"orca","i":46}
+{"key":"Tab","said":"View notes. button","ms":1177,"driver":"orca","i":47}
+{"key":"Tab","said":"button","ms":1219,"driver":"orca","i":48}
+{"key":"Tab","said":"-79.35. button","ms":1133,"driver":"orca","i":49}
+{"key":"Tab","said":"View notes. button","ms":1114,"driver":"orca","i":50}
+{"key":"Tab","said":"button","ms":1114,"driver":"orca","i":51}
+{"key":"Tab","said":"9.60. button","ms":1142,"driver":"orca","i":52}
+{"key":"Tab","said":"View notes. button","ms":1234,"driver":"orca","i":53}
+{"key":"Tab","said":"button","ms":1125,"driver":"orca","i":54}
+{"key":"Tab","said":"336.15. button","ms":1136,"driver":"orca","i":55}
+{"key":"Tab","said":"View notes. button","ms":1125,"driver":"orca","i":56}
+{"key":"Tab","said":"button","ms":1128,"driver":"orca","i":57}
+{"key":"Tab","said":"-135.84. button","ms":1132,"driver":"orca","i":58}
+{"key":"Tab","said":"View notes. button","ms":1132,"driver":"orca","i":59}
+{"key":"Tab","said":"button","ms":1114,"driver":"orca","i":60}
+{"key":"Tab","said":"-126.25. button","ms":1251,"driver":"orca","i":61}
+{"key":"Tab","said":"View notes. button","ms":1180,"driver":"orca","i":62}
+{"key":"Tab","said":"button","ms":1237,"driver":"orca","i":63}
+{"key":"Tab","said":"1,509.55. button","ms":1136,"driver":"orca","i":64}
+{"key":"Tab","said":"Open budget menu for Bills group. button","ms":1247,"driver":"orca","i":65}
+{"key":"Tab","said":"View notes. button","ms":1211,"driver":"orca","i":66}
+{"key":"Tab","said":"button","ms":1188,"driver":"orca","i":67}
+{"key":"Tab","said":"75.00. button","ms":1194,"driver":"orca","i":68}
+{"key":"Tab","said":"View notes. button","ms":1184,"driver":"orca","i":69}
+{"key":"Tab","said":"button","ms":1186,"driver":"orca","i":70}
+{"key":"Tab","said":"0.00. button","ms":1178,"driver":"orca","i":71}
+{"key":"Tab","said":"View notes. button","ms":1208,"driver":"orca","i":72}
+{"key":"Tab","said":"button","ms":1253,"driver":"orca","i":73}
+{"key":"Tab","said":"0.00. button","ms":1209,"driver":"orca","i":74}
+{"key":"Tab","said":"View notes. button","ms":1207,"driver":"orca","i":75}
+{"key":"Tab","said":"button","ms":1204,"driver":"orca","i":76}
+{"key":"Tab","said":"0.00. button","ms":1203,"driver":"orca","i":77}
+{"key":"Tab","said":"View notes. button","ms":1148,"driver":"orca","i":78}
+{"key":"Tab","said":"button","ms":1142,"driver":"orca","i":79}
+{"key":"Tab","said":"0.00. button","ms":1181,"driver":"orca","i":80}
+{"key":"Tab","said":"Add group. button","ms":1113,"driver":"orca","i":81}
+{"key":"Tab","said":"0.00. button","ms":1214,"driver":"orca","i":82}
+{"key":"Tab","said":"0.00. button","ms":1187,"driver":"orca","i":83}
+{"key":"Tab","said":"1,975.27. button","ms":1177,"driver":"orca","i":84}
+{"key":"Tab","said":"Actual page tab. JUGGLER 578c6e36-42b1-4c75-82c8-25716880f75d","ms":1235,"driver":"orca","outside":true,"i":85}
+{"key":"Tab","said":"Open a new tab (Ctrl+T) button. opens popup","ms":1133,"driver":"orca","outside":true,"i":86}
+{"key":"Tab","said":"Sidebars button. Show sidebar (Alt+Ctrl+Z)","ms":1161,"driver":"orca","outside":true,"i":87}
+{"key":"Tab","said":"View site information button","ms":1142,"driver":"orca","outside":true,"i":88}
+{"key":"Tab","said":"Search with Google or enter address editable combo box http://localhost:3001/budget. opens popup","ms":1136,"driver":"orca","outside":true,"i":89}
+{"key":"Tab","said":"JUGGLER 578c6e36-42b1-4c75-82c8-25716880f75d button","ms":1133,"driver":"orca","outside":true,"i":90}
+{"key":"Tab","said":"Account button","ms":1176,"driver":"orca","outside":true,"i":91}
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button. Browse mode","ms":1484,"driver":"orca","i":92}
+{"key":"Shift+Tab","said":"tab. tab. Account button","ms":1231,"driver":"orca","outside":true,"i":93}
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button. Browse mode","ms":1406,"driver":"orca","i":94}
+{"key":"Tab","said":"Rename budget. button","ms":1069,"driver":"orca","i":95}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1048,"driver":"orca","i":96}
+{"key":"Tab","said":"Budget. visited link. (Current page)","ms":1046,"driver":"orca","i":97}
+{"key":"Tab","said":"Reports. link","ms":1072,"driver":"orca","i":98}
+{"key":"Tab","said":"Schedules. link","ms":1059,"driver":"orca","i":99}
+{"key":"Tab","said":"Accounts. link","ms":1087,"driver":"orca","i":100}
+{"key":"Tab","said":"Collapse all groups. button","ms":1166,"driver":"orca","i":101}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1118,"driver":"orca","i":102}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1176,"driver":"orca","i":103}
+{"key":"Tab","said":"31,526.70. link. Browse mode","ms":1161,"driver":"orca","i":104}
+{"key":"Tab","said":"Collapse On budget. expanded button. Focus mode","ms":1072,"driver":"orca","i":105}
+{"key":"Tab","said":"On budget 4,110.96. link. Browse mode","ms":1064,"driver":"orca","i":106}
+{"key":"Tab","said":"Bank of America. Focus mode","ms":1101,"driver":"orca","i":107}
+{"key":"Tab","said":"Collapse Off budget. expanded button","ms":1156,"driver":"orca","i":108}
+{"key":"Tab","said":"Off budget 27,415.74. link. Browse mode","ms":1089,"driver":"orca","i":109}
+{"key":"Tab","said":"Vanguard 401k. Focus mode","ms":1087,"driver":"orca","i":110}
+{"key":"Tab","said":"Settings. link. Browse mode","ms":1153,"driver":"orca","i":111}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1079,"driver":"orca","i":112}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1083,"driver":"orca","i":113}
+{"key":"Tab","said":"Notifications. button","ms":1076,"driver":"orca","i":114}
+{"key":"Tab","said":"No server. button","ms":1057,"driver":"orca","i":115}
+{"key":"Tab","said":"Help. button","ms":1065,"driver":"orca","i":116}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1072,"driver":"orca","i":117}
+{"key":"Tab","said":"Take the tour. button","ms":1067,"driver":"orca","i":118}
+{"key":"Tab","said":"Today. button","ms":1065,"driver":"orca","i":119}
+{"key":"Tab","said":"Previous month. button","ms":1070,"driver":"orca","i":120}
+{"key":"Tab","said":"Next month. button","ms":1087,"driver":"orca","i":121}
+{"key":"Tab","said":"Collapse month summary. button","ms":1073,"driver":"orca","i":122}
+{"key":"Tab","said":"View notes. button","ms":1071,"driver":"orca","i":123}
+{"key":"Tab","said":"Menu. button","ms":1060,"driver":"orca","i":124}
+{"key":"Tab","said":"Collapse month summary. button","ms":1076,"driver":"orca","i":125}
+{"key":"Tab","said":"View notes. button","ms":1076,"driver":"orca","i":126}
+{"key":"Tab","said":"Menu. button","ms":1066,"driver":"orca","i":127}
+{"key":"Tab","said":"Collapse month summary. button","ms":1060,"driver":"orca","i":128}
+{"key":"Tab","said":"View notes. button","ms":1070,"driver":"orca","i":129}
+{"key":"Tab","said":"Menu. button","ms":1081,"driver":"orca","i":130}
+{"key":"Tab","said":"Expand. button","ms":1087,"driver":"orca","i":131}
+{"key":"Tab","said":"Menu. button","ms":1093,"driver":"orca","i":132}
+{"key":"Tab","said":"tab","ms":1043,"driver":"orca","i":133}
+{"key":"Tab","said":"Open budget menu for Usual Expenses group. button","ms":1085,"driver":"orca","i":134}
+{"key":"Tab","said":"View notes. button","ms":1088,"driver":"orca","i":135}
+{"key":"Tab","said":"button","ms":1082,"driver":"orca","i":136}
+{"key":"Tab","said":"248.53. button","ms":1086,"driver":"orca","i":137}
+{"key":"Tab","said":"View notes. button","ms":1072,"driver":"orca","i":138}
+{"key":"Tab","said":"button","ms":1072,"driver":"orca","i":139}
+{"key":"Tab","said":"55.04. button","ms":1083,"driver":"orca","i":140}
+{"key":"Tab","said":"View notes. button","ms":1090,"driver":"orca","i":141}
+{"key":"Tab","said":"button","ms":1107,"driver":"orca","i":142}
+{"key":"Tab","said":"-79.35. button","ms":1067,"driver":"orca","i":143}
+{"key":"Tab","said":"View notes. button","ms":1081,"driver":"orca","i":144}
+{"key":"Tab","said":"button","ms":1071,"driver":"orca","i":145}
+{"key":"Tab","said":"9.60. button","ms":1071,"driver":"orca","i":146}
+{"key":"Tab","said":"View notes. button","ms":1097,"driver":"orca","i":147}
+{"key":"Tab","said":"button","ms":1078,"driver":"orca","i":148}
+{"key":"Tab","said":"336.15. button","ms":1067,"driver":"orca","i":149}
+{"key":"Tab","said":"View notes. button","ms":1081,"driver":"orca","i":150}
+{"key":"Tab","said":"button","ms":1093,"driver":"orca","i":151}
+{"key":"Tab","said":"-135.84. button","ms":1089,"driver":"orca","i":152}
+{"key":"Tab","said":"View notes. button","ms":1077,"driver":"orca","i":153}
+{"key":"Tab","said":"button","ms":1068,"driver":"orca","i":154}
+{"key":"Tab","said":"-126.25. button","ms":1080,"driver":"orca","i":155}
+{"key":"Tab","said":"View notes. button","ms":1096,"driver":"orca","i":156}
+{"key":"Tab","said":"button","ms":1087,"driver":"orca","i":157}
+{"key":"Tab","said":"1,509.55. button","ms":1069,"driver":"orca","i":158}
+{"key":"Tab","said":"Open budget menu for Bills group. button","ms":1067,"driver":"orca","i":159}
+{"key":"Tab","said":"View notes. button","ms":1089,"driver":"orca","i":160}
+{"key":"Tab","said":"button","ms":1086,"driver":"orca","i":161}
+{"key":"Tab","said":"75.00. button","ms":1076,"driver":"orca","i":162}
+{"key":"Tab","said":"View notes. button","ms":1086,"driver":"orca","i":163}
+{"key":"Tab","said":"button","ms":1073,"driver":"orca","i":164}
+{"key":"Tab","said":"0.00. button","ms":1095,"driver":"orca","i":165}
+{"key":"Tab","said":"View notes. button","ms":1065,"driver":"orca","i":166}
+{"key":"Tab","said":"button","ms":1082,"driver":"orca","i":167}
+{"key":"Tab","said":"0.00. button","ms":1107,"driver":"orca","i":168}
+{"key":"Tab","said":"View notes. button","ms":1138,"driver":"orca","i":169}
+{"key":"Tab","said":"button","ms":1113,"driver":"orca","i":170}
+{"key":"Tab","said":"0.00. button","ms":1242,"driver":"orca","i":171}
+{"key":"Tab","said":"View notes. button","ms":1168,"driver":"orca","i":172}
+{"key":"Tab","said":"button","ms":1185,"driver":"orca","i":173}
+{"key":"Tab","said":"0.00. button","ms":1225,"driver":"orca","i":174}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1138,"driver":"orca","i":175}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1180,"driver":"orca","i":176}
+{"key":"Shift+Tab","said":"tab. tab. 0.00. button","ms":1177,"driver":"orca","i":177}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1160,"driver":"orca","i":178}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1105,"driver":"orca","i":179}
+{"key":"Shift+Tab","said":"tab. tab. 0.00. button","ms":1170,"driver":"orca","i":180}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1110,"driver":"orca","i":181}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1183,"driver":"orca","i":182}
+{"key":"Shift+Tab","said":"tab. tab. 0.00. button","ms":1123,"driver":"orca","i":183}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1145,"driver":"orca","i":184}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1149,"driver":"orca","i":185}
+{"key":"Shift+Tab","said":"tab. tab. 75.00. button","ms":1133,"driver":"orca","i":186}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1229,"driver":"orca","i":187}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1215,"driver":"orca","i":188}
+{"key":"Shift+Tab","said":"tab. tab. Open budget menu for Bills group. button","ms":1193,"driver":"orca","i":189}
+{"key":"Space","said":"menu. Focus mode","ms":1314,"driver":"orca","i":190}
+{"key":"ArrowDown","said":"","ms":1010,"driver":"orca","i":191}
+{"key":"ArrowDown","said":"","ms":1009,"driver":"orca","i":192}
+{"key":"ArrowDown","said":"","ms":1009,"driver":"orca","i":193}
+{"key":"ArrowDown","said":"","ms":1010,"driver":"orca","i":194}
+{"key":"ArrowDown","said":"","ms":1009,"driver":"orca","i":195}
+{"key":"Tab","said":"View notes. button. Browse mode","ms":1358,"driver":"orca","i":196}
+{"key":"Tab","said":"button","ms":1260,"driver":"orca","i":197}
+{"key":"Tab","said":"75.00. button","ms":1211,"driver":"orca","i":198}
+{"key":"Tab","said":"View notes. button","ms":1217,"driver":"orca","i":199}
+{"key":"Shift+Tab","said":"tab. tab. 75.00. button","ms":1053,"driver":"orca","i":200}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1039,"driver":"orca","i":201}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1038,"driver":"orca","i":202}
+{"key":"Shift+Tab","said":"tab. tab. Open budget menu for Bills group. button","ms":1073,"driver":"orca","i":203}
+{"key":"Enter","said":"menu. Focus mode","ms":1177,"driver":"orca","i":204}
+{"key":"Space","said":"space","ms":1034,"driver":"orca","i":205}
+{"key":"ArrowDown","said":"","ms":1005,"driver":"orca","i":206}
+{"key":"ArrowUp","said":"","ms":1004,"driver":"orca","i":207}
+{"key":"Escape","said":"Open budget menu for Bills group. button. Browse mode","ms":1158,"driver":"orca","i":208}
+{"key":"Space","said":"menu. Focus mode","ms":1129,"driver":"orca","i":209}
+{"key":"Escape","said":"Open budget menu for Bills group. button. Browse mode","ms":1081,"driver":"orca","i":210}
+{"key":"Tab","said":"View notes. button","ms":1122,"driver":"orca","i":211}
+{"key":"Tab","said":"button","ms":1084,"driver":"orca","i":212}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1280,"driver":"orca","i":213}
+{"key":"Shift+Tab","said":"tab. tab. Open budget menu for Bills group. button","ms":1239,"driver":"orca","i":214}
+{"key":"Shift+Tab","said":"tab. tab. 1,509.55. button","ms":1298,"driver":"orca","i":215}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1220,"driver":"orca","i":216}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1220,"driver":"orca","i":217}
+{"key":"Shift+Tab","said":"tab. tab. -126.25. button","ms":1203,"driver":"orca","i":218}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1210,"driver":"orca","i":219}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1216,"driver":"orca","i":220}
+{"key":"Shift+Tab","said":"tab. tab. -135.84. button","ms":1153,"driver":"orca","i":221}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1173,"driver":"orca","i":222}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1196,"driver":"orca","i":223}
+{"key":"Shift+Tab","said":"tab. tab. 336.15. button","ms":1102,"driver":"orca","i":224}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1144,"driver":"orca","i":225}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1196,"driver":"orca","i":226}
+{"key":"Shift+Tab","said":"tab. tab. 9.60. button","ms":1166,"driver":"orca","i":227}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1204,"driver":"orca","i":228}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1125,"driver":"orca","i":229}
+{"key":"Shift+Tab","said":"tab. tab. -79.35. button","ms":1221,"driver":"orca","i":230}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1228,"driver":"orca","i":231}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1227,"driver":"orca","i":232}
+{"key":"Shift+Tab","said":"tab. tab. 55.04. button","ms":1213,"driver":"orca","i":233}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1262,"driver":"orca","i":234}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1214,"driver":"orca","i":235}
+{"key":"Shift+Tab","said":"tab. tab. 248.53. button","ms":1239,"driver":"orca","i":236}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1135,"driver":"orca","i":237}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1187,"driver":"orca","i":238}
+{"key":"Shift+Tab","said":"tab. tab. Open budget menu for Usual Expenses group. button","ms":1198,"driver":"orca","i":239}
+{"key":"Shift+Tab","said":"tab. tab","ms":1074,"driver":"orca","i":240}
+{"key":"Shift+Tab","said":"tab. tab. Menu. button","ms":1194,"driver":"orca","i":241}
+{"key":"Shift+Tab","said":"tab. tab. Expand. button","ms":1209,"driver":"orca","i":242}
+{"key":"Tab","said":"Menu. button","ms":1184,"driver":"orca","i":243}
+{"key":"Tab","said":"tab","ms":1100,"driver":"orca","i":244}
+{"key":"Tab","said":"Open budget menu for Usual Expenses group. button","ms":1219,"driver":"orca","i":245}
+{"key":"Tab","said":"View notes. button","ms":1226,"driver":"orca","i":246}
+{"key":"Tab","said":"button","ms":1219,"driver":"orca","i":247}
+{"key":"Tab","said":"248.53. button","ms":1236,"driver":"orca","i":248}
+{"key":"Tab","said":"View notes. button","ms":1254,"driver":"orca","i":249}
+{"key":"Tab","said":"button","ms":1197,"driver":"orca","i":250}
+{"key":"Tab","said":"55.04. button","ms":1188,"driver":"orca","i":251}
+{"key":"Tab","said":"View notes. button","ms":1227,"driver":"orca","i":252}
+{"key":"Tab","said":"button","ms":1139,"driver":"orca","i":253}
+{"key":"Tab","said":"-79.35. button","ms":1186,"driver":"orca","i":254}
+{"key":"Tab","said":"View notes. button","ms":1205,"driver":"orca","i":255}
+{"key":"Tab","said":"button","ms":1130,"driver":"orca","i":256}
+{"key":"Tab","said":"9.60. button","ms":1087,"driver":"orca","i":257}
+{"key":"Tab","said":"View notes. button","ms":1221,"driver":"orca","i":258}
+{"key":"Tab","said":"button","ms":1229,"driver":"orca","i":259}
+{"key":"Tab","said":"336.15. button","ms":1157,"driver":"orca","i":260}
+{"key":"Tab","said":"View notes. button","ms":1079,"driver":"orca","i":261}
+{"key":"Tab","said":"button","ms":1243,"driver":"orca","i":262}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1205,"driver":"orca","i":263}
+{"key":"Shift+Tab","said":"tab. tab. 336.15. button","ms":1213,"driver":"orca","i":264}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1156,"driver":"orca","i":265}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1216,"driver":"orca","i":266}
+{"key":"Shift+Tab","said":"tab. tab. 9.60. button","ms":1193,"driver":"orca","i":267}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1197,"driver":"orca","i":268}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1234,"driver":"orca","i":269}
+{"key":"Shift+Tab","said":"tab. tab. -79.35. button","ms":1203,"driver":"orca","i":270}
+{"key":"Shift+Tab","said":"tab. tab. button","ms":1161,"driver":"orca","i":271}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1190,"driver":"orca","i":272}
+{"key":"Tab","said":"button","ms":1243,"driver":"orca","i":273}
+{"key":"Tab","said":"-79.35. button","ms":1184,"driver":"orca","i":274}
+{"key":"Tab","said":"View notes. button","ms":1217,"driver":"orca","i":275}
+{"key":"Tab","said":"button","ms":1214,"driver":"orca","i":276}
+{"key":"Tab","said":"9.60. button","ms":1262,"driver":"orca","i":277}
+{"key":"Tab","said":"View notes. button","ms":1233,"driver":"orca","i":278}
+{"key":"Tab","said":"button","ms":1277,"driver":"orca","i":279}
+{"key":"Tab","said":"336.15. button","ms":1254,"driver":"orca","i":280}
+{"key":"Tab","said":"View notes. button","ms":1231,"driver":"orca","i":281}
+{"key":"Tab","said":"button","ms":1178,"driver":"orca","i":282}
+{"key":"Tab","said":"-135.84. button","ms":1281,"driver":"orca","i":283}
+{"key":"Tab","said":"View notes. button","ms":1220,"driver":"orca","i":284}
+{"key":"Tab","said":"button","ms":1261,"driver":"orca","i":285}
+{"key":"Tab","said":"-126.25. button","ms":1252,"driver":"orca","i":286}
+{"key":"Tab","said":"View notes. button","ms":1193,"driver":"orca","i":287}
+{"key":"Tab","said":"button","ms":1227,"driver":"orca","i":288}
+{"key":"Tab","said":"1,509.55. button","ms":1268,"driver":"orca","i":289}
+{"key":"Tab","said":"Open budget menu for Bills group. button","ms":1267,"driver":"orca","i":290}
+{"key":"Tab","said":"View notes. button","ms":1242,"driver":"orca","i":291}
+{"key":"Tab","said":"button","ms":1170,"driver":"orca","i":292}
+{"key":"Shift+Tab","said":"tab. tab. View notes. button","ms":1191,"driver":"orca","i":293}
+{"key":"Shift+Tab","said":"tab. tab. Open budget menu for Bills group. button","ms":1197,"driver":"orca","i":294}
+{"key":"Tab","said":"View notes. button","ms":1211,"driver":"orca","i":295}
+{"key":"Tab","said":"button","ms":1156,"driver":"orca","i":296}
+{"key":"Tab","said":"75.00. button","ms":1221,"driver":"orca","i":297}
+{"key":"Tab","said":"View notes. button","ms":1221,"driver":"orca","i":298}
+{"key":"Tab","said":"button","ms":1086,"driver":"orca","i":299}
+{"key":"Tab","said":"0.00. button","ms":1062,"driver":"orca","i":300}
+{"key":"Tab","said":"View notes. button","ms":1131,"driver":"orca","i":301}
+{"key":"Tab","said":"button","ms":1165,"driver":"orca","i":302}
+{"key":"Tab","said":"0.00. button","ms":1155,"driver":"orca","i":303}
+{"key":"Tab","said":"View notes. button","ms":1186,"driver":"orca","i":304}
+{"key":"Tab","said":"button","ms":1126,"driver":"orca","i":305}
+{"key":"Tab","said":"0.00. button","ms":1262,"driver":"orca","i":306}
+{"key":"Tab","said":"View notes. button","ms":1149,"driver":"orca","i":307}
+{"key":"Tab","said":"button","ms":1140,"driver":"orca","i":308}
+{"key":"Tab","said":"0.00. button","ms":1312,"driver":"orca","i":309}
+{"key":"Tab","said":"Add group. button","ms":1177,"driver":"orca","i":310}
+{"key":"Tab","said":"0.00. button","ms":1139,"driver":"orca","i":311}
+{"key":"Tab","said":"0.00. button","ms":1116,"driver":"orca","i":312}
+{"key":"Tab","said":"1,975.27. button","ms":1099,"driver":"orca","i":313}
+{"key":"Tab","said":"Actual page tab. JUGGLER 578c6e36-42b1-4c75-82c8-25716880f75d","ms":1118,"driver":"orca","outside":true,"i":314}
+{"key":"Tab","said":"Open a new tab (Ctrl+T) button. opens popup","ms":1056,"driver":"orca","outside":true,"i":315}
+{"key":"Tab","said":"Sidebars button. Show sidebar (Alt+Ctrl+Z)","ms":1044,"driver":"orca","outside":true,"i":316}
+{"key":"Tab","said":"View site information button","ms":1053,"driver":"orca","outside":true,"i":317}
+{"key":"Tab","said":"Search with Google or enter address editable combo box http://localhost:3001/budget. opens popup","ms":1058,"driver":"orca","outside":true,"i":318}
+{"key":"Tab","said":"JUGGLER 578c6e36-42b1-4c75-82c8-25716880f75d button","ms":1041,"driver":"orca","outside":true,"i":319}
+{"key":"Tab","said":"Account button","ms":1030,"driver":"orca","outside":true,"i":320}
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button. Browse mode","ms":1086,"driver":"orca","i":321}
+{"key":"Tab","said":"Rename budget. button","ms":1043,"driver":"orca","i":322}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1043,"driver":"orca","i":323}
+{"key":"Tab","said":"Budget. visited link. (Current page)","ms":1046,"driver":"orca","i":324}
+{"key":"Tab","said":"Reports. link","ms":1038,"driver":"orca","i":325}
+{"key":"Tab","said":"Schedules. link","ms":1046,"driver":"orca","i":326}
+{"key":"Tab","said":"Accounts. link","ms":1045,"driver":"orca","i":327}
+{"key":"Tab","said":"Collapse all groups. button","ms":1041,"driver":"orca","i":328}
+{"key":"Space","said":"Expand all groups","ms":1098,"driver":"orca","i":329}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1074,"driver":"orca","i":330}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1092,"driver":"orca","i":331}
+{"key":"Tab","said":"31,526.70. link. Browse mode","ms":1065,"driver":"orca","i":332}
+{"key":"Tab","said":"Expand On budget. collapsed button. Focus mode","ms":1078,"driver":"orca","i":333}
+{"key":"Tab","said":"On budget 4 4,110.96. link. Browse mode","ms":1091,"driver":"orca","i":334}
+{"key":"Tab","said":"Expand Off budget. collapsed button. Focus mode","ms":1073,"driver":"orca","i":335}
+{"key":"Tab","said":"Off budget 4 27,415.74. link. Browse mode","ms":1139,"driver":"orca","i":336}
+{"key":"Tab","said":"Settings. link","ms":1083,"driver":"orca","i":337}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1065,"driver":"orca","i":338}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1047,"driver":"orca","i":339}
+{"key":"Tab","said":"Notifications. button","ms":1063,"driver":"orca","i":340}
+{"key":"Tab","said":"No server. button","ms":1062,"driver":"orca","i":341}
+{"key":"Tab","said":"Help. button","ms":1049,"driver":"orca","i":342}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1042,"driver":"orca","i":343}
+{"key":"Tab","said":"Take the tour. button","ms":1044,"driver":"orca","i":344}
+{"key":"Tab","said":"Today. button","ms":1067,"driver":"orca","i":345}
+{"key":"Tab","said":"Previous month. button","ms":1066,"driver":"orca","i":346}
+{"key":"Tab","said":"Next month. button","ms":1065,"driver":"orca","i":347}
+{"key":"Tab","said":"Collapse month summary. button","ms":1072,"driver":"orca","i":348}
+{"key":"Tab","said":"View notes. button","ms":1084,"driver":"orca","i":349}
+{"key":"Tab","said":"Menu. button","ms":1086,"driver":"orca","i":350}
+{"key":"Tab","said":"Collapse month summary. button","ms":1073,"driver":"orca","i":351}
+{"key":"Tab","said":"View notes. button","ms":1068,"driver":"orca","i":352}
+{"key":"Tab","said":"Menu. button","ms":1095,"driver":"orca","i":353}
+{"key":"Tab","said":"Collapse month summary. button","ms":1159,"driver":"orca","i":354}
+{"key":"Tab","said":"View notes. button","ms":1139,"driver":"orca","i":355}
+{"key":"Tab","said":"Menu. button","ms":1194,"driver":"orca","i":356}
+{"key":"Tab","said":"Expand. button","ms":1238,"driver":"orca","i":357}
+{"key":"Tab","said":"Menu. button","ms":1219,"driver":"orca","i":358}
+{"key":"Tab","said":"tab","ms":1086,"driver":"orca","i":359}

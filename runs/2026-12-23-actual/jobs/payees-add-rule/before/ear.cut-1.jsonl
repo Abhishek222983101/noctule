@@ -1,0 +1,141 @@
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button","ms":1137,"driver":"orca","i":0}
+{"key":"Tab","said":"Rename budget. button","ms":1037,"driver":"orca","i":1}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1056,"driver":"orca","i":2}
+{"key":"Tab","said":"Budget. visited link","ms":1048,"driver":"orca","i":3}
+{"key":"Tab","said":"Reports. link","ms":1051,"driver":"orca","i":4}
+{"key":"Tab","said":"Schedules. link","ms":1069,"driver":"orca","i":5}
+{"key":"Tab","said":"Accounts. link","ms":1054,"driver":"orca","i":6}
+{"key":"Tab","said":"Collapse all groups. button","ms":1042,"driver":"orca","i":7}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1044,"driver":"orca","i":8}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1040,"driver":"orca","i":9}
+{"key":"Tab","said":"83,998.08. link. Browse mode","ms":1045,"driver":"orca","i":10}
+{"key":"Tab","said":"Collapse On budget. expanded button. Focus mode","ms":1051,"driver":"orca","i":11}
+{"key":"Tab","said":"On budget 6,821.66. link. Browse mode","ms":1044,"driver":"orca","i":12}
+{"key":"Tab","said":"Bank of America. Focus mode","ms":1047,"driver":"orca","i":13}
+{"key":"Tab","said":"Collapse Off budget. expanded button","ms":1119,"driver":"orca","i":14}
+{"key":"Tab","said":"Off budget 77,176.42. link. Browse mode","ms":1050,"driver":"orca","i":15}
+{"key":"Tab","said":"Vanguard 401k. Focus mode","ms":1050,"driver":"orca","i":16}
+{"key":"Tab","said":"Settings. link. (Current page). Browse mode","ms":1104,"driver":"orca","i":17}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1050,"driver":"orca","i":18}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1037,"driver":"orca","i":19}
+{"key":"Tab","said":"Notifications. button","ms":1036,"driver":"orca","i":20}
+{"key":"Tab","said":"No server. button","ms":1039,"driver":"orca","i":21}
+{"key":"Tab","said":"Help. button","ms":1037,"driver":"orca","i":22}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1053,"driver":"orca","i":23}
+{"key":"Tab","said":"Take the tour. button","ms":1112,"driver":"orca","i":24}
+{"key":"Tab","said":"main content. navigation. Settings. General. link","ms":1157,"driver":"orca","i":25}
+{"key":"Tab","said":"Payees. visited link. (Current page)","ms":1041,"driver":"orca","i":26}
+{"key":"Tab","said":"Tags. link","ms":1069,"driver":"orca","i":27}
+{"key":"Tab","said":"Rules. link","ms":1092,"driver":"orca","i":28}
+{"key":"Tab","said":"Advanced. link","ms":1063,"driver":"orca","i":29}
+{"key":"Tab","said":"Experimental. link","ms":1049,"driver":"orca","i":30}
+{"key":"Tab","said":"leaving navigation.. Filter payees.... entry. Focus mode","ms":1103,"driver":"orca","i":31}
+{"key":"Tab","said":"Menu. button. Browse mode","ms":1117,"driver":"orca","i":32}
+{"key":"Tab","said":"tab","ms":1021,"driver":"orca","i":33}
+{"key":"Tab","said":"tab","ms":1029,"driver":"orca","i":34}
+{"key":"Tab","said":"leaving main content.. navigation. Sidebar. Switch file. button","ms":1265,"driver":"orca","i":35}
+{"key":"Shift+Tab","said":"tab. tab. Account button","ms":1128,"driver":"orca","outside":true,"i":36}
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button. Browse mode","ms":1126,"driver":"orca","i":37}
+{"key":"Tab","said":"Rename budget. button","ms":1099,"driver":"orca","i":38}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1084,"driver":"orca","i":39}
+{"key":"Tab","said":"Budget. visited link","ms":1041,"driver":"orca","i":40}
+{"key":"Tab","said":"Reports. link","ms":1107,"driver":"orca","i":41}
+{"key":"Tab","said":"Schedules. link","ms":1121,"driver":"orca","i":42}
+{"key":"Tab","said":"Accounts. link","ms":1049,"driver":"orca","i":43}
+{"key":"Tab","said":"Collapse all groups. button","ms":1053,"driver":"orca","i":44}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1098,"driver":"orca","i":45}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1066,"driver":"orca","i":46}
+{"key":"Tab","said":"83,998.08. link. Browse mode","ms":1049,"driver":"orca","i":47}
+{"key":"Tab","said":"Collapse On budget. expanded button. Focus mode","ms":1039,"driver":"orca","i":48}
+{"key":"Tab","said":"On budget 6,821.66. link. Browse mode","ms":1044,"driver":"orca","i":49}
+{"key":"Tab","said":"Bank of America. Focus mode","ms":1048,"driver":"orca","i":50}
+{"key":"Tab","said":"Collapse Off budget. expanded button","ms":1110,"driver":"orca","i":51}
+{"key":"Tab","said":"Off budget 77,176.42. link. Browse mode","ms":1116,"driver":"orca","i":52}
+{"key":"Tab","said":"Vanguard 401k. Focus mode","ms":1060,"driver":"orca","i":53}
+{"key":"Tab","said":"Settings. link. (Current page). Browse mode","ms":1109,"driver":"orca","i":54}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1105,"driver":"orca","i":55}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1103,"driver":"orca","i":56}
+{"key":"Tab","said":"Notifications. button","ms":1093,"driver":"orca","i":57}
+{"key":"Tab","said":"No server. button","ms":1045,"driver":"orca","i":58}
+{"key":"Tab","said":"Help. button","ms":1104,"driver":"orca","i":59}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1122,"driver":"orca","i":60}
+{"key":"Tab","said":"Take the tour. button","ms":1034,"driver":"orca","i":61}
+{"key":"Tab","said":"main content. navigation. Settings. General. link","ms":1073,"driver":"orca","i":62}
+{"key":"Tab","said":"Payees. visited link. (Current page)","ms":1157,"driver":"orca","i":63}
+{"key":"Tab","said":"Tags. link","ms":1076,"driver":"orca","i":64}
+{"key":"Tab","said":"Rules. link","ms":1049,"driver":"orca","i":65}
+{"key":"Tab","said":"Advanced. link","ms":1102,"driver":"orca","i":66}
+{"key":"Tab","said":"Experimental. link","ms":1087,"driver":"orca","i":67}
+{"key":"Tab","said":"leaving navigation.. Filter payees.... entry. Focus mode","ms":1050,"driver":"orca","i":68}
+{"key":"Tab","said":"Menu. button. Browse mode","ms":1047,"driver":"orca","i":69}
+{"key":"Tab","said":"tab","ms":1024,"driver":"orca","i":70}
+{"key":"Tab","said":"tab","ms":1030,"driver":"orca","i":71}
+{"key":"Shift+Tab","said":"tab. tab","ms":1033,"driver":"orca","i":72}
+{"key":"Shift+Tab","said":"tab. tab. Menu. button","ms":1123,"driver":"orca","i":73}
+{"key":"Shift+Tab","said":"tab. tab. Filter payees.... entry. Focus mode","ms":1038,"driver":"orca","i":74}
+{"key":"Kroger","said":"","ms":1003,"driver":"orca","i":75}
+{"key":"Tab","said":"button. Browse mode","ms":1052,"driver":"orca","i":76}
+{"key":"Tab","said":"Menu. button","ms":1090,"driver":"orca","i":77}
+{"key":"Tab","said":"tab","ms":1037,"driver":"orca","i":78}
+{"key":"Tab","said":"tab","ms":1034,"driver":"orca","i":79}
+{"key":"Tab","said":"leaving main content.. navigation. Sidebar. Switch file. button","ms":1128,"driver":"orca","i":80}
+{"key":"ArrowDown","said":"Local only. Unpin sidebar. button. Budget. visited link. Reports. link","ms":1115,"driver":"orca","i":81}
+{"key":"ArrowDown","said":"Schedules. link. Accounts. link. Collapse all groups. button. Find account. toggle button not pressed. Add account or group. collapsed button. opens menu. 83,998.08. link. Collapse On budget. expanded button. On budget. 6,821.66. link","ms":1161,"driver":"orca","i":82}
+{"key":"ArrowDown","said":"On budget. tree table. Collapse Off budget. expanded button. Off budget. 77,176.42. link. Off budget. tree table","ms":1249,"driver":"orca","i":83}
+{"key":"ArrowDown","said":"Settings. link. leaving navigation.. Switch theme. button. Enable privacy mode. button. Notifications. button. No server. button. Help. button. Help. Close. button. notification. Welcome to Actual!","ms":1323,"driver":"orca","i":84}
+{"key":"ArrowDown","said":"Welcome to Actual!. New to Actual? Take a short. tour to learn how budgeting. works and find your way","ms":1071,"driver":"orca","i":85}
+{"key":"ArrowDown","said":"around.. Take the tour. button. Settings","ms":1189,"driver":"orca","i":86}
+{"key":"ArrowDown","said":"main content. navigation. Settings. General. link. Payees. visited link. (Current page). Tags. link","ms":1240,"driver":"orca","i":87}
+{"key":"ArrowDown","said":"Rules. link. Advanced. link. Experimental. link","ms":1091,"driver":"orca","i":88}
+{"key":"ArrowDown","said":"leaving navigation.. Payees. heading 1. Filter payees.... entry. Kroger. Menu. button. Menu. Name","ms":1169,"driver":"orca","i":89}
+{"key":"ArrowDown","said":"Kroger. Create rule","ms":1083,"driver":"orca","i":90}
+{"key":"Shift+Tab","said":"tab. tab","ms":1024,"driver":"orca","i":91}
+{"key":"Tab","said":"leaving main content.. navigation. Sidebar. Switch file. button","ms":1137,"driver":"orca","i":92}
+{"key":"Tab","said":"Rename budget. button","ms":1054,"driver":"orca","i":93}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1045,"driver":"orca","i":94}
+{"key":"Tab","said":"Budget. visited link","ms":1051,"driver":"orca","i":95}
+{"key":"Tab","said":"Reports. link","ms":1037,"driver":"orca","i":96}
+{"key":"Tab","said":"Schedules. link","ms":1077,"driver":"orca","i":97}
+{"key":"Tab","said":"Accounts. link","ms":1049,"driver":"orca","i":98}
+{"key":"Tab","said":"Collapse all groups. button","ms":1070,"driver":"orca","i":99}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1103,"driver":"orca","i":100}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1130,"driver":"orca","i":101}
+{"key":"Tab","said":"83,998.08. link. Browse mode","ms":1117,"driver":"orca","i":102}
+{"key":"Tab","said":"Collapse On budget. expanded button. Focus mode","ms":1097,"driver":"orca","i":103}
+{"key":"Tab","said":"On budget 6,821.66. link. Browse mode","ms":1137,"driver":"orca","i":104}
+{"key":"Tab","said":"Bank of America. Focus mode","ms":1182,"driver":"orca","i":105}
+{"key":"Tab","said":"Collapse Off budget. expanded button","ms":1273,"driver":"orca","i":106}
+{"key":"Tab","said":"Off budget 77,176.42. link. Browse mode","ms":1127,"driver":"orca","i":107}
+{"key":"Tab","said":"Mortgage. Focus mode","ms":1145,"driver":"orca","i":108}
+{"key":"Tab","said":"Settings. link. (Current page). Browse mode","ms":1239,"driver":"orca","i":109}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1112,"driver":"orca","i":110}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1126,"driver":"orca","i":111}
+{"key":"Tab","said":"Notifications. button","ms":1093,"driver":"orca","i":112}
+{"key":"Tab","said":"No server. button","ms":1100,"driver":"orca","i":113}
+{"key":"Tab","said":"Help. button","ms":1109,"driver":"orca","i":114}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1127,"driver":"orca","i":115}
+{"key":"Tab","said":"Take the tour. button","ms":1120,"driver":"orca","i":116}
+{"key":"Tab","said":"main content. navigation. Settings. General. link","ms":1162,"driver":"orca","i":117}
+{"key":"Tab","said":"Payees. visited link. (Current page)","ms":1072,"driver":"orca","i":118}
+{"key":"Tab","said":"Tags. link","ms":1039,"driver":"orca","i":119}
+{"key":"Tab","said":"Rules. link","ms":1040,"driver":"orca","i":120}
+{"key":"Tab","said":"Advanced. link","ms":1042,"driver":"orca","i":121}
+{"key":"Tab","said":"Experimental. link","ms":1042,"driver":"orca","i":122}
+{"key":"Tab","said":"leaving navigation.. Filter payees.... entry. Kroger. selected. Focus mode","ms":1049,"driver":"orca","i":123}
+{"key":"Tab","said":"button. Browse mode","ms":1044,"driver":"orca","i":124}
+{"key":"ArrowDown","said":"Menu. Name. Kroger. Create rule","ms":1346,"driver":"orca","i":125}
+{"key":"ArrowDown","said":"","ms":1005,"driver":"orca","i":126}
+{"key":"ArrowUp","said":"Menu. button. Name. Filter payees.... entry. Kroger. Menu. button. Payees. heading 1","ms":1221,"driver":"orca","i":127}
+{"key":"Enter","said":"return","ms":1053,"driver":"orca","i":128}
+{"key":"Shift+Tab","said":"tab. tab. navigation. Settings. Experimental. link","ms":1091,"driver":"orca","i":129}
+{"key":"Shift+Tab","said":"tab. tab. Advanced. link","ms":1043,"driver":"orca","i":130}
+{"key":"Tab","said":"Experimental. link","ms":1101,"driver":"orca","i":131}
+{"key":"Tab","said":"leaving navigation.. Filter payees.... entry. Kroger. selected. Focus mode","ms":1127,"driver":"orca","i":132}
+{"key":"Tab","said":"button. Browse mode","ms":1122,"driver":"orca","i":133}
+{"key":"ArrowDown","said":"Menu. Name. Kroger. Create rule","ms":1321,"driver":"orca","i":134}
+{"key":"Enter","said":"return","ms":1025,"driver":"orca","i":135}
+{"key":"Tab","said":"tab","ms":1030,"driver":"orca","i":136}
+{"key":"Tab","said":"tab","ms":1027,"driver":"orca","i":137}
+{"key":"Tab","said":"tab","ms":1030,"driver":"orca","i":138}
+{"key":"Tab","said":"tab","ms":1032,"driver":"orca","i":139}
+{"key":"Shift+Tab","said":"tab. tab. Create rule. entry. Kroger. selected. Focus mode","ms":1080,"driver":"orca","i":140}

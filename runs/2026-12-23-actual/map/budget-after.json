@@ -1,0 +1,896 @@
+{
+  "screen": {
+    "path": "/budget",
+    "ready": {
+      "text": "Gift"
+    },
+    "prepare": [
+      {
+        "click": "text(Ally Savings)"
+      }
+    ]
+  },
+  "at": "2026-12-23T16:05:25.079Z",
+  "parts": [
+    {
+      "id": "p1",
+      "box": {
+        "x": 8,
+        "y": 9.5,
+        "width": 36,
+        "height": 36
+      },
+      "name": "Switch file",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_4_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p2",
+      "box": {
+        "x": 129,
+        "y": 12.5,
+        "width": 15,
+        "height": 15
+      },
+      "name": "Rename budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_6_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p3",
+      "box": {
+        "x": 233,
+        "y": 16,
+        "width": 23,
+        "height": 23
+      },
+      "name": "Unpin sidebar",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_8_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p4",
+      "box": {
+        "x": 8,
+        "y": 56,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Budget",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p5",
+      "box": {
+        "x": 8,
+        "y": 89,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Reports",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(2) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p6",
+      "box": {
+        "x": 8,
+        "y": 122,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Schedules",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(3) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p7",
+      "box": {
+        "x": 12,
+        "y": 168,
+        "width": 70,
+        "height": 20
+      },
+      "name": "Accounts",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p8",
+      "box": {
+        "x": 82,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Collapse all groups",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_b_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p9",
+      "box": {
+        "x": 110,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Find account",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_e_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p10",
+      "box": {
+        "x": 138,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Add account or group",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_h_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p11",
+      "box": {
+        "x": 190,
+        "y": 170,
+        "width": 62,
+        "height": 16
+      },
+      "name": "64,404.09",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > a:nth-child(6)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p12",
+      "box": {
+        "x": 12,
+        "y": 198,
+        "width": 16,
+        "height": 16
+      },
+      "name": "Collapse On budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_15_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p13",
+      "box": {
+        "x": 32,
+        "y": 198,
+        "width": 220,
+        "height": 16
+      },
+      "name": "On budget 10,375.89",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > a:nth-child(2)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p14",
+      "box": {
+        "x": 8,
+        "y": 218,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Bank of America",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_19_-account\\:3c14b3ee-3dda-4dd3-95c2-1c2372466f68",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p15",
+      "box": {
+        "x": 8,
+        "y": 242,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Ally Savings",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_19_-account\\:4783a0d9-82c4-4530-ab34-061fccd6d386",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p16",
+      "box": {
+        "x": 8,
+        "y": 266,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Capital One Checking",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_19_-account\\:6a4a5736-eb12-46bf-8200-e62afb757cf6",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p17",
+      "box": {
+        "x": 8,
+        "y": 290,
+        "width": 252,
+        "height": 24
+      },
+      "name": "HSBC",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_19_-account\\:7415a381-5cfc-463c-9811-e35635b1392b",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p18",
+      "box": {
+        "x": 12,
+        "y": 328,
+        "width": 16,
+        "height": 16
+      },
+      "name": "Collapse Off budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_1b_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p19",
+      "box": {
+        "x": 32,
+        "y": 328,
+        "width": 220,
+        "height": 16
+      },
+      "name": "Off budget 54,028.20",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > a:nth-child(2)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p20",
+      "box": {
+        "x": 8,
+        "y": 348,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Vanguard 401k",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_1f_-account\\:e6f48a6b-2eef-4fda-9f5f-161c0fbf823c",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p21",
+      "box": {
+        "x": 8,
+        "y": 372,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Mortgage",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_1f_-account\\:60dd62f5-cf47-47e2-9ff8-8682b924e3db",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p22",
+      "box": {
+        "x": 8,
+        "y": 396,
+        "width": 252,
+        "height": 24
+      },
+      "name": "House Asset",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_1f_-account\\:8b7cff42-61b8-44d3-8fde-85891e9a160d",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p23",
+      "box": {
+        "x": 8,
+        "y": 420,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Roth IRA",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8239040879-_r_1f_-account\\:682136ec-1e05-4593-a294-18a8a81d8d0a",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p24",
+      "box": {
+        "x": 8,
+        "y": 859,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Settings",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(5) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "Link"
+    },
+    {
+      "id": "p25",
+      "box": {
+        "x": 265,
+        "y": 0,
+        "width": 10,
+        "height": 900
+      },
+      "name": "",
+      "role": "generic",
+      "group": "Resizable||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "Resizable"
+    },
+    {
+      "id": "p26",
+      "box": {
+        "x": 1187,
+        "y": 6.5,
+        "width": 23,
+        "height": 23
+      },
+      "name": "Switch theme",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_k_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p27",
+      "box": {
+        "x": 1220,
+        "y": 5.5,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Enable privacy mode",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_n_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p28",
+      "box": {
+        "x": 1255,
+        "y": 5.5,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Notifications",
+      "role": "button",
+      "group": "Button||button|notifications-button",
+      "example": "#react-aria8239040879-_r_q_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p29",
+      "box": {
+        "x": 1290,
+        "y": 5,
+        "width": 72,
+        "height": 26
+      },
+      "name": "No server",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_t_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p30",
+      "box": {
+        "x": 1372,
+        "y": 5,
+        "width": 58,
+        "height": 26
+      },
+      "name": "Help",
+      "role": "button",
+      "group": "Button||button|help-menu-button",
+      "example": "#react-aria8239040879-_r_v_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p31",
+      "box": {
+        "x": 1393,
+        "y": 747,
+        "width": 26,
+        "height": 26
+      },
+      "name": "Close",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_11_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p32",
+      "box": {
+        "x": 1280,
+        "y": 782,
+        "width": 107,
+        "height": 31
+      },
+      "name": "Take the tour",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_13_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p33",
+      "box": {
+        "x": 442,
+        "y": 42,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_be_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p34",
+      "box": {
+        "x": 462,
+        "y": 42,
+        "width": 21,
+        "height": 21
+      },
+      "name": "Edit account name",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_bg_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p35",
+      "box": {
+        "x": 285,
+        "y": 72,
+        "width": 78,
+        "height": 28
+      },
+      "name": "4,489.65",
+      "role": "button",
+      "group": "Button||button|account-balance",
+      "example": "#react-aria8239040879-_r_bi_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p36",
+      "box": {
+        "x": 290,
+        "y": 113,
+        "width": 66,
+        "height": 26
+      },
+      "name": "Import",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_bk_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p37",
+      "box": {
+        "x": 366,
+        "y": 113,
+        "width": 81,
+        "height": 26
+      },
+      "name": "Add New",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_bm_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p38",
+      "box": {
+        "x": 457,
+        "y": 113,
+        "width": 58,
+        "height": 26
+      },
+      "name": "Filter",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_bp_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p39",
+      "box": {
+        "x": 1323,
+        "y": 113,
+        "width": 26,
+        "height": 26
+      },
+      "name": "Reconcile",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_bs_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p40",
+      "box": {
+        "x": 1359,
+        "y": 113,
+        "width": 26,
+        "height": 26
+      },
+      "name": "Collapse split transactions",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_bu_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p41",
+      "box": {
+        "x": 1395,
+        "y": 113.5,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Account menu",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_c1_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p42",
+      "box": {
+        "x": 270,
+        "y": 151,
+        "width": 20,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|select",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"transaction-table-header\"]:nth-child(1) > div[data-testid=\"select\"]:nth-child(1)",
+      "lit": true,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p43",
+      "box": {
+        "x": 290,
+        "y": 153,
+        "width": 38,
+        "height": 26
+      },
+      "name": "Date",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_c4_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p44",
+      "box": {
+        "x": 400,
+        "y": 153,
+        "width": 48,
+        "height": 26
+      },
+      "name": "Payee",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_c6_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p45",
+      "box": {
+        "x": 665.65625,
+        "y": 153,
+        "width": 47,
+        "height": 26
+      },
+      "name": "Notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_c8_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p46",
+      "box": {
+        "x": 931.328125,
+        "y": 153,
+        "width": 66,
+        "height": 26
+      },
+      "name": "Category",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_ca_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p47",
+      "box": {
+        "x": 1234,
+        "y": 153,
+        "width": 63,
+        "height": 26
+      },
+      "name": "Payment",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_cc_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p48",
+      "box": {
+        "x": 1340,
+        "y": 153,
+        "width": 57,
+        "height": 26
+      },
+      "name": "Deposit",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_ce_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p49",
+      "box": {
+        "x": 1406,
+        "y": 152.5,
+        "width": 20,
+        "height": 27
+      },
+      "name": "✓",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8239040879-_r_ch_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p50",
+      "box": {
+        "x": 267,
+        "y": 249,
+        "width": 105,
+        "height": 40
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#react-aria8239040879-_r_20_ > div:nth-child(1)",
+      "lit": false,
+      "does": "not_tried",
+      "component": "View"
+    }
+  ],
+  "groups": [
+    {
+      "group": "Resizable||generic|",
+      "count": 1,
+      "dark": 1,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1)",
+      "component": "Resizable"
+    },
+    {
+      "group": "Button||button|",
+      "count": 28,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8239040879-_r_4_",
+      "component": "Button"
+    },
+    {
+      "group": "Component||row|",
+      "count": 8,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8239040879-_r_19_-account\\:3c14b3ee-3dda-4dd3-95c2-1c2372466f68",
+      "component": "Component"
+    },
+    {
+      "group": "Link||link|",
+      "count": 8,
+      "dark": 0,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(1) > a:nth-child(1)",
+      "component": "Link"
+    },
+    {
+      "group": "Button||button|account-balance",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8239040879-_r_bi_",
+      "component": "Button"
+    },
+    {
+      "group": "Button||button|help-menu-button",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8239040879-_r_v_",
+      "component": "Button"
+    },
+    {
+      "group": "Button||button|notifications-button",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8239040879-_r_q_",
+      "component": "Button"
+    },
+    {
+      "group": "View||generic|",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8239040879-_r_20_ > div:nth-child(1)",
+      "component": "View"
+    },
+    {
+      "group": "View||generic|select",
+      "count": 1,
+      "dark": 0,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"transaction-table-header\"]:nth-child(1) > div[data-testid=\"select\"]:nth-child(1)",
+      "component": "View"
+    }
+  ],
+  "lit": 47,
+  "dark": 1,
+  "unknown": 0,
+  "tabs": 46,
+  "arrows": 87,
+  "fullRound": true
+}

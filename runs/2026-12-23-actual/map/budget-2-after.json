@@ -1,0 +1,2667 @@
+{
+  "screen": {
+    "path": "/budget",
+    "ready": {
+      "text": "Gift"
+    }
+  },
+  "at": "2026-12-23T16:06:33.969Z",
+  "parts": [
+    {
+      "id": "p1",
+      "box": {
+        "x": 8,
+        "y": 9.5,
+        "width": 36,
+        "height": 36
+      },
+      "name": "Switch file",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p2",
+      "box": {
+        "x": 129,
+        "y": 12.5,
+        "width": 15,
+        "height": 15
+      },
+      "name": "Rename budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_6_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p3",
+      "box": {
+        "x": 256,
+        "y": 16,
+        "width": 10,
+        "height": 23
+      },
+      "name": "Unpin sidebar",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_8_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p4",
+      "box": {
+        "x": 8,
+        "y": 56,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Budget",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p5",
+      "box": {
+        "x": 8,
+        "y": 89,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Reports",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(2) > a:nth-child(1)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p6",
+      "box": {
+        "x": 8,
+        "y": 122,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Schedules",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(3) > a:nth-child(1)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p7",
+      "box": {
+        "x": 12,
+        "y": 168,
+        "width": 70,
+        "height": 20
+      },
+      "name": "Accounts",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p8",
+      "box": {
+        "x": 82,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Collapse all groups",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_b_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p9",
+      "box": {
+        "x": 110,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Find account",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_e_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p10",
+      "box": {
+        "x": 138,
+        "y": 166,
+        "width": 24,
+        "height": 24
+      },
+      "name": "Add account or group",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_h_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p11",
+      "box": {
+        "x": 190,
+        "y": 170,
+        "width": 62,
+        "height": 16
+      },
+      "name": "64,404.09",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > a:nth-child(6)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p12",
+      "box": {
+        "x": 12,
+        "y": 198,
+        "width": 16,
+        "height": 16
+      },
+      "name": "Collapse On budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_15_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p13",
+      "box": {
+        "x": 32,
+        "y": 198,
+        "width": 220,
+        "height": 16
+      },
+      "name": "On budget 10,375.89",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > a:nth-child(2)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p14",
+      "box": {
+        "x": 8,
+        "y": 218,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Bank of America",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_19_-account\\:3c14b3ee-3dda-4dd3-95c2-1c2372466f68",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p15",
+      "box": {
+        "x": 8,
+        "y": 242,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Ally Savings",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_19_-account\\:4783a0d9-82c4-4530-ab34-061fccd6d386",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p16",
+      "box": {
+        "x": 8,
+        "y": 266,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Capital One Checking",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_19_-account\\:6a4a5736-eb12-46bf-8200-e62afb757cf6",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p17",
+      "box": {
+        "x": 8,
+        "y": 290,
+        "width": 252,
+        "height": 24
+      },
+      "name": "HSBC",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_19_-account\\:7415a381-5cfc-463c-9811-e35635b1392b",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p18",
+      "box": {
+        "x": 12,
+        "y": 328,
+        "width": 16,
+        "height": 16
+      },
+      "name": "Collapse Off budget",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_1b_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p19",
+      "box": {
+        "x": 32,
+        "y": 328,
+        "width": 220,
+        "height": 16
+      },
+      "name": "Off budget 54,028.20",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(3) > div:nth-child(1) > a:nth-child(2)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p20",
+      "box": {
+        "x": 8,
+        "y": 348,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Vanguard 401k",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_1f_-account\\:e6f48a6b-2eef-4fda-9f5f-161c0fbf823c",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p21",
+      "box": {
+        "x": 8,
+        "y": 372,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Mortgage",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_1f_-account\\:60dd62f5-cf47-47e2-9ff8-8682b924e3db",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p22",
+      "box": {
+        "x": 8,
+        "y": 396,
+        "width": 252,
+        "height": 24
+      },
+      "name": "House Asset",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_1f_-account\\:8b7cff42-61b8-44d3-8fde-85891e9a160d",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p23",
+      "box": {
+        "x": 8,
+        "y": 420,
+        "width": 252,
+        "height": 24
+      },
+      "name": "Roth IRA",
+      "role": "row",
+      "group": "Component||row|",
+      "example": "#react-aria8870950045-_r_1f_-account\\:682136ec-1e05-4593-a294-18a8a81d8d0a",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Component"
+    },
+    {
+      "id": "p24",
+      "box": {
+        "x": 8,
+        "y": 859,
+        "width": 252,
+        "height": 32
+      },
+      "name": "Settings",
+      "role": "link",
+      "group": "Link||link|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(5) > div:nth-child(1) > a:nth-child(1)",
+      "lit": true,
+      "does": "no",
+      "component": "Link"
+    },
+    {
+      "id": "p25",
+      "box": {
+        "x": 265,
+        "y": 0,
+        "width": 10,
+        "height": 900
+      },
+      "name": "",
+      "role": "generic",
+      "group": "Resizable||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "Resizable"
+    },
+    {
+      "id": "p26",
+      "box": {
+        "x": 285,
+        "y": 11,
+        "width": 13,
+        "height": 13
+      },
+      "name": "",
+      "role": "image",
+      "group": "SvgCalendar||image|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > svg:nth-child(1)",
+      "lit": false,
+      "does": "no",
+      "component": "SvgCalendar"
+    },
+    {
+      "id": "p27",
+      "box": {
+        "x": 303,
+        "y": 11,
+        "width": 13,
+        "height": 13
+      },
+      "name": "",
+      "role": "image",
+      "group": "SvgCalendar||image|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > svg:nth-child(2)",
+      "lit": false,
+      "does": "no",
+      "component": "SvgCalendar"
+    },
+    {
+      "id": "p28",
+      "box": {
+        "x": 321,
+        "y": 11,
+        "width": 13,
+        "height": 13
+      },
+      "name": "",
+      "role": "image",
+      "group": "SvgCalendar||image|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > svg:nth-child(3)",
+      "lit": false,
+      "does": "no",
+      "component": "SvgCalendar"
+    },
+    {
+      "id": "p29",
+      "box": {
+        "x": 1187,
+        "y": 6.5,
+        "width": 23,
+        "height": 23
+      },
+      "name": "Switch theme",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_k_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p30",
+      "box": {
+        "x": 1220,
+        "y": 5.5,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Enable privacy mode",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_n_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p31",
+      "box": {
+        "x": 1255,
+        "y": 5.5,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Notifications",
+      "role": "button",
+      "group": "Button||button|notifications-button",
+      "example": "#react-aria8870950045-_r_q_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p32",
+      "box": {
+        "x": 1290,
+        "y": 5,
+        "width": 72,
+        "height": 26
+      },
+      "name": "No server",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_t_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p33",
+      "box": {
+        "x": 1372,
+        "y": 5,
+        "width": 58,
+        "height": 26
+      },
+      "name": "Help",
+      "role": "button",
+      "group": "Button||button|help-menu-button",
+      "example": "#react-aria8870950045-_r_v_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p34",
+      "box": {
+        "x": 1393,
+        "y": 747,
+        "width": 26,
+        "height": 26
+      },
+      "name": "Close",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_11_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p35",
+      "box": {
+        "x": 1280,
+        "y": 782,
+        "width": 107,
+        "height": 31
+      },
+      "name": "Take the tour",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_13_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p36",
+      "box": {
+        "x": 706,
+        "y": 41,
+        "width": 22,
+        "height": 22
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_3p_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p37",
+      "box": {
+        "x": 740,
+        "y": 41,
+        "width": 22,
+        "height": 22
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_3r_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p38",
+      "box": {
+        "x": 774,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p39",
+      "box": {
+        "x": 807.046875,
+        "y": 41,
+        "width": 33.03125,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p40",
+      "box": {
+        "x": 840.078125,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(5)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p41",
+      "box": {
+        "x": 873.125,
+        "y": 41,
+        "width": 33.03125,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(6)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p42",
+      "box": {
+        "x": 906.15625,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(7)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p43",
+      "box": {
+        "x": 939.203125,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|selected-budget-month",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"selected-budget-month\"]:nth-child(8)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p44",
+      "box": {
+        "x": 972.25,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(9)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p45",
+      "box": {
+        "x": 1005.296875,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(10)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p46",
+      "box": {
+        "x": 1038.34375,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(11)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p47",
+      "box": {
+        "x": 1071.390625,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(12)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p48",
+      "box": {
+        "x": 1104.4375,
+        "y": 41,
+        "width": 33.046875,
+        "height": 22
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(13)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p49",
+      "box": {
+        "x": 1149.484375,
+        "y": 41,
+        "width": 22,
+        "height": 22
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_3t_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p50",
+      "box": {
+        "x": 222,
+        "y": 84,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Collapse month summary",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_3v_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p51",
+      "box": {
+        "x": 642,
+        "y": 85,
+        "width": 23,
+        "height": 23
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_42_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p52",
+      "box": {
+        "x": 667,
+        "y": 84,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Menu",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_44_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p53",
+      "box": {
+        "x": 424.5,
+        "y": 254,
+        "width": 65,
+        "height": 37
+      },
+      "name": "",
+      "role": "generic",
+      "group": "Block||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-summary\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Block"
+    },
+    {
+      "id": "p54",
+      "box": {
+        "x": 720,
+        "y": 84,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Collapse month summary",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_48_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p55",
+      "box": {
+        "x": 1140,
+        "y": 85,
+        "width": 23,
+        "height": 23
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4b_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p56",
+      "box": {
+        "x": 1165,
+        "y": 84,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Menu",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4d_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p57",
+      "box": {
+        "x": 922.5,
+        "y": 254,
+        "width": 65,
+        "height": 37
+      },
+      "name": "",
+      "role": "generic",
+      "group": "Block||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div[data-testid=\"budget-summary\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Block"
+    },
+    {
+      "id": "p58",
+      "box": {
+        "x": 1218,
+        "y": 84,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Collapse month summary",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4h_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p59",
+      "box": {
+        "x": 1638,
+        "y": 85,
+        "width": 23,
+        "height": 23
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4k_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p60",
+      "box": {
+        "x": 1663,
+        "y": 84,
+        "width": 25,
+        "height": 25
+      },
+      "name": "Menu",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4m_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p61",
+      "box": {
+        "x": 1388,
+        "y": 254,
+        "width": 130,
+        "height": 37
+      },
+      "name": "",
+      "role": "generic",
+      "group": "Block||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(3) > div[data-testid=\"budget-summary\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "not_tried",
+      "component": "Block"
+    },
+    {
+      "id": "p62",
+      "box": {
+        "x": 515,
+        "y": 335,
+        "width": 18,
+        "height": 18
+      },
+      "name": "Expand",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4q_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p63",
+      "box": {
+        "x": 684,
+        "y": 333.5,
+        "width": 21,
+        "height": 21
+      },
+      "name": "Menu",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_4s_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p64",
+      "box": {
+        "x": 515,
+        "y": 376,
+        "width": 190,
+        "height": 20
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > span:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p65",
+      "box": {
+        "x": 704,
+        "y": 376,
+        "width": 20,
+        "height": 20
+      },
+      "name": "Open budget menu for Usual Expenses group",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_56_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p66",
+      "box": {
+        "x": 714,
+        "y": 371,
+        "width": 158.328125,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budgeted\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p67",
+      "box": {
+        "x": 872.328125,
+        "y": 371,
+        "width": 161.34375,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p68",
+      "box": {
+        "x": 1033.671875,
+        "y": 371,
+        "width": 161.328125,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"balance\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p69",
+      "box": {
+        "x": 523,
+        "y": 402,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p70",
+      "box": {
+        "x": 714,
+        "y": 407,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_5e_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p71",
+      "box": {
+        "x": 727,
+        "y": 407,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_5g_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p72",
+      "box": {
+        "x": 738,
+        "y": 403,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p73",
+      "box": {
+        "x": 877.328125,
+        "y": 409,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p74",
+      "box": {
+        "x": 1038.671875,
+        "y": 409,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "543.49",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_5i_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p75",
+      "box": {
+        "x": 523,
+        "y": 433,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p76",
+      "box": {
+        "x": 714,
+        "y": 438,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_5q_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p77",
+      "box": {
+        "x": 727,
+        "y": 438,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_5s_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p78",
+      "box": {
+        "x": 738,
+        "y": 434,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p79",
+      "box": {
+        "x": 877.328125,
+        "y": 440,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p80",
+      "box": {
+        "x": 1038.671875,
+        "y": 440,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "240.63",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_5u_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p81",
+      "box": {
+        "x": 523,
+        "y": 464,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p82",
+      "box": {
+        "x": 714,
+        "y": 469,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_66_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p83",
+      "box": {
+        "x": 727,
+        "y": 469,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_68_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p84",
+      "box": {
+        "x": 738,
+        "y": 465,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p85",
+      "box": {
+        "x": 877.328125,
+        "y": 471,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(4) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p86",
+      "box": {
+        "x": 1038.671875,
+        "y": 471,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "-265.02",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_6a_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p87",
+      "box": {
+        "x": 523,
+        "y": 495,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(5) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p88",
+      "box": {
+        "x": 714,
+        "y": 500,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_6i_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p89",
+      "box": {
+        "x": 727,
+        "y": 500,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_6k_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p90",
+      "box": {
+        "x": 738,
+        "y": 496,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(5) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p91",
+      "box": {
+        "x": 877.328125,
+        "y": 502,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(5) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p92",
+      "box": {
+        "x": 1038.671875,
+        "y": 502,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "-150.93",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_6m_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p93",
+      "box": {
+        "x": 523,
+        "y": 526,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(6) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p94",
+      "box": {
+        "x": 714,
+        "y": 531,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_6u_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p95",
+      "box": {
+        "x": 727,
+        "y": 531,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_70_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p96",
+      "box": {
+        "x": 738,
+        "y": 527,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(6) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p97",
+      "box": {
+        "x": 877.328125,
+        "y": 533,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(6) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p98",
+      "box": {
+        "x": 1038.671875,
+        "y": 533,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "358.21",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_72_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p99",
+      "box": {
+        "x": 523,
+        "y": 557,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(7) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p100",
+      "box": {
+        "x": 714,
+        "y": 562,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_7a_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p101",
+      "box": {
+        "x": 727,
+        "y": 562,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_7c_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p102",
+      "box": {
+        "x": 738,
+        "y": 558,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(7) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p103",
+      "box": {
+        "x": 877.328125,
+        "y": 564,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(7) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p104",
+      "box": {
+        "x": 1038.671875,
+        "y": 564,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "-123.52",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_7e_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p105",
+      "box": {
+        "x": 523,
+        "y": 588,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(8) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p106",
+      "box": {
+        "x": 714,
+        "y": 593,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_7m_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p107",
+      "box": {
+        "x": 727,
+        "y": 593,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_7o_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p108",
+      "box": {
+        "x": 738,
+        "y": 589,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(8) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p109",
+      "box": {
+        "x": 877.328125,
+        "y": 595,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(8) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p110",
+      "box": {
+        "x": 1038.671875,
+        "y": 595,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "-141.38",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_7q_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p111",
+      "box": {
+        "x": 523,
+        "y": 619,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(9) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p112",
+      "box": {
+        "x": 714,
+        "y": 624,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_82_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p113",
+      "box": {
+        "x": 727,
+        "y": 624,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_84_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p114",
+      "box": {
+        "x": 738,
+        "y": 620,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(9) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p115",
+      "box": {
+        "x": 877.328125,
+        "y": 626,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(9) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p116",
+      "box": {
+        "x": 1038.671875,
+        "y": 626,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "5,809.41",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_86_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p117",
+      "box": {
+        "x": 515,
+        "y": 655,
+        "width": 190,
+        "height": 20
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(10) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > span:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p118",
+      "box": {
+        "x": 704,
+        "y": 655,
+        "width": 20,
+        "height": 20
+      },
+      "name": "Open budget menu for Bills group",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_8g_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p119",
+      "box": {
+        "x": 714,
+        "y": 650,
+        "width": 158.328125,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(10) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budgeted\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p120",
+      "box": {
+        "x": 872.328125,
+        "y": 650,
+        "width": 161.34375,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(10) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p121",
+      "box": {
+        "x": 1033.671875,
+        "y": 650,
+        "width": 161.328125,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(10) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"balance\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p122",
+      "box": {
+        "x": 523,
+        "y": 681,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(11) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p123",
+      "box": {
+        "x": 714,
+        "y": 686,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_8o_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p124",
+      "box": {
+        "x": 727,
+        "y": 686,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_8q_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p125",
+      "box": {
+        "x": 738,
+        "y": 682,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(11) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p126",
+      "box": {
+        "x": 877.328125,
+        "y": 688,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(11) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p127",
+      "box": {
+        "x": 1038.671875,
+        "y": 688,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "75.00",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_8s_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p128",
+      "box": {
+        "x": 523,
+        "y": 712,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(12) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p129",
+      "box": {
+        "x": 714,
+        "y": 717,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_94_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p130",
+      "box": {
+        "x": 727,
+        "y": 717,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_96_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p131",
+      "box": {
+        "x": 738,
+        "y": 713,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(12) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p132",
+      "box": {
+        "x": 877.328125,
+        "y": 719,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(12) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p133",
+      "box": {
+        "x": 1038.671875,
+        "y": 719,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "0.00",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_98_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p134",
+      "box": {
+        "x": 523,
+        "y": 743,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(13) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p135",
+      "box": {
+        "x": 714,
+        "y": 748,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_9g_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p136",
+      "box": {
+        "x": 727,
+        "y": 748,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_9i_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p137",
+      "box": {
+        "x": 738,
+        "y": 744,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(13) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p138",
+      "box": {
+        "x": 877.328125,
+        "y": 750,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(13) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p139",
+      "box": {
+        "x": 1038.671875,
+        "y": 750,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "0.00",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_9k_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p140",
+      "box": {
+        "x": 523,
+        "y": 774,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(14) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p141",
+      "box": {
+        "x": 714,
+        "y": 779,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_9s_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p142",
+      "box": {
+        "x": 727,
+        "y": 779,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_9u_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p143",
+      "box": {
+        "x": 738,
+        "y": 775,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(14) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p144",
+      "box": {
+        "x": 877.328125,
+        "y": 781,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(14) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p145",
+      "box": {
+        "x": 1038.671875,
+        "y": 781,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "0.00",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_a0_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p146",
+      "box": {
+        "x": 523,
+        "y": 805,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(15) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p147",
+      "box": {
+        "x": 714,
+        "y": 810,
+        "width": 20,
+        "height": 20
+      },
+      "name": "View notes",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_a8_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p148",
+      "box": {
+        "x": 727,
+        "y": 810,
+        "width": 20,
+        "height": 20
+      },
+      "name": "",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_aa_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p149",
+      "box": {
+        "x": 738,
+        "y": 806,
+        "width": 133.328125,
+        "height": 28
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(15) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget\"]:nth-child(3) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p150",
+      "box": {
+        "x": 877.328125,
+        "y": 812,
+        "width": 151.34375,
+        "height": 16
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|category-month-spent",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(15) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p151",
+      "box": {
+        "x": 1038.671875,
+        "y": 812,
+        "width": 151.328125,
+        "height": 16
+      },
+      "name": "0.00",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_ac_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p152",
+      "box": {
+        "x": 520,
+        "y": 846,
+        "width": 80,
+        "height": 27
+      },
+      "name": "Add group",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_ae_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p153",
+      "box": {
+        "x": 515,
+        "y": 911,
+        "width": 190,
+        "height": 20
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(17) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > span:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p154",
+      "box": {
+        "x": 711,
+        "y": 906,
+        "width": 484,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(17) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"received\"]:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p155",
+      "box": {
+        "x": 523,
+        "y": 937,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(18) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p156",
+      "box": {
+        "x": 1163,
+        "y": 944,
+        "width": 32,
+        "height": 16
+      },
+      "name": "0.00",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_at_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p157",
+      "box": {
+        "x": 523,
+        "y": 968,
+        "width": 187,
+        "height": 30
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(19) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p158",
+      "box": {
+        "x": 1163,
+        "y": 975,
+        "width": 32,
+        "height": 16
+      },
+      "name": "0.00",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_b4_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    },
+    {
+      "id": "p159",
+      "box": {
+        "x": 523,
+        "y": 999,
+        "width": 187,
+        "height": 31
+      },
+      "name": "",
+      "role": "generic",
+      "group": "View||generic|",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(20) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1)",
+      "lit": false,
+      "does": "yes",
+      "component": "View"
+    },
+    {
+      "id": "p160",
+      "box": {
+        "x": 1136,
+        "y": 1006.5,
+        "width": 59,
+        "height": 16
+      },
+      "name": "5,255.92",
+      "role": "button",
+      "group": "Button||button|",
+      "example": "#react-aria8870950045-_r_bb_",
+      "lit": true,
+      "does": "not_tried",
+      "component": "Button"
+    }
+  ],
+  "groups": [
+    {
+      "group": "View||generic|",
+      "count": 49,
+      "dark": 49,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(3)",
+      "component": "View"
+    },
+    {
+      "group": "View||generic|category-month-spent",
+      "count": 13,
+      "dark": 13,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div[data-testid=\"budget-table-scroll-container\"]:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div[data-testid=\"row\"]:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div[data-testid=\"spent\"]:nth-child(2) > div:nth-child(1) > span:nth-child(1) > div[data-testid=\"category-month-spent\"]:nth-child(1)",
+      "component": "View"
+    },
+    {
+      "group": "Resizable||generic|",
+      "count": 1,
+      "dark": 1,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1)",
+      "component": "Resizable"
+    },
+    {
+      "group": "View||generic|selected-budget-month",
+      "count": 1,
+      "dark": 1,
+      "does": "yes",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"selected-budget-month\"]:nth-child(8)",
+      "component": "View"
+    },
+    {
+      "group": "Button||button|",
+      "count": 72,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8870950045-_r_4_",
+      "component": "Button"
+    },
+    {
+      "group": "Component||row|",
+      "count": 8,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8870950045-_r_19_-account\\:3c14b3ee-3dda-4dd3-95c2-1c2372466f68",
+      "component": "Component"
+    },
+    {
+      "group": "Link||link|",
+      "count": 8,
+      "dark": 0,
+      "does": "no",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"sidebar-primary-buttons\"]:nth-child(2) > div:nth-child(1) > a:nth-child(1)",
+      "component": "Link"
+    },
+    {
+      "group": "Block||generic|",
+      "count": 3,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(4) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-table\"]:nth-child(2) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div[data-testid=\"budget-summary\"]:nth-child(1) > div:nth-child(3) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1)",
+      "component": "Block"
+    },
+    {
+      "group": "SvgCalendar||image|",
+      "count": 3,
+      "dark": 0,
+      "does": "no",
+      "example": "#root > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(2) > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > div:nth-child(1) > svg:nth-child(1)",
+      "component": "SvgCalendar"
+    },
+    {
+      "group": "Button||button|help-menu-button",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8870950045-_r_v_",
+      "component": "Button"
+    },
+    {
+      "group": "Button||button|notifications-button",
+      "count": 1,
+      "dark": 0,
+      "does": "not_tried",
+      "example": "#react-aria8870950045-_r_q_",
+      "component": "Button"
+    }
+  ],
+  "lit": 90,
+  "dark": 64,
+  "unknown": 0,
+  "tabs": 86,
+  "arrows": 88,
+  "fullRound": true
+}

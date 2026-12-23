@@ -1,0 +1,81 @@
+{
+  "result": "finished",
+  "sentence": "Arrived at \"Add account or group\" after 10 Tab presses and 0 arrow presses. The job finished: the screen is \"/budget\" and \"text(Add account group)\" is visible.",
+  "route": [
+    "Tab x 10",
+    "Enter"
+  ],
+  "heard": [
+    {
+      "i": 0,
+      "key": "start",
+      "name": "",
+      "role": ""
+    },
+    {
+      "i": 1,
+      "key": "Tab",
+      "name": "Switch file",
+      "role": "button"
+    },
+    {
+      "i": 2,
+      "key": "Tab",
+      "name": "Rename budget",
+      "role": "button"
+    },
+    {
+      "i": 3,
+      "key": "Tab",
+      "name": "Unpin sidebar",
+      "role": "button"
+    },
+    {
+      "i": 4,
+      "key": "Tab",
+      "name": "Budget",
+      "role": "link"
+    },
+    {
+      "i": 5,
+      "key": "Tab",
+      "name": "Reports",
+      "role": "link"
+    },
+    {
+      "i": 6,
+      "key": "Tab",
+      "name": "Schedules",
+      "role": "link"
+    },
+    {
+      "i": 7,
+      "key": "Tab",
+      "name": "Accounts",
+      "role": "link"
+    },
+    {
+      "i": 8,
+      "key": "Tab",
+      "name": "Collapse all groups",
+      "role": "button"
+    },
+    {
+      "i": 9,
+      "key": "Tab",
+      "name": "Find account",
+      "role": "button"
+    },
+    {
+      "i": 10,
+      "key": "Tab",
+      "name": "Add account or group",
+      "role": "button"
+    }
+  ],
+  "tabs": 10,
+  "arrows": 0,
+  "fullRound": false,
+  "trap": false,
+  "ms": 1400
+}

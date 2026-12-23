@@ -1,0 +1,23 @@
+{
+  "id": "budget-fold-group",
+  "goal": "Fold away the Bills group",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "text(Bills)"
+    }
+  ],
+  "target": "text(Bills)",
+  "mustHear": [
+    "Bills"
+  ],
+  "finished": {
+    "gone": "row(Internet)",
+    "after": "reload"
+  },
+  "cause": "packages/desktop-client/src/components/budget/SidebarGroup.tsx",
+  "by": "hand"
+}

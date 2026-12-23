@@ -1,0 +1,18 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.tags-open-purchases.t1",
+  "changed": [],
+  "requests": 7,
+  "tokensIn": 96072,
+  "tokensOut": 42035,
+  "cachedTokens": 28672,
+  "says": "<omitted: secret scan incomplete>",
+  "ms": 901800,
+  "resumed": false,
+  "hookStops": 0,
+  "total": {
+    "requests": 7,
+    "costUsd": 0
+  }
+}

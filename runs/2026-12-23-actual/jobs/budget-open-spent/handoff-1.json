@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "budget-open-spent",
+  "says": "STUCK. On the Budget page I found the Food row (400.00 budgeted, -180.29 spent, 469.02 balance) and opened its unlabeled button, which announced a menu, but the menu item names were not spoken. After activating a menu item, no list of Food purchases or transaction details was announced, so I could not see the purchases behind what was spent on Food.",
+  "evidence": [
+    "jobs/budget-open-spent/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T10:50:56.806Z",
+  "file": ""
+}

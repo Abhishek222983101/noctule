@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "tags-describe-tag",
+  "says": "STUCK\n\nI reached the Tags settings page and filtered for “clothing,” but I never heard a #clothing tag entry or any control to edit what the tag stands for. The menu/button near the filter gave no audible options, so I could not change the tag’s meaning to “Shoes and coats.”",
+  "evidence": [
+    "jobs/tags-describe-tag/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T12:21:26.934Z",
+  "file": ""
+}

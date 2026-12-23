@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CHECKS } from "../../../src/canon.ts";
 import {
-  byOutcome, clock, count, day, duration, type JobReport, METRIC, NOT_MEASURED, OUTCOME, type PageReport, phrases, plural, reachable, shown, unit,
+  byOutcome, clock, count, day, duration, type JobReport, METRIC, NOT_MEASURED, OUTCOME, type PageReport, phrases, plural, reachable, shown, unit, stuckIn,
 } from "./data.ts";
 import { changeOf, floors, hoursOf, pictureOf, rehearsalChange } from "./night.ts";
 import { bulletin } from "../../../src/report/bulletin.ts";
@@ -64,6 +64,7 @@ function Facade({ jobs }: { jobs: JobReport[] }) {
 /** The whole night in one breath, and the one thing to do next. */
 function Top({ report }: { report: PageReport }) {
   const opened = byOutcome(report, "opened_up").length;
+  const found = stuckIn(report).length;
   const refused = byOutcome(report, "refused").length;
   const unclear = byOutcome(report, "unclear").length;
   const you = byOutcome(report, "needs_a_person").length;
@@ -74,9 +75,10 @@ function Top({ report }: { report: PageReport }) {
       <div>
         <h1>
           <span>
-            {count(opened)} {plural(opened, "job", "jobs")} opened up.{" "}
+            {opened === 0 && found > 0 ? `${count(found)} ${plural(found, "dead end", "dead ends")} found.` : `${count(opened)} ${plural(opened, "job", "jobs")} opened up.`}{" "}
           </span>
           <span className="rest">
+            {opened === 0 && found > 0 && "None opened up yet. "}
             {refused > 0 && `${count(refused)} refused. `}
             {unclear > 0 && `${count(unclear)} unclear. `}
             {you === 0 ? "Nothing needs you." : `${count(you)} ${plural(you, "needs", "need")} you.`}
@@ -482,12 +484,6 @@ function TheNight({ report }: { report: PageReport }) {
     </Part>
   );
 }
-
-/** What the Ear is sure of. An unclear job is nobody's find: there the listener itself may have failed. */
-const stuckIn = (report: PageReport): string[] => {
-  const unclear = new Set(byOutcome(report, "unclear").map((job) => job.job));
-  return report.whoSaw.ear.filter((id) => !unclear.has(id));
-};
 
 export function Report({ report }: { report: PageReport }) {
   const app = report.appName ?? APPS[report.app] ?? report.app;

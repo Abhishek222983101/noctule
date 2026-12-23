@@ -1,0 +1,101 @@
+diff --git a/packages/desktop-client/src/components/payees/PayeeTableRow.tsx b/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
+index e2cde3e..2582b58 100644
+--- a/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
++++ b/packages/desktop-client/src/components/payees/PayeeTableRow.tsx
+@@ -244,6 +244,11 @@ export const PayeeTableRow = memo(
+             !payee.transfer_acct && onUpdate(id, 'name', value)
+           }
+           onExpose={() => onEdit(id, 'name')}
++          aria-label={
++            payee.transfer_acct
++              ? undefined
++              : t('Edit payee {{name}}', { name: payee.name })
++          }
+           inputProps={{ readOnly: !!payee.transfer_acct }}
+         />
+         <RuleButton
+diff --git a/packages/desktop-client/src/components/table.tsx b/packages/desktop-client/src/components/table.tsx
+index 8ada1a6..3cd54af 100644
+--- a/packages/desktop-client/src/components/table.tsx
++++ b/packages/desktop-client/src/components/table.tsx
+@@ -160,6 +160,7 @@ type CellProps = Omit<ComponentProps<typeof View>, 'children' | 'value'> & {
+   value?: string;
+   valueStyle?: CSSProperties | null;
+   onExpose?: (name: string) => void;
++  'aria-label'?: string;
+   privacyFilter?: ComponentProps<
+     typeof ConditionalPrivacyFilter
+   >['privacyFilter'];
+@@ -180,6 +181,7 @@ export function Cell({
+   valueStyle,
+   unexposedContent,
+   privacyFilter,
++  'aria-label': ariaLabel,
+   ...viewProps
+ }: CellProps) {
+   const mouseCoords = useRef(null);
+@@ -242,6 +244,17 @@ export function Cell({
+                     }
+                   }
+             }
++            {...(onExpose && {
++              role: 'button',
++              tabIndex: 0,
++              'aria-label': ariaLabel,
++              onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
++                if (e.key === 'Enter' || e.key === ' ') {
++                  e.preventDefault();
++                  onExpose(name);
++                }
++              },
++            })}
+           >
+             {unexposedContent ? (
+               unexposedContent({ value, formatter })
+
+diff --git a/packages/desktop-client/src/components/table.test.tsx b/packages/desktop-client/src/components/table.test.tsx
+new file mode 100644
+index 0000000..a9a0686
+--- /dev/null
++++ b/packages/desktop-client/src/components/table.test.tsx
+@@ -0,0 +1,40 @@
++import { render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++
++import { Cell } from './table';
++
++describe('Cell', () => {
++  it('exposes an editable cell as a keyboard-accessible button with a row name', async () => {
++    const user = userEvent.setup();
++    const onExpose = vi.fn();
++
++    render(
++      <Cell
++        name="name"
++        value="Kroger"
++        exposed={false}
++        onExpose={onExpose}
++        aria-label="Edit payee Kroger"
++      />,
++    );
++
++    const button = screen.getByRole('button', { name: 'Edit payee Kroger' });
++    button.focus();
++    expect(button).toHaveFocus();
++
++    await user.keyboard('{Enter}');
++    expect(onExpose).toHaveBeenCalledWith('name');
++
++    onExpose.mockClear();
++    await user.keyboard(' ');
++    expect(onExpose).toHaveBeenCalledWith('name');
++  });
++
++  it('does not add button semantics when the cell is not editable', () => {
++    render(<Cell name="name" value="Kroger" exposed={false} />);
++
++    expect(
++      screen.queryByRole('button', { name: 'Edit payee Kroger' }),
++    ).not.toBeInTheDocument();
++  });
++});

@@ -1,0 +1,220 @@
+diff --git a/packages/desktop-client/src/components/table.tsx b/packages/desktop-client/src/components/table.tsx
+index 8ada1a6..b6fa04c 100644
+--- a/packages/desktop-client/src/components/table.tsx
++++ b/packages/desktop-client/src/components/table.tsx
+@@ -536,6 +536,9 @@ type CellButtonProps = {
+   onSelect?: (e) => void;
+   onEdit?: () => void;
+   className?: string;
++  'aria-label'?: string;
++  'aria-expanded'?: boolean;
++  'aria-haspopup'?: boolean | 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
+ };
+ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+   (
+@@ -549,6 +552,9 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+       onSelect,
+       onEdit,
+       className,
++      'aria-label': ariaLabel,
++      'aria-expanded': ariaExpanded,
++      'aria-haspopup': ariaHaspopup,
+     },
+     ref,
+   ) => {
+@@ -569,10 +575,15 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+       <View
+         innerRef={ref}
+         className={className}
+-        tabIndex={0}
++        role="button"
++        aria-label={ariaLabel}
++        aria-expanded={ariaExpanded}
++        aria-haspopup={ariaHaspopup}
++        tabIndex={disabled ? -1 : 0}
+         onKeyDown={e => {
+-          if (e.key === 'x' || e.key === ' ') {
++          if (e.key === 'Enter' || e.key === ' ' || e.key === 'x') {
+             e.preventDefault();
++            e.stopPropagation();
+             if (!disabled) {
+               onSelect?.(e);
+             }
+@@ -605,7 +616,7 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+               : primary
+                 ? theme.buttonPrimaryText
+                 : theme.buttonNormalText,
+-          ':focus': bare
++          ':focus-visible': bare
+             ? null
+             : {
+                 outline: 0,
+diff --git a/packages/desktop-client/src/components/tags/ManageTags.tsx b/packages/desktop-client/src/components/tags/ManageTags.tsx
+index cf35d2f..e2c3650 100644
+--- a/packages/desktop-client/src/components/tags/ManageTags.tsx
++++ b/packages/desktop-client/src/components/tags/ManageTags.tsx
+@@ -45,6 +45,7 @@ export function ManageTags() {
+     'tag',
+     'color',
+     'description',
++    'action',
+   ]);
+ 
+   return (
+diff --git a/packages/desktop-client/src/components/tags/TagRow.tsx b/packages/desktop-client/src/components/tags/TagRow.tsx
+index b096d6b..07726b3 100644
+--- a/packages/desktop-client/src/components/tags/TagRow.tsx
++++ b/packages/desktop-client/src/components/tags/TagRow.tsx
+@@ -48,6 +48,8 @@ export const TagRow = memo(
+     useProperFocus(colorButtonRef, focusedField === 'color');
+     const resetButtonRef = useRef(null);
+     useProperFocus(resetButtonRef, focusedField === 'select');
++    const actionButtonRef = useRef<HTMLDivElement>(null);
++    useProperFocus(actionButtonRef, focusedField === 'action');
+ 
+     const triggerRef = useRef(null);
+     const navigate = useNavigate();
+@@ -198,6 +200,10 @@ export const TagRow = memo(
+ 
+         <Cell width="auto" style={{ padding: '0 10px' }} plain>
+           <CellButton
++            ref={actionButtonRef}
++            aria-label={t('View transactions for {{name}}', {
++              name: `#${tag.tag}`,
++            })}
+             style={{
+               borderRadius: 4,
+               padding: '3px 6px',
+@@ -210,6 +216,7 @@ export const TagRow = memo(
+               ':hover': { backgroundColor: theme.noticeBackgroundLight },
+             }}
+             onSelect={onShowActivity}
++            onEdit={() => onEdit(tag.id, 'action')}
+           >
+             <Text style={{ paddingRight: 5 }}>
+               <Trans>View Transactions</Trans>
+
+diff --git a/packages/desktop-client/src/components/tags/TagRow.test.tsx b/packages/desktop-client/src/components/tags/TagRow.test.tsx
+new file mode 100644
+index 0000000..99e0869
+--- /dev/null
++++ b/packages/desktop-client/src/components/tags/TagRow.test.tsx
+@@ -0,0 +1,118 @@
++import React from 'react';
++import { MemoryRouter } from 'react-router';
++
++import type { TagEntity } from '@actual-app/core/types/models';
++import { render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++
++import { createTestQueryClient, TestProviders } from '#mocks';
++
++import { TagRow } from './TagRow';
++
++const mockNavigate = vi.fn();
++
++vi.mock('#hooks/useNavigate', () => ({
++  useNavigate: () => mockNavigate,
++}));
++
++vi.mock('#hooks/useSelected', () => ({
++  useSelectedDispatch: () => vi.fn(),
++  useSelectedItems: () => new Set<string>(),
++}));
++
++vi.mock('#hooks/useContextMenu', () => ({
++  useContextMenu: () => undefined,
++}));
++
++vi.mock('#hooks/useProperFocus', () => ({
++  useProperFocus: () => undefined,
++}));
++
++const tag: TagEntity = {
++  id: 'tag-1',
++  tag: 'groceries',
++  color: null,
++  description: null,
++};
++
++function renderTagRow() {
++  const queryClient = createTestQueryClient();
++  return render(
++    <TestProviders queryClient={queryClient}>
++      <MemoryRouter>
++        <table>
++          <tbody>
++            <TagRow
++              tag={tag}
++              onHover={vi.fn()}
++              focusedField={null}
++              onEdit={vi.fn()}
++            />
++          </tbody>
++        </table>
++      </MemoryRouter>
++    </TestProviders>,
++  );
++}
++
++describe('TagRow', () => {
++  beforeEach(() => {
++    mockNavigate.mockReset();
++  });
++
++  it('exposes the view action with a row-specific accessible name', async () => {
++    renderTagRow();
++
++    const button = screen.getByRole('button', {
++      name: 'View transactions for #groceries',
++    });
++
++    expect(button).toBeInTheDocument();
++    expect(button).toHaveAttribute('tabindex', '0');
++
++    button.focus();
++    expect(button).toHaveFocus();
++  });
++
++  it('activates the view action with Enter and Space', async () => {
++    const user = userEvent.setup();
++    renderTagRow();
++
++    const button = screen.getByRole('button', {
++      name: 'View transactions for #groceries',
++    });
++
++    button.focus();
++    await user.keyboard('{Enter}');
++    expect(mockNavigate).toHaveBeenCalledWith('/accounts', {
++      state: {
++        goBack: true,
++        filterConditions: [
++          {
++            field: 'notes',
++            op: 'hasTags',
++            value: '#groceries',
++            type: 'string',
++          },
++        ],
++      },
++    });
++
++    mockNavigate.mockClear();
++    button.focus();
++    await user.keyboard('[Space]');
++    expect(mockNavigate).toHaveBeenCalledWith('/accounts', {
++      state: {
++        goBack: true,
++        filterConditions: [
++          {
++            field: 'notes',
++            op: 'hasTags',
++            value: '#groceries',
++            type: 'string',
++          },
++        ],
++      },
++    });
++  });
++});

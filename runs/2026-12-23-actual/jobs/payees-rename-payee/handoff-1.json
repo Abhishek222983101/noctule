@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "payees-rename-payee",
+  "says": "STUCK. On the Payees page I typed “Kroger” into the “Filter payees…” field, but the screen reader only announced an unnamed button and a Menu (with no audible menu items) and never announced a “Kroger” payee entry or any rename/edit control, so I could not rename Kroger to “Corner Shop”.",
+  "evidence": [
+    "jobs/payees-rename-payee/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T12:03:37.166Z",
+  "file": ""
+}

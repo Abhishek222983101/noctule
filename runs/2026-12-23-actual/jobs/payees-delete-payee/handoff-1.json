@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "payees-delete-payee",
+  "says": "STUCK. On the Payees settings page I filtered payees for “Extra Watery” (filter entry showed “Extra Watery”), but no payee named “Extra Watery” was announced in the results. I found an unnamed button and a Menu button near the filter; opening the menu was announced but no menu items or a Delete option were spoken, so I could not confirm deleting the payee.",
+  "evidence": [
+    "jobs/payees-delete-payee/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T11:46:15.415Z",
+  "file": ""
+}

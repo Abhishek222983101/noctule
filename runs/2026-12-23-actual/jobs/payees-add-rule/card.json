@@ -1,0 +1,23 @@
+{
+  "id": "payees-add-rule",
+  "goal": "Start a rule for the payee Kroger",
+  "start": "/payees",
+  "ready": {
+    "text": "Kroger"
+  },
+  "mouse": [
+    {
+      "click": "row(Kroger) > rule-count > cell-button"
+    }
+  ],
+  "target": "row(Kroger) > rule-count > cell-button",
+  "mustHear": [
+    "Kroger"
+  ],
+  "finished": {
+    "screen": "/settings/payees",
+    "shows": "edit-rule-modal"
+  },
+  "cause": "packages/desktop-client/src/components/table.tsx",
+  "by": "hand"
+}

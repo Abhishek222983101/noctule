@@ -1,0 +1,22 @@
+{
+  "result": "timed_out",
+  "sentence": "Tirion ran into its own time limit.",
+  "session": "noctule.2026-12-23-actual.tags-describe-tag.t3",
+  "changed": [
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.test.tsx"
+  ],
+  "requests": 37,
+  "tokensIn": 851415,
+  "tokensOut": 46762,
+  "cachedTokens": 762880,
+  "says": "**What was changed (not committed)**\n\n- `packages/desktop-client/src/components/table.tsx` (shared fix, applies to all rows/pages using `Cell`/`InputCell`):\n  - `Cell` (unexposed, clickable branch): when `onExpose` is present, the value container now exposes `role=\"button\"`, `tabIndex={0}`, and an `onKeyDown` that activates on Enter/Space (`preventDefault` + `stopPropagation` + `onExpose(name)`), same handler target as the click path. `aria-label` is accepted as a `Cell` prop and forwarded to that control (so the name is on the control itself). This makes description/other exposable cells keyboard-reachable with a row-specific name supplied by the caller.\n  - `Cell` prop/type: added `'aria-label'?: string` and destructured it (no leak to the outer wrapper).\n  - `CellButton`: added `Enter` to activation keys (was Space/`x` only) and added ",
+  "ms": 901101,
+  "resumed": false,
+  "hookStops": 0,
+  "total": {
+    "requests": 37,
+    "costUsd": 0
+  }
+}
