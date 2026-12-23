@@ -205,7 +205,7 @@ export function makeHouse(floors: string[], palette: Palette, stuffs: Stuffs): H
   const dark = night.clone();
   const mixed = new Color();
   // Not every lamp is the same bulb, but all of them are the one yellow.
-  const bulbs = [1.18, 1, 1.32, 0.86, 1.1].map((by) => palette.lamp.clone().multiplyScalar(by));
+  const bulbs = [0.92, 0.78, 1.04, 0.66, 0.86].map((by) => palette.lamp.clone().multiplyScalar(by));
   const colour = (pane: Pane, n: number): void => {
     const own = 0.72 + ((n * 53) % 17) / 28;
     windows[pane.style]?.setColorAt(pane.nth, mixed.copy(dark).multiplyScalar(own).lerp(bulbs[(n * 3) % 5] ?? palette.lamp, pane.lit));

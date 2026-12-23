@@ -9,7 +9,7 @@ import { setLight } from "./light.ts";
 import { makeNox } from "./nox.ts";
 import { between, ease, Spring } from "./spring.ts";
 import { makeStreet } from "./street.ts";
-import { beamFade, cloudBank, dice, glow, moonFace, skyline } from "./surfaces.ts";
+import { cloudBank, dice, glow, moonFace, skyline, softBeam } from "./surfaces.ts";
 
 const FLOOR_EYE = 2.75;
 const START = 23 * 60;
@@ -39,7 +39,7 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     return; // No 3D here: the flat building stays.
   }
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.35;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -84,10 +84,12 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
       void main() {
         float h = clamp(vAt.y * 1.9, -.2, 1.);
         vec3 night = mix(low, top, smoothstep(0., .75, h)) + city * .34 * exp(-max(h, 0.) * 7.);
-        vec3 morning = mix(mix(dawn, paper, .22), mix(paper, low, .28), smoothstep(-.02, .72, h));
-        vec3 ink = mix(night, morning, day) + (grain(gl_FragCoord.xy) - .5) / 160.;
+        vec3 morning = mix(mix(dawn, paper, .12), mix(paper, dawn, .2) * .86, smoothstep(-.02, .8, h));
+        vec3 rose = mix(dawn * vec3(.62, .4, .4), low * 2.4 + dawn * .1, smoothstep(0., .8, h));
+        vec3 ink = day < .5 ? mix(night, rose, day * 2.) : mix(rose, morning, day * 2. - 1.);
         gl_FragColor = vec4(ink, 1.);
         #include <colorspace_fragment>
+        gl_FragColor.rgb += (grain(gl_FragCoord.xy) - .5) / 150.;
       }`,
   });
   const dome = new Mesh(new SphereGeometry(420, 32, 20), heaven);
@@ -135,29 +137,32 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     return ink;
   });
 
+  // The edges of the picture fall into the dark, and so does the side where the page has its words.
+  const shade = new ShaderMaterial({
+    transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
+    uniforms: { ink: { value: palette.deep.clone() }, side: { value: 0 }, edge: { value: 0.5 } },
+    vertexShader: "varying vec2 vAt; void main() { vAt = uv; gl_Position = vec4(position.xy, 0., 1.); }",
+    fragmentShader: /* glsl */ `
+      uniform vec3 ink; uniform float side; uniform float edge; varying vec2 vAt;
+      void main() {
+        float x = side > 0. ? vAt.x : 1. - vAt.x;
+        float words = abs(side) * (1. - smoothstep(.2, .56, x));
+        float rim = edge * smoothstep(.42, .95, length((vAt - .5) * vec2(1.05, 1.15)));
+        gl_FragColor = vec4(ink, 1. - (1. - words) * (1. - rim));
+        #include <colorspace_fragment>
+      }`,
+  });
+  const veil = new Mesh(new PlaneGeometry(2, 2), shade);
+  veil.frustumCulled = false;
+  veil.renderOrder = 50;
+  scene.add(veil);
+
   // The cone of the street lamp, and what floats in it.
-  const beamInk = new MeshBasicMaterial({ map: beamFade(), color: palette.lamp.clone().multiplyScalar(0.12), blending: AdditiveBlending, transparent: true, depthWrite: false, side: DoubleSide, fog: false });
-  const beam = new Mesh<BufferGeometry, MeshBasicMaterial>(new BufferGeometry(), beamInk);
-  {
-    const cone = new BufferGeometry();
-    const round = 40;
-    const at: number[] = [];
-    const uv: number[] = [];
-    const index: number[] = [];
-    for (let n = 0; n <= round; n += 1) {
-      const a = (n / round) * Math.PI * 2;
-      at.push(Math.cos(a) * 0.8, 0, Math.sin(a) * 0.8, Math.cos(a) * 6.4, -14, Math.sin(a) * 6.4);
-      uv.push(0.5, 1, 0.5, 0);
-      if (n < round) index.push(n * 2, n * 2 + 1, n * 2 + 2, n * 2 + 1, n * 2 + 3, n * 2 + 2);
-    }
-    cone.setAttribute("position", new BufferAttribute(new Float32Array(at), 3));
-    cone.setAttribute("uv", new BufferAttribute(new Float32Array(uv), 2));
-    cone.setIndex(index);
-    beam.geometry = cone;
-    beam.position.copy(street.lampAt);
-    beam.renderOrder = 3;
-    scene.add(beam);
-  }
+  const beamInk = new MeshBasicMaterial({ map: softBeam(0.06, 0.48), color: palette.lamp.clone(), blending: AdditiveBlending, transparent: true, depthWrite: false, fog: false });
+  const beam = new Mesh(new PlaneGeometry(17, 14.5), beamInk);
+  beam.position.copy(street.lampAt).add(new Vector3(0, -7.2, 0));
+  beam.renderOrder = 3;
+  scene.add(beam);
   const flecks = 220;
   const drift = new Float32Array(flecks * 3);
   const roll = dice(63);
@@ -220,7 +225,7 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
   const refX = roomX(4);
   const gateX = roomX(5) - 0.35;
   const moonKey = (span: number, strong = 1.5): View["key"] => ({ from: [-0.62, 0.72, 0.9], strong, warm: 0, span });
-  const inside = (strong = 1.5): View["key"] => ({ from: [-0.5, 0.62, 1.2], strong, warm: 0.45, span: 6.5 });
+  const inside = (strong = 1.5): View["key"] => ({ from: [-0.16, 0.42, 1.2], strong: strong * 0.72, warm: 0.35, span: 6.5 });
   const crewView = (n: number, at: number): View => ({
     at, from: [roomX(n) + 0.3, FLOOR_EYE, 8.6], to: [roomX(n), 2.35, -1.7], aside: [0, -0.085], fov: 31, key: inside(), tallFrom: [roomX(n), 2.9, 10.6], tallTo: [roomX(n), 2.3, -1.7],
   });
@@ -307,11 +312,11 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     (heaven.uniforms.day as { value: number }).value = day;
     // The moon goes down as the night goes on.
     const gone = (now - START) / (END - START);
-    moon.position.set(-104 + gone * 150, 62 + 46 * Math.sin(Math.PI * (0.32 + gone * 0.7)), -230);
+    moon.position.set(-78 + gone * 130, 62 + 46 * Math.sin(Math.PI * (0.32 + gone * 0.7)), -230);
     moonlight.position.copy(moon.position).setZ(-232);
-    moon.material.opacity = 1 - day * 0.85;
+    moon.material.opacity = Math.max(0, 1 - day * 1.3);
     moonlight.material.color.copy(palette.moonSoft).multiplyScalar(0.3 * (1 - day));
-    for (const { row, own, haze } of town) row.material.color.copy(own).lerp(morning, day * (0.35 + haze * 0.5));
+    for (const { row, own, haze } of town) row.material.color.copy(morning).multiplyScalar(0.34 + 0.6 * day).lerp(own, 1 - Math.min(1, day * 2) * (0.35 + haze * 0.5));
     for (const { one, own } of clouds) one.material.color.copy(own).lerp(palette.dawn, day * 0.9);
     fogInk.copy(palette.night).lerp(morning, day);
     fog.color.copy(fogInk);
@@ -416,7 +421,8 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     }
     house.tick(ms);
     const bright = on.to(power ? 1 : 0, still ? 1 : s * (power ? 0.5 : 2));
-    const lit = lampOn.to(lamp && power ? 1 : 0, still ? 1 : s);
+    // The street lamp goes out when the day comes.
+    const lit = lampOn.to(lamp && power ? 1 : 0, still ? 1 : s) * (1 - ease(between(now, 1806, 1836)));
     frameAt(now);
     if (crew.slammed()) {
       quake.x.v += 1.4;
@@ -434,6 +440,9 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     camera.updateProjectionMatrix();
     camera.lookAt(shot.to);
     lightUp(now, bright);
+    const words = shot.aside[0] / 0.215;
+    (shade.uniforms.side as { value: number }).value = Math.max(-1, Math.min(1, words)) * mix(0.93, 0.34, between(shot.from.z, 12, 34));
+    (shade.uniforms.edge as { value: number }).value = 0.55 * (1 - light);
 
     const focus = now > 1499 && now < 1561 ? Math.min(6, Math.floor(((now - 1500) / 60) * 7)) : now >= 1561 && now < 1599 ? 4 : now >= 1599 && now < 1623 ? 5 : -1;
     crew.tick({ s, time: still ? 4000 : time, now, focus: Math.max(-1, focus), power, still }, (x) => {
@@ -452,9 +461,9 @@ export function startStage(box: HTMLElement, floors: string[], nightTime: () => 
     const hum = 1 + 0.025 * Math.sin(t * 31) * Math.sin(t * 2.7);
     post.intensity = 520 * lit * hum;
     beam.visible = lit > 0.02;
-    beamInk.color.copy(palette.lamp).multiplyScalar(0.11 * lit * hum);
+    beamInk.color.copy(palette.lamp).multiplyScalar(0.42 * lit * hum);
     const small = bright * (now > 1600 && now < 1790 ? 1 : 0.6);
-    alarm.material.color.copy(palette.lamp).multiplyScalar(0.05 + 1.4 * small);
+    alarm.material.color.copy(palette.lamp).multiplyScalar(0.012 + 1.4 * small);
     alarmGlow.material.color.copy(palette.lamp).multiplyScalar(0.42 * small);
     alarmLight.intensity = now > 1600 && now < 1790 ? 42 * bright : 0;
     stars.forEach((ink, n) => {

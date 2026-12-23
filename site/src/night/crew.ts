@@ -6,7 +6,7 @@ import { type Bat, makeBat, type Shape } from "./bat.ts";
 import { GROUND, type Palette, WIDTH } from "./house.ts";
 import { ball, fabric, Kit, Rope, type Stuffs } from "./kit.ts";
 import { between, ease, Spring } from "./spring.ts";
-import { drawn, glow, type Pattern, roomWall } from "./surfaces.ts";
+import { drawn, glow, type Pattern, roomWall, softBeam } from "./surfaces.ts";
 
 export const ROOM = WIDTH / 7;
 const DEEP = 5;
@@ -104,15 +104,8 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
 
   // Lamps on cords. They swing when something shakes the house.
   const lamps: { pivot: Group; swing: Spring; ink: MeshBasicMaterial; halo: MeshBasicMaterial; beam: MeshBasicMaterial | undefined; n: number }[] = [];
-  const beamShape = new CylinderGeometry(0.34, 1.75, 3.3, 28, 1, true);
-  const beamMap = drawn(4, 128, (ink) => {
-    const down = ink.createLinearGradient(0, 0, 0, 128);
-    down.addColorStop(0, "rgb(255 255 255)");
-    down.addColorStop(0.5, "rgb(70 70 70)");
-    down.addColorStop(1, "#000");
-    ink.fillStyle = down;
-    ink.fillRect(0, 0, 4, 128);
-  });
+  const beamShape = new PlaneGeometry(4.6, 4.2);
+  const beamMap = softBeam();
   const pendant = (n: number, x: number, z: number, cord: number, color: Color, wide = 0.42): Vector3 => {
     const pivot = add(new Group(), middle(n) + x, GROUND - 0.05, z);
     pivot.add(solid(new CylinderGeometry(0.018, 0.018, cord, 6), paint(iron), 0, -cord / 2, 0));
@@ -122,8 +115,8 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     pivot.add(outer, solid(ball(0.13, 12), ink, 0, -cord - 0.17, 0));
     const halo = new MeshBasicMaterial({ map: fuzz, color: palette.lamp.clone().multiplyScalar(0.55), blending: AdditiveBlending, transparent: true, depthWrite: false });
     pivot.add(add(new Mesh(new PlaneGeometry(2.3, 2.3), halo), 0, -cord - 0.2, 0.3, pivot));
-    const beam = new MeshBasicMaterial({ map: beamMap, color: palette.lamp.clone().multiplyScalar(0.075), blending: AdditiveBlending, transparent: true, depthWrite: false, side: DoubleSide });
-    const cone = add(new Mesh(beamShape, beam), 0, -cord - 1.85, 0, pivot);
+    const beam = new MeshBasicMaterial({ map: beamMap, color: palette.lamp.clone().multiplyScalar(0.2), blending: AdditiveBlending, transparent: true, depthWrite: false, side: DoubleSide });
+    const cone = add(new Mesh(beamShape, beam), 0, -cord - 2.15, 0.1, pivot);
     cone.renderOrder = 3;
     lamps.push({ pivot, swing: new Spring(0.62, 0.05), ink, halo, beam, n });
     return new Vector3(middle(n) + x, GROUND - cord - 0.35, z);
@@ -177,6 +170,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     pose.ears.l = 0;
     pose.ears.r = 0;
     pose.head.roll = 0;
+    pose.flare = 0;
   };
 
   // ── Eye: has only a mouse ────────────────────────────────────────────────────────────────────────────────
@@ -199,7 +193,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     add(new Mesh(new CircleGeometry(0.6, 32), new MeshStandardMaterial({ color: c("#101a17"), roughness: 0.1, envMapIntensity: 1.6 })), m - 1.5, 4.55, -DEEP + 0.04);
     const ink = lampInk();
     ink.color.multiplyScalar(0.8);
-    const shade = solid(new CylinderGeometry(0.26, 0.46, 0.55, 28, 1, true), new MeshStandardMaterial({ color: c("#d8c9a0"), emissive: palette.lamp, emissiveIntensity: 0.55, roughness: 0.9, side: DoubleSide }), m - 1.75, 3.3, -3.6);
+    const shade = solid(new CylinderGeometry(0.26, 0.46, 0.55, 28, 1, true), new MeshStandardMaterial({ color: c("#d8c9a0"), emissive: palette.lamp, emissiveIntensity: 0.3, roughness: 0.9, side: DoubleSide }), m - 1.75, 3.3, -3.6);
     group.add(shade);
     const halo = new MeshBasicMaterial({ map: fuzz, color: palette.lamp.clone().multiplyScalar(0.5), blending: AdditiveBlending, transparent: true, depthWrite: false });
     const haloAt = add(new Group(), m - 1.75, 3.3, -3.2);
@@ -220,7 +214,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
       for (let row = 0; row < 5; row += 1) { d.fillStyle = "#7c8f84"; d.fillRect(16, 44 + row * 28, 70 + (row * 23) % 40, 9); d.fillStyle = row === 1 ? "#14201b" : "#a9b8ae"; d.fillRect(190, 44 + row * 28, 46, 9); }
     });
     const tweed = fabric("knit", c("#d9d2bd"), 5, 2);
-    const one = bat(n, -0.1, -1.9, { tall: 3, girth: 0.6, head: 0.64, ear: [0.85, 0.34, 0.5], coat: copper.clone().lerp(copperLit, 0.12), belly: copperLit, worn: [0.45, 1.6] });
+    const one = bat(n, -0.1, -1.9, { tall: 3, girth: 0.6, head: 0.64, ear: [0.66, 0.4, 0.6], coat: copper.clone().lerp(copperLit, 0.12), belly: copperLit, worn: [0.45, 1.6] });
     wear(one, 0.5, 1.62, 0.075, 0, tweed);
     const collar = solid(new TorusGeometry(one.at.bodyRadius(1.6) + 0.06, 0.085, 10, 32), tweed, 0, 1.6, 0.02);
     collar.rotation.x = Math.PI / 2;
@@ -230,17 +224,17 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     const lens = new MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.13, roughness: 0.02, envMapIntensity: 2.2 });
     const specs = new Group();
     for (const side of [-1, 1]) {
-      const ring = solid(new TorusGeometry(one.at.eye * 1.42, 0.034, 10, 36), frame, side * one.at.eyeX * 1.06, one.at.eyeY, one.at.eyeZ + one.at.eye * 0.98);
+      const ring = solid(new TorusGeometry(one.at.eye * 1.36, 0.036, 10, 40), frame, side * one.at.eyeX * 1.08, one.at.eyeY + 0.035, one.at.eyeZ + one.at.eye * 1.42);
       ring.rotation.y = side * 0.2;
-      const pane = new Mesh(new CircleGeometry(one.at.eye * 1.4, 30), lens);
+      const pane = new Mesh(new CircleGeometry(one.at.eye * 1.34, 30), lens);
       pane.position.copy(ring.position);
       pane.rotation.copy(ring.rotation);
-      const temple = solid(new CylinderGeometry(0.02, 0.02, 0.62, 6), frame, side * 0.64, one.at.eyeY + 0.03, 0.42);
+      const temple = solid(new CylinderGeometry(0.02, 0.02, 0.8, 6), frame, side * 0.66, one.at.eyeY + 0.05, 0.42);
       temple.rotation.x = Math.PI / 2;
       temple.rotation.z = side * -0.14;
       specs.add(ring, pane, temple);
     }
-    const bridge = solid(new TorusGeometry(0.075, 0.026, 8, 14, Math.PI), frame, 0, one.at.eyeY + 0.01, one.at.eyeZ + one.at.eye * 1.05);
+    const bridge = solid(new TorusGeometry(0.075, 0.026, 8, 14, Math.PI), frame, 0, one.at.eyeY + 0.07, one.at.eyeZ + one.at.eye * 1.5);
     specs.add(bridge);
     one.head.add(specs);
     // The mouse, on its cord.
@@ -278,6 +272,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
         pose.lean.x = k * 0.06;
         pose.head.pitch = -0.04 + push * 0.06;
         pose.ears.l = pose.ears.r = k * 0.6;
+        pose.flare = click * 0.35 + k * 0.12;
         specs.position.y = push * 0.05 * Math.sin(a * 20) * 0.4;
         left.position.y = 0.105 - click * 0.02;
         hull.rotation.x = click * 0.08;
@@ -328,7 +323,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     });
     const lampAt = pendant(n, -0.6, -2.7, 0.75, bottle, 0.4);
     const jumper = fabric("knit", c("#31574a"), 5, 2);
-    const one = bat(n, 0, -1.9, { tall: 2.7, girth: 0.68, head: 0.68, ear: [1.35, 0.5, 0.56], coat: copperDark.clone().lerp(copper, 0.55), belly: copper.clone().lerp(copperLit, 0.6), worn: [0.42, 1.42], sleeve: jumper });
+    const one = bat(n, 0, -1.9, { tall: 2.7, girth: 0.68, head: 0.68, ear: [1.2, 0.66, 0.6], coat: copperDark.clone().lerp(copper, 0.55), belly: copper.clone().lerp(copperLit, 0.6), worn: [0.42, 1.42], sleeve: jumper });
     wear(one, 0.45, 1.44, 0.08, 0, jumper);
     const roll = solid(new TorusGeometry(one.at.bodyRadius(1.42) + 0.06, 0.1, 10, 32), jumper, 0, 1.44, 0.03);
     roll.rotation.x = Math.PI / 2;
@@ -344,6 +339,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
       tail.rotation.z = way * 0.35 - 0.2;
       one.head.add(tail);
     }
+    for (const child of one.head.children) if (child instanceof Group && child.children.length === 6) child.visible = false;
     const cups = new Group();
     const strap = solid(new TorusGeometry(big * 1.22, 0.05, 10, 40, Math.PI), paint(c("#2b2622"), 0.4), 0, 0.02, 0.05);
     const steel = solid(new TorusGeometry(big * 1.29, 0.02, 8, 40, Math.PI), paint(c("#c4c0b0"), 0.25, 0.8), 0, 0.02, 0.05);
@@ -364,7 +360,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     group.add(cord.mesh);
     // What it hears: rings that come in, not go out.
     const waves = [0, 1, 2, 3].map(() => {
-      const ring = new Mesh(new RingGeometry(0.97, 1, 64), new MeshBasicMaterial({ color: palette.moonSoft, transparent: true, depthWrite: false, side: DoubleSide }));
+      const ring = new Mesh(new RingGeometry(0.988, 1, 80), new MeshBasicMaterial({ color: palette.moonSoft, transparent: true, depthWrite: false, side: DoubleSide }));
       ring.renderOrder = 4;
       return add(ring, m, 0, -1.2);
     });
@@ -390,6 +386,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
         pose.mouth = k * talk(a, 2.4);
         pose.smile = 0.5;
         pose.lean.z = where * -0.03;
+        pose.flare = k * 0.25 + Math.max(0, where) * 0.12;
         reels.forEach((reel, r) => { reel.rotation.z = -t * (1.6 + r * 0.25); });
         needles.forEach((needle, r) => { needle.rotation.z = 0.5 - Math.abs(Math.sin(t * 3.1 + r) * Math.sin(t * 7.7 + r * 2)) * 1.1; });
         one.head.getWorldPosition(cordA);
@@ -401,7 +398,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
           ring.visible = close > 0.2 && !still;
           ring.position.set(m, one.root.position.y + one.at.shoulder + big * 0.95, -1.75);
           ring.scale.setScalar(4.2 - age * 3.1);
-          (ring.material as MeshBasicMaterial).opacity = close * Math.sin(age * Math.PI) * 0.34;
+          (ring.material as MeshBasicMaterial).opacity = close * Math.sin(age * Math.PI) * 0.2;
         });
       },
     });
@@ -446,8 +443,8 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
       group.add(line);
     }
     const lampAt = pendant(n, 0.9, -2.6, 0.55, c("#7a3428"), 0.42);
-    const trench = fabric("tweed", c("#a08a66"), 4, 2);
-    const one = bat(n, -0.1, -1.9, { tall: 3.15, girth: 0.58, head: 0.6, ear: [0.95, 0.33, 0.52], coat: copper, belly: copperLit.clone().lerp(copper, 0.2), worn: [0.1, 1.72], sleeve: trench });
+    const trench = fabric("plain", c("#a28d6c"), 4, 2);
+    const one = bat(n, -0.1, -1.9, { tall: 3.15, girth: 0.58, head: 0.6, ear: [0.78, 0.38, 0.58], coat: copper, belly: copperLit.clone().lerp(copper, 0.2), worn: [0.1, 1.72], sleeve: trench });
     wear(one, 0.2, 1.76, 0.1, 0.42, trench, 0.17);
     wear(one, 0.3, 1.7, 0.045, 0, fabric("plain", c("#d8d2c0"), 3, 2));
     const belt = solid(new TorusGeometry(one.at.bodyRadius(0.95) + 0.13, 0.055, 8, 40), paint(c("#4b3526"), 0.5), 0, 0.95, 0.03);
@@ -491,6 +488,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
         pose.smile = 0.45;
         pose.ears.l = k;
         pose.ears.r = 0.2;
+        pose.flare = look * 0.3;
         papers.forEach((page, at) => { page.rotation.x = -0.05 - Math.abs(Math.sin(t * 0.9 + at * 1.3)) * 0.07; });
       },
     });
@@ -547,7 +545,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     lamps.push({ pivot: add(new Group()), swing: new Spring(1, 1), ink, halo, beam: undefined, n });
     const lampAt = new Vector3(m - 0.6, FLOOR + 3.4, -0.5);
     const shirt = fabric("plain", c("#ddd7c6"), 3, 2);
-    const one = bat(n, 0, -2, { tall: 2.95, girth: 0.74, head: 0.66, ear: [0.78, 0.36, 0.56], coat: copperDark.clone().lerp(copper, 0.8), belly: copperLit, worn: [0.3, 1.6] });
+    const one = bat(n, 0, -2, { tall: 2.95, girth: 0.74, head: 0.66, ear: [0.62, 0.42, 0.64], coat: copperDark.clone().lerp(copper, 0.8), belly: copperLit, worn: [0.3, 1.6] });
     wear(one, 0.35, 1.62, 0.055, 0, shirt);
     wear(one, 0.3, 1.18, 0.1, 3.4, fabric("plain", c("#31463d"), 3, 2)).rotation.y = Math.PI;
     for (const side of [-1, 1]) {
@@ -604,13 +602,14 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
         pose.lean.x = 0.08 - stop * 0.08;
         pose.head.roll = stop * 0.18;
         pose.ears.l = pose.ears.r = k * 0.3 + stop * 0.6;
+        pose.flare = stop * 0.7 + hit(0) * 0.05;
         // Someone asks: is it done? The tape moves. No word comes out.
         tape.scale.x = 1 + stop * 0.05 * Math.sin(a * 24);
         drops.forEach((page, p) => {
           const age = (t * 0.16 + p / 4) % 1;
           page.visible = !still;
           const fall = age * age;
-          page.position.set(m + 1.2 + Math.sin(age * 9 + p) * 0.35 + age * 0.5, FLOOR + 1.45 + Math.sin(Math.min(1, age * 3) * Math.PI) * 1.1 * (1 - age) - fall * 1.4, -0.5 + age * 0.6);
+          page.position.set(m + 1.2 + Math.sin(age * 9 + p) * 0.22 + age * 0.3, FLOOR + 1.45 + Math.sin(Math.min(1, age * 3) * Math.PI) * 1.1 * (1 - age) - fall * 1.4, -0.5 + age * 0.6);
           if (page.position.y < FLOOR + 0.03) page.position.y = FLOOR + 0.03;
           page.rotation.set(-1.1 - Math.sin(age * 11 + p) * 0.5 * (1 - age), Math.sin(age * 7) * 0.8, age * 3 + p);
           (page.material as MeshStandardMaterial).transparent = true;
@@ -626,7 +625,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     const n = 4;
     const m = middle(n);
     const kit = new Kit(stuffs);
-    kit.box(4.5, 0.08, 0.1, "wood", walnut, [m, 5.42, -DEEP + 0.1]).box(4.5, 0.06, 0.1, "wood", walnut, [m, 4.4, -DEEP + 0.1]);
+    kit.box(4.5, 0.08, 0.1, "wood", walnut, [m, 5.2, -DEEP + 0.1]).box(4.5, 0.06, 0.1, "wood", walnut, [m, 4.2, -DEEP + 0.1]);
     // The stand, high enough for somebody small.
     kit.box(2.7, 1.25, 0.95, "wood", c("#7a5539"), [m, FLOOR + 0.62, -0.85], [0, 0, 0], 0.05).box(2.95, 0.14, 1.15, "wood", c("#8f6847"), [m, FLOOR + 1.3, -0.85], [0, 0, 0], 0.05);
     for (const x of [-0.88, 0, 0.88]) kit.box(0.74, 0.86, 0.05, "wood", c("#5c3e29"), [m + x, FLOOR + 0.62, -0.36], [0, 0, 0], 0.03).box(0.56, 0.68, 0.05, "wood", c("#80593b"), [m + x, FLOOR + 0.62, -0.33], [0, 0, 0], 0.03);
@@ -651,7 +650,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
       for (let q = 0; q < 60; q += 1) d.fillRect((q * 53) % 128, (q * 37) % 128, 3, 2);
     });
     for (let q = 0; q < 7; q += 1) {
-      const hang = add(new Group(), m - 1.83 + q * 0.61, 5.36, -DEEP + 0.2);
+      const hang = add(new Group(), m - 1.83 + q * 0.61, 5.14, -DEEP + 0.2);
       const page = solid(new PlaneGeometry(0.54, 0.72), new MeshStandardMaterial({ map: sheetMap, roughness: 0.95, side: DoubleSide }), 0, -0.38, 0);
       const clip = solid(new BoxGeometry(0.08, 0.13, 0.05), paint(walnut), 0, -0.02, 0.01);
       const mark = new Mesh(new PlaneGeometry(0.44, 0.44), new MeshStandardMaterial({ map: stampMap, transparent: true, roughness: 0.9, depthWrite: false }));
@@ -662,7 +661,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     }
     const lampAt = pendant(n, -0.15, -2.4, 0.5, c("#d8d2be"), 0.44);
     const stripes = fabric("stripes", c("#ded8c8"), 2, 1);
-    const one = bat(n, 0, -2, { tall: 2.45, girth: 0.72, head: 0.7, ear: [0.72, 0.42, 0.6], coat: copper.clone().lerp(copperLit, 0.3), belly: copperLit.clone().lerp(bone, 0.25), worn: [0.25, 1.3], sleeve: stripes });
+    const one = bat(n, 0, -2, { tall: 2.45, girth: 0.72, head: 0.7, ear: [0.55, 0.45, 0.68], coat: copper.clone().lerp(copperLit, 0.3), belly: copperLit.clone().lerp(bone, 0.25), worn: [0.25, 1.3], sleeve: stripes });
     one.root.position.y = FLOOR + 0.55;
     wear(one, 0.3, 1.34, 0.065, 0, stripes);
     for (const side of [-1, 1]) {
@@ -709,6 +708,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
         pose.lean.x = thump * 0.12 - up * 0.07;
         pose.mouth = busy ? 0 : k * talk(a, 2.2);
         pose.ears.l = pose.ears.r = up * 0.9 - 0.2;
+        pose.flare = up * 0.75;
         whistle.rotation.z = Math.sin(t * 2) * 0.08 + up * 0.2;
         marks.forEach(({ mark, sheet }, q) => {
           const landed = between(share, q + 0.72, q + 0.84);
@@ -750,7 +750,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     add(bars, m - 0.75, FLOOR + 0.2, -1.7);
     const lampAt = pendant(n, 1.35, -2.3, 0.9, c("#33423b"), 0.34);
     const uniform = fabric("plain", c("#27463c"), 4, 2);
-    const one = bat(n, 1.45, -1.3, { tall: 3.2, girth: 0.88, head: 0.62, ear: [0.62, 0.32, 0.62], coat: copperDark.clone().lerp(copper, 0.35), belly: copper, worn: [0.15, 1.75], sleeve: uniform });
+    const one = bat(n, 1.45, -1.3, { reach: 0.5, tall: 3.2, girth: 0.88, head: 0.62, ear: [0.5, 0.38, 0.72], coat: copperDark.clone().lerp(copper, 0.35), belly: copper, worn: [0.15, 1.75], sleeve: uniform });
     wear(one, 0.22, 1.76, 0.09, 0, uniform, 0.05);
     buttons(one, [0.6, 0.86, 1.12, 1.38], -0.17, 0.12, brass);
     buttons(one, [0.6, 0.86, 1.12, 1.38], 0.17, 0.12, brass);
@@ -808,6 +808,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
         pose.lean.z = no * -0.03;
         pose.mouth = !story ? k * talk(a, 1.6) : no * talk((t * 0.8) % 3, 1.4) * 0.6;
         pose.ears.l = pose.ears.r = no > 0 ? -0.8 : 0.3;
+        pose.flare = no * 0.4 + yes * 0.15;
         hanging.forEach(({ key, lean, swing }) => { key.rotation.z = lean * -0.35 + swing.to(jingle * 0.8 * Math.sign(lean) + Math.sin(t * 1.1 + lean) * 0.08, s); });
       },
     });
@@ -856,6 +857,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     green.geometry.rotateY(Math.PI / 2);
     green.rotation.set(0, 0, 0);
     group.add(green);
+    const greenInk = green.material as MeshPhysicalMaterial;
     const ink = lampInk();
     const tube = solid(new CylinderGeometry(0.06, 0.06, 0.7, 12), ink, m + 1.15, FLOOR + 2.04, -1.02);
     tube.rotation.z = Math.PI / 2;
@@ -884,7 +886,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     leafPage.rotation.x = -Math.PI / 2;
     leaf.add(leafPage);
     const waistcoat = fabric("tweed", c("#5b4a3c"), 3, 2);
-    const one = bat(n, -0.05, -2.05, { tall: 2.75, girth: 0.7, head: 0.68, ear: [0.7, 0.36, 0.6], coat: copper.clone().lerp(c("#8d8073"), 0.35), belly: copperLit.clone().lerp(bone, 0.45), worn: [0.25, 1.5], sleepy: 0.55, sleeve: fabric("plain", c("#d6d0be"), 2, 2) });
+    const one = bat(n, -0.05, -2.05, { tall: 2.75, girth: 0.7, head: 0.68, ear: [0.56, 0.42, 0.68], coat: copper.clone().lerp(c("#8d8073"), 0.35), belly: copperLit.clone().lerp(bone, 0.45), worn: [0.25, 1.5], sleepy: 0.55, sleeve: fabric("plain", c("#d6d0be"), 2, 2) });
     wear(one, 0.3, 1.52, 0.05, 0, fabric("plain", c("#d6d0be"), 3, 2));
     wear(one, 0.28, 1.42, 0.085, 0.75, waistcoat);
     buttons(one, [0.7, 0.92, 1.14], 0, 0.07, brass);
@@ -896,7 +898,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     one.head.add(visor, strap);
     const half = new Group();
     for (const side of [-1, 1]) {
-      const rim = solid(new TorusGeometry(one.at.eye * 0.85, 0.018, 8, 26), paint(brass, 0.25, 0.85), side * one.at.eyeX * 0.86, one.at.eyeY - one.at.eye * 0.75, one.at.eyeZ + one.at.eye * 1.28);
+      const rim = solid(new TorusGeometry(one.at.eye * 0.98, 0.022, 8, 30), paint(brass, 0.25, 0.85), side * one.at.eyeX * 0.86, one.at.eyeY - one.at.eye * 0.42, one.at.eyeZ + one.at.eye * 1.5);
       half.add(rim);
     }
     one.head.add(half);
@@ -905,7 +907,8 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
     one.hands.right.add(pen);
     members.push({
       who: "night-desk", bat: one, x: m - 0.05, lampAt,
-      act(t, a, k) {
+      act(t, a, k, { power }) {
+        greenInk.emissiveIntensity = power ? 0.55 : 0;
         const pose = P(one);
         calm(one);
         const up = k * (a < 3.2 ? 1 : 0.25);
@@ -923,6 +926,7 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
         pose.smile = 0.55 + up * 0.25;
         pose.lean.x = 0.1 - up * 0.08;
         pose.ears.l = pose.ears.r = -0.45 + up * 0.7;
+        pose.flare = up * 0.2;
         const turn = ease(between((t * 0.14) % 1, 0.8, 0.95));
         leaf.rotation.z = turn * Math.PI * 0.96 + 0.04;
         leaf.visible = turn < 0.99;
@@ -1010,8 +1014,8 @@ export function makeCrew(palette: Palette, stuffs: Stuffs): Crew {
       const { now } = moment;
       const m = middle(5) - 0.75;
       note.visible = now > 1597 && now < 1622;
-      const go = now < 1604 ? { x: m - 2.6 + between(now, 1598, 1604) * 2.4, y: 2.4 } : now < 1609 ? { x: m - 2.2, y: 1.4 } : now < 1614 ? { x: m - 0.5, y: 2.3 } : { x: m + 0.1 + between(now, 1614, 1619) * 2.6, y: 2.7 };
-      note.position.set(noteX.to(go.x, moment.s), noteY.to(go.y + Math.sin(t * 1.9) * 0.08, moment.s), now > 1614 ? -1.9 : -0.9);
+      const go = now < 1604 ? { x: m - 3.4 + between(now, 1598, 1604) * 3.2, y: 2.5 } : now < 1609 ? { x: m - 0.9, y: 1.1 } : now < 1614 ? { x: m - 0.1, y: 2.3 } : { x: m + 0.1 + between(now, 1614, 1619) * 2.6, y: 2.7 };
+      note.position.set(noteX.to(go.x, moment.s), noteY.to(go.y + Math.sin(t * 1.9) * 0.08, moment.s), now > 1614 ? -2.6 : -0.75);
       note.rotation.set(0.1 * Math.sin(t * 1.4), 0.25, noteX.v * -0.06);
       for (const { half, side } of folds) half.rotation.y = side * (0.45 + 0.12 * Math.sin(t * 6) + Math.min(0.5, Math.abs(noteX.v) * 0.05));
     },

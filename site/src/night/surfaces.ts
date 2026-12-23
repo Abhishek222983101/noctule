@@ -167,9 +167,9 @@ export function wood(seed = 21, planks = 4): Surface {
     const gap = Math.min(y % wide, wide - (y % wide));
     for (let x = 0; x < size; x += 1) {
       const at = y * size + x;
-      const wave = base[((plank * 71 + Math.floor(y * 0.5)) % size) * size + Math.floor(x * 0.25 + mine * 200) % size] ?? 0;
+      const wave = base[((plank * 71 + Math.floor(y * 0.5)) % size) * size + ((x + Math.floor(mine * 200)) % size)] ?? 0;
       const grain = 0.5 + 0.5 * Math.sin((y + wave * 90) * 0.55 + mine * 40);
-      const fine = base[((y * 5) % size) * size + (x >> 2)] ?? 0;
+      const fine = base[((y * 9) % size) * size + x] ?? 0;
       const seam = Math.min(1, gap / 2.4);
       height[at] = seam * (0.8 + grain * 0.1 + fine * 0.2);
       tones[at] = seam * (0.58 + mine * 0.18 + grain * 0.1 + (fine - 0.5) * 0.35) + 0.06;
@@ -360,15 +360,21 @@ export function glow(hard = 0.35): CanvasTexture {
   });
 }
 
-/** A cone of light, strong at the lamp and gone at the ground. */
-export function beamFade(): CanvasTexture {
-  return drawn(8, 128, (ink) => {
-    const down = ink.createLinearGradient(0, 0, 0, 128);
-    down.addColorStop(0, "rgb(255 255 255 / 0.9)");
-    down.addColorStop(0.4, "rgb(255 255 255 / 0.3)");
-    down.addColorStop(1, "rgb(255 255 255 / 0)");
-    ink.fillStyle = down;
-    ink.fillRect(0, 0, 8, 128);
+/** The light under a lamp, seen from the side: strong at the top, gone at the floor, and no edge anywhere. */
+export function softBeam(top = 0.1, foot = 0.46): CanvasTexture {
+  const w = 128;
+  const h = 160;
+  return drawn(w, h, (ink) => {
+    const image = ink.createImageData(w, h);
+    for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+      const v = y / h;
+      const half = top + (foot - top) * v;
+      const far = Math.abs(x / w - 0.5) / half;
+      const side = Math.max(0, 1 - far) ** 1.35;
+      const light = side * (1 - v) ** 1.5 * Math.min(1, v * 14) * (1 / (1 + v * 2.2));
+      image.data.set([light * 255, light * 255, light * 255, 255], (y * w + x) * 4);
+    }
+    ink.putImageData(image, 0, 0);
   });
 }
 
