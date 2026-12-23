@@ -5,9 +5,10 @@
 // stop.json says "limit" so the caller counts the try as failed. A bench fault
 // or a crash in the check itself is retried once, then stop.json says "bench".
 // A sweep that cannot tell is not sent back as if the fix were wrong. Every
-// decision is appended to NOCTULE_STATE/stop.jsonl.
+// decision is appended to NOCTULE_STATE/stop.jsonl, and stop.json always says
+// which: "works", "limit", "bench" or "unclear".
 
-import { appendFileSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { openBrowser, openPage } from "../../bench/browser.ts";
 import { LIMITS } from "../../canon.ts";
@@ -18,35 +19,41 @@ import { type SweepResult, sweep } from "../../senses/job.ts";
 import { SWEEP_LIMITS } from "../../senses/sweep.ts";
 
 export type StopTurn = {
-  app: string;
+  // Every field the file holds, kept whole: turn.json is shared with the
+  // fence, which needs "allowed" in it; only refusals is ever changed.
+  file: Record<string, unknown>;
+  // "settings": the folder of app.json, for loadApp. "app" is the fence's
+  // work folder and means nothing here.
+  settings: string;
   card: unknown;
   url: string;
   refusals: number;
 };
 
-export type LetGo = "works" | "limit" | "bench";
+export type LetGo = "works" | "limit" | "bench" | "unclear";
 
 export type Checked = { card: JobCard; result: SweepResult };
 
 type StopLine = { time: string; job: string; result: string; sentence: string };
 
-// turn.json in the state folder: the app folder, the card, the live address
-// and the refusals so far. Null when it cannot be read: without it the check
-// cannot be run, and the hook must not blame the fix for our state.
+// turn.json in the state folder: the settings folder, the card, the live
+// address and the refusals so far, kept whole for the fence. Null when it
+// cannot be read: without it the check cannot be run, and the hook must not
+// blame the fix for our state.
 export function readTurn(state: string | null): StopTurn | null {
   if (state === null) return null;
   try {
     const turn: unknown = JSON.parse(readFileSync(join(state, "turn.json"), "utf8"));
     if (turn === null || typeof turn !== "object" || Array.isArray(turn)) return null;
-    const fields = turn as Record<string, unknown>;
-    if (typeof fields.app !== "string" || fields.app === "") return null;
-    if (typeof fields.url !== "string" || fields.url === "") return null;
-    if (fields.card === undefined) return null;
+    const file = turn as Record<string, unknown>;
+    if (typeof file.settings !== "string" || file.settings === "") return null;
+    if (typeof file.url !== "string" || file.url === "") return null;
+    if (file.card === undefined) return null;
     const refusals =
-      typeof fields.refusals === "number" && Number.isInteger(fields.refusals) && fields.refusals >= 0
-        ? fields.refusals
+      typeof file.refusals === "number" && Number.isInteger(file.refusals) && file.refusals >= 0
+        ? file.refusals
         : 0;
-    return { app: fields.app, card: fields.card, url: fields.url, refusals };
+    return { file, settings: file.settings, card: file.card, url: file.url, refusals };
   } catch {
     return null;
   }
@@ -57,7 +64,7 @@ export function readTurn(state: string | null): StopTurn | null {
 // retries once and then lets go as "bench".
 export async function runCheck(turn: StopTurn): Promise<Checked> {
   const card = parseCard(turn.card, "turn.json");
-  const app: App = loadApp(turn.app);
+  const app: App = loadApp(turn.settings);
   const browser = await openBrowser({
     ...(app.profile === undefined ? {} : { profile: app.profile }),
     ...(app.channel === undefined ? {} : { channel: app.channel }),
@@ -88,8 +95,8 @@ export function record(state: string | null, line: StopLine): void {
   }
 }
 
-// stop.json says which: "works", "limit" or "bench". The caller reads it after
-// the hook has ended.
+// stop.json says which: "works", "limit", "bench" or "unclear". The caller
+// reads it after the hook has ended.
 export function letGo(state: string | null, which: LetGo): void {
   if (state === null) return;
   try {
@@ -100,15 +107,28 @@ export function letGo(state: string | null, which: LetGo): void {
 }
 
 // The refusal count lives in turn.json, written to a temporary file and
-// renamed, so a crash halfway cannot lose the count.
-export function saveRefusal(state: string | null, turn: StopTurn): void {
-  if (state === null) return;
+// renamed, so a crash halfway cannot lose the count. Every other field of the
+// file is kept. False when it cannot be written: the count would never rise,
+// so the caller lets go instead of sending Tirion round for ever.
+export function saveRefusal(state: string | null, turn: StopTurn): boolean {
+  if (state === null) return false;
   const tmp = join(state, "turn.json.tmp");
   try {
-    writeFileSync(tmp, `${JSON.stringify({ ...turn, refusals: turn.refusals + 1 })}\n`);
+    writeFileSync(tmp, `${JSON.stringify({ ...turn.file, refusals: turn.refusals + 1 })}\n`);
     renameSync(tmp, join(state, "turn.json"));
+    return true;
   } catch {
-    // An unwritable count must not hide the refusal; the send-back still goes.
+    return false;
+  }
+}
+
+// An old answer from a stopped check must not be mistaken for this one's.
+function dropStop(state: string | null): void {
+  if (state === null) return;
+  try {
+    rmSync(join(state, "stop.json"), { force: true });
+  } catch {
+    // An old marker that cannot be removed must not stop the check.
   }
 }
 
@@ -121,6 +141,7 @@ async function main(): Promise<void> {
   if (turn === null) {
     // Without turn.json the check cannot be run. It is not a pass and not the
     // fix's fault: end the turn, the Referee decides later anyway.
+    letGo(state, "unclear");
     record(state, {
       time: new Date().toISOString(),
       job: "",
@@ -130,6 +151,7 @@ async function main(): Promise<void> {
     process.exit(0);
   }
   let checked: Checked | null = null;
+  dropStop(state);
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       checked = await runCheck(turn);
@@ -157,6 +179,7 @@ async function main(): Promise<void> {
   }
   if (result.result === "unclear") {
     // The sweep could not tell: never sent back as if the fix were wrong.
+    letGo(state, "unclear");
     record(state, { time, job: card.id, result: "unclear", sentence: result.sentence });
     process.exit(0);
   }
@@ -166,7 +189,18 @@ async function main(): Promise<void> {
     record(state, { time, job: card.id, result: "limit", sentence: "stopped without a pass" });
     process.exit(0);
   }
-  saveRefusal(state, turn);
+  if (!saveRefusal(state, turn)) {
+    // A count that cannot be written never rises, so Tirion would be sent
+    // round for ever: our fault, let go as bench.
+    letGo(state, "bench");
+    record(state, {
+      time,
+      job: card.id,
+      result: "bench",
+      sentence: "the refusal could not be written down",
+    });
+    process.exit(0);
+  }
   const reason = paragraph(card, result);
   record(state, { time, job: card.id, result: "refused", sentence: reason });
   process.stderr.write(`${reason}\n`);

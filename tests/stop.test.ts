@@ -1,6 +1,7 @@
 // Tests for src/hands/hooks/stop.ts: the helpers on plain folders, then the
-// hook as a real process against the demo till. Every process test gets its
-// own demo server and state folder, and cleans both up.
+// hook as a real process against the demo till, together with the fence on
+// one shared turn.json. Every process test gets its own demo server and state
+// folder, and cleans both up.
 
 import { spawn } from "node:child_process";
 import {
@@ -19,13 +20,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { startDemo } from "../demo-app/server.ts";
 import { LIMITS } from "../src/canon.ts";
-import { letGo, paragraph, readTurn, record, type StopTurn, saveRefusal } from "../src/hands/hooks/stop.ts";
+import { letGo, paragraph, readTurn, record, saveRefusal } from "../src/hands/hooks/stop.ts";
 import type { JobCard } from "../src/jobs/card.ts";
 import type { SweepResult } from "../src/senses/job.ts";
 
 const DEMO = fileURLToPath(new URL("../demo-app", import.meta.url));
 const JOBS = join(DEMO, "jobs");
 const HOOK = fileURLToPath(new URL("../src/hands/hooks/stop.ts", import.meta.url));
+const FENCE = fileURLToPath(new URL("../src/hands/hooks/fence.ts", import.meta.url));
 
 function demoCard(id: string): JobCard {
   return JSON.parse(readFileSync(join(JOBS, `${id}.json`), "utf8")) as JobCard;
@@ -52,37 +54,53 @@ afterAll(() => {
   for (const made of roots) rmSync(made, { recursive: true, force: true });
 });
 
-function writeTurn(state: string, turn: StopTurn): void {
+// One turn.json as the caller writes it: "app" is the fence's work folder,
+// "settings" the folder of app.json, and "allowed" the fence's list.
+function writeTurn(state: string, file: Record<string, unknown>): void {
   mkdirSync(state, { recursive: true });
-  writeFileSync(join(state, "turn.json"), JSON.stringify(turn));
+  writeFileSync(join(state, "turn.json"), JSON.stringify(file));
 }
 
-// Runs the hook as a real process: one JSON object on stdin, the state folder
+function turnFile(card: unknown, url: string, work: string, refusals = 0): Record<string, unknown> {
+  return { app: work, settings: DEMO, card, url, allowed: [work], refusals };
+}
+
+// Runs a hook as a real process: one JSON object on stdin, the state folder
 // in the environment.
-function runStop(state: string): Promise<{ code: number | null; stderr: string }> {
+function runHook(
+  file: string,
+  state: string,
+  input: string,
+): Promise<{ code: number | null; stderr: string }> {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [HOOK], { env: { ...process.env, NOCTULE_STATE: state } });
+    const child = spawn(process.execPath, [file], { env: { ...process.env, NOCTULE_STATE: state } });
     let stderr = "";
     child.stderr.on("data", (chunk) => {
       stderr += chunk.toString();
     });
     child.on("exit", (code) => resolve({ code, stderr }));
     child.on("error", () => resolve({ code: -1, stderr }));
-    child.stdin.end(STOP_INPUT);
+    child.stdin.end(input);
   });
 }
+
+const runStop = (state: string): Promise<{ code: number | null; stderr: string }> =>
+  runHook(HOOK, state, STOP_INPUT);
+
+const writeCall = (path: string, cwd: string): string =>
+  JSON.stringify({ tool_name: "Write", tool_input: { file_path: path }, cwd });
 
 function stopJson(state: string): unknown {
   return JSON.parse(readFileSync(join(state, "stop.json"), "utf8"));
 }
 
-type Line = { time: string; job: string; result: string; sentence: string };
+type LogLine = { time: string; job: string; result: string; sentence: string; ok?: boolean };
 
-function logged(state: string): Line[] {
-  return readFileSync(join(state, "stop.jsonl"), "utf8")
+function logged(state: string, name: string): LogLine[] {
+  return readFileSync(join(state, name), "utf8")
     .trim()
     .split("\n")
-    .map((line) => JSON.parse(line) as Line);
+    .map((line) => JSON.parse(line) as LogLine);
 }
 
 function turnOf(state: string): Record<string, unknown> {
@@ -90,16 +108,24 @@ function turnOf(state: string): Record<string, unknown> {
 }
 
 describe("readTurn", () => {
-  it("reads app, card, url and the refusals so far", () => {
+  it("reads settings, card, url and the refusals so far", () => {
     const state = fresh("stop-turn");
-    writeTurn(state, { app: DEMO, card: { id: "x" }, url: "http://bench", refusals: 2 });
-    expect(readTurn(state)).toEqual({ app: DEMO, card: { id: "x" }, url: "http://bench", refusals: 2 });
+    const work = fresh("stop-work");
+    const file = turnFile({ id: "x" }, "http://bench", work, 2);
+    writeTurn(state, file);
+    expect(readTurn(state)).toEqual({
+      file,
+      settings: DEMO,
+      card: { id: "x" },
+      url: "http://bench",
+      refusals: 2,
+    });
   });
 
   it("defaults refusals to 0", () => {
     const state = fresh("stop-turn");
-    mkdirSync(state, { recursive: true });
-    writeFileSync(join(state, "turn.json"), JSON.stringify({ app: DEMO, card: {}, url: "http://bench" }));
+    const work = fresh("stop-work");
+    writeTurn(state, turnFile({}, "http://bench", work));
     expect(readTurn(state)?.refusals).toBe(0);
   });
 
@@ -116,7 +142,7 @@ describe("readTurn", () => {
     expect(readTurn(state)).toBeNull();
     writeFileSync(join(state, "turn.json"), JSON.stringify({ url: "http://bench", card: {} }));
     expect(readTurn(state)).toBeNull();
-    writeFileSync(join(state, "turn.json"), JSON.stringify({ app: DEMO, card: {} }));
+    writeFileSync(join(state, "turn.json"), JSON.stringify({ settings: DEMO, card: {} }));
     expect(readTurn(state)).toBeNull();
   });
 });
@@ -146,7 +172,7 @@ describe("the send-back and the state helpers", () => {
     const state = fresh("stop-log");
     record(state, { time: "t", job: "j", result: "works", sentence: "" });
     record(state, { time: "u", job: "k", result: "refused", sentence: "why" });
-    const lines = logged(state);
+    const lines = logged(state, "stop.jsonl");
     expect(lines).toHaveLength(2);
     expect(lines[1]).toMatchObject({ job: "k", result: "refused", sentence: "why" });
     // A state that is a file, not a folder: the log cannot be written.
@@ -161,21 +187,27 @@ describe("the send-back and the state helpers", () => {
     expect(existsSync(join(state, "stop.json"))).toBe(false);
     letGo(state, "limit");
     expect(stopJson(state)).toEqual({ let_go: "limit" });
+    letGo(state, "unclear");
+    expect(stopJson(state)).toEqual({ let_go: "unclear" });
     const blocked = join(fresh("stop-json"), "taken");
     writeFileSync(blocked, "not a folder");
     expect(() => letGo(blocked, "bench")).not.toThrow();
   });
 
-  it("counts the refusal in turn.json, with no temporary file left", () => {
+  it("counts the refusal in turn.json and keeps every other field", () => {
     const state = fresh("stop-count");
-    const turn: StopTurn = { app: DEMO, card: { id: "x" }, url: "http://bench", refusals: 1 };
-    writeTurn(state, turn);
-    saveRefusal(state, turn);
-    expect(turnOf(state)).toEqual({ ...turn, refusals: 2 });
+    const work = fresh("stop-work");
+    mkdirSync(join(work, "src"), { recursive: true });
+    const file = turnFile({ id: "x" }, "http://bench", work, 1);
+    writeTurn(state, file);
+    const turn = readTurn(state);
+    expect(turn).not.toBeNull();
+    expect(saveRefusal(state, turn as NonNullable<typeof turn>)).toBe(true);
+    expect(turnOf(state)).toEqual({ ...file, refusals: 2 });
     expect(existsSync(join(state, "turn.json.tmp"))).toBe(false);
     const blocked = join(fresh("stop-count"), "taken");
     writeFileSync(blocked, "not a folder");
-    expect(() => saveRefusal(blocked, turn)).not.toThrow();
+    expect(saveRefusal(blocked, turn as NonNullable<typeof turn>)).toBe(false);
   });
 });
 
@@ -183,13 +215,11 @@ describe("the stop hook as a process", () => {
   it("refuses on the demo till, counts each refusal, and names the item", async () => {
     const demo = await startDemo();
     const state = fresh("stop-hook");
+    const work = fresh("stop-work");
     try {
-      writeTurn(state, {
-        app: DEMO,
-        card: demoCard("till-change-price"),
-        url: new URL("/", demo.url).toString(),
-        refusals: 0,
-      });
+      writeTurn(state, turnFile(demoCard("till-change-price"), new URL("/", demo.url).toString(), work));
+      // An answer left over from an earlier check must not survive this one.
+      writeFileSync(join(state, "stop.json"), '{"let_go":"works"}');
       const first = await runStop(state);
       expect(first.code).toBe(2);
       expect(first.stderr).toContain("Oat milk");
@@ -197,8 +227,12 @@ describe("the stop hook as a process", () => {
       expect(first.stderr).not.toContain("data-testid");
       expect(first.stderr).not.toContain("Cheddar cheese");
       expect(turnOf(state).refusals).toBe(1);
+      expect(turnOf(state).allowed).toEqual([work]);
       expect(existsSync(join(state, "stop.json"))).toBe(false);
-      expect(logged(state).at(-1)).toMatchObject({ job: "till-change-price", result: "refused" });
+      expect(logged(state, "stop.jsonl").at(-1)).toMatchObject({
+        job: "till-change-price",
+        result: "refused",
+      });
 
       const second = await runStop(state);
       expect(second.code).toBe(2);
@@ -211,19 +245,23 @@ describe("the stop hook as a process", () => {
   it("after the cap it lets the turn end without a pass", async () => {
     const demo = await startDemo();
     const state = fresh("stop-hook");
+    const work = fresh("stop-work");
     try {
-      writeTurn(state, {
-        app: DEMO,
-        card: demoCard("till-change-price"),
-        url: new URL("/", demo.url).toString(),
-        refusals: LIMITS.STOP_HOOK_REFUSALS,
-      });
+      writeTurn(
+        state,
+        turnFile(
+          demoCard("till-change-price"),
+          new URL("/", demo.url).toString(),
+          work,
+          LIMITS.STOP_HOOK_REFUSALS,
+        ),
+      );
       const result = await runStop(state);
       expect(result.code).toBe(0);
       expect(result.stderr).toBe("");
       expect(stopJson(state)).toEqual({ let_go: "limit" });
       expect(turnOf(state).refusals).toBe(LIMITS.STOP_HOOK_REFUSALS);
-      expect(logged(state).at(-1)?.result).toBe("limit");
+      expect(logged(state, "stop.jsonl").at(-1)?.result).toBe("limit");
     } finally {
       await demo.close();
     }
@@ -249,18 +287,17 @@ describe("the stop hook as a process", () => {
     const { startDemo: startRepaired } = await import(pathToFileURL(join(repaired, "server.ts")).href);
     const demo = await startRepaired();
     const state = fresh("stop-hook");
+    const work = fresh("stop-work");
     try {
-      writeTurn(state, {
-        app: repaired,
-        card: demoCard("till-remove-line"),
-        url: new URL("/", demo.url).toString(),
-        refusals: 0,
-      });
+      writeTurn(state, turnFile(demoCard("till-remove-line"), new URL("/", demo.url).toString(), work));
       const result = await runStop(state);
       expect(result.code).toBe(0);
       expect(result.stderr).toBe("");
       expect(stopJson(state)).toEqual({ let_go: "works" });
-      expect(logged(state).at(-1)).toMatchObject({ job: "till-remove-line", result: "works" });
+      expect(logged(state, "stop.jsonl").at(-1)).toMatchObject({
+        job: "till-remove-line",
+        result: "works",
+      });
     } finally {
       await demo.close();
     }
@@ -271,31 +308,48 @@ describe("the stop hook as a process", () => {
     const port = new URL(dead.url).port;
     await dead.close();
     const state = fresh("stop-hook");
-    writeTurn(state, {
-      app: DEMO,
-      card: demoCard("till-add-item"),
-      url: `http://127.0.0.1:${port}`,
-      refusals: 0,
-    });
+    const work = fresh("stop-work");
+    writeTurn(state, turnFile(demoCard("till-add-item"), `http://127.0.0.1:${port}`, work));
     const result = await runStop(state);
     expect(result.code).toBe(0);
     expect(result.stderr).toBe("");
     expect(stopJson(state)).toEqual({ let_go: "bench" });
-    expect(logged(state).at(-1)?.result).toBe("bench");
+    expect(logged(state, "stop.jsonl").at(-1)?.result).toBe("bench");
   }, 120_000);
 
-  it("ends by itself when turn.json cannot be read", async () => {
+  it("lets go as unclear when turn.json cannot be read", async () => {
     const state = fresh("stop-hook");
     const result = await runStop(state);
     expect(result.code).toBe(0);
-    expect(existsSync(join(state, "stop.json"))).toBe(false);
-    expect(logged(state).at(-1)?.result).toBe("unclear");
+    expect(stopJson(state)).toEqual({ let_go: "unclear" });
+    expect(logged(state, "stop.jsonl").at(-1)?.result).toBe("unclear");
   });
+
+  it("on one turn.json, a refusal keeps the fence's allowed list working", async () => {
+    const demo = await startDemo();
+    const state = fresh("stop-hook");
+    const work = fresh("stop-work");
+    mkdirSync(join(work, "src"), { recursive: true });
+    try {
+      writeTurn(state, turnFile(demoCard("till-change-price"), new URL("/", demo.url).toString(), work));
+      // Stop refuses once and writes the count back into the shared file.
+      const stop = await runStop(state);
+      expect(stop.code).toBe(2);
+      expect(turnOf(state).refusals).toBe(1);
+      // The fence still allows an edit inside the allowed folder.
+      const fence = await runHook(FENCE, state, writeCall(join(work, "src", "ok.ts"), work));
+      expect(fence.code).toBe(0);
+      expect(logged(state, "fence.jsonl").at(-1)?.ok).toBe(true);
+      expect(turnOf(state).allowed).toEqual([work]);
+    } finally {
+      await demo.close();
+    }
+  }, 120_000);
 });
 
-// The hook file is imported nowhere else, so it must not end the test run.
-describe("the hook file carries no stray files", () => {
-  it("keeps the hooks folder to the hooks", () => {
+// The hooks folder is named in the sheet; it must hold the hooks only.
+describe("the hooks folder", () => {
+  it("keeps the folder to the hooks", () => {
     const hooks = fileURLToPath(new URL("../src/hands/hooks", import.meta.url));
     expect(readdirSync(hooks).sort()).toEqual(["fence.ts", "shell.ts", "stop.ts"]);
   });
