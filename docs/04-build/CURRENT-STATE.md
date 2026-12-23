@@ -2,7 +2,7 @@
 > **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
 > Difficulty: 1 easy, 5 very hard.
 
-**Now:** phase 1, names and memory.
+**Now:** phases 0 to 4 are being closed. Next: phase 5, the night.
 
 ## P0 Ground
 - [x] **0.1** Public repository and docs · difficulty 1
