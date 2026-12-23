@@ -206,6 +206,68 @@ describe("the Ear's listen", () => {
     expect(result.why).toContain("took longer than");
   });
 
+  // The page is heard to its end, then the model never answers again.
+  const silentAfterWholePage = async (finished: () => Promise<boolean>) => {
+    const run = setup(
+      ["one", "two", "three"],
+      [{ toolCalls: [call("explore", { key: "Tab", times: 4 })] }],
+      false,
+    );
+    const heard = run.provider as unknown as { generate: ModelProvider["generate"] };
+    const first = heard.generate.bind(heard);
+    let asked = 0;
+    const provider: ModelProvider = {
+      id: "silent-later",
+      supports: ["text"],
+      generate: (request) => {
+        asked += 1;
+        if (asked === 1) return first(request);
+        return new Promise((_, reject) => {
+          request.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+        });
+      },
+    };
+    return listen({
+      card: CARD,
+      listener: fakeListener(join(folder, "late.jsonl"), ["one", "two", "three"]),
+      provider,
+      shortcuts: [],
+      finished,
+      maxMs: 1500,
+    });
+  };
+
+  it("is stuck when its time is up after the whole page was heard", async () => {
+    const result = await silentAfterWholePage(async () => false);
+    expect(result).toMatchObject({ result: "stuck", agreed: true, broken: false });
+    expect(result.claim).toContain("its time was used up");
+  });
+
+  it("is stuck when its keys are gone after the whole page was heard", async () => {
+    const walk = { toolCalls: [call("explore", { key: "Tab", times: 40 })] };
+    const run = setup(
+      Array.from({ length: 130 }, (_, at) => `stop ${at}`),
+      [
+        ...Array.from({ length: 15 }, () => walk),
+        { content: "I could not find it." },
+        // Omega asks once whether that is really all.
+        { content: "I could not find it." },
+      ],
+      false,
+    );
+    const result = await run.listen();
+    expect(result).toMatchObject({ keys: LIMITS.EAR_KEYS, result: "stuck", agreed: true });
+    expect(result.claim).toContain("its keys were used up");
+  });
+
+  it("stays unclear when its time is up and the last look says done, or fails", async () => {
+    expect((await silentAfterWholePage(async () => true)).result).toBe("unclear");
+    const failed = await silentAfterWholePage(async () => {
+      throw new Error("the page is gone");
+    });
+    expect(failed.result).toBe("unclear");
+  });
+
   it("finish the job", async () => {
     const run = setup(
       ["one", "two", "three", "four", "five", "six", "seven"],
