@@ -47,6 +47,12 @@ export async function head(dir: string): Promise<string> {
   return (await runGit(dir, ["rev-parse", "HEAD"])).trim();
 }
 
+// The checked-out branch, or null when HEAD is detached.
+export async function branchOf(dir: string): Promise<string | null> {
+  const name = (await runGit(dir, ["branch", "--show-current"])).trim();
+  return name === "" ? null : name;
+}
+
 export async function isClean(dir: string): Promise<boolean> {
   return (await runGit(dir, ["status", "--porcelain"])).trim() === "";
 }
