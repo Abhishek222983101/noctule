@@ -111,7 +111,7 @@ it("without the fix the old value is still there: failed, naming it", async () =
   const app = await openTill(repo, "main");
   // The route the fix needs lands on other controls on the unfixed till, and
   // the price is never touched: after the reload it still reads £1.85.
-  const route = ["Tab x 2", "Enter", "Control+a", '"2.10"', "Enter"];
+  const route = ["Tab x 3", "Enter", "Control+a", '"2.10"', "Enter"];
 
   const result = await saved({
     card: PRICE_CARD,
@@ -163,7 +163,7 @@ it("a till whose save works only the first time is not failed in any run, nor pa
   const shots = newShots();
   const app = await openTill(repo, "save-once");
   // The same route the fix branch's sweep finds: the pages are alike.
-  const route = ["Tab x 2", "Enter", "Control+a", '"2.10"', "Enter"];
+  const route = ["Tab x 3", "Enter", "Control+a", '"2.10"', "Enter"];
 
   const result = await saved({
     card: PRICE_CARD,

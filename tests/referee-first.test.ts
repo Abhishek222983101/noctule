@@ -28,7 +28,7 @@ const PRICE_CARD: JobCard = parseCard(
 const DEMO_LIMITS: WalkLimits = { tabs: 40, arrows: 4 };
 
 // The route the sweep finds on every branch that fixes the price control.
-const FIX_ROUTE = ["Tab x 2", "Enter", "Control+a", '"2.10"', "Enter"];
+const FIX_ROUTE = ["Tab x 3", "Enter", "Control+a", '"2.10"', "Enter"];
 
 let repos: TillRepo[] = [];
 let benches: Bench[] = [];

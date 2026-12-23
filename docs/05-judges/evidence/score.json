@@ -1,0 +1,57 @@
+{
+  "made": "2026-12-23T07:05:46.955Z",
+  "planted": 3,
+  "map": {
+    "found": [
+      "price",
+      "remove"
+    ],
+    "missed": [
+      "open-sales"
+    ],
+    "falseAlarms": [],
+    "unclear": [],
+    "fine": [
+      "add",
+      "Reset demo data",
+      "Decrease Oat milk quantity",
+      "Increase Oat milk quantity",
+      "Take payment"
+    ]
+  },
+  "walks": {
+    "found": [
+      "price",
+      "remove",
+      "open-sales"
+    ],
+    "missed": [],
+    "falseAlarms": [],
+    "unclear": [
+      "Reset demo data",
+      "Decrease Oat milk quantity",
+      "Increase Oat milk quantity",
+      "Take payment"
+    ],
+    "fine": [
+      "add"
+    ]
+  },
+  "together": {
+    "found": [
+      "price",
+      "remove",
+      "open-sales"
+    ],
+    "missed": [],
+    "falseAlarms": [],
+    "unclear": [],
+    "fine": [
+      "add",
+      "Reset demo data",
+      "Decrease Oat milk quantity",
+      "Increase Oat milk quantity",
+      "Take payment"
+    ]
+  }
+}

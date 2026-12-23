@@ -242,7 +242,7 @@ describe("finished on the demo till", () => {
       expect(before.found).toBe("/");
       expect(before.sentence).toContain("not visible");
 
-      await resolve(page, parseAddress("open-sales")).click();
+      await resolve(page, parseAddress("open-sales")).first().click();
       const after = await finished(page, demoCard("till-open-sales"), url);
       expect(after.ok).toBe(true);
       expect(after.found).toBe("/");
@@ -263,7 +263,7 @@ describe("finished with a screen rule that says what the thing must read", () =>
     try {
       await withBrowser(async (page) => {
         await openPage(page, url, { text: "Oat milk" });
-        await resolve(page, parseAddress("open-sales")).click();
+        await resolve(page, parseAddress("open-sales")).first().click();
         const right = await finished(
           page,
           card({ screen: "/", shows: "sales-list", equals: "Today's sales" }, "Oat milk"),

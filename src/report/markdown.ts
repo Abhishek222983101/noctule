@@ -77,7 +77,7 @@ function conditionsTable(conditions: Condition[]): string[] {
 
 // One opened-up job: what changed, what was heard, the proof.
 function openedJob(job: JobReport): string[] {
-  const out = [`#### ${page(job.job)}`, ""];
+  const out = [`### ${page(job.job)}`, ""];
   out.push(`Goal: ${orNotMeasured(job.goal)}`);
   out.push(``);
   out.push(`- Heard before: ${orNotMeasured(job.heard.before)}`);
@@ -124,14 +124,12 @@ function refusal(job: JobReport): string {
 export function reportMarkdown(report: Report): string {
   const out: string[] = [];
   const start = report.times.start.value;
+  const end = report.times.end.value;
   out.push(`# The morning report — ${page(report.app)}`);
   out.push("");
   out.push(
     `${start === null ? NOT_MEASURED : localDay(start)} · night ${page(report.night)} · ` +
-      `${start === null ? NOT_MEASURED : localTime(start)} to ${orNotMeasured(report.times.end).replace(
-        NOT_MEASURED,
-        NOT_MEASURED,
-      )}`,
+      `${start === null ? NOT_MEASURED : localTime(start)} to ${end === null ? NOT_MEASURED : localTime(end)}`,
   );
   out.push("");
 
@@ -165,11 +163,10 @@ export function reportMarkdown(report: Report): string {
   out.push(cleaned.length === 0 ? "(none this night)" : cleaned.map((job) => page(job.job)).join(", "));
   out.push("");
 
-  out.push("## Who saw what");
+  out.push("## Who found what");
   out.push("");
-  out.push(`- Only SonarQube: ${list(report.whoSaw.onlySonar)}`);
-  out.push(`- Only the Ear: ${list(report.whoSaw.onlyEar)}`);
-  out.push(`- Both: ${list(report.whoSaw.both)}`);
+  out.push(`- The Ear, stuck in the page: ${list(report.whoSaw.ear)}`);
+  out.push(`- SonarQube, reading the code: ${list(report.whoSaw.sonar)}`);
   out.push("");
 
   const fine = report.jobs.filter((job) => job.outcome.value === "fine_already");

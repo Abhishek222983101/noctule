@@ -99,11 +99,11 @@ export interface Cause {
   jobs: string[];
 }
 
-// Who saw what: only SonarQube, only the Ear, both. Names job ids.
+// Who found what: the dead ends the Ear was stuck in, and the issues of
+// SonarQube's own list that were cleaned up. Names job ids.
 export interface WhoSaw {
-  onlySonar: string[];
-  onlyEar: string[];
-  both: string[];
+  ear: string[];
+  sonar: string[];
 }
 
 export interface MapPair {

@@ -136,6 +136,9 @@ button:disabled {
 }
 
 .item-price {
+  /* Placed between the stock and the button on screen, but last in the row
+     for keys, so no fix can shift an earlier control. */
+  order: 2;
   min-width: 56px;
   padding: 2px 6px;
   text-align: right;
@@ -154,6 +157,7 @@ button:disabled {
 }
 
 .add-button {
+  order: 3;
   background: var(--panel);
   border: 1px solid var(--line);
   padding: 4px 10px;
@@ -263,6 +267,25 @@ input:focus-visible,
 .open-sales:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.sale-days {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.sale-day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sale-day-name {
+  font-weight: 600;
 }
 
 .sales-panel {

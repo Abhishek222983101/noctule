@@ -5,6 +5,7 @@
 |---|---|---|
 | A keyboard can't set the Gift budget on the original app | 86 Tabs and 88 arrow keys, all the way round the page twice, never reached | 23 Dec |
 | The same walk finishes on the repaired version | Arrived at "Edit budgeted amount for Gift 75.00" after 63 Tabs; "100.00" still there after the reload. The bench swapped the versions and swapped them back | 23 Dec |
+| There is work for a night | All 19 real jobs walked with the night's own code: a mouse finishes every one, and 13 can't be finished by keyboard | 23 Dec |
 | We don't cry wolf | Three other jobs on the same untouched screens finish by keyboard: open an account, start a new one, look at last month | 23 Dec |
 | The dark part of one real screen | [Budget screen](pictures/lights-off-budget.png): lit is what a keyboard reaches. Every budgeted amount, category name and spent amount stays dark. The map refuses to be drawn when it disagrees with its own walk | 23 Dec |
 | Real Orca agrees, on the real budget app | Untouched: 100 Tabs, once round the page and on, the Gift budget is never spoken, and the amount is still 75.00 ([every phrase](evidence/budget-gift/orca-untouched.jsonl)). Repaired: "Edit budgeted amount for Gift 75.00. button" after 64 Tabs, 100 typed, still there after the reload ([every phrase](evidence/budget-gift/orca-repaired.jsonl)) | 23 Dec |
@@ -25,7 +26,13 @@
 | Two versions of the budget app are swapped and proven fresh | There and back in 7.6 s with `node tests/bench.real.ts`: every changed file is compared with what the server sends | 23 Dec |
 | Noctule itself can die in the middle of a Tirion run | `kill -9` on our driver after 2 of 6 files, with Tirion still running. The next start stopped the leftover, went on in the same session and wrote the other 4. No file was written twice | 23 Dec |
 | The screen reader decides, on two real jobs | Real Orca, keyboard only: "add Oat milk" is finished; "change its price" is not, after every stop on the page | 23 Dec |
+| A whole night survives being killed inside a fix and inside a merge | `noctule demo --kill`: 3 opened up, 1 fine already, 0 things happened twice, log whole. No key needed. Fixes recorded, SonarQube not asked, and the output says so | 23 Dec |
+| **SonarQube's own gate can refuse a dead end** | [Pull request 53](https://github.com/Abhishek222983101/noctule/pull/53), never merged: a new control that works with a mouse and that no key reaches. Noctule walked it and wrote the finding in SonarQube's import format. The unchanged gate said no, and that finding was the only issue: "A keyboard can't finish: Empty the basket." Reliability D, A is asked ([its answer](evidence/heard-by-sonarqube/answer.json)) | 23 Dec |
+| Three planted dead ends, all found, nothing imagined | `noctule score`: the map alone finds 2 of 3, the keyboard walks 3 of 3 but can't speak for four other controls; both together 3 of 3, no false alarm ([numbers](evidence/score.json)) | 23 Dec |
+| Our check can fail | `noctule break till-change-price`: finishes with the fix, stops without it, finishes again | 23 Dec |
+| The plugin installs from GitHub | `tirion plugins marketplace add Abhishek222983101/noctule`, then `install`, in an empty Tirion home. On the demo till it names all eight prices no key reaches | 23 Dec |
 | 6 h unattended | | |
 | Dead ends opened up | | |
-| Nothing done twice in Noctule itself | | |
+| Nothing done twice in Noctule itself | 20 nights on the demo till, killed 26 times: once inside each of the ten kinds of step, then at random moments. 20 of 20 ended with 3 opened up and 1 fine already, 0 things twice ([every cut](evidence/kills.json), `npm run kills -- --times 20`) | 23 Dec |
+| The whole crew with the real screen reader | `noctule demo --orca`: Orca says "Change price of Oat milk, currently £1.85. button" on the repaired page. All three repaired jobs heard ([every phrase](evidence/demo-orca/till-change-price.jsonl)), 3 min 32 s | 23 Dec |
 | False alarms on control jobs | | |

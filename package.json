@@ -12,6 +12,7 @@
     "noctule": "./src/cli.ts"
   },
   "scripts": {
+    "kills": "node tests/kill/run.ts",
     "check": "tsc --noEmit && biome ci .",
     "fix": "biome check --write .",
     "test": "vitest run --coverage",

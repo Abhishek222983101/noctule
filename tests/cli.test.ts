@@ -22,8 +22,7 @@ function capture(): { lines: string[]; out: (line: string) => void } {
   return { lines, out: (line) => lines.push(line) };
 }
 
-const SECTION_18 = ["doctor", "night", "hear", "map", "demo", "break", "plugin", "verify", "report"];
-const NOT_BUILT = ["demo", "break"];
+const SECTION_18 = ["doctor", "night", "hear", "map", "demo", "break", "score", "plugin", "verify", "report"];
 
 // A small intact night log: each line's hash covers the line before it.
 function chain(count: number): string {
@@ -85,14 +84,6 @@ describe("noctule cli", () => {
     const { lines, out } = capture();
     expect(await main(["map", "-h"], out)).toBe(0);
     expect(lines[0]).toContain("map");
-  });
-
-  it("a command that is not built yet says so in one line and ends with 3", async () => {
-    for (const name of NOT_BUILT) {
-      const { lines, out } = capture();
-      expect(await main([name], out), name).toBe(3);
-      expect(lines).toEqual([`noctule ${name}: not built yet.`]);
-    }
   });
 
   it("names an unknown command and points to --help, and returns 2", async () => {

@@ -106,6 +106,8 @@ Every answer, refusals too, goes into a hash-chained ledger.
 ## 9.12 `src/night/driver.ts`: the night
 Takes jobs from the queue, runs the steps, respects the caps, keeps the machine awake, stops cleanly at the end time. It holds no knowledge about checks or tools: it only calls the modules above.
 
+**The demo night.** `src/night/demo.ts` gives the same driver the small till: real browser, walks, checks, git and Omega; recorded fixes, and a gate that says it is a stand-in. `src/night/demoNight.ts` runs it, cuts it (`duringAct` waits until a fix or a merge is on the disk) and counts what happened twice. Both nights keep the same folder layout, so one report reads both.
+
 ## 9.13 `src/leads/`: where to look first
 Three sources, all read-only: a code scan that sees through the app's own components (37 leads in 29 files of Actual [MEASURED]), SonarQube's issue list, and the lights-off map. The **Scout** turns a lead into a job card. A card is accepted only after the Eye has done the job once by mouse.
 
@@ -121,11 +123,20 @@ Output is JSON plus a picture. The same JSON lights the windows of the building 
 ## 9.15 `src/report/`: the morning
 Reads the night folder. Writes `report.json`, the spoken bulletin and the pull request texts. It may only print numbers it can point to in the log. Spec: [REPORT-SPEC.md](../03-design/REPORT-SPEC.md).
 
+| File | Does |
+|---|---|
+| `build.ts` | The folder in, `report.json` out. What is heard after a fix is the record of the check "heard"; the seventh check is SonarQube's own answer |
+| `markdown.ts`, `bulletin.ts` | The same numbers as a page to read and as words to speak |
+| `sonar.ts` | Open dead ends in SonarQube's import format |
+| `verify.ts` | Counts the night again; with the network it also asks GitHub and SonarQube, without a key |
+
 ## 9.16 `plugin/`: Noctule by day
 A Tirion plugin: a `listen` tool, a skill and the Stop hook. A developer at noon can ask Tirion "what does this page sound like?" and Tirion can't finish an interface change that breaks a known route.
 
 ## 9.17 `demo-app/`: small enough to break
 A tiny shop till with four jobs: three planted dead ends and one that works. Used by the tests, the judges' demo and the published score.
+
+`answer-key.json` says what is planted, and the crew never reads it. `src/score.ts` compares. `patches/` holds the recorded fixes; `noctule break` puts one in, takes it out and puts it in again.
 
 ## 9.18 `site/`: the story and the report
 See section 19.

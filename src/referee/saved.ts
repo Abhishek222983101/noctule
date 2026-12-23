@@ -9,6 +9,7 @@ import type { Page } from "playwright";
 import { LIMITS } from "../canon.ts";
 import type { JobCard } from "../jobs/card.ts";
 import { finished, type Waits } from "../jobs/finished.ts";
+import { pressAll } from "../jobs/keys.ts";
 import { runMouse } from "../jobs/steps.ts";
 import { expandKeys } from "../senses/replay.ts";
 import { type CheckAnswer, type CheckResult, type CheckState, runCheck, saveEvidence } from "./result.ts";
@@ -45,15 +46,6 @@ async function cameBack(page: Page, card: JobCard): Promise<boolean> {
   }
 }
 
-// The route's keys, one press or one typed entry at a time, on what has focus.
-async function pressRoute(page: Page, route: string[]): Promise<void> {
-  for (const press of expandKeys(route)) {
-    const typed = /^"(.*)"$/s.exec(press);
-    if (typed !== null) await page.keyboard.type(typed[1] ?? "");
-    else await page.keyboard.press(press);
-  }
-}
-
 export async function saved(input: SavedInput): Promise<CheckResult> {
   return runCheck("saved", async () => {
     const repeats = input.repeats ?? LIMITS.REPEATS;
@@ -66,7 +58,7 @@ export async function saved(input: SavedInput): Promise<CheckResult> {
       const opened = await input.open();
       try {
         if (input.card.prepare !== undefined) await runMouse(opened.page, input.card.prepare);
-        await pressRoute(opened.page, input.route);
+        await pressAll(opened.page, expandKeys(input.route));
         const outcome = await finished(opened.page, input.card, opened.page.url(), input.waits);
         said = outcome.sentence;
         lines.push(`Replay ${n} of ${repeats}: ${outcome.ok ? "held" : "did not hold"}: ${outcome.sentence}`);

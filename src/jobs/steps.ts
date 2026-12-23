@@ -8,6 +8,7 @@
 import type { Locator, Page } from "playwright";
 import { find, parseAddress } from "./address.ts";
 import type { MouseStep } from "./card.ts";
+import { LAST_GAP_MS, rest, STEP_GAP_MS, TYPE_GAP_MS } from "./keys.ts";
 
 // A person's mouse rests on a thing before it clicks: on some pages the box is
 // only drawn while the mouse is over the row, and the hover may redraw it.
@@ -26,12 +27,10 @@ export type StepPace = {
 
 const DEFAULT_PACE: StepPace = {
   appearMs: 5_000,
-  typeGapMs: 30,
-  stepGapMs: 150,
-  lastStepGapMs: 500,
+  typeGapMs: TYPE_GAP_MS,
+  stepGapMs: STEP_GAP_MS,
+  lastStepGapMs: LAST_GAP_MS,
 };
-
-const sleep = (ms: number) => new Promise<void>((settle) => setTimeout(settle, ms));
 
 // Exactly one visible thing, waited for up to limitMs (polling, because the
 // page may still be drawing it), or an error that carries the step's number,
@@ -45,7 +44,7 @@ async function findOne(page: Page, number: number, click: string, limitMs: numbe
       if (Date.now() >= deadline) {
         throw new Error(`step ${number} ("${click}"): ${(error as Error).message}`, { cause: error });
       }
-      await sleep(APPEAR_POLL_MS);
+      await rest(APPEAR_POLL_MS);
     }
   }
 }
@@ -67,6 +66,6 @@ export async function runMouse(page: Page, steps: MouseStep[], pace: Partial<Ste
     } else {
       await page.keyboard.press(step.press);
     }
-    await sleep(number === steps.length ? speed.lastStepGapMs : speed.stepGapMs);
+    await rest(number === steps.length ? speed.lastStepGapMs : speed.stepGapMs);
   }
 }

@@ -165,12 +165,27 @@ function reasonCodesOf(decision: PromotionDecision): string[] {
   return [...(policy?.reasonCodes ?? [])];
 }
 
-function verdictOf(decision: PromotionDecision, entry: number): Verdict {
+// The verdict for a person, and for Tirion when it is sent back: which check
+// said what. The kernel's own reason stays in the ledger.
+function sentenceOf(word: Verdict["word"], commit: string, results: readonly JudgedResult[]): string {
+  if (word === "promote") return `all seven checks passed on commit ${commit.slice(0, 7)}.`;
+  const state = word === "reject" ? "failed" : "unclear";
+  const said = results.filter((one) => one.state === state).map((one) => one.sentence);
+  const missing = CHECKS.filter((row) => !results.some((one) => one.check === row.id)).map((row) => row.id);
+  if (word === "needs_human" && missing.length > 0)
+    said.push(`checks that did not run: ${missing.join(", ")}`);
+  return said.length > 0
+    ? said.join(" ")
+    : `no check says why commit ${commit.slice(0, 7)} may not be merged.`;
+}
+
+function verdictOf(decision: PromotionDecision, entry: number, results: readonly JudgedResult[]): Verdict {
   const word = decision.decision;
   if (word !== "promote" && word !== "reject" && word !== "needs_human") {
     throw new Error(`the promotion kernel answered "${word}", which is not a verdict`);
   }
-  return { word, sentence: decision.reason, reasons: reasonCodesOf(decision), entry };
+  const sentence = sentenceOf(word, decision.subject.id, results);
+  return { word, sentence, reasons: reasonCodesOf(decision), entry };
 }
 
 type Marked = { job: string; results: string };
@@ -213,7 +228,7 @@ export function decide(input: DecideInput): Verdict {
       mark.job === job &&
       mark.results === fingerprint
     ) {
-      return verdictOf(entry.decision, position + 1);
+      return verdictOf(entry.decision, position + 1, proofed);
     }
   }
   const subject = { kind: SUBJECT_KIND, id: commit, metadata: { job } };
@@ -230,7 +245,7 @@ export function decide(input: DecideInput): Verdict {
     ...decided,
     metadata: { ...decided.metadata, noctule: { job, results: fingerprint } },
   });
-  return verdictOf(decided, ledger.list().length);
+  return verdictOf(decided, ledger.list().length, proofed);
 }
 
 // The last word the ledger holds for one commit, read through the same ledger
@@ -247,7 +262,7 @@ export function lastWord(ledgerFile: string, commit: string): Verdict["word"] | 
   let word: Verdict["word"] | null = null;
   for (const entry of ledger.list()) {
     if (entry.decision.subject.id.toLowerCase() === commit.toLowerCase()) {
-      word = verdictOf(entry.decision, 0).word;
+      word = verdictOf(entry.decision, 0, []).word;
     }
   }
   return word;

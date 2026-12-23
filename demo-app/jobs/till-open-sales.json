@@ -1,10 +1,11 @@
 {
   "id": "till-open-sales",
-  "goal": "Open the sales list",
+  "goal": "Open today's sales",
   "start": "/",
   "ready": { "text": "Oat milk" },
-  "mouse": [{ "click": "open-sales" }],
-  "target": "open-sales",
+  "mouse": [{ "click": "row(Today) > open-sales" }],
+  "target": "row(Today) > open-sales",
   "mustHear": ["sales"],
-  "finished": { "screen": "/", "shows": "sales-list" }
+  "finished": { "screen": "/", "shows": "sales-list", "equals": "Today's sales" },
+  "variation": { "row": "Yesterday", "equals": "Yesterday's sales" }
 }

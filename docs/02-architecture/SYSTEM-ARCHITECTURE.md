@@ -401,7 +401,7 @@ sequenceDiagram
 
 **After the night: side by side.** The report has a table with three columns: only SonarQube saw it, only the Ear heard it, both. They cover different halves. SonarQube knows if the code will age well. The Ear knows if a person can finish.
 
-**The gate can learn to hear.** SonarQube Cloud can import findings from other tools ("generic issue data"). `noctule report --sonar` writes each proven dead end as such a finding, at the line of the control. A project that runs its analysis in CI adds one setting and sees dead ends next to everything else. Whether the unchanged gate then refuses such a pull request is [OPEN: Q-06], to be proven on our own repository before we claim it.
+**The gate can learn to hear.** SonarQube Cloud can import findings from other tools ("generic issue data"). `noctule report --sonar` writes each proven dead end as such a finding, at the line of the control. A project that runs its analysis in CI adds one setting and sees dead ends next to everything else. The unchanged gate then refuses such a pull request: [tried on our own repository](https://github.com/Abhishek222983101/noctule/pull/53), where the dead end was the only issue [MEASURED].
 
 **Our own repository** is also behind SonarQube, with coverage from our tests, and `main` accepts nothing that fails the gate.
 

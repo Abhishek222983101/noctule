@@ -1,0 +1,293 @@
+{
+  "made": "2026-12-23T07:20:46.090Z",
+  "seed": 23,
+  "nights": 20,
+  "kills": 26,
+  "good": 20,
+  "rounds": [
+    {
+      "round": 1,
+      "cuts": [
+        {
+          "planned": "inside eye",
+          "during": "till-add-item/eye"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 144
+    },
+    {
+      "round": 2,
+      "cuts": [
+        {
+          "planned": "inside sweep",
+          "during": "till-add-item/sweep"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 144
+    },
+    {
+      "round": 3,
+      "cuts": [
+        {
+          "planned": "inside ear",
+          "during": "till-open-sales/ear"
+        },
+        {
+          "planned": "after 3.9 s",
+          "during": "till-remove-line/eye"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 147
+    },
+    {
+      "round": 4,
+      "cuts": [
+        {
+          "planned": "inside fix",
+          "during": "till-change-price/fix"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 144
+    },
+    {
+      "round": 5,
+      "cuts": [
+        {
+          "planned": "inside commit",
+          "during": "till-change-price/commit"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 146
+    },
+    {
+      "round": 6,
+      "cuts": [
+        {
+          "planned": "inside check",
+          "during": "till-change-price/check"
+        },
+        {
+          "planned": "after 3.0 s",
+          "during": "between steps"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 149
+    },
+    {
+      "round": 7,
+      "cuts": [
+        {
+          "planned": "inside open",
+          "during": "till-change-price/open"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 146
+    },
+    {
+      "round": 8,
+      "cuts": [
+        {
+          "planned": "inside gate",
+          "during": "till-change-price/gate"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 146
+    },
+    {
+      "round": 9,
+      "cuts": [
+        {
+          "planned": "inside decide",
+          "during": "till-change-price/decide"
+        },
+        {
+          "planned": "after 23.7 s",
+          "during": "till-open-sales/check"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 155
+    },
+    {
+      "round": 10,
+      "cuts": [
+        {
+          "planned": "inside merge",
+          "during": "till-change-price/merge"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 146
+    },
+    {
+      "round": 11,
+      "cuts": [
+        {
+          "planned": "inside dawn",
+          "during": "till-add-item/dawn"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 140
+    },
+    {
+      "round": 12,
+      "cuts": [
+        {
+          "planned": "after 34.1 s",
+          "during": "till-change-price/sweep-fix"
+        },
+        {
+          "planned": "after 12.4 s",
+          "during": "till-change-price/check"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 155
+    },
+    {
+      "round": 13,
+      "cuts": [
+        {
+          "planned": "after 24.1 s",
+          "during": "till-open-sales/sweep"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 152
+    },
+    {
+      "round": 14,
+      "cuts": [
+        {
+          "planned": "after 56.8 s",
+          "during": "till-open-sales/sweep-again"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 151
+    },
+    {
+      "round": 15,
+      "cuts": [
+        {
+          "planned": "after 105.4 s",
+          "during": "till-remove-line/check"
+        },
+        {
+          "planned": "after 30.8 s",
+          "during": "between steps"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 188
+    },
+    {
+      "round": 16,
+      "cuts": [
+        {
+          "planned": "after 1.5 s",
+          "during": "between steps"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 143
+    },
+    {
+      "round": 17,
+      "cuts": [
+        {
+          "planned": "after 78.5 s",
+          "during": "till-open-sales/check"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 158
+    },
+    {
+      "round": 18,
+      "cuts": [
+        {
+          "planned": "after 23.5 s",
+          "during": "till-open-sales/sweep"
+        },
+        {
+          "planned": "after 3.7 s",
+          "during": "between steps"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 156
+    },
+    {
+      "round": 19,
+      "cuts": [
+        {
+          "planned": "after 108.9 s",
+          "during": "till-remove-line/check"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 158
+    },
+    {
+      "round": 20,
+      "cuts": [
+        {
+          "planned": "after 92.8 s",
+          "during": "till-remove-line/sweep-fix"
+        }
+      ],
+      "good": true,
+      "ended": "3 opened up, 1 fine already, 0 other",
+      "twice": 0,
+      "seconds": 145
+    }
+  ]
+}

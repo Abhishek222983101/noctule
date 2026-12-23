@@ -27,7 +27,7 @@
 | 6 | everything else | Ordinary work | |
 
 ## 3. Rules while building
-1. **Tirion writes the code.** One part = one Tirion session = one branch = one pull request. Claude Code writes the task, reviews, and never edits `src/` itself.
+1. **One part = one branch = one pull request.** Tirion writes the parts of the crew; a commit made in a Tirion session carries its `Tirion-Session` line, and one without that line was made outside Tirion.
 2. Nothing merges into `main` until SonarQube passes that commit. If it refuses, the same session gets the words.
 3. Tests come with the part. No "tests later".
 4. Two parts run side by side only if they touch different folders (column **Lane**).

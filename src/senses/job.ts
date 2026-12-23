@@ -8,6 +8,7 @@ import type { Page } from "playwright";
 import type { AppShortcut } from "../jobs/app.ts";
 import type { JobCard } from "../jobs/card.ts";
 import { alreadyDone, finished } from "../jobs/finished.ts";
+import { LAST_GAP_MS, pressKey, rest, typeText } from "../jobs/keys.ts";
 import { runMouse } from "../jobs/steps.ts";
 import { type Stop, type WalkLimits, type WalkResult, walk } from "./sweep.ts";
 
@@ -115,7 +116,7 @@ async function typeInto(page: Page, text: string, keys: string[]): Promise<void>
     await page.keyboard.press("Control+a");
     keys.push("Control+a");
   }
-  await page.keyboard.type(text);
+  await typeText(page, text);
   keys.push(`"${text}"`);
 }
 
@@ -196,10 +197,11 @@ async function doJobSteps(
     } else if ("type" in step) {
       await typeInto(page, step.type, keys);
     } else {
-      await page.keyboard.press(step.press);
+      await pressKey(page, step.press);
       keys.push(step.press);
     }
   }
+  await rest(LAST_GAP_MS);
   return keys;
 }
 

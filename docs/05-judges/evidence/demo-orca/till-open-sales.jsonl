@@ -1,0 +1,19 @@
+{"key":"Tab","said":"banner. Reset demo data. button","ms":1227,"driver":"orca","i":0}
+{"key":"Tab","said":"leaving banner.. main content. ITEMS FOR SALE. region. List with 8 items. Add Oat milk to basket. button","ms":1060,"driver":"orca","i":1}
+{"key":"Tab","said":"Change price of Oat milk, currently £1.85. button","ms":1060,"driver":"orca","i":2}
+{"key":"Tab","said":"Add Sourdough loaf to basket. button","ms":1083,"driver":"orca","i":3}
+{"key":"Tab","said":"Change price of Sourdough loaf, currently £2.40. button","ms":1039,"driver":"orca","i":4}
+{"key":"Tab","said":"Add Free-range eggs to basket. button","ms":1045,"driver":"orca","i":5}
+{"key":"Tab","said":"Change price of Free-range eggs, currently £3.15. button","ms":1057,"driver":"orca","i":6}
+{"key":"Tab","said":"Add Cheddar cheese to basket. button","ms":1048,"driver":"orca","i":7}
+{"key":"Tab","said":"Change price of Cheddar cheese, currently £4.60. button","ms":1040,"driver":"orca","i":8}
+{"key":"Tab","said":"Add Bramley apples to basket. button","ms":1084,"driver":"orca","i":9}
+{"key":"Tab","said":"Change price of Bramley apples, currently £0.80. button","ms":1045,"driver":"orca","i":10}
+{"key":"Tab","said":"Add Dark chocolate to basket. button","ms":1045,"driver":"orca","i":11}
+{"key":"Tab","said":"Change price of Dark chocolate, currently £1.95. button","ms":1059,"driver":"orca","i":12}
+{"key":"Tab","said":"Add Sparkling water to basket. button","ms":1072,"driver":"orca","i":13}
+{"key":"Tab","said":"Change price of Sparkling water, currently £0.95. button","ms":1095,"driver":"orca","i":14}
+{"key":"Tab","said":"Add Basmati rice to basket. button","ms":1072,"driver":"orca","i":15}
+{"key":"Tab","said":"Change price of Basmati rice, currently £2.25. button","ms":1091,"driver":"orca","i":16}
+{"key":"Tab","said":"leaving list.. leaving region.. DAY SO FAR. region. List with 2 items. Open today's sales. button","ms":1100,"driver":"orca","i":17}
+{"key":"Enter","said":"return","ms":1037,"driver":"orca","i":18}

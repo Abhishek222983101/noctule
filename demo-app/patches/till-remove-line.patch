@@ -1,0 +1,30 @@
+diff --git a/till.js b/till.js
+--- a/till.js
++++ b/till.js
+@@ -276,8 +276,12 @@ function renderBasketLine(line) {
+   qtyBox.append(plus);
+   row.append(qtyBox);
+   row.append(el("span", "line-total", money(item.price * line.qty)));
+-  const remove = el("span", "line-remove");
++  // The cross must be reachable without a mouse: as a button it joins the tab
++  // order and Enter removes the line, like the click did.
++  const remove = el("button", "line-remove");
++  remove.type = "button";
+   remove.dataset.testid = "remove";
++  remove.setAttribute("aria-label", `Remove ${line.name} from basket`);
+   remove.append(crossSvg());
+   remove.addEventListener("click", () => removeLine(line.name));
+   row.append(remove);
+diff --git a/till.css b/till.css
+--- a/till.css
++++ b/till.css
+@@ -205,6 +205,9 @@ button:disabled {
+   padding: 4px;
+   color: var(--muted);
+   cursor: pointer;
++  /* As a button the cross gets user-agent chrome the span never had. */
++  background: none;
++  border: none;
+ }
+
+ .line-remove:hover {
