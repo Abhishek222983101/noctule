@@ -48,7 +48,7 @@ Pictures are taken with animations off and the pointer parked, at 1440 × 900.
 **Instructions that worked in the trial**
 > You use a computer by keyboard and screen reader only. You cannot see the screen. You only know what is spoken. The goal belongs to the page you start on: do not open other files, accounts or settings to look for it. Try to finish the goal the way a patient, skilled person would. A button with no name tells you nothing. When it is done, answer DONE and the evidence you heard. If there is no way, call stuck first; when it is accepted, answer STUCK and say in one or two plain sentences what you heard and what was missing. Never guess that something worked.
 
-**The result is read from code, not from its answer.** DONE counts only if the saved value is there. STUCK counts only if `stuck` was accepted. Anything else is "gave up early" and is run once more, then `unclear`.
+**The result is read from code, not from its answer.** DONE counts only if the saved value is there. STUCK counts only if `stuck` was accepted. Anything else is "gave up early" and is run once more, then `unclear`. A fault of the box, Orca or the model is no listening: one is forgiven, the next one counts.
 
 ## Hands: Tirion
 **The work order** (`order.md`), always these parts in this order:

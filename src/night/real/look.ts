@@ -39,6 +39,8 @@ const BENCH_TRIES = 3;
 // One listening, and once more when the box died or the listening came back
 // unclear. After that the result is unclear with the reason.
 const EAR_ATTEMPTS = 2;
+// A fault of the box, Orca or the model is no listening. One is forgiven.
+const EAR_FAULTS = 1;
 // How far the map tours a screen: the values tests/map.real.ts measured the
 // real map with (160 parts).
 const MAP_LIMITS: MapLimits = { clicks: 12, tabs: 400, arrows: 40 };
@@ -285,6 +287,12 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
   // moved aside before the next, so none of it mixes in.
   const phrases: string[] = [];
   let doneBefore = false;
+  let faults = 0;
+  // One fault gives its attempt back; the next one is counted like any other.
+  const forgiven = (): number => {
+    faults += 1;
+    return faults <= EAR_FAULTS ? 1 : 0;
+  };
   for (let attempt = 0; attempt < EAR_ATTEMPTS; attempt += 1) {
     try {
       // Every attempt has its own record file: what an earlier listening
@@ -310,6 +318,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
       // stuck listening whose claim held ends the part at once.
       if (said.result === "unclear" || said.result === "gave_up") {
         reason = said.why === "" ? "the listening came back unclear" : said.why;
+        if (said.broken === true) attempt -= forgiven();
         continue;
       }
       // finished and stuck go on only when the claim agreed with what
@@ -342,6 +351,7 @@ async function earPart(place: Place, tools: Required<LookTools>, card: JobCard):
     } catch (error) {
       reason = plain(error);
       phrases.push(...recordPhrases(record));
+      attempt -= forgiven();
     }
   }
   return {

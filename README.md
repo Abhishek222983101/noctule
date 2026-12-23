@@ -10,7 +10,7 @@ Noctule is a night crew of AI agents. While you sleep, it uses your web app with
 
 [![A tall brick house at night with a bat hanging from the street lamp. Each window is one control of a real budget app. Beside it: Take away the mouse, 454 controls go dark.](docs/05-judges/pictures/story.webp)](https://noctule-night.vercel.app)
 
-> Built for the WeMakeDevs Night Shift hackathon (17 to 23 December 2026). **The unattended night on the real app is running.** Its results are added here only once it has produced them.
+> Built for the WeMakeDevs Night Shift hackathon (17 to 23 December 2026). **The night on the real app is running.** Its results are added here only once it has produced them.
 
 ## For judges
 | You score | Start here | Check it yourself |
@@ -69,7 +69,7 @@ Every agent is missing a sense, so none can mark its own work.
 | Planted dead ends | Three of three found, no false alarm; [each sense alone misses or can't say some](docs/05-judges/evidence/score.json) |
 | Pulling the plug | 20 nights killed 26 times, inside every kind of step: **20 of 20 finished, nothing twice** ([every cut](docs/05-judges/evidence/kills.json)) |
 
-Evidence for each line: [PROOFS](docs/05-judges/PROOFS.md). Still to come: the results of the unattended night on the real app. Live list: [CURRENT-STATE](docs/04-build/CURRENT-STATE.md).
+Evidence for each line: [PROOFS](docs/05-judges/PROOFS.md). Still to come: the results of the night on the real app. Live list: [CURRENT-STATE](docs/04-build/CURRENT-STATE.md).
 
 ## When does a fix count?
 All seven must hold:

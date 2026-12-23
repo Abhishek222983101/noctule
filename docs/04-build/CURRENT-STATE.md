@@ -94,7 +94,7 @@
 - [ ] **12.1** Real data and proofs everywhere · difficulty 2
 - [ ] **12.2** Final readme · difficulty 2
 - [ ] **12.3** Video, 3:00 at most · difficulty 3
-- [ ] **12.4** Fresh clone test · difficulty 3
+- [x] **12.4** Fresh clone test · difficulty 3 · 23 Dec 18:00, the public repository at `af995f1` in an empty folder, no key: install 50 s, `demo --kill` 3 min 11 s, `break` 7 s, `score` 15 s, all as JUDGES.md says; nothing in the clone changed
 - [ ] **12.5** Posts and forms (owner) · difficulty 1
 
 ## Log
