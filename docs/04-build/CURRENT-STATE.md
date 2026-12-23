@@ -17,7 +17,7 @@
 - [x] **1.4** Demo app · difficulty 2 · a mouse finishes all four jobs, a keyboard only one; everything else on the page works by keyboard
 
 ## P2 Senses
-- [ ] **2.1** Browser with fixed starting data · difficulty 2
+- [x] **2.1** Browser with fixed starting data · difficulty 2 · two runs from one saved profile start the same and the original stays untouched; bench faults are told apart from app faults
 - [ ] **2.2** Eye · difficulty 2
 - [ ] **2.3** Sweep · difficulty 3
 - [ ] **2.4** Ear box, real Orca · difficulty 5
