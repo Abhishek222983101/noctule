@@ -12,12 +12,12 @@
 
 ## P1 Names and memory
 - [x] **1.1** Canon in code · difficulty 1 · a changed limit, a removed row and an added row are each named
-- [ ] **1.2** Tamper-evident log · difficulty 2
+- [x] **1.2** Tamper-evident log · difficulty 2 · 13,820 single edits, deletions and swaps of a real log were tried from outside its own tests; all were noticed
 - [ ] **1.3** Job cards and addresses · difficulty 2
 - [x] **1.4** Demo app · difficulty 2 · a mouse finishes all four jobs, a keyboard only one; everything else on the page works by keyboard
 
 ## P2 Senses
-- [ ] **2.1** Browser with fixed starting data · difficulty 2
+- [x] **2.1** Browser with fixed starting data · difficulty 2 · two runs from one saved profile start the same and the original stays untouched; bench faults are told apart from app faults
 - [ ] **2.2** Eye · difficulty 2
 - [ ] **2.3** Sweep · difficulty 3
 - [ ] **2.4** Ear box, real Orca · difficulty 5

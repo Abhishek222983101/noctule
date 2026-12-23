@@ -3,6 +3,7 @@
 
 | # | Decision | Why | Gave up |
 |---|---|---|---|
+| 17 | Omega's supervisor runs Tirion, through a small launcher that writes the process id to disk first | Omega gives the clean environment, the time limit and the stop of the whole group. The launcher covers the one case it can't: our own sudden death | A few lines more than a plain child process |
 | 16 | Setup files (package.json, lock file, compiler, linter and test settings, workflows) are written by Claude Code; Tirion writes the code and its tests | Tirion treats such files as protected and asks a person for each edit. We run it so that it stops instead of approving itself | Not every file is Tirion's; the readme says so |
 | 15 | Documents follow the Interpretable Context Methodology: one entry file that only points, a CONTEXT.md in each folder, shared rules once in `docs/_shared` | A person or an agent finds the right page in two steps and loads about 5,000 tokens for one build step | Numbers keep a hyphen (`01-product`): they are a reading order, not pipeline stages |
 | 14 | Four watches: listen to everything before fixing anything | A true "before" picture | An earlier first fix |

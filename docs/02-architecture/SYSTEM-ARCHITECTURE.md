@@ -297,7 +297,7 @@ Version pinned to **1.9.0**. Everything below was run on this laptop before it w
 | **Society roster and ledger** (`defineHarness`, `defineSociety`) | Who has the work | Named roles, handoffs with receipts, open work still there after a restart |
 | **Promotion kernel and ledger** (`decidePromotion`, `createPromotionLedger`) | The verdict | Refuses work graded by its own maker; keeps refusals; detects edited lines |
 | **Agents** (`runAgent`) | The Ear and the Scout | Tool loops with a turn limit |
-| **Subagent supervisor** (`SubagentSupervisor`) | Runs Tirion | Time limit, cancel, a clean environment so Tirion can't see our tokens. [OPEN: Q-05] |
+| **Subagent supervisor** (`SubagentSupervisor`) | Runs Tirion | Time limit, cancel, a clean environment so Tirion can't see our tokens [MEASURED] |
 
 **How they fit together**
 ```mermaid
