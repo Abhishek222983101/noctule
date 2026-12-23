@@ -1,7 +1,7 @@
 # Noctule: system architecture
 
 > **The plan of record.** If another doc disagrees with this one, this one wins, except for names and limits, which live in [CANON.md](../_shared/CANON.md).
-> Marks used here: **[MEASURED]** we ran it on 23 Dec 2026 and saw it. **[DESIGN]** decided, not built yet. **[OPEN]** still to be settled, see [OPEN-QUESTIONS.md](../04-build/OPEN-QUESTIONS.md).
+> Marks used here: **[MEASURED]** we ran it on 23 Dec 2026 and saw it. Open points are in [OPEN-QUESTIONS.md](../04-build/OPEN-QUESTIONS.md).
 
 ## Contents
 0. How to read this
@@ -530,19 +530,19 @@ One static site, three pages.
 | Page load fails with `ERR_NETWORK_CHANGED` | Bench fault. Wait, retry up to 3 times. Happens when any container on the laptop starts or stops | **Yes, 23 Dec** |
 | Orca says nothing, or its container dies | New container, once. Then `unclear`. Never falls back to simulated speech by itself | Yes, with two at once |
 | Tirion says done and the job does not work | The Stop hook says no, in words | Yes |
-| Tirion loops against the hook | After 4 refusals the try ends as failed | [DESIGN] |
-| Tirion's change breaks the build | The bench can't serve it. Tirion is told the compiler's words | [DESIGN] |
+| Tirion loops against the hook | After 4 refusals the try ends as failed | Built, held by `tests/stop.test.ts` |
+| Tirion's change breaks the build | The page doesn't come up, so no check can pass. An error is never a pass | Built, held by `tests/never-a-pass` |
 | Tirion gets around the gate instead of fixing | `dodges.ts` refuses it; it counts as a failed try | **Yes, renamed aliases** |
-| Model provider is down or out of quota | Wait with growing pauses, then the second model. Waiting time is logged as waiting | [DESIGN] |
-| SonarQube gives no verdict | `unclear`. The pull request stays open. Nothing is merged | [DESIGN] |
-| SonarQube passes an older commit | Ignored until it is our commit | [DESIGN] |
+| Model provider is busy or down | Waits with growing pauses and asks again. There is no second model | **Yes, 23 Dec** |
+| SonarQube gives no verdict | `unclear`. The pull request stays open. Nothing is merged | **Yes, 23 Dec**, in the rehearsal |
+| SonarQube passes an older commit | Ignored until it is our commit | Built, held by `tests/sonar.test.ts` |
 | The Ear gives up early | Refused by code until the whole page was heard | **Yes** |
-| The Ear and the sweep disagree | `unclear`, both recordings kept | [DESIGN] |
+| The Ear and the sweep disagree | `unclear`, both recordings kept | **Yes, 23 Dec**, at the first start |
 | Two fixes touch the same file | One job at a time, each from the latest merged code | By design |
 | Demo data changes between runs | Every run starts from a copy of one saved profile | **Yes, 23 Dec** |
 | Our program dies but Tirion lives on | Found by process id at the next start, stopped, session continued | **Yes, 23 Dec** |
-| Laptop sleeps | Sleep is blocked while a night runs | [DESIGN] |
-| Disk or memory low | No new job starts. The report is still written | [DESIGN] |
+| Laptop sleeps | Sleep is blocked while a night runs | Yes |
+| Disk or memory low | Before a new repair it waits up to half an hour for room, and logs that it waits | Built, held by `tests/driver.test.ts` |
 | The log was edited | `noctule verify` names the line | Verdict ledger: yes |
 | Noctule itself crashes | Same as pulling the plug | Yes, in the spike |
 

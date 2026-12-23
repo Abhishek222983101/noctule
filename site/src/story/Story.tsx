@@ -76,7 +76,11 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
   const { gift, kills, score, stop, log } = story;
   const refused = stop.find((one) => one.result === "refused");
   const works = stop.find((one) => one.result === "works");
-  const opened = byOutcome(report, "opened_up").length;
+  // What opened up comes first; both kinds of news stay on the sheet.
+  const news = byOutcome(report, "opened_up");
+  const opened = news.length;
+  const rest = report.jobs.filter((job) => !news.includes(job));
+  const onTheSheet = [...news.slice(0, Math.max(4, 7 - rest.length)), ...rest].slice(0, 7);
   return (
     <>
       <a className="skip" href="#morning">
@@ -350,9 +354,9 @@ export function Story({ story, report }: { story: Facts; report: PageReport }) {
         </svg>
         <div className="table">
           <div className="folded">
-            <h3>{report.trial ? "A trial night" : "Tonight"}</h3>
+            <p className="title">{report.trial ? "A trial night" : "Tonight"}</p>
             <ul>
-              {report.jobs.slice(0, 7).map((job) => (
+              {onTheSheet.map((job) => (
                 <li key={job.job}>
                   <i data-lit={reachable(job)} />
                   <span>
