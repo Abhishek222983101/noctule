@@ -35,6 +35,12 @@
 - [x] **4.3** GitHub · difficulty 3 · against a fake GitHub that counts writes: every step done twice gives one branch, one pull request, one merge, also when the answer is lost
 - [x] **4.4** SonarQube and its words · difficulty 3 · against the live server: the commit that passed is passed, an older commit of the same pull request is refused as not ours
 
+### Gates 1 to 4
+- **Gate 1**, log and demo app: every edited, deleted or swapped line of a real log is found and named; a mouse finishes all four demo jobs.
+- **Gate 2**, the real budget app: the Gift job is a dead end by sweep and by real Orca; the repaired version is finished by both; three of three good jobs are found fine.
+- **Gate 3**, Tirion behind the hooks: refused after a label only, let go when the job worked; killed in the middle, the same command finished once.
+- **Gate 4**, the checks: label-only, action-only, one-row and renamed-copy fixes refused; the real fix passes; an old commit's pass is not accepted.
+
 ## P5 The night
 - [ ] **5.1** Durable steps · difficulty 5
 - [ ] **5.2** Verdict and crew ledger · difficulty 3
