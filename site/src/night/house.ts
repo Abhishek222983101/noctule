@@ -1,8 +1,7 @@
 // The house: brick, stone and glass, one window per control of the measured screens. Which ones are lit is data.
 import {
-  AdditiveBlending, BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Vector2,
+  AdditiveBlending, BoxGeometry, BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Vector2,
 } from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { Kit, type Stuffs } from "./kit.ts";
 import { drawn, glass, glow } from "./surfaces.ts";
@@ -31,6 +30,8 @@ export type House = {
   tick(ms: number): boolean;
   /** Night to sunrise: the dark glass takes the colour of the sky. */
   daylight(share: number): void;
+  /** From inside a room nobody sees the floors above it. */
+  above(seen: boolean): void;
 };
 
 const columnX = (column: number): number => {
@@ -157,7 +158,7 @@ export function makeHouse(floors: string[], palette: Palette, stuffs: Stuffs): H
 
   // Stone round every window, and the walled-up ones.
   const matrix = new Matrix4();
-  const at = (w: number, h: number, d: number, x: number, y: number, z: number): RoundedBoxGeometry => new RoundedBoxGeometry(w, h, d, 1, 0.02).translate(x, y, z) as RoundedBoxGeometry;
+  const at = (w: number, h: number, d: number, x: number, y: number, z: number): BoxGeometry => new BoxGeometry(w, h, d).translate(x, y, z);
   const frame = mergeGeometries([at(0.92, 0.12, 0.3, 0, -0.52, 0.08), at(0.84, 0.17, 0.17, 0, 0.55, 0.05), at(0.08, 0.96, 0.13, -0.36, 0, 0.04), at(0.08, 0.96, 0.13, 0.36, 0, 0.04)]);
   const all = [...rows.map((one) => place(one.column, one.row)), ...blind.map((one) => place(one.column, one.row))];
   const count = frame.getAttribute("position").count;
@@ -235,6 +236,9 @@ export function makeHouse(floors: string[], palette: Palette, stuffs: Stuffs): H
       }
       panes.forEach(colour);
       show();
+    },
+    above(seen) {
+      for (const one of [frames, bricked, halos, ...windows]) one.visible = seen;
     },
     daylight(share) {
       if (Math.abs(share - day) < 0.01 && share !== 0) return;
