@@ -1,0 +1,26 @@
+{
+  "id": "accounts-filter-tag",
+  "goal": "See only the purchases of Ally Savings tagged #splurge",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "row(12/18/2026) > button(#splurge)"
+    }
+  ],
+  "target": "row(12/18/2026) > button(#splurge)",
+  "mustHear": ["#splurge"],
+  "finished": {
+    "screen": "/accounts/",
+    "shows": "button(Delete filter)"
+  },
+  "prepare": [
+    {
+      "click": "text(Ally Savings)"
+    }
+  ],
+  "cause": "packages/desktop-client/src/components/transactions/",
+  "by": "hand"
+}

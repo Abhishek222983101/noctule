@@ -6,11 +6,14 @@ import type { Locator, Page } from "playwright";
 import { selectors } from "playwright";
 
 export type AddressStep =
-  { kind: "name"; role: "row" | "line" | "button" | "text"; name: string } | { kind: "part"; part: string };
+  | { kind: "name"; role: "row" | "line" | "button" | "text" | "title"; name: string }
+  | { kind: "child" | "nth"; number: number }
+  | { kind: "part"; part: string };
 
 export type Address = AddressStep[];
 
-const KINDS = ["row", "line", "button", "text"] as const;
+const KINDS = ["row", "line", "button", "text", "title"] as const;
+const NUMBER_KINDS = ["child", "nth"] as const;
 const PART_CHAR = /[a-z0-9-]/;
 
 function fail(text: string, at: number, why: string): never {
@@ -53,7 +56,27 @@ function readName(text: string, from: number): { name: string; end: number } {
   fail(text, text.length, 'the name is not closed with ")"');
 }
 
+// Reads the number inside brackets: a whole number from 1 to 99, nothing else.
+function readNumber(text: string, from: number): { number: number; end: number } {
+  let at = from;
+  while (/[0-9]/.test(text.charAt(at))) at += 1;
+  if (at >= text.length) fail(text, text.length, 'the number is not closed with ")"');
+  if (text.charAt(at) !== ")") {
+    fail(text, at, "the number in brackets is not a whole number from 1 to 99");
+  }
+  const number = Number(text.slice(from, at));
+  if (number < 1 || number > 99) {
+    fail(text, from, "the number in brackets is not a whole number from 1 to 99");
+  }
+  return { number, end: at };
+}
+
 function readStep(text: string, from: number): { step: AddressStep; end: number } | undefined {
+  const numberKind = NUMBER_KINDS.find((word) => text.startsWith(`${word}(`, from));
+  if (numberKind !== undefined) {
+    const inner = readNumber(text, from + numberKind.length + 1);
+    return { step: { kind: numberKind, number: inner.number }, end: inner.end + 1 };
+  }
   const kind = KINDS.find((word) => text.startsWith(`${word}(`, from));
   if (kind === undefined && /^[a-z]+\(/.test(text.slice(from))) {
     const word = text.slice(from, wordEnd(text, from));
@@ -112,7 +135,15 @@ const registered = selectors
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
           const text = node.nodeValue ?? "";
-          if (text.trim() !== "") return text.trim();
+          if (text.trim() === "") continue;
+          // A name may be split over several text nodes in one text-only
+          // element, like "#" and "clothing" in a button: its whole text is
+          // the label. Otherwise the text node alone is the label.
+          const parent = node.parentElement;
+          if (parent !== null && parent.children.length === 0) {
+            return (parent.textContent ?? "").replace(/\s+/g, " ").trim();
+          }
+          return text.trim();
         }
         return "";
       }
@@ -138,22 +169,41 @@ const registered = selectors
   });
 await registered;
 
-function named(page: Page, step: AddressStep & { kind: "name" }): Locator {
-  if (step.role === "button") return page.getByRole("button", { name: step.name, exact: true });
-  if (step.role === "text") return page.getByText(step.name, { exact: true });
+// Works on the whole page or inside what a step has found so far.
+function named(scope: Page | Locator, step: AddressStep & { kind: "name" }): Locator {
+  if (step.role === "button") return scope.getByRole("button", { name: step.name, exact: true });
+  if (step.role === "text") return scope.getByText(step.name, { exact: true });
+  if (step.role === "title") return scope.getByTitle(step.name, { exact: true });
   const target = JSON.stringify([step.role, step.name]);
-  return page.locator(`${ENGINE_NAME}=${target}`);
+  return scope.locator(`${ENGINE_NAME}=${target}`);
 }
 
 export function resolve(page: Page, address: Address): Locator {
   const first = address[0];
   if (first === undefined) throw new Error("cannot resolve an empty address");
-  let locator = first.kind === "name" ? named(page, first) : page.getByTestId(first.part);
+  let locator: Locator;
+  if (first.kind === "name") {
+    locator = named(page, first);
+  } else if (first.kind === "part") {
+    locator = page.getByTestId(first.part);
+  } else {
+    throw new Error(`"${addressText([first])}" must come after a step in ${addressText(address)}`);
+  }
   for (const step of address.slice(1)) {
     if (step.kind === "name") {
-      throw new Error(`"${addressText([step])}" must come first in ${addressText(address)}`);
+      if (step.role === "row" || step.role === "line") {
+        throw new Error(`"${addressText([step])}" must come first in ${addressText(address)}`);
+      }
+      locator = named(locator, step);
+    } else if (step.kind === "part") {
+      locator = locator.getByTestId(step.part);
+    } else if (step.kind === "nth") {
+      locator = locator.nth(step.number - 1);
+    } else {
+      // The n-th element child, not any descendant that happens to be the
+      // n-th child of its own parent, so XPath counts the direct children.
+      locator = locator.locator(`xpath=./*[${step.number}]`);
     }
-    locator = locator.getByTestId(step.part);
   }
   return locator;
 }
@@ -170,5 +220,11 @@ export async function find(page: Page, address: Address): Promise<Locator> {
 }
 
 export function addressText(address: Address): string {
-  return address.map((step) => (step.kind === "name" ? `${step.role}(${step.name})` : step.part)).join(" > ");
+  return address
+    .map((step) => {
+      if (step.kind === "name") return `${step.role}(${step.name})`;
+      if (step.kind === "part") return step.part;
+      return `${step.kind}(${step.number})`;
+    })
+    .join(" > ");
 }

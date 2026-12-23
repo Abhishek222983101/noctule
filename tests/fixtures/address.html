@@ -11,6 +11,7 @@
     <span data-testid="item-name">Gift</span>
     <span data-testid="budget">Gift</span>
     <span data-testid="add">add</span>
+    <span title="notes">note</span>
   </li>
   <li data-testid="row">
     <span data-testid="item-name">Gift cards</span>
@@ -36,6 +37,19 @@
     <span data-testid="item-name">Pepper</span>
     <span data-testid="budget">Pepper</span>
     <span data-testid="add">add</span>
+  </li>
+  <!-- A name split over two text nodes in one text-only button. -->
+  <li data-testid="row">
+    <button type="button"># <!--split-->clothing</button>
+  </li>
+  <!-- Later text(...) and button(...) steps look inside a row. -->
+  <li data-testid="row">
+    <button type="button">Kroger</button>
+    <span data-testid="add">add</span>
+  </li>
+  <li data-testid="row">
+    <span data-testid="item-name">12/18/2026</span>
+    <button type="button">#splurge</button>
   </li>
 </ul>
 <ul>
