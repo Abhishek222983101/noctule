@@ -243,6 +243,9 @@ export function gateParts(place: Place, tools?: GateTools): GateParts {
       job: card.id,
       commit,
       results: [...checked.results, sonarCheck],
+      // The evidence paths of the checks and of the gate's own receipt are
+      // relative to the night folder.
+      root: place.night,
       ledgerFile,
     });
     return { word: verdict.word, sentence: verdict.sentence };

@@ -4,7 +4,8 @@
 // found by re-verifying the chain, and a commit decided once is never
 // decided again: the same results give the same answer from the ledger.
 
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import {
   createGroundTruthContract,
   createGroundTruthReceipt,
@@ -38,6 +39,9 @@ export type DecideInput = {
   job: string;
   commit: string;
   results: readonly JudgedResult[];
+  // The night folder: the results' evidence paths are relative to it, and a
+  // pass whose proof is not on the disk is no pass.
+  root: string;
   ledgerFile: string;
   // Injected ISO clock, so a test can decide twice at the same instant.
   now?: () => string;
@@ -105,6 +109,29 @@ function receiptOf(result: JudgedResult, subject: GroundTruthSubject): GroundTru
   });
 }
 
+// A pass is only a pass when its proof is on the disk under the night's
+// folder: a result that passed with no evidence at all, or with an evidence
+// file that is missing or empty, comes back "unclear" and names what is not
+// there. Nothing else about the result is changed.
+function proofOf(root: string, result: JudgedResult): JudgedResult {
+  if (result.state !== "passed") return result;
+  if (result.evidence.length === 0) {
+    return { ...result, state: "unclear", sentence: `${result.check}: its proof is not there` };
+  }
+  for (const path of result.evidence) {
+    let there = false;
+    try {
+      there = statSync(join(root, path)).size > 0;
+    } catch {
+      there = false;
+    }
+    if (!there) {
+      return { ...result, state: "unclear", sentence: `${result.check}: its proof ${path} is not there` };
+    }
+  }
+  return result;
+}
+
 // All seven canon checks must have run; a missing one is never a silent pass.
 const SEVEN_CHECKS: PromotionRule = {
   id: "noctule-seven-checks",
@@ -157,10 +184,10 @@ function markedMetadata(decision: PromotionDecision): Marked | undefined {
 }
 
 export function decide(input: DecideInput): Verdict {
-  const { job, commit, results, ledgerFile } = input;
+  const { job, commit, root, ledgerFile } = input;
   const now = input.now ?? (() => new Date().toISOString());
   const seen = new Set<CheckId>();
-  for (const result of results) {
+  for (const result of input.results) {
     if (!CHECKS.some((one) => one.id === result.check)) {
       throw new Error(`"${result.check}" is not one of the canon's checks`);
     }
@@ -172,8 +199,11 @@ export function decide(input: DecideInput): Verdict {
       throw new Error(`the result of "${result.check}" is for commit ${result.commit}, not ${commit}`);
     }
   }
+  // The proof is looked at before anything is written, so the fingerprint
+  // and every receipt describe the results after it.
+  const proofed = input.results.map((one) => proofOf(root, one));
   const ledger = createPromotionLedger(now, { filePath: ledgerFile });
-  const fingerprint = fingerprintOf(results);
+  const fingerprint = fingerprintOf(proofed);
   const entries = ledger.list();
   for (const [position, entry] of entries.entries()) {
     const mark = markedMetadata(entry.decision);
@@ -187,7 +217,7 @@ export function decide(input: DecideInput): Verdict {
     }
   }
   const subject = { kind: SUBJECT_KIND, id: commit, metadata: { job } };
-  const receipts = results.map((result) => receiptOf(result, subject));
+  const receipts = proofed.map((result) => receiptOf(result, subject));
   const decided = decidePromotion({
     subject,
     producer: { id: PRODUCER, kind: "agent" },

@@ -131,9 +131,16 @@ function baseTools(over: CheckTools = {}): CheckTools & { gitArgs: string[][] } 
   return tools;
 }
 
+// A pass of the first four names every check of the four: one left out is
+// not passed (see the checks part's own guard).
 const firstFourPassed =
   (
-    results: CheckResult[] = [outcome("saved", "passed", "the value came back")],
+    results: CheckResult[] = [
+      outcome("saved", "passed", "the value came back"),
+      outcome("heard", "passed", "the job finished by keyboard"),
+      outcome("variation", "passed", "it also works for another row"),
+      outcome("red_without", "passed", "it fails again without the fix"),
+    ],
   ): ((input: FirstFourInput) => Promise<FirstFour>) =>
   async () => ({ results, notRun: [], verdict: "passed" });
 
@@ -279,10 +286,7 @@ describe("the checks part", () => {
   it("passes when every check passed", async () => {
     const place = makePlace();
     const tools = baseTools({
-      firstFour: firstFourPassed([
-        outcome("saved", "passed", "the value came back"),
-        outcome("heard", "passed", "the job finished by keyboard"),
-      ]),
+      firstFour: firstFourPassed(),
       looksSame: async () => outcome("looks_same", "passed", "the screens differ under the share limit"),
       ownTests: async () => outcome("own_tests", "passed", "own"),
     });
@@ -291,7 +295,14 @@ describe("the checks part", () => {
     });
     expect(said.verdict).toBe("passed");
     expect(said.reason).toBe("every check passed");
-    expect(said.results.map((result) => result.check)).toEqual(["saved", "heard", "looks_same", "own_tests"]);
+    expect(said.results.map((result) => result.check)).toEqual([
+      "saved",
+      "heard",
+      "variation",
+      "red_without",
+      "looks_same",
+      "own_tests",
+    ]);
     const file = JSON.parse(
       readFileSync(join(place.night, "jobs", "till-add-item", "try-1", "checks.json"), "utf8"),
     );
