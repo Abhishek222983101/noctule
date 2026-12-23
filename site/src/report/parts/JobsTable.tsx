@@ -2,7 +2,8 @@
 // Borrowed from 21st.dev and fitted to the report. No pages, no tick boxes and no table
 // library: a night is one short list, and it has to print.
 import { ArrowDown, ArrowUp, Check, ChevronsUpDown, CircleHelp, Hand, type LucideIcon, Sparkles, X } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 export type JobRow = { id: string; goal: string; outcome: string; word: string; tries: string; pull: { number: number | null; url: string | null; merged: boolean } | null; link: boolean };
 
@@ -67,6 +68,12 @@ const COLUMNS: { id: string; title: string; by: (a: JobRow, b: JobRow) => number
 export function JobsTable({ jobs }: { jobs: JobRow[] }) {
   const [sort, setSort] = useState({ id: "outcome", way: 1 });
   const [outcome, setOutcome] = useState("");
+  // Paper gets every job, whatever was chosen on the screen.
+  useEffect(() => {
+    const all = (): void => flushSync(() => setOutcome(""));
+    addEventListener("beforeprint", all);
+    return () => removeEventListener("beforeprint", all);
+  }, []);
   const by = COLUMNS.find((column) => column.id === sort.id)?.by ?? (() => 0);
   const rows = jobs.filter((job) => outcome === "" || job.outcome === outcome).sort((a, b) => sort.way * by(a, b));
   const kinds = ORDER.map((one) => ({ one, jobs: jobs.filter((job) => job.outcome === one) })).filter((kind) => kind.jobs.length > 0);

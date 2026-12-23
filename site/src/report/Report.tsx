@@ -64,6 +64,7 @@ function Top({ report }: { report: PageReport }) {
   const refused = byOutcome(report, "refused").length;
   const unclear = byOutcome(report, "unclear").length;
   const you = byOutcome(report, "needs_a_person").length;
+  const answerable = byOutcome(report, "needs_a_person").some((job) => Boolean(job.pullRequest?.url.value));
   const { start, end, cutOff } = report.times;
   return (
     <div className="hero">
@@ -83,7 +84,7 @@ function Top({ report }: { report: PageReport }) {
           {(cutOff.value ?? 0) > 0 ? "It was cut off, and carried on." : "It ran through without a cut."}
         </p>
         <a className="go" href={you > 0 ? "#needs" : opened > 0 ? "#opened" : "#jobs"}>
-          {you > 0 ? `Answer the ${plural(you, "question", "questions")}` : opened > 0 ? "See what opened up" : "See what was tried"}
+          {you > 0 ? `${answerable ? "Answer" : "Read"} the ${plural(you, "question", "questions")}` : opened > 0 ? "See what opened up" : "See what was tried"}
         </a>
       </div>
       <Facade jobs={report.jobs} />
@@ -226,12 +227,6 @@ function OpenedJob({ job, night, first }: { job: JobReport; night: string; first
           <Said title="Heard now" words={phrases(job.heard.after.value)} control={job.heard.control.value} />
         </div>
         <Pictures job={job} night={night} />
-        {change.length > 0 && (
-          <div className="stack">
-            <h4>What Tirion changed</h4>
-            <ServerIsland of={DiffViewer} name="DiffViewer" props={{ files: change }} />
-          </div>
-        )}
         {back > 0 && (
           <div className="stack">
             <h4>Why it was sent back</h4>
@@ -251,6 +246,12 @@ function OpenedJob({ job, night, first }: { job: JobReport; night: string; first
             )}
           </div>
         </div>
+        {change.length > 0 && (
+          <div className="stack">
+            <h4>What Tirion changed</h4>
+            <ServerIsland of={DiffViewer} name="DiffViewer" props={{ files: change }} />
+          </div>
+        )}
       </div>
     </details>
   );
@@ -478,7 +479,7 @@ export function Report({ report }: { report: PageReport }) {
         <Part
           id="opened"
           title="Opened up"
-          wide
+          wide={opened.length > 0}
           intro={opened.length === 0 ? "No job opened up this night. What was tried is below." : "Each one was dead for a keyboard yesterday. Open it for the proof."}
         >
           {opened.map((job, at) => (

@@ -1,7 +1,7 @@
 // Skyline, from ContributionSkyline by support_596fe4b8: https://21st.dev/@support_596fe4b8/components/contribution-skyline
 // Borrowed from 21st.dev and fitted to the report: one row for each of the crew, one column for a slice of the night,
 // as tall as the lines it wrote into the log. Its sounds, streaks and autoplay are gone.
-import { animate, useInView, useMotionValue, useReducedMotion } from "motion/react";
+import { animate, useMotionValue, useReducedMotion } from "motion/react";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 
 type Point = [number, number];
@@ -30,11 +30,11 @@ function inks(box: Element) {
     const hex = css.getPropertyValue(name).trim();
     return [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
   };
-  const low = read("--muted");
-  const high = read("--night");
+  const low = read("--unlit");
+  const high = read("--lamp");
   return {
-    words: css.getPropertyValue("--ink-soft").trim(),
-    ring: css.getPropertyValue("--ink").trim(),
+    words: css.getPropertyValue("--moon-soft").trim(),
+    ring: css.getPropertyValue("--moon").trim(),
     font: `13px ${css.fontFamily}`,
     /** share 0 to 1 of the busiest slice; light below 1 is the side turned away from it. */
     bar: (share: number, light: number): string =>
@@ -46,7 +46,6 @@ export function Skyline({ rows, times, step }: Props) {
   const still = useReducedMotion() === true;
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const near = useInView(box, { margin: "80px" });
   const rise = useMotionValue(0);
   const turn = useMotionValue(0);
   const [standing, setStanding] = useState(false);
@@ -71,7 +70,7 @@ export function Skyline({ rows, times, step }: Props) {
     const board = canvas.current;
     const holder = box.current;
     const ink = board?.getContext("2d");
-    if (!near || board === null || holder === null || !ink) return;
+    if (board === null || holder === null || !ink) return;
     const colours = inks(holder);
     const draw = (): void => {
       const w = board.clientWidth;
@@ -153,7 +152,7 @@ export function Skyline({ rows, times, step }: Props) {
       for (const stop of off) stop();
       watch.disconnect();
     };
-  }, [near, rows, times, columns, most, picked, rise, turn]);
+  }, [rows, times, columns, most, picked, rise, turn]);
 
   const find = (event: PointerEvent): { row: number; column: number } | null => {
     const place = box.current?.getBoundingClientRect();

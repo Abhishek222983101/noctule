@@ -24,8 +24,9 @@ const openTarget = (): void => {
 };
 addEventListener("hashchange", openTarget);
 openTarget();
+// On paper everything is open, except the tests in a change: those are pages of code, and the pull request has them.
 addEventListener("beforeprint", () => {
-  for (const one of document.querySelectorAll("details")) one.open = true;
+  for (const one of document.querySelectorAll<HTMLDetailsElement>("details:not(.diff-file)")) one.open = true;
 });
 
 const copy = document.querySelector<HTMLButtonElement>("[data-copy]");

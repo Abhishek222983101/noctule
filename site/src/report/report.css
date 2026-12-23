@@ -1,5 +1,6 @@
 /* The morning report: what a team opens at seven. Colours and fonts come from tokens.css, .day side. */
 .report {
+  --unlit: #26352f;
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
@@ -594,12 +595,11 @@
   overflow-wrap: anywhere;
 }
 
-.checks [data-state="pass"] {
+.checks [data-state="passed"] {
   color: var(--good);
 }
 
-.checks [data-state="fail"],
-.checks [data-state="refused"] {
+.checks [data-state="failed"] {
   color: var(--destructive);
 }
 
@@ -926,7 +926,7 @@
 }
 
 .floors path {
-  fill: #26352f;
+  fill: var(--unlit);
 }
 
 .floors [data-kind="m"],
@@ -958,7 +958,7 @@
   height: 14px;
   margin-right: 8px;
   vertical-align: -2px;
-  background: #26352f;
+  background: var(--unlit);
 }
 
 .legend [data-kind="l"]::before {
@@ -1207,11 +1207,10 @@
 }
 
 .skyline-board {
-  height: 340px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--sheet);
-  box-shadow: inset 0 0 0 1px var(--border);
+  height: 360px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--night-deep);
   touch-action: pan-y;
 }
 
@@ -1407,12 +1406,17 @@
   .jobs thead tr {
     display: flex;
     flex-wrap: wrap;
-    padding-inline: 4px;
+    padding-inline: 8px;
   }
 
   .jobs th button {
-    gap: 4px;
-    padding-inline: 12px;
+    gap: 2px;
+    padding-inline: 8px;
+    font-size: 0.875rem;
+  }
+
+  .jobs th svg {
+    width: 12px;
   }
 
   .jobs tbody tr {
@@ -1446,7 +1450,8 @@
 @media (scripting: none) {
   .chips,
   .diff-views,
-  .jobs th svg {
+  .jobs th svg,
+  .skyline {
     display: none;
   }
 }
@@ -1486,11 +1491,23 @@
     font-size: 34pt;
   }
 
+  .part,
+  .part-body,
+  .roster {
+    display: block;
+  }
+
+  .part-body,
+  .part-body > * + * {
+    margin-top: 5mm;
+  }
+
+  .checks,
   .needs li,
   .member,
+  .member-jobs,
   .causes li,
-  .checks tr,
-  .jobs tr,
+    .jobs tr,
   .heard,
   .house,
   .torch-map,
@@ -1499,7 +1516,8 @@
     break-inside: avoid;
   }
 
-  .part-head {
+  .part-head,
+  .report h4 {
     break-after: avoid;
   }
 
