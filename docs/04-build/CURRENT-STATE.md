@@ -82,7 +82,7 @@
 - [x] **10.4** Fuse box · difficulty 3 · hold by mouse or Space, or one plain press; the log in it is from a real cut
 - [x] **10.5** Rooms and Nox · difficulty 4 · seven open rooms and Nox; nothing in them glows
 - [ ] **10.6** Keyboard, phone, no-3D checks · difficulty 3
-- [ ] **10.7** Noctule on its own site · difficulty 2
+- [x] **10.7** Noctule on its own site · difficulty 2 · 21 lit, 4 dark; the four are the example we left broken on purpose
 
 ## P11 Second night
 - [ ] **11.1** Replay without a model · difficulty 3

@@ -31,6 +31,7 @@
 | Three planted dead ends, all found, nothing imagined | `noctule score`: the map alone finds 2 of 3, the keyboard walks 3 of 3 but can't speak for four other controls; both together 3 of 3, no false alarm ([numbers](evidence/score.json)) | 23 Dec |
 | Our check can fail | `noctule break till-change-price`: finishes with the fix, stops without it, finishes again | 23 Dec |
 | The plugin installs from GitHub | `tirion plugins marketplace add Abhishek222983101/noctule`, then `install`, in an empty Tirion home. On the demo till it names all eight prices no key reaches | 23 Dec |
+| Noctule on its own website | 21 controls lit, 4 dark. The four are the amounts we left broken on purpose, to let a visitor feel it ([the map](evidence/own-site/map.txt)) | 23 Dec |
 | 6 h unattended | | |
 | Dead ends opened up | | |
 | Nothing done twice in Noctule itself | 20 nights on the demo till, killed 26 times: once inside each of the ten kinds of step, then at random moments. 20 of 20 ended with 3 opened up and 1 fine already, 0 things twice ([every cut](evidence/kills.json), `npm run kills -- --times 20`). After later changes, 12 more: 11 were cut, 14 times, and ended well; in one the step was over before the cut fell, so it counts for nothing ([second set](evidence/kills-second.json)) | 23 Dec |

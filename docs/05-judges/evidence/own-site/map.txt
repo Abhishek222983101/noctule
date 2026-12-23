@@ -1,0 +1,9 @@
+node src/cli.ts map / on https://noctule-night.vercel.app, 23 Dec 2026
+The page was opened as anyone gets it. The app.json used only names the address and the text that shows it is up.
+
+map of https://noctule-night.vercel.app/: 21 lit, 4 dark, 0 unknown, 28 tabs, 0 arrows
+  generic|: 4 part(s), 4 dark, works by keyboard; example: #try > div:nth-child(4) > table:nth-child(2) > tbody:nth-child(3) > tr:nth-child(1) > td:nth-child(2) > span:nth-child(1)
+  link|: 11 part(s), 0 dark, not tried; example: body:nth-child(2) > a:nth-child(1)
+  button|: 10 part(s), 0 dark, works by keyboard; example: body:nth-child(2) > header:nth-child(2) > button:nth-child(4)
+
+The 4 dark parts are the four amounts of the table "as it is today", which shows the reader a real dead end on purpose. The repaired table is beside it.
