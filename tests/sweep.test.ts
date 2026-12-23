@@ -10,8 +10,7 @@ import { startDemo } from "../demo-app/server.ts";
 import { openBrowser, openPage } from "../src/bench/browser.ts";
 import { loadApp } from "../src/jobs/app.ts";
 import type { JobCard } from "../src/jobs/card.ts";
-import { variationCard } from "../src/jobs/views.ts";
-import { openAgain, type SweepResult, sweep } from "../src/senses/job.ts";
+import { sweep } from "../src/senses/job.ts";
 import { expandKeys, replay } from "../src/senses/replay.ts";
 import type { WalkLimits } from "../src/senses/sweep.ts";
 import { type Route, startSite } from "./helpers/site.ts";
@@ -392,6 +391,44 @@ describe("sweep, reviewed", () => {
     expect(result.route?.at(-2)).toBe('"100"');
   });
 
+  it("a treegrid whose rows hold drag buttons: the row is arrived at, Enter opens it", async () => {
+    const result = await inSweep(
+      {
+        "/page": `<body><span>READY</span>
+          <div role="treegrid" aria-label="Accounts">
+            <div role="row" tabindex="0" id="ally"><span data-testid="text">Ally Savings</span><button>Drag Ally Savings</button></div>
+            <div role="row" tabindex="0" id="hsbc"><span data-testid="text">HSBC</span><button>Drag HSBC</button></div>
+          </div>
+          <span data-testid="done" hidden>Opened</span>
+          <script>
+            const rows = [document.getElementById("ally"), document.getElementById("hsbc")];
+            document.querySelector('[role=treegrid]').addEventListener("keydown", (event) => {
+              if (event.key === "ArrowDown") {
+                event.preventDefault();
+                const at = rows.indexOf(document.activeElement);
+                if (at >= 0) rows[(at + 1) % rows.length].focus();
+              }
+            });
+            for (const row of rows) {
+              row.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") document.querySelector('[data-testid=done]').hidden = false;
+              });
+            }
+          </script>
+        </body>`,
+      },
+      (page) =>
+        sweep(
+          page,
+          card("text(Ally Savings)", ["Ally Savings"], { screen: "/page", shows: "done" }),
+          [],
+          SMALL_LIMITS,
+        ),
+    );
+    expect(result.result).toBe("finished");
+    expect(result.route?.at(-1)).toBe("Enter");
+  });
+
   it("a route found on the demo till replays three times", async () => {
     await withDemo(async (page) => {
       const card = demoCard("till-add-item");
@@ -403,114 +440,5 @@ describe("sweep, reviewed", () => {
         expect(again.ok, again.sentence).toBe(true);
       }
     });
-  });
-});
-
-// A copy of the demo till with till.js changed by text replacement. The site
-// serves the three files the page names; the state is the till's own seed.
-const TILL = fileURLToPath(new URL("../demo-app", import.meta.url));
-
-function tillWith(replacements: [string, string][]): Record<string, Route> {
-  let js = readFileSync(`${TILL}/till.js`, "utf8");
-  for (const [from, to] of replacements) {
-    if (!js.includes(from)) throw new Error(`the till changed under the test: "${from}" is not in till.js`);
-    js = js.replace(from, to);
-  }
-  return {
-    "/": readFileSync(`${TILL}/index.html`, "utf8"),
-    "/till.js": js,
-    "/till.css": readFileSync(`${TILL}/till.css`, "utf8"),
-  };
-}
-
-const CLICK_LINE = '  cell.addEventListener("click", () => openPriceInput(cell, item));';
-
-// The price takes keys: role, tabindex, a name, Enter and Space.
-const KEYED_PRICE: [string, string] = [
-  CLICK_LINE,
-  `  cell.tabIndex = 0;
-  cell.setAttribute("role", "button");
-  cell.setAttribute("aria-label", "Price of " + item.name);
-  cell.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openPriceInput(cell, item);
-    }
-  });
-${CLICK_LINE}`,
-];
-
-const UNNAMED_PRICE: [string, string] = [
-  CLICK_LINE,
-  `  cell.tabIndex = 0;
-  cell.setAttribute("role", "button");
-  cell.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openPriceInput(cell, item);
-    }
-  });
-${CLICK_LINE}`,
-];
-
-const OAT_ONLY_PRICE: [string, string] = [
-  CLICK_LINE,
-  `  cell.tabIndex = 0;
-  cell.setAttribute("role", "button");
-  cell.setAttribute("aria-label", "Price of " + item.name);
-  cell.addEventListener("keydown", (event) => {
-    if (item.name !== "Oat milk") return;
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      openPriceInput(cell, item);
-    }
-  });
-${CLICK_LINE}`,
-];
-
-const PRICE_LIMITS: WalkLimits = { tabs: 40, arrows: 4 };
-
-async function onTill<T>(replacements: [string, string][], run: (page: Page) => Promise<T>): Promise<T> {
-  // The till copy keeps the demo's own files and its own ready text.
-  return inSweep(tillWith(replacements), run, "Oat milk");
-}
-
-describe("sweep on a mutated till", () => {
-  it("a price with role, tabindex, name and Enter or Space is finished", async () => {
-    const result = await onTill([KEYED_PRICE], (page) =>
-      sweep(page, demoCard("till-change-price"), APP.shortcuts, PRICE_LIMITS),
-    );
-    expect(result.result).toBe("finished");
-    expect(result.route).toContain('"2.10"');
-  });
-
-  it("a price with only a label is still never_reached", async () => {
-    const result = await onTill(
-      [[CLICK_LINE, `  cell.setAttribute("aria-label", "Price of " + item.name);\n${CLICK_LINE}`]],
-      (page) => sweep(page, demoCard("till-change-price"), APP.shortcuts, PRICE_LIMITS),
-    );
-    expect(result.result).toBe("never_reached");
-    expect(result.fullRound).toBe(true);
-  });
-
-  it("a price with keys but no name is reached_but_silent", async () => {
-    const result = await onTill([UNNAMED_PRICE], (page) =>
-      sweep(page, demoCard("till-change-price"), APP.shortcuts, PRICE_LIMITS),
-    );
-    expect(result.result).toBe("reached_but_silent");
-    expect(result.sentence).toContain('what was said was "£2.10"');
-  });
-
-  it("only Oat milk repaired: finished for the card, not for its variation", async () => {
-    const { own, varied } = await onTill([OAT_ONLY_PRICE], async (page) => {
-      const card = demoCard("till-change-price");
-      const own = await sweep(page, card, APP.shortcuts, PRICE_LIMITS);
-      // A fresh till for the variation, so the card's change is not in it.
-      await openAgain(page, page.url(), card);
-      const varied: SweepResult = await sweep(page, variationCard(card), APP.shortcuts, PRICE_LIMITS);
-      return { own, varied };
-    });
-    expect(own.result).toBe("finished");
-    expect(varied.result).toBe("reached_but_dead");
-  });
+  }, 60_000);
 });

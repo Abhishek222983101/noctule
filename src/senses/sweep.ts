@@ -41,8 +41,10 @@ async function hear(page: Page, cdp: CDPSession, i: number, key: string, heard: 
 type Roamed = { i: number; arrived: boolean; focus: Focus; arrows: number };
 
 // The arrows inside one widget: ArrowDown, then ArrowRight, each until focus
-// stops changing or leaves the widget. The arrows are walked once per widget;
-// afterwards Tab carries on from where they left off.
+// leaves the widget or lands on something this direction already met — a
+// direction that bounces between two stops would otherwise burn all its
+// presses. The arrows are walked once per widget; afterwards Tab carries on
+// from where they left off.
 async function roam(
   page: Page,
   cdp: CDPSession,
@@ -56,15 +58,15 @@ async function roam(
   let at = i;
   let pressed = 0;
   for (const key of ARROW_KEYS) {
-    let before = focus.id;
+    const met = new Set<number>([focus.id]);
     for (let n = 0; n < arrows; n += 1) {
       await page.keyboard.press(key);
       at += 1;
       pressed += 1;
       focus = await hear(page, cdp, at, key, heard);
       if (focus.arrived) return { i: at, arrived: true, focus, arrows: pressed };
-      if (focus.widget !== widget || focus.id === before) break;
-      before = focus.id;
+      if (focus.widget !== widget || met.has(focus.id)) break;
+      met.add(focus.id);
     }
   }
   return { i: at, arrived: false, focus, arrows: pressed };
