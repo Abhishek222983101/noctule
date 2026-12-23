@@ -203,6 +203,26 @@ export function decide(input: DecideInput): Verdict {
   return verdictOf(decided, ledger.list().length);
 }
 
+// The last word the ledger holds for one commit, read through the same ledger
+// decide above wrote. The chain is checked first: a broken ledger is never a
+// reason to merge, and a missing ledger is simply no verdict.
+export function lastWord(ledgerFile: string, commit: string): Verdict["word"] | null {
+  if (!existsSync(ledgerFile)) return null;
+  const ledger = createPromotionLedger(() => new Date().toISOString(), { filePath: ledgerFile });
+  const chain = ledger.verifyChain();
+  if (!chain.valid) {
+    const line = (chain.brokenAtSeq ?? 0) + 1;
+    throw new Error(`the verdict ledger is broken: line ${line} (${chain.reason ?? "unknown"})`);
+  }
+  let word: Verdict["word"] | null = null;
+  for (const entry of ledger.list()) {
+    if (entry.decision.subject.id.toLowerCase() === commit.toLowerCase()) {
+      word = verdictOf(entry.decision, 0).word;
+    }
+  }
+  return word;
+}
+
 export function verifyVerdicts(ledgerFile: string): LedgerCheck {
   if (!existsSync(ledgerFile)) {
     return { ok: false, checkedEntries: 0, sentence: "the verdict ledger does not exist" };

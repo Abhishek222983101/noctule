@@ -47,13 +47,15 @@ async function waitFor(condition: () => boolean, what: string): Promise<void> {
   }
 }
 
+// The kill is settled when the process is gone and its stdio is closed, so
+// everything it wrote has been read.
 function gone(child: ChildProcess): Promise<void> {
   return new Promise((resolve) => {
     if (child.exitCode !== null || child.signalCode !== null) {
       resolve();
       return;
     }
-    child.on("exit", () => resolve());
+    child.on("close", () => resolve());
     child.on("error", () => resolve());
   });
 }
@@ -69,10 +71,45 @@ function exitOf(child: ChildProcess): Promise<number | null> {
   });
 }
 
+// stderr is piped, not ignored, and read from the start: when a child ends
+// by itself before the kill, its own words are the diagnosis. A stream that
+// is never read may never end, so the text is collected as it arrives.
+const stderrText = new WeakMap<ChildProcess, string>();
+
 function spawnChild(mode: string, key: string, repeatable: string): ChildProcess {
-  return spawn(process.execPath, [CHILD, stateDir(), effectsFile(), mode, key, repeatable, logFile()], {
-    stdio: "ignore",
-  });
+  const child = spawn(
+    process.execPath,
+    [CHILD, stateDir(), effectsFile(), mode, key, repeatable, logFile()],
+    {
+      stdio: ["ignore", "ignore", "pipe"],
+    },
+  );
+  const stream = child.stderr;
+  if (stream !== null) {
+    let text = "";
+    stderrText.set(child, text);
+    stream.on("data", (chunk: Buffer) => {
+      text += chunk.toString();
+      stderrText.set(child, text);
+    });
+  }
+  return child;
+}
+
+// Everything the child wrote to stderr, as far as it has arrived.
+function stderrSoFar(child: ChildProcess): string {
+  return stderrText.get(child) ?? "";
+}
+
+// A child that ends by itself before the kill must name what ended it, not
+// just fail the signal check.
+function expectKilled(child: ChildProcess, stderr: string): void {
+  if (child.signalCode !== "SIGKILL") {
+    const said = stderr.trim() === "" ? "(nothing)" : stderr.trim();
+    throw new Error(
+      `the child ended by itself before the kill: exit code ${child.exitCode}, signal ${child.signalCode}, stderr: ${said}`,
+    );
+  }
 }
 
 function resultName(): string | undefined {
@@ -435,7 +472,7 @@ describe("a durable step", () => {
     );
     first.kill("SIGKILL");
     await gone(first);
-    expect(first.signalCode).toBe("SIGKILL");
+    expectKilled(first, stderrSoFar(first));
 
     const second = spawnChild("run", "job-a/fix#1", "yes");
     expect(await exitOf(second)).toBe(0);
@@ -456,6 +493,7 @@ describe("a durable step", () => {
     await waitFor(() => resultName() !== undefined, "the result file");
     first.kill("SIGKILL");
     await gone(first);
+    expectKilled(first, stderrSoFar(first));
 
     const early = openLog(logFile());
     expect(early.read().some((line) => line.did === "step.done")).toBe(false);
