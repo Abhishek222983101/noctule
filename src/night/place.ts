@@ -22,5 +22,5 @@ export type Place = {
 
 // The folder of one job, and of one try of it.
 export const jobFolder = (place: Place, job: string): string => `${place.night}/jobs/${job}`;
-export const tryFolder = (place: Place, job: string, tryNumber: number): string =>
+export const tryFolder = (place: Pick<Place, "night">, job: string, tryNumber: number): string =>
   `${place.night}/jobs/${job}/try-${tryNumber}`;

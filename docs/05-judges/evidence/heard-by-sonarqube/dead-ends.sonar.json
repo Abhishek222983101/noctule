@@ -1,0 +1,30 @@
+{
+  "rules": [
+    {
+      "id": "dead-end",
+      "name": "A job on this page can't be finished with a keyboard",
+      "description": "Noctule finished this job with a mouse and could not finish it with the keyboard: the control is never reached, or it does nothing when it is. Give the control a real button or link, a name, and a place in the Tab order.",
+      "engineId": "noctule",
+      "cleanCodeAttribute": "COMPLETE",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "ruleId": "dead-end",
+      "effortMinutes": 30,
+      "primaryLocation": {
+        "message": "A keyboard can't finish: Empty the basket.",
+        "filePath": "demo-app/index.html",
+        "textRange": {
+          "startLine": 31
+        }
+      }
+    }
+  ]
+}

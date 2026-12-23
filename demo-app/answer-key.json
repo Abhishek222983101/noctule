@@ -1,0 +1,27 @@
+{
+  "about": "What was planted in the till, and what works. The crew never reads this file; only src/score.ts does.",
+  "deadEnds": [
+    {
+      "control": "price",
+      "job": "till-change-price",
+      "why": "A plain element with a click listener: Tab never stops on it."
+    },
+    {
+      "control": "remove",
+      "job": "till-remove-line",
+      "why": "A bare icon with a click listener: no name, no role, no Tab stop."
+    },
+    {
+      "control": "open-sales",
+      "job": "till-open-sales",
+      "why": "Tab stops on it and it calls itself a button, but Enter and Space do nothing."
+    }
+  ],
+  "fine": [
+    { "control": "add", "job": "till-add-item" },
+    { "control": "Reset demo data" },
+    { "control": "Decrease Oat milk quantity" },
+    { "control": "Increase Oat milk quantity" },
+    { "control": "Take payment" }
+  ]
+}

@@ -6,6 +6,7 @@
 import type { Page } from "playwright";
 import type { JobCard } from "../jobs/card.ts";
 import { finished } from "../jobs/finished.ts";
+import { pressAll } from "../jobs/keys.ts";
 import { runMouse } from "../jobs/steps.ts";
 import { openAgain } from "./job.ts";
 
@@ -46,10 +47,6 @@ export async function replay(
   const url = page.url();
   await openAgain(page, url, card);
   if (card.prepare !== undefined) await runMouse(page, card.prepare);
-  for (const press of expandKeys(route)) {
-    const typed = /^"(.*)"$/s.exec(press);
-    if (typed !== null) await page.keyboard.type(typed[1] ?? "");
-    else await page.keyboard.press(press);
-  }
+  await pressAll(page, expandKeys(route));
   return finished(page, card, url);
 }

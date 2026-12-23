@@ -181,7 +181,7 @@ describe("demo app", () => {
       await oatLine.getByRole("button", { name: "Increase Oat milk quantity" }).click();
       expect(await oatLine.textContent()).toContain("£6.15");
 
-      await page.getByTestId("open-sales").click();
+      await page.locator("#sale-days").getByTestId("open-sales").first().click();
       const salesHeading = page.getByTestId("sales-list");
       await salesHeading.waitFor({ state: "visible" });
       expect(await salesHeading.textContent()).toBe("Today's sales");
@@ -198,7 +198,7 @@ describe("demo app", () => {
       ).toBe("£2.05");
       expect(await page.locator("#money-taken").textContent()).toBe("£6.15");
       expect(await page.locator("#items-sold").textContent()).toBe("3");
-      await page.getByTestId("open-sales").click();
+      await page.locator("#sale-days").getByTestId("open-sales").first().click();
       await page.getByTestId("sales-list").waitFor({ state: "visible" });
       expect(await page.locator("#sales-lines").textContent()).toContain("£6.15");
     } finally {
@@ -350,13 +350,18 @@ describe("demo app", () => {
     try {
       await page.getByRole("button", { name: "Add Oat milk to basket" }).click();
       await page.getByRole("button", { name: "Add Sourdough loaf to basket" }).click();
-      expect(await page.getByTestId("open-sales").count()).toBe(1);
-      expect(await page.getByTestId("row").count()).toBe(8);
-      for (const row of await page.getByTestId("row").all()) {
+      // One sale row per day, each with its own mouse-only control.
+      expect(await page.getByTestId("open-sales").count()).toBe(2);
+      expect(await page.getByTestId("row").count()).toBe(10);
+      for (const row of await page.locator("#item-list [data-testid=row]").all()) {
         expect(await row.getByTestId("price").count()).toBe(1);
         expect(await row.getByTestId("price").isVisible()).toBe(true);
         expect(await row.getByTestId("add").count()).toBe(1);
         expect(await row.getByTestId("add").isVisible()).toBe(true);
+      }
+      for (const row of await page.locator("#sale-days [data-testid=row]").all()) {
+        expect(await row.getByTestId("open-sales").count()).toBe(1);
+        expect(await row.getByTestId("open-sales").isVisible()).toBe(true);
       }
       expect(await page.getByTestId("line").count()).toBe(2);
       for (const line of await page.getByTestId("line").all()) {

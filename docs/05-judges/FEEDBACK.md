@@ -12,6 +12,8 @@
 - We put `hooks.json` in the `config` folder of `TIRION_HOME`. It was not read, and nothing said so: only `tirion hooks list` showed "no hooks yet". A line that names the places it looks in would have saved us from a night without a fence. We use `--hooks-config` now, which is exactly right for unattended runs.
 - On screen the tools are called `shell`, `write_file` and `read_slice`; a hook gets `Bash`, `Write` and `Read`. A table of both names in the hook docs would help.
 - Our hook refused `diff_context`, a read-only tool that no list we read had named. A list of all tool names, by version, would help everyone who writes a fence.
+- We ran `git push -u` in one worktree while Tirion worked in another. They share one `.git/config`, and it was damaged. Not Tirion's fault, but anybody who runs several sessions side by side will meet it: a line about worktrees in the docs for unattended runs would help.
+- The plugin system is a pleasure: a marketplace straight from a GitHub repository, and a review before install that says what will run.
 - Under pressure from the duplicate limit, the model reached for a rename. A note in the default instructions, "never change code only to move a metric", might help everyone.
 
 ## Omega 1.9.0
@@ -25,6 +27,9 @@
 - When the last allowed turn ends without text, `runAgent` throws `OmegaFinalResponseRequiredError`. It names the turn, but not the messages or the tokens used until then, so the cost of that run can't be counted. Both on the error would help.
 - A recipe for "run an outside coding agent as a durable step" is missing. Ours is in `src/hands/`.
 
+- `decidePromotion` explains a refusal with the policy's id and codes. That is right for a ledger, but it is not something to send back to an agent. We build that sentence from the failed receipts ourselves; a `summary` made of them would help everybody who closes the loop.
+
 ## SonarQube Cloud
 **Loved:** it reads our workflow files too, and refused two real supply-chain risks there before anything else was built. The refusal was correct, and specific enough to turn into an instruction.
+**Loved most:** the import of outside findings. Ours was a kind of problem no rule can see, and the gate treated it like any other: one finding, one refusal, no change to the gate.
 **Wished for:** automatic analysis can't import outside findings, so a big project has to move to CI for that.

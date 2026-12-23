@@ -35,18 +35,19 @@
 - [x] **4.3** GitHub · difficulty 3 · against a fake GitHub that counts writes: every step done twice gives one branch, one pull request, one merge, also when the answer is lost
 - [x] **4.4** SonarQube and its words · difficulty 3 · against the live server: the commit that passed is passed, an older commit of the same pull request is refused as not ours
 
-### Gates 1 to 4
+### Gates 1 to 5
 - **Gate 1**, log and demo app: every edited, deleted or swapped line of a real log is found and named; a mouse finishes all four demo jobs.
 - **Gate 2**, the real budget app: the Gift job is a dead end by sweep and by real Orca; the repaired version is finished by both; three of three good jobs are found fine.
 - **Gate 3**, Tirion behind the hooks: refused after a label only, let go when the job worked; killed in the middle, the same command finished once.
 - **Gate 4**, the checks: label-only, action-only, one-row and renamed-copy fixes refused; the real fix passes; an old commit's pass is not accepted.
+- **Gate 5**, pull the plug: a night killed at 26 moments over 20 runs always ended with the same result, nothing done twice and a whole log.
 
 ## P5 The night
 - [x] **5.1** Durable steps · difficulty 5 · a real process killed inside a step and started again five times: finished steps come from disk, one not marked safe to repeat is refused ([#38](https://github.com/Abhishek222983101/noctule/pull/38))
 - [x] **5.2** Verdict and crew ledger · difficulty 3 · six of seven checks is never a pass; an edited line in the verdict ledger is named; open work is still there for a second process ([#35](https://github.com/Abhishek222983101/noctule/pull/35))
-- [ ] **5.3** Night driver · difficulty 5
+- [x] **5.3** Night driver · difficulty 5 · the whole crew walks a night on the till, and the real parts are wired behind the same driver: `noctule night` ([#46](https://github.com/Abhishek222983101/noctule/pull/46), [#51](https://github.com/Abhishek222983101/noctule/pull/51))
 - [x] **5.4** Command line and doctor · difficulty 2 · every command answers `--help`; the doctor calls each model once and names the fix for what is missing. SonarQube refused it first, for a sort that differs between machines ([#39](https://github.com/Abhishek222983101/noctule/pull/39))
-- [ ] **5.5** Kill and never-a-pass tests · difficulty 5
+- [x] **5.5** Kill and never-a-pass tests · difficulty 5 · 20 of 20 nights ended well after 26 kills, one inside every kind of step and the rest at random moments; 0 things happened twice ([kills.json](../05-judges/evidence/kills.json))
 - [x] **5.6** Clean-up lane · difficulty 4 · only issues in files a route runs through, at most four a night, gone from SonarQube's list or not counted ([#36](https://github.com/Abhishek222983101/noctule/pull/36))
 - [x] **5.7** Scout (extra) · difficulty 3 · finds the mouse-only parts of the budget app in its code (16 in `View`, 6 in `Cell`); a card counts only after the Eye finished it once ([#42](https://github.com/Abhishek222983101/noctule/pull/42))
 
@@ -63,16 +64,16 @@
 - [ ] **7.4** Close and verify · difficulty 2
 
 ## P8 Report
-- [ ] **8.1** Report builder · difficulty 3
-- [ ] **8.2** Report page · difficulty 3
-- [ ] **8.3** Spoken bulletin · difficulty 2
-- [ ] **8.4** Dead ends inside SonarQube · difficulty 3
-- [ ] **8.5** Answer key score · difficulty 2
+- [x] **8.1** Report builder · difficulty 3 · every number comes from the night's folder, a missing one reads "not measured"; read against a real folder, which found three lines our own test night had hidden
+- [x] **8.2** Report page · difficulty 3 · plain HTML, works without JavaScript, by keyboard and on a phone ([#52](https://github.com/Abhishek222983101/noctule/pull/52)). Shows trial data until the night has run
+- [x] **8.3** Spoken bulletin · difficulty 2 · `noctule report` writes the text of the bulletin from the same numbers; the voice waits for the real night ([#50](https://github.com/Abhishek222983101/noctule/pull/50))
+- [x] **8.4** Dead ends inside SonarQube · difficulty 3 · SonarQube's unchanged gate refused a pull request for our finding alone ([#53](https://github.com/Abhishek222983101/noctule/pull/53), never merged)
+- [x] **8.5** Answer key score · difficulty 2 · three of three planted dead ends found, no false alarm; the map alone misses one, the walks alone can't speak for four ([score.json](../05-judges/evidence/score.json))
 
 ## P9 By day
-- [ ] **9.1** Tirion plugin · difficulty 3
-- [ ] **9.2** Judge demo · difficulty 3
-- [ ] **9.3** `break` (extra) · difficulty 2
+- [x] **9.1** Tirion plugin · difficulty 3 · installed from GitHub into an empty Tirion home with two commands ([#47](https://github.com/Abhishek222983101/noctule/pull/47))
+- [x] **9.2** Judge demo · difficulty 3 · a whole night with no key, killed twice, with the real Orca, and with a morning report at the end; the fixes in it are recorded
+- [x] **9.3** `break` (extra) · difficulty 2 · finishes with the fix, stops without it, finishes again
 
 ## P10 Site
 - [ ] **10.1** Sections and tokens · difficulty 3

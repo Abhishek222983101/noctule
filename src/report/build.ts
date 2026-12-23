@@ -100,6 +100,7 @@ const FIXED_LIMITS = [
 
 interface CardFile {
   goal?: unknown;
+  mustHear?: unknown;
   cause?: unknown;
   target?: unknown;
 }
@@ -194,8 +195,21 @@ function pngPictures(night: string, job: string, when: "before" | "after"): stri
     .map((name) => relative(night, join(dir, name)));
 }
 
+// After the fix: the Eye's own second look when there was one, otherwise the
+// picture the check "looks_same" took of the fixed page.
+function afterPictures(night: string, job: string): string[] {
+  const own = pngPictures(night, job, "after");
+  const last = tryFolders(night, job).at(-1);
+  if (own.length > 0 || last === undefined) return own;
+  const file = `jobs/${job}/${last}/after.png`;
+  return existsSync(join(night, file)) ? [file] : [];
+}
+
+type Phrase = { key: string; said: string };
+const MOVES = /^(?:Shift\+)?(?:Tab|Arrow(?:Up|Down|Left|Right))$/;
+
 // A recording: `said` per line, exactly what Orca said (DATA-MODEL §3).
-function readRecording(night: string, rel: string): string[] {
+function readRecording(night: string, rel: string): Phrase[] {
   const path = join(night, rel);
   if (!existsSync(path)) return [];
   return readFileSync(path, "utf8")
@@ -208,25 +222,42 @@ function readRecording(night: string, rel: string): string[] {
       } catch {
         throw new Error(`${path}: a line is not valid JSON`);
       }
-      const said =
-        typeof value === "object" && value !== null ? (value as Record<string, unknown>).said : undefined;
-      if (typeof said !== "string") throw new Error(`${path}: a line does not fit an ear recording`);
-      return said;
+      const row = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};
+      if (typeof row.said !== "string") throw new Error(`${path}: a line does not fit an ear recording`);
+      return { key: textOf(row.key) ?? "", said: row.said };
     });
 }
 
-function lastPhrases(said: string[]): Measured<string> {
-  const last = said.slice(-HEARD_PHRASES);
+function lastPhrases(phrases: Phrase[]): Measured<string> {
+  const last = phrases
+    .map((one) => one.said)
+    .filter((said) => said !== "")
+    .slice(-HEARD_PHRASES);
   return last.length === 0 ? notMeasured() : measured(last.join(JOINED_PHRASES));
 }
 
-// The phrase that names the control: the last one after the fix that carries
-// the route's "arrives" text.
-function controlPhrase(after: string[], route: RouteFile | null): Measured<string> {
+// Where the phrase that names the control is: the last one a moving key brought
+// after the fix (what is typed there afterwards is not the way to it) that carries
+// every word the job card says must be heard, or the route's own
+// "arrives" text when the night wrote one.
+function controlAt(after: Phrase[], card: CardFile | null, route: RouteFile | null): number {
   const arrives = route === null ? null : textOf(route.arrives);
-  if (arrives === null) return notMeasured();
-  const hit = after.findLast((said) => said.includes(arrives));
-  return hit === undefined ? notMeasured() : measured(hit);
+  const listed = Array.isArray(card?.mustHear) ? card.mustHear.map(textOf) : [];
+  const words = arrives === null ? listed.filter((word) => word !== null) : [arrives];
+  if (words.length === 0) return -1;
+  return after.findLastIndex(
+    ({ key, said }) =>
+      MOVES.test(key) && words.every((word) => said.toLowerCase().includes(word.toLowerCase())),
+  );
+}
+
+// The recording after the fix: a second listening of the Ear when there was
+// one, otherwise the record the check "heard" made on the fixed page.
+function afterRecording(night: string, job: string): string {
+  const last = tryFolders(night, job).at(-1);
+  const files = [`jobs/${job}/after/ear.jsonl`];
+  if (last !== undefined) files.push(`jobs/${job}/${last}/heard-record.jsonl`);
+  return files.find((file) => existsSync(join(night, file))) ?? files[0] ?? "";
 }
 
 // The log lines that point at a file: the recording behind a heard fact.
@@ -236,14 +267,21 @@ function linesReferring(lines: LogLine[], rel: string): number[] {
 
 function heardOf(night: string, job: string, lines: LogLine[]): JobReport["heard"] {
   const before = readRecording(night, `jobs/${job}/before/ear.jsonl`);
-  const after = readRecording(night, `jobs/${job}/after/ear.jsonl`);
+  const afterFile = afterRecording(night, job);
+  const after = readRecording(night, afterFile);
   const routePath = join(night, "jobs", job, "route.json");
   let route: RouteFile | null = null;
   if (existsSync(routePath)) route = readJson(routePath) as RouteFile;
+  // What is shown ends at the control, not at the keys typed after it.
+  const at = controlAt(after, cardOf(night, job), route);
+  const control = at === -1 ? undefined : after[at]?.said;
   return {
     before: { ...lastPhrases(before), from: linesReferring(lines, `jobs/${job}/before/ear.jsonl`) },
-    after: { ...lastPhrases(after), from: linesReferring(lines, `jobs/${job}/after/ear.jsonl`) },
-    control: controlPhrase(after, route),
+    after: {
+      ...lastPhrases(at === -1 ? after : after.slice(0, at + 1)),
+      from: linesReferring(lines, afterFile),
+    },
+    control: control === undefined ? notMeasured() : measured(control),
   };
 }
 
@@ -274,7 +312,25 @@ function checksOf(night: string, job: string): Record<CheckId, CheckFact> {
     if (out[id] === undefined) continue;
     out[id] = { state: measured<CheckState>(state, []), sentence: measured(sentence, []) };
   }
+  if (out.sonarqube.state.value === null) out.sonarqube = sonarCheckOf(night, job, last);
   return out;
+}
+
+// The seventh check is SonarQube's answer, and the night keeps that answer in
+// a file of its own.
+function sonarCheckOf(night: string, job: string, last: string): CheckFact {
+  const path = join(night, "jobs", job, last, "gate.json");
+  const status = existsSync(path) ? textOf((readJson(path) as GateFile).status) : null;
+  if (status === "OK") {
+    return {
+      state: measured<CheckState>("passed"),
+      sentence: measured("SonarQube passed this exact commit."),
+    };
+  }
+  if (status === "ERROR") {
+    return { state: measured<CheckState>("failed"), sentence: measured("SonarQube refused this commit.") };
+  }
+  return { state: notMeasured(), sentence: notMeasured() };
 }
 
 function sendBacksOf(lines: LogLine[], job: string): SendBack[] {
@@ -498,18 +554,22 @@ function causesOf(jobs: JobReport[], cards: Map<string, CardFile | null>): Cause
   );
 }
 
-function whoSawOf(night: string, jobs: string[]): WhoSaw {
-  const saw: WhoSaw = { onlySonar: [], onlyEar: [], both: [] };
-  for (const job of jobs) {
-    const heard =
-      folderHas(night, "jobs", job, "before", "ear.jsonl") ||
-      folderHas(night, "jobs", job, "after", "ear.jsonl");
-    const sonar = tryFolders(night, job).some((one) => folderHas(night, "jobs", job, one, "gate.json"));
-    if (heard && sonar) saw.both.push(job);
-    else if (heard) saw.onlyEar.push(job);
-    else if (sonar) saw.onlySonar.push(job);
-  }
-  return saw;
+// The Ear's finds are the dead ends it was stuck in. SonarQube's are the
+// issues of its own list that the night cleaned up. A gate's answer about a fix
+// is not a find: SonarQube never said that a job was a dead end.
+function whoSawOf(night: string, jobs: JobReport[]): WhoSaw {
+  const ids = (some: JobReport[]): string[] => some.map((one) => one.job);
+  return {
+    ear: ids(
+      jobs.filter(
+        (one) =>
+          one.outcome.value !== "fine_already" &&
+          one.outcome.value !== "cleaned" &&
+          folderHas(night, "jobs", one.job, "before", "ear.jsonl"),
+      ),
+    ),
+    sonar: ids(jobs.filter((one) => one.outcome.value === "cleaned")),
+  };
 }
 
 // Always there, never empty: the fixed facts of docs/05-judges/LIMITS.md plus
@@ -538,7 +598,7 @@ function jobOf(night: string, job: string, lines: LogLine[]): JobReport {
     outcome: outcome === null ? notMeasured() : measured(outcome.outcome, doneLine),
     goal: goal === null ? notMeasured() : measured(goal),
     heard: heardOf(night, job, lines),
-    pictures: { before: pngPictures(night, job, "before"), after: pngPictures(night, job, "after") },
+    pictures: { before: pngPictures(night, job, "before"), after: afterPictures(night, job) },
     checks: checksOf(night, job),
     tries: measured(tryFolders(night, job).length),
     sendBacks: sendBacksOf(lines, job),
@@ -566,7 +626,7 @@ export function computeReport(night: string, now: () => Date = () => new Date())
     times: timesOf(lines),
     jobs: jobReports,
     causes: causesOf(jobReports, cards),
-    whoSaw: whoSawOf(night, jobs),
+    whoSaw: whoSawOf(night, jobReports),
     map: { before: mapFiles(night, "before"), after: mapFiles(night, "after") },
     cost: tirion.cost,
     requests: tirion.requests,

@@ -19,15 +19,6 @@ export type Command = {
   run: (argv: string[], out: Out) => Promise<number>;
 };
 
-// The commands not built yet say so in one line and end with 3; they are
-// wired later, and this is the only line each of them needs.
-const notBuilt =
-  (name: string): Command["run"] =>
-  async (_argv, out) => {
-    out(`noctule ${name}: not built yet.`);
-    return 3;
-  };
-
 export const COMMANDS: Command[] = [
   {
     name: "doctor",
@@ -101,28 +92,42 @@ Example:
 Runs one whole night on the demo app, with no keys and no network.
 
 Options:
-  --kill  the same run, killed halfway through and restarted
+  --kill          the same run, killed inside a fix and inside a merge, and started again
+  --orca          hear the fixed pages with Orca, the real screen reader (needs Docker)
+  --folder <dir>  where the night is kept; a folder with an unfinished night is carried on
+  --slow <ms>     wait before every fix and merge, to watch it
 
 Example:
-  noctule demo --kill
-
-Not built yet.`,
-    run: notBuilt("demo"),
+  noctule demo --kill`,
+    run: async (argv, out) => (await import("./commands/demo.ts")).run(argv, out),
   },
   {
     name: "break",
     summary: "Take one fix out and watch the check go red",
     help: `noctule break: take one fix out and watch the check go red
 
-Reverts one merged fix on a scratch branch and shows its check failing, so nobody trusts a check that cannot fail.
+In a copy of the demo app: the recorded fix in, out, and in again, the job walked by keyboard each time. So nobody has to trust a check that cannot fail.
 
 Options: none
 
 Example:
-  noctule break till-add-item
+  noctule break till-change-price`,
+    run: async (argv, out) => (await import("./commands/break.ts")).run(argv, out),
+  },
+  {
+    name: "score",
+    summary: "How many planted dead ends the crew finds, misses, or imagines",
+    help: `noctule score: the demo app against its answer key
 
-Not built yet.`,
-    run: notBuilt("break"),
+Three dead ends are planted in the demo app and the crew is never told. This measures each sense alone and both together. A miss is printed, not hidden.
+
+Options:
+  --url <url>  a till that already runs
+  --write      also write docs/05-judges/evidence/score.json
+
+Example:
+  noctule score`,
+    run: async (argv, out) => (await import("./commands/score.ts")).run(argv, out),
   },
   {
     name: "plugin",

@@ -6,28 +6,22 @@
 // Exit 0 the night ended, 1 it could not run, 2 asked wrongly, 3 stopped.
 import { execFile } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { promisify } from "node:util";
-import { openBench } from "../bench/bench.ts";
-import { runGit } from "../bench/git.ts";
+import { type BenchSettings, openBench } from "../bench/bench.ts";
+import { clearLeftLocks, restoreMissing, runGit } from "../bench/git.ts";
 import { nightId } from "../canon.ts";
 import { type DoctorOptions, doctor, type Finding } from "../doctor.ts";
 import { findOrphan, stopOrphan } from "../hands/orphan.ts";
 import { type App, loadApp } from "../jobs/app.ts";
 import { type JobCard, loadCards } from "../jobs/card.ts";
 import { type NightLog, openLog } from "../log/log.ts";
+import { printing } from "../log/print.ts";
 import { type Awake, keepAwake } from "../night/awake.ts";
 import { loadConfig } from "../night/config.ts";
 import { runNight } from "../night/driver.ts";
 import { openDurable } from "../night/durable.ts";
-import {
-  clock,
-  cutOff,
-  endTime,
-  type NightSettings,
-  newNightFolder,
-  unfinishedNight,
-} from "../night/folder.ts";
+import { cutOff, endTime, type NightSettings, newNightFolder, unfinishedNight } from "../night/folder.ts";
 import type { NightConfig, Place } from "../night/place.ts";
 import { realParts } from "../night/real.ts";
 import { sweepOldBoxes } from "../senses/ear/orca.ts";
@@ -222,19 +216,6 @@ function cardsOf(night: OpenNight, cards: readonly JobCard[]): JobCard[] {
   return cards.filter((card) => night.settings.jobs.includes(card.id));
 }
 
-// Every line is printed as it is written: time, who, sentence.
-export function printing(log: NightLog, out: Out): NightLog {
-  return {
-    say: (who, did, sentence, extra) => {
-      const line = log.say(who, did, sentence, extra);
-      out(`${clock(line.t)} ${line.who} ${line.say}`);
-      return line;
-    },
-    read: () => log.read(),
-    close: () => log.close(),
-  };
-}
-
 // The Tirion groups a cut left behind: every pid file in the night's state.
 async function stopOrphansOf(folder: string): Promise<void> {
   const state = join(folder, "state");
@@ -248,12 +229,22 @@ async function stopOrphansOf(folder: string): Promise<void> {
 
 // Clears what the cut left running and says where the night goes on. A Tirion
 // that still writes and can't be stopped keeps the night from starting.
-async function carryOn(folder: string, log: NightLog, deps: NightDeps): Promise<string> {
+async function carryOn(
+  folder: string,
+  bench: BenchSettings,
+  log: NightLog,
+  deps: NightDeps,
+): Promise<string> {
   try {
     await (deps.stopOrphans ?? stopOrphansOf)(folder);
   } catch (error) {
     throw new Error(`a program the cut left running could not be stopped: ${words(error)}`);
   }
+  await clearLeftLocks(bench.folder);
+  // Only the file the bench needs to start: anything else missing may be
+  // Tirion's own work.
+  const proof = relative(bench.folder, join(bench.root, bench.proof));
+  if (!proof.startsWith("..")) await restoreMissing(bench.folder, [proof]);
   // A box that can't be cleared is refused later, by the Ear that needs it.
   await (deps.sweepBoxes ?? (() => sweepOldBoxes(undefined)))().catch(() => undefined);
   const cut = cutOff(join(folder, "night.jsonl"));
@@ -314,7 +305,7 @@ async function work(input: Tonight, asked: Options, root: string, out: Out, deps
     const opened = printing(openLog(join(night.folder, "night.jsonl"), now), out);
     log = opened;
     closing.push(() => opened.close());
-    const resumedFrom = night.carriedOn ? await carryOn(night.folder, opened, deps) : undefined;
+    const resumedFrom = night.carriedOn ? await carryOn(night.folder, input.bench, opened, deps) : undefined;
     const place: Place = {
       app: input.app,
       appFolder: input.appFolder,

@@ -12,7 +12,7 @@
   {
     "job": "till-open-sales",
     "deadEnd": true,
-    "why": "The control is a div with tabindex, role button and a visible focus ring, so the keyboard reaches it, but it has only a click listener: Enter and Space open nothing."
+    "why": "Each day's control is a div with tabindex, role button and a visible focus ring, so the keyboard reaches it, but it has only a click listener: Enter and Space open nothing."
   },
   {
     "job": "till-add-item",

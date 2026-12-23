@@ -284,13 +284,12 @@ function Causes({ report }: { report: PageReport }) {
 function WhoSaw({ report }: { report: PageReport }) {
   const name = (id: string): string => report.jobs.find((job) => job.job === id)?.goal.value ?? id;
   const columns = [
-    { title: "Only the Ear", what: "The code is fine by every rule. A person still can't get through.", ids: report.whoSaw.onlyEar },
-    { title: "Both", what: "SonarQube marked the code, and the Ear got stuck there.", ids: report.whoSaw.both },
-    { title: "Only SonarQube", what: "A rule is broken. The jobs we tried still work.", ids: report.whoSaw.onlySonar },
+    { title: "The Ear", what: "Stuck in the page. The code may be fine by every rule.", ids: report.whoSaw.ear },
+    { title: "SonarQube", what: "On its own list of issues, and cleaned up tonight.", ids: report.whoSaw.sonar },
   ];
   return (
     <section aria-labelledby="who">
-      <h2 id="who">Who saw what</h2>
+      <h2 id="who">Who found what</h2>
       <p>SonarQube reads the code. The Ear uses the page. Neither sees everything.</p>
       <div className="who">
         {columns.map((column) => (

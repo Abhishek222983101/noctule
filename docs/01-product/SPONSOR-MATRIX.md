@@ -4,18 +4,18 @@
 ## Tirion + SonarQube (25)
 | Asked | What we built | Proof |
 |---|---|---|
-| Central to the build | Every part of Noctule is a Tirion session → pull request → SonarQube. SonarQube refused six of our own pull requests on the way | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), [PROOFS](../05-judges/PROOFS.md) |
+| Central to the build | Tirion writes every fix of the night: there is no other way for code to change. It wrote most of Noctule too: 39 commits carry their Tirion session. Every pull request went through SonarQube, which refused some of ours on the way | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), [PROOFS](../05-judges/PROOFS.md) |
 | Issues found and fixed where you can see it | A working fix refused for 17.1% copied lines, sent back in plain words, passed at 1.2%. The clean-up lane lists each SonarQube issue with its link before and after | [Pull request 1](https://github.com/Abhishek222983101/actual/pull/1); rest after the night |
-| Gate passes on real code | A 366,000-line app and our own repository, gate unchanged | after build |
-| More than a prompt | Stop hook: no "done" until the job works. Fence. Named sessions that survive a kill. A plugin others can install | [Refused, sent back, passed](../05-judges/evidence/till-price/stop.jsonl) by our hook on a real run; `kill -9` proof in [PROOFS](../05-judges/PROOFS.md); plugin after build |
+| Gate passes on real code | A 366,000-line app and our own repository, gate unchanged | [Our project](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule); the app after the night |
+| More than a prompt | Stop hook: no "done" until the job works. Fence. Named sessions that survive a kill. A plugin others can install | [Refused, sent back, passed](../05-judges/evidence/till-price/stop.jsonl) by our hook on a real run; `kill -9` proof in [PROOFS](../05-judges/PROOFS.md); [plugin](../../plugin/README.md), installed from GitHub with two commands |
 
 ## Omega (25)
 | Asked | What we built | Proof |
 |---|---|---|
 | Its parts, not just its name | `SubagentSupervisor` runs Tirion with a clean environment, `LocalSandbox` its workspace, `runAgent` the Ear, `createRetryingModelProvider` with `withRefusedRetry` waits out a busy model service | `src/hands/`, `src/senses/ear/`, `src/brain/` |
 | Clear roles | Seven, each missing something on purpose | [CREW.md](../02-architecture/CREW.md) |
-| Handoffs | A file with evidence, and a receipt in Omega's society ledger | after the night: `crew.jsonl` |
-| Saved progress | Omega checkpoints, written to disk before the next step | kill tests |
+| Handoffs | A file with evidence, and a receipt in Omega's society ledger | `crew.jsonl` in the folder `noctule demo` prints |
+| Saved progress | Omega checkpoints, written to disk before the next step | [kills.json](../05-judges/evidence/kills.json): cut inside every kind of step |
 | No repeated work after restart | Omega's tool journal refuses any step we did not mark as safe to repeat | `noctule demo --kill` |
 | Long run | 6 h or more, waiting counted separately | after the night |
 | Readable log | One plain sentence per line | `runs/…/night.jsonl` |
@@ -25,7 +25,16 @@
 |---|---|
 | Omega hands **every** code change to Tirion | There is no other code path that writes to the app. A test checks it |
 | Nothing merges until SonarQube passes it | The merge step needs Omega's `promote`, which needs SonarQube's receipt for that commit |
-| The two make each other better | SonarQube's refusal becomes Tirion's next instruction inside Omega's verified tree. SonarQube's issue list picks the clean-up work. Our dead ends can be shown inside SonarQube |
+| The two make each other better | SonarQube's refusal becomes Tirion's next instruction inside Omega's verified tree. SonarQube's issue list picks the clean-up work. And SonarQube learns to hear: with our findings imported, its unchanged gate [refused a pull request](https://github.com/Abhishek222983101/noctule/pull/53) because a job on it can't be finished by keyboard |
+
+### The path of one fix
+1. The sweep and the Ear agree that a job is a dead end. **Omega** records the handoff.
+2. **Omega** starts **Tirion** as a durable step, with a clean environment and a named session that survives a kill.
+3. **Tirion** edits. Our fence hook refuses what it may not touch. Our Stop hook refuses "done" until the job works by keyboard.
+4. The Referee runs its checks. A refusal goes back to **Tirion** with the check's own words.
+5. The commit becomes a pull request. **SonarQube** reads exactly that commit. A refusal goes back to **Tirion** in plain words: which lines are copied, and from where.
+6. **Omega's** verdict kernel gets seven receipts. Only seven passes, each with its proof on the disk, make a "promote". Only a "promote" can merge.
+7. What stays closed goes to **SonarQube** in its import format, `dead-ends.sonar.json`. From then on its gate can refuse a dead end by itself.
 
 ## Would a real team leave it running? (20)
 | Worry | Answer |

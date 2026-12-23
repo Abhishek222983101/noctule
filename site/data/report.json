@@ -58,11 +58,11 @@
    },
    "heard": {
     "before": {
-     "value": "Gift, 75.00 \u2026 View notes, button \u2026 an unnamed button",
+     "value": "Gift, 75.00 … View notes, button … an unnamed button",
      "from": []
     },
     "after": {
-     "value": "Gift, 75.00 \u2026 Edit budgeted amount for Gift, 75.00, button",
+     "value": "Gift, 75.00 … Edit budgeted amount for Gift, 75.00, button",
      "from": []
     },
     "control": {
@@ -224,11 +224,11 @@
    },
    "heard": {
     "before": {
-     "value": "Medical, 35.00 \u2026 an unnamed button",
+     "value": "Medical, 35.00 … an unnamed button",
      "from": []
     },
     "after": {
-     "value": "Medical, 35.00 \u2026 Edit budgeted amount for Medical, 35.00, button",
+     "value": "Medical, 35.00 … Edit budgeted amount for Medical, 35.00, button",
      "from": []
     },
     "control": {
@@ -394,11 +394,11 @@
    },
    "heard": {
     "before": {
-     "value": "Food, 0.00 \u2026 an unnamed button",
+     "value": "Food, 0.00 … an unnamed button",
      "from": []
     },
     "after": {
-     "value": "Food, 0.00 \u2026 Add a category named Food, button",
+     "value": "Food, 0.00 … Add a category named Food, button",
      "from": []
     },
     "control": {
@@ -684,7 +684,7 @@
    },
    "heard": {
     "before": {
-     "value": "Export, button \u2026 a link, button",
+     "value": "Export, button … a link, button",
      "from": []
     },
     "after": {
@@ -973,16 +973,14 @@
   }
  ],
  "whoSaw": {
-  "onlySonar": [],
-  "onlyEar": [
+  "ear": [
+   "budget-set-amount",
+   "merge-two-payees",
+   "add-category-row",
    "export-transactions-csv",
    "rename-account-title"
   ],
-  "both": [
-   "budget-set-amount",
-   "merge-two-payees",
-   "add-category-row"
-  ]
+  "sonar": []
  },
  "map": {
   "before": [

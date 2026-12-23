@@ -99,6 +99,40 @@ describe("buildReport", () => {
     ]);
   });
 
+  it("reads a real night's folder: one listening before, the check's own record after", async () => {
+    const night = await makeNightSmall(dir);
+    const job = join(night, "jobs", FIRST_OPENED);
+    const said = [
+      "Gift. entry",
+      "Edit budgeted amount for Gift 75.00. button",
+      "New budget for Gift, budgeted. entry. 75.00",
+      "Budget. entry. 100.00",
+    ];
+    rmSync(join(job, "after"), { recursive: true });
+    writeFileSync(
+      join(job, "try-1", "heard-record.jsonl"),
+      said
+        .map((one, i) =>
+          JSON.stringify({ i, key: i < 2 ? "Tab" : "Enter", said: one, ms: 1, driver: "orca" }),
+        )
+        .join("\n"),
+    );
+    writeFileSync(join(job, "try-1", "after.png"), "png-bytes");
+    const { arrives: _unknown, ...route } = JSON.parse(readFileSync(join(job, "route.json"), "utf8"));
+    writeFileSync(join(job, "route.json"), JSON.stringify(route));
+    const card = JSON.parse(readFileSync(join(job, "card.json"), "utf8"));
+    writeFileSync(join(job, "card.json"), JSON.stringify({ ...card, mustHear: ["budgeted", "gift"] }));
+    const checks = JSON.parse(readFileSync(join(job, "try-1", "checks.json"), "utf8"));
+    checks.results = checks.results.filter((one: { check: string }) => one.check !== "sonarqube");
+    writeFileSync(join(job, "try-1", "checks.json"), JSON.stringify(checks));
+
+    const report = buildReport({ night }).jobs.find((one) => one.job === FIRST_OPENED);
+    expect(report?.heard.control.value).toBe("Edit budgeted amount for Gift 75.00. button");
+    expect(report?.heard.after.value).toBe("Gift. entry … Edit budgeted amount for Gift 75.00. button");
+    expect(report?.pictures.after).toEqual([`jobs/${FIRST_OPENED}/try-1/after.png`]);
+    expect(report?.checks.sonarqube.state.value).toBe("passed");
+  });
+
   it("reads the outcome of the done step from its durable result", async () => {
     const night = await makeNightSmall(dir);
     const results = join(night, "state", "result");
@@ -148,9 +182,8 @@ describe("buildReport", () => {
 
   it("tells who saw what, what was sent back, refused, and who is asked", async () => {
     const report = await built();
-    expect(report.whoSaw.both).toEqual(OPENED);
-    expect(report.whoSaw.onlyEar).toEqual([REFUSED, NEEDS_PERSON]);
-    expect(report.whoSaw.onlySonar).toEqual([]);
+    // SonarQube passing a fix is not SonarQube finding the dead end.
+    expect(report.whoSaw).toEqual({ ear: [...OPENED, REFUSED, NEEDS_PERSON], sonar: [] });
     const refused = report.jobs.find((one) => one.job === REFUSED);
     expect(refused?.sendBacks).toHaveLength(3);
     // The reason is the sentence without its who, field by field.
@@ -286,7 +319,7 @@ describe("reportMarkdown", () => {
         },
       ],
       causes: [],
-      whoSaw: { onlySonar: [], onlyEar: [], both: [] },
+      whoSaw: { ear: [], sonar: [] },
       map: { before: [], after: [] },
       cost: none(),
       requests: none(),

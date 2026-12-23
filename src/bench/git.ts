@@ -5,6 +5,8 @@
 // See docs/02-architecture/SYSTEM-ARCHITECTURE.md §8 and BUILD-PLAN 4.3.
 
 import { execFile } from "node:child_process";
+import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
 const execFilePromise = promisify(execFile);
@@ -155,4 +157,46 @@ export async function switchTo(dir: string, ref: string): Promise<void> {
   } catch {
     await runGit(dir, ["switch", "--detach", ref]);
   }
+}
+
+// How long a lock must lie untouched before it counts as left behind: a git
+// that outlived the cut by a moment still finishes its own work.
+const LOCK_STILL_MS = 2_000;
+
+function lockFiles(folder: string, deep: boolean): string[] {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder, { withFileTypes: true, recursive: deep })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".lock"))
+    .map((entry) => join(entry.parentPath, entry.name));
+}
+
+// A git killed while it swaps a file has taken the old one away and not yet
+// written the new one. Brings back what is missing: the files named, or every
+// file git knows.
+export async function restoreMissing(dir: string, only?: string[]): Promise<string[]> {
+  const gone = (
+    await runGit(dir, ["ls-files", "--deleted", "-z", ...(only === undefined ? [] : ["--", ...only])])
+  )
+    .split("\0")
+    .filter((file) => file !== "");
+  if (gone.length > 0) await runGit(dir, ["checkout", "--", ...gone]);
+  return gone;
+}
+
+// A git killed in the middle of its work leaves its lock files, and every
+// later git refuses to run. Only for a folder the night has to itself, after a
+// cut, when nothing of the old night runs any more. Answers what it removed.
+export async function clearLeftLocks(dir: string): Promise<string[]> {
+  const own = resolve(dir, (await runGit(dir, ["rev-parse", "--git-dir"])).trim());
+  const shared = resolve(dir, (await runGit(dir, ["rev-parse", "--git-common-dir"])).trim());
+  const removed: string[] = [];
+  for (const file of new Set([...lockFiles(own, false), ...lockFiles(join(shared, "refs"), true)])) {
+    while (existsSync(file) && Date.now() - statSync(file).mtimeMs < LOCK_STILL_MS) {
+      await new Promise((settle) => setTimeout(settle, 100));
+    }
+    if (!existsSync(file)) continue;
+    rmSync(file, { force: true });
+    removed.push(file);
+  }
+  return removed;
 }

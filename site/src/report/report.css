@@ -420,7 +420,7 @@ section > h2 + p {
 
 .who {
   display: grid;
-  grid-template-columns: 1fr 1.3fr 1fr;
+  grid-template-columns: 1fr 1fr;
   margin-top: var(--s4);
   background: var(--sheet);
   border: 1px solid var(--line);

@@ -23,7 +23,15 @@ import { acquireLock, releaseLock } from "../lock.ts";
 import { BenchFault } from "./browser.ts";
 import { answers, type Freshness, fileIsFresh, type Serves, servesFiles } from "./fresh.ts";
 import { branchOf, changedFiles, head, isClean, runGit, safeRef, switchTo } from "./git.ts";
-import { type RunningServer, startServer, stopServer, waitReady } from "./server.ts";
+import {
+  forgetServer,
+  type RunningServer,
+  rememberServer,
+  startServer,
+  stopLeftServer,
+  stopServer,
+  waitReady,
+} from "./server.ts";
 
 export type BenchSettings = {
   folder: string;
@@ -256,6 +264,7 @@ export async function openBench(app: BenchApp, options: BenchOptions = {}): Prom
   const { folder, root, serves: servesKind, ready } = app.bench;
   await refuseOwnRepository(folder);
   const lockPath = `${folder}.lock`;
+  const serverPath = `${folder}.server`;
   acquireLock(lockPath);
   const readyTimeoutMs = options.readyTimeoutMs ?? READY_TIMEOUT_MS;
   const freshTimeoutMs = options.freshTimeoutMs ?? FRESH_TIMEOUT_MS;
@@ -269,6 +278,7 @@ export async function openBench(app: BenchApp, options: BenchOptions = {}): Prom
   const startOwn = async (): Promise<void> => {
     const started = startServer(app.bench);
     owned = started;
+    rememberServer(serverPath, started);
     let spawnError: unknown = null;
     started.child.on("error", (error: unknown) => {
       spawnError = error;
@@ -307,6 +317,7 @@ export async function openBench(app: BenchApp, options: BenchOptions = {}): Prom
   };
 
   try {
+    await stopLeftServer(serverPath);
     await settleReturnFile(folder);
     if (await answers(app.url)) {
       await proveFolder(app.bench, app.url);
@@ -398,7 +409,10 @@ export async function openBench(app: BenchApp, options: BenchOptions = {}): Prom
       removeSignals();
       const started = owned;
       owned = null;
-      if (started !== null) await stopServer(started);
+      if (started !== null) {
+        await stopServer(started);
+        forgetServer(serverPath);
+      }
       releaseLock(lockPath);
     },
   };

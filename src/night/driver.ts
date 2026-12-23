@@ -155,6 +155,14 @@ function gateWords(gate: GateResult): string {
   return why === "" ? "the gate refused the commit." : why;
 }
 
+// A gate that passed with a reason was not SonarQube's own word (the demo's
+// stand-in): then the reason is what is said.
+function gatePassed(gate: GateResult, commit: string): string {
+  const who =
+    gate.reason === undefined || gate.reason === "" ? "SonarQube passed" : `${gate.reason}, passed on`;
+  return `${who} commit ${shortCommit(commit)}.`;
+}
+
 function crewName(who: Who): string {
   if (who === "night") return "Night";
   return CREW.find((member) => member.id === who)?.name ?? who;
@@ -713,7 +721,7 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
             }),
           (f) =>
             f.result === "finished" && f.stop === "works"
-              ? said("hands", `finished the fix: ${f.sentence}`)
+              ? said("hands", f.sentence.replace(/^Hands: /, ""))
               : said("hands", `could not finish the fix: ${f.sentence}`),
           (f) => {
             if (f.result !== "finished" || f.stop !== "works") {
@@ -983,20 +991,14 @@ export async function runNight(input: NightInput): Promise<NightSummary> {
         said(
           "gate",
           g.state === "passed"
-            ? `SonarQube passed commit ${shortCommit(commit)}.`
+            ? gatePassed(g, commit)
             : g.state === "refused"
               ? `SonarQube refused: ${gateWords(g)}`
               : "SonarQube gave no verdict in time.",
         ),
       (g) => {
         if (g.state === "passed")
-          logLine(
-            log,
-            "gate",
-            "gate.passed",
-            said("gate", `SonarQube passed commit ${shortCommit(commit)}.`),
-            job,
-          );
+          logLine(log, "gate", "gate.passed", said("gate", gatePassed(g, commit)), job);
         else if (g.state === "refused")
           logLine(log, "gate", "gate.refused", said("gate", `SonarQube refused: ${gateWords(g)}`), job);
       },

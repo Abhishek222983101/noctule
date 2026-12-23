@@ -97,7 +97,8 @@ function refusePlainHttp(url: string, what: string): void {
 
 // Page text may not make html, links, mentions or issue references. Entities
 // render as the original character; ":" and "." are escaped so no bare address
-// turns into a link; back-ticks are escaped so they cannot open code spans or
+// turns into a link, except where none can start: at the end of a word, and a
+// "." inside an amount; back-ticks are escaped so they cannot open code spans or
 // break the escaping; a zero-width space after "@", "#" and "GH-" breaks
 // mentions and references; line breaks become spaces so no new block can
 // start; "|" is escaped so no table cell can be forged.
@@ -114,8 +115,10 @@ export function escapePageText(text: string): string {
     .replaceAll(">", "&gt;")
     .replaceAll("[", "&#91;")
     .replaceAll("]", "&#93;")
-    .replaceAll(":", "&#58;")
-    .replaceAll(".", "&#46;")
+    .replaceAll(/:(?!\s|$)/g, "&#58;")
+    .replaceAll(/\.(?!\s|$)/g, (_dot, at: number, all: string) =>
+      /^\d\.\d$/.test(all.slice(at - 1, at + 2)) ? "." : "&#46;",
+    )
     .replaceAll("|", "&#124;")
     .replaceAll("`", "&#96;");
 }

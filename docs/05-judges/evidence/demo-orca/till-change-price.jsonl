@@ -1,0 +1,7 @@
+{"key":"Tab","said":"banner. Reset demo data. button. Finished loading Corner Till.. Reset demo data","ms":1284,"driver":"orca","i":0}
+{"key":"Tab","said":"leaving banner.. main content. ITEMS FOR SALE. region. List with 8 items. Add Oat milk to basket. button","ms":1101,"driver":"orca","i":1}
+{"key":"Tab","said":"Change price of Oat milk, currently £1.85. button","ms":1070,"driver":"orca","i":2}
+{"key":"Enter","said":"New price for Oat milk. entry. 1.85. selected. Focus mode","ms":1064,"driver":"orca","i":3}
+{"key":"Control+a","said":"","ms":1004,"driver":"orca","i":4}
+{"key":"2.10","said":"","ms":1006,"driver":"orca","i":5}
+{"key":"Enter","said":"New price for Oat milk. entry. 2.10. selected","ms":1080,"driver":"orca","i":6}

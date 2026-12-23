@@ -32,3 +32,8 @@
 - Two runs once wrote into one evidence file. Seen by counting its lines, and separated before it was published.
 - The Ear's first three tries on the big page ended as "unclear". It wandered in the browser's buttons until its turns were used up. Its tools now tell it where the page ends.
 - The Ear can lose its way. In the run with Orca it also opened the app's file list by accident. That is why its word alone never makes a dead end: the sweep has to agree.
+- A refused verdict was sent back to Tirion as the verdict policy's id, not as a reason. It names the failed check now, and what the check said.
+- The first demo we killed did not recover. Git had died holding its lock files, and the app's server had outlived the cut with nobody able to stop it. Both are cleared at the next start now.
+- `noctule hear` could never report success, and one line of the log counted refused clean-ups as cleaned. Found while rereading, not by a test. Both have tests now.
+- The walk pressed keys faster than any person. On the budget app a list of names could not keep up, and "add a purchase", which works by keyboard, looked dead. Found by trying the job by hand before believing the result. Keys go at a person's pace now.
+- 20 nights with 26 cuts were not enough to meet one bad moment: git had taken a file away and not yet written the new one. GitHub's machine met it. The file is brought back now.
