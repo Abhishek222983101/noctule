@@ -285,6 +285,25 @@ describe("doctor", () => {
     expect(counted.map((finding) => finding.what)).toEqual(["settings"]);
   });
 
+  it.each([
+    ["on the repair's branch", "rev-parse --abbrev-ref HEAD", "noctule/budget-fold-group\n"],
+    ["with half a repair in it", "status --porcelain", " M src/SidebarGroup.tsx\n"],
+  ])("a carried-on night takes the checkout %s", async (_what, command, out) => {
+    const app = newApp();
+    const base = goodRun(app);
+    const options = {
+      ...(await readyOptions(app)),
+      run: (file: string, args: string[], timeout: number) =>
+        `${file} ${args.join(" ")}` === `git -C ${app} ${command}`
+          ? Promise.resolve({ code: 0, timedOut: false, out, err: "" })
+          : base(file, args, timeout),
+    };
+    expect(byWhat(await doctor(options), "app checkout").state).toBe("missing");
+    const carried = byWhat(await doctor({ ...options, carryingOn: true }), "app checkout");
+    expect(carried.state).toBe("ready");
+    expect(carried.found).toContain("the night goes on from there");
+  });
+
   it("the checkout on a branch that is not the base is named with the fix", async () => {
     const app = newApp();
     const base = goodRun(app);

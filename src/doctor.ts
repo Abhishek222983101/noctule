@@ -74,6 +74,9 @@ export type DoctorOptions = {
   // are none ("noctule.config.json is missing").
   settings?: DoctorSettings;
   settingsBecause?: string;
+  // A cut-off night is carried on: its half-done repair in the app's folder is
+  // what the night goes on with, so it is no reason to stop.
+  carryingOn?: boolean;
   // The tirion command; a replacement for the tests.
   tirion?: string;
   // The repository's root, for the disk check and nothing else.
@@ -744,7 +747,8 @@ function appChecks(options: DoctorOptions, run: RunProgram, fetch: FetchPage, li
       run: async () => {
         const because = benchBecause ?? settingsBecause;
         if (because !== undefined) return notChecked("app checkout", because);
-        return checkoutCheck(folder, options.settings?.base, run, limits.program, again);
+        const found = await checkoutCheck(folder, options.settings?.base, run, limits.program, again);
+        return options.carryingOn === true ? leftByTheCut(found) : found;
       },
     },
     {
@@ -789,6 +793,14 @@ function appJsonProblem(app: string): string {
   } catch (error) {
     return firstLine(sentence(error));
   }
+}
+
+// What a cut leaves in the app's folder: another branch, or half a repair.
+function leftByTheCut(found: Finding): Finding {
+  const expected = /uncommitted changes|not on the base branch/.test(found.found);
+  return expected
+    ? ready(found.what, `${found.found}; the cut left it so, and the night goes on from there`)
+    : found;
 }
 
 async function checkoutCheck(
