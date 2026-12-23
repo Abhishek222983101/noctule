@@ -15,7 +15,7 @@ Noctule is a night crew of AI agents. While you sleep, it uses your web app with
 ## For judges
 | You score | Start here | Check it yourself |
 |---|---|---|
-| **Tirion + SonarQube** | Tirion writes every fix of the night, behind a [Stop hook](docs/05-judges/evidence/till-price/stop.jsonl) that refuses "done" until the job works by keyboard. SonarQube refused [a fix that worked](https://github.com/Abhishek222983101/actual/pull/1) for 17.1% copied lines; Tirion's next one had 1.2% and passed | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), each passed by SonarQube for its exact commit |
+| **Tirion + SonarQube** | Tirion writes every fix of the night, behind a [Stop hook](docs/05-judges/evidence/till-price/stop.jsonl) that refuses "done" until the job works by keyboard. SonarQube refused [a fix that worked](https://github.com/Abhishek222983101/actual/pull/1) for 17.1% copied lines; Tirion's next one had 1.2% and passed. On our own `main`: gate passed, 22,384 lines, 90.6% of them run by a test, [13 issues found and fixed](https://sonarcloud.io/project/issues?id=Abhishek222983101_noctule&issueStatuses=FIXED), 0 open ([asked on 23 December](docs/05-judges/evidence/gate-main.json)) | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), each passed by SonarQube for its exact commit |
 | **Omega** | Durable steps, a tool journal, a verified task tree, a verdict ledger and a society of seven roles, all in the running night | `node src/cli.ts demo --kill`: killed inside a fix and inside a merge, **0 things happen twice** |
 | **The two together** | SonarQube's refusal becomes Tirion's next instruction, inside Omega's verified tree. No repair of a dead end merges without Omega's "promote", and that needs SonarQube's receipt. And it goes on by day: with our finding imported, SonarQube's own gate [refused a pull request](https://github.com/Abhishek222983101/noctule/pull/53) because a job on it can't be finished without a mouse | [The path of one fix](docs/01-product/SPONSOR-MATRIX.md) |
 | **Would a team leave it running?** | It can only touch its own copy, seven checks must hold, and what it is unsure of comes to you as a question | [The morning report](https://noctule-night.vercel.app/morning/) (trial data until the night has run) |
@@ -67,7 +67,7 @@ Every agent is missing a sense, so none can mark its own work.
 | SonarQube's gate | Reads the verdict for one exact commit. It refused six of our own pull requests |
 | The whole night, on a small till | `noctule demo`: four jobs, three opened up, one fine already, no key needed |
 | Planted dead ends | Three of three found, no false alarm; [each sense alone misses or can't say some](docs/05-judges/evidence/score.json) |
-| Pulling the plug | 20 nights killed 26 times, inside every kind of step: **20 of 20 finished, nothing twice** ([every cut](docs/05-judges/evidence/kills.json)) |
+| Pulling the plug | 31 test nights on the small till, killed 40 times, inside every kind of step: **31 of 31 finished, nothing twice** ([20 nights](docs/05-judges/evidence/kills.json), [11 more](docs/05-judges/evidence/kills-second.json); in a twelfth the step was over before the cut fell, so it is not counted) |
 
 Evidence for each line: [PROOFS](docs/05-judges/PROOFS.md). Still to come: the results of the night on the real app. Live list: [CURRENT-STATE](docs/04-build/CURRENT-STATE.md).
 
