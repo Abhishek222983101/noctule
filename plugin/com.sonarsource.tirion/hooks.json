@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "id": "noctule-plugin-stop",
+            "shell": "bash",
+            "command": "noctule plugin stop",
+            "onFailure": "continue",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}

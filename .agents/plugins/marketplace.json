@@ -1,0 +1,11 @@
+{
+  "name": "noctule",
+  "owner": { "name": "Noctule" },
+  "plugins": [
+    {
+      "name": "noctule",
+      "source": { "source": "local", "path": "./plugin" },
+      "description": "Hear a page as a screen reader would, and replay known jobs after an interface change."
+    }
+  ]
+}
