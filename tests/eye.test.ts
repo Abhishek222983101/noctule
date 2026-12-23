@@ -244,7 +244,8 @@ describe("look on the demo till", () => {
   it("a gone card whose prepare step is missing is already done", { timeout: 60_000 }, async () => {
     const shots = mkdtempSync(join(tmpdir(), "noctule-eye-test-"));
     const card = demoCard("till-remove-line");
-    const withoutPrepare = { ...card, prepare: undefined };
+    const withoutPrepare: JobCard = { ...card };
+    delete withoutPrepare.prepare;
     try {
       const outcome = await look(withoutPrepare, app, { shots, url });
       expect(outcome.result).toBe("unclear");

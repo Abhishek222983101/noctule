@@ -460,7 +460,9 @@ describe("alreadyDone", () => {
         expect(await alreadyDone(page, demoCard("till-change-price"))).toBe(false);
         // The basket is empty, so the line is gone before anyone started.
         const card = demoCard("till-remove-line");
-        expect(await alreadyDone(page, { ...card, prepare: undefined })).toBe(true);
+        const withoutPrepare: JobCard = { ...card };
+        delete withoutPrepare.prepare;
+        expect(await alreadyDone(page, withoutPrepare)).toBe(true);
         expect(await alreadyDone(page, demoCard("till-add-item"))).toBe(false);
         await resolve(page, parseAddress("row(Oat milk) > price")).click();
         await page.keyboard.type("2.10");
