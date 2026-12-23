@@ -12,7 +12,7 @@
 
 Built for the **WeMakeDevs Night Shift hackathon**, 17 to 23 December 2026, with **Tirion**, **SonarQube** and **Omega**
 
-[LinkedIn post](https://lnkd.in/p/dQghBdfC) · [X](https://x.com/abhishekislinux) · [For AI agents: llms.txt](llms.txt)
+[LinkedIn post](https://lnkd.in/p/dQghBdfC) · [X post and thread](https://x.com/abhishekislinux/status/2135799354447540377) · [For AI agents: llms.txt](llms.txt)
 
 </div>
 
@@ -83,21 +83,7 @@ Every agent is missing a sense, so none can mark its own work.
 
 ## How a repair travels
 
-```mermaid
-flowchart LR
-  A["👀 Eye<br/>possible with a mouse"] --> B["👂 Ear<br/>keyboard + screen reader"]
-  B -- "stuck" --> C["🔧 Tirion<br/>writes the repair"]
-  C -- "says done" --> D{"Our Stop hook<br/>does the job work?"}
-  D -- "no, go on" --> C
-  D -- "yes" --> E{"💥 Referee<br/>six checks"}
-  E -- "no, and why" --> C
-  E -- "yes" --> F{"🚪 SonarQube<br/>the seventh check"}
-  F -- "no, and why" --> C
-  F -- "yes" --> G["Merged on our fork"]
-  G --> H["☀️ Morning report"]
-```
-
-Omega runs all of it and saves each step before the next one starts.
+<img src="docs/05-judges/pictures/repair-flow.webp" width="100%" alt="Eye does the job with a mouse. Ear tries the same job with a keyboard and a screen reader and gets stuck. Tirion writes the repair, and our hook lets it stop only when the job works. The Referee runs six checks. SonarQube is the seventh, on that exact commit. The Night Desk merges on our fork and writes the morning report. Any no goes back to Tirion with the reason. Omega saves every step before the next one starts.">
 
 **A repair counts only if all seven hold:**
 
