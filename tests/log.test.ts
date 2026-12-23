@@ -1,6 +1,6 @@
 import { type ChildProcess, execFile, spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -50,6 +50,13 @@ function editSay(file: string, n: number, sentence: string, rehash = false): voi
   writeFileSync(file, `${raw.join("\n")}\n`);
 }
 
+function replaceLine(file: string, n: number, change: (line: LogLine) => LogLine): void {
+  const raw = rawLines(file);
+  const line = JSON.parse(raw[n - 1] ?? "") as LogLine;
+  raw[n - 1] = JSON.stringify(change(line));
+  writeFileSync(file, `${raw.join("\n")}\n`);
+}
+
 function deleteLines(file: string, ...ns: number[]): void {
   const raw = rawLines(file).filter((_, index) => !ns.includes(index + 1));
   writeFileSync(file, `${raw.join("\n")}\n`);
@@ -91,6 +98,17 @@ function writeChildScript(): string {
     } catch (error) {
       console.error(error instanceof Error ? error.message : String(error));
       process.exit(3);
+    }
+  } else if (mode === "race") {
+    try {
+      openLog(file);
+      console.log("won");
+      // Hold the lock long enough for the loser to see it as live.
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      process.exit(0);
+    } catch (error) {
+      console.error("lost");
+      process.exit(7);
     }
   } else {
     const log = openLog(file);
@@ -215,8 +233,7 @@ describe("a night log", () => {
     expect(() => log.say("night", "night.ended", "Night: the night ended on time.")).toThrow(/closed/);
 
     const failing = openLog(logFile(), now);
-    failing.say("night", "night.started", "Night: the night started on time.");
-    rmSync(logFile());
+    rmSync(logFile(), { force: true });
     mkdirSync(logFile());
     expect(() => failing.say("night", "night.ended", "Night: the night ended on time.")).toThrow(/failed/);
     expect(() => failing.say("night", "night.ended", "Night: the night ended on time.")).toThrow(/refuses/);
@@ -251,6 +268,32 @@ describe("tampering on a real 12-line log", () => {
     editSay(file, 6, "A different sentence crept in here.", true);
     const problem = singleProblem(verifyChain(readFileSync(file, "utf8")));
     expect([problem.line, problem.what]).toEqual([6, "edited"]);
+  });
+
+  it("finds an added field, changed spacing and a wrong-typed field", () => {
+    const file = logFile();
+    twelveLines(file);
+    replaceLine(file, 6, (line) => ({ ...line, note: "added by a sneaky pen" }));
+    const extra = singleProblem(verifyChain(readFileSync(file, "utf8")));
+    expect([extra.line, extra.what]).toEqual([6, "edited"]);
+
+    rmSync(file);
+    twelveLines(file);
+    const raw = rawLines(file);
+    raw[5] = (raw[5] ?? "{}").replace('{"n"', '{ "n"');
+    writeFileSync(file, `${raw.join("\n")}\n`);
+    const spacing = singleProblem(verifyChain(readFileSync(file, "utf8")));
+    expect([spacing.line, spacing.what]).toEqual([6, "edited"]);
+
+    rmSync(file);
+    twelveLines(file);
+    replaceLine(file, 6, (line) => {
+      const typed = line as unknown as { ms?: unknown };
+      typed.ms = "not a number";
+      return line;
+    });
+    const typed = singleProblem(verifyChain(readFileSync(file, "utf8")));
+    expect([typed.line, typed.what]).toEqual([6, "edited"]);
   });
 
   it("names the line numbers that are gone, one or two in a row", () => {
@@ -337,6 +380,74 @@ describe("resuming after a power cut", () => {
     expect(verifyChain(readFileSync(file, "utf8")).ok).toBe(true);
   });
 
+  it("cuts a whole torn last line even when it ends with a newline", () => {
+    const file = logFile();
+    twelveLines(file);
+    writeFileSync(file, `${readFileSync(file, "utf8")}{"n":13,"t":"2026\n`);
+    const problem = singleProblem(verifyChain(readFileSync(file, "utf8")));
+    expect([problem.line, problem.what]).toEqual([13, "torn"]);
+
+    const log = openLog(file);
+    const lines = log.read();
+    log.close();
+    expect(lines).toHaveLength(13);
+    expect(lines[12]?.did).toBe("night.resumed");
+    expect(readFileSync(`${file}.torn`, "utf8")).toContain('{"n":13,"t":"2026');
+    expect(verifyChain(readFileSync(file, "utf8")).ok).toBe(true);
+  });
+
+  it("cuts with ftruncate: the kept bytes and the inode are untouched", () => {
+    const file = logFile();
+    twelveLines(file);
+    writeFileSync(file, `${readFileSync(file, "utf8")}{"n":13,"t":"2026`);
+    const before = readFileSync(file);
+    const keptLength = before.length - 17;
+    const inode = statSync(file).ino;
+
+    const log = openLog(file);
+    log.close();
+
+    const after = readFileSync(file);
+    expect(statSync(file).ino).toBe(inode);
+    expect(after.subarray(0, keptLength)).toEqual(before.subarray(0, keptLength));
+    expect(readFileSync(`${file}.torn`, "utf8")).toContain('{"n":13,"t":"2026');
+  });
+
+  it("repairs a last line cut in the middle of a multi-byte character", () => {
+    const file = logFile();
+    twelveLines(file);
+    const torn = Buffer.from('{"n":13,"say":"r\u00e9",', "utf8").subarray(0, -1);
+    writeFileSync(file, Buffer.concat([readFileSync(file), torn]));
+    const before = readFileSync(file);
+    const keptLength = before.length - torn.length;
+
+    const log = openLog(file);
+    const lines = log.read();
+    log.close();
+
+    expect(lines).toHaveLength(13);
+    expect(lines[12]?.did).toBe("night.resumed");
+    expect(lines[12]?.say).toContain(`${torn.length} bytes`);
+    const kept = readFileSync(`${file}.torn`);
+    expect(kept.subarray(0, torn.length)).toEqual(torn);
+    expect(kept.subarray(torn.length, torn.length + 1)).toEqual(Buffer.from("\n"));
+    expect(readFileSync(file).subarray(0, keptLength)).toEqual(before.subarray(0, keptLength));
+    expect(verifyChain(readFileSync(file, "utf8")).ok).toBe(true);
+  });
+
+  it("leaves the log byte for byte unchanged when <file>.torn cannot be written", () => {
+    const file = logFile();
+    twelveLines(file);
+    writeFileSync(file, `${readFileSync(file, "utf8")}{"n":13,"t":"2026`);
+    const before = readFileSync(file);
+    mkdirSync(`${file}.torn`);
+
+    expect(() => openLog(file)).toThrow();
+    expect(() => openLog(file)).toThrow();
+    expect(readFileSync(file)).toEqual(before);
+    expect(existsSync(`${file}.lock`)).toBe(false);
+  });
+
   it("refuses to open an edited log, naming the line", () => {
     const file = logFile();
     twelveLines(file);
@@ -375,6 +486,17 @@ describe("the lock on the log", () => {
     const third = openLog(file, now);
     third.close();
   });
+});
+
+describe("two writers racing for the lock", () => {
+  it("lets exactly one of two real processes win, ten rounds over", async () => {
+    const script = writeChildScript();
+    for (let round = 0; round < 10; round += 1) {
+      const file = join(dir, "runs", `race-${round}.jsonl`);
+      const runs = await Promise.all([runChild(script, ["race", file]), runChild(script, ["race", file])]);
+      expect(runs.filter((run) => run.code === 0)).toHaveLength(1);
+    }
+  }, 60_000);
 });
 
 describe("a child killed while writing", () => {

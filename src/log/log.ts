@@ -1,60 +1,29 @@
 // The night log: one fsynced, hash-chained JSON line per event (DATA-MODEL §2).
 // A writer holds <file>.lock; a live lock is refused, a stale one taken over.
-import { createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import {
-  appendFileSync,
   closeSync,
   existsSync,
   fsyncSync,
+  ftruncateSync,
+  linkSync,
   mkdirSync,
   openSync,
   readFileSync,
+  renameSync,
+  rmSync,
   unlinkSync,
   writeFileSync,
-  writeSync,
 } from "node:fs";
 import { basename, dirname } from "node:path";
-import { CREW, type CrewId } from "../canon.ts";
-import { isLogLine, verifyChain } from "./verify.ts";
+import { CREW } from "../canon.ts";
+import { isAlive, startTicks } from "../process.ts";
+import { DID, type Did, hashLine, isLogLine, type LogLine, lineText, type Who, ZERO_HASH } from "./line.ts";
 
-// Every did from the table in DATA-MODEL §2, in the order of the table.
-export const DID = [
-  "night.started",
-  "night.resumed",
-  "night.ended",
-  "watch.started",
-  "job.started",
-  "job.done",
-  "step.started",
-  "step.done",
-  "step.reused",
-  "handoff",
-  "check.passed",
-  "check.failed",
-  "check.unclear",
-  "gate.passed",
-  "gate.refused",
-  "fix.sent_back",
-  "pr.opened",
-  "pr.merged",
-  "wait.started",
-  "wait.done",
-] as const;
-export type Did = (typeof DID)[number];
-export type Who = CrewId | "night";
+// The line's own names stay exported from here for callers of openLog.
+export { DID, type Did, hashLine, isLogLine, type LogLine, lineText, type Who, ZERO_HASH } from "./line.ts";
 
-export interface LogLine {
-  n: number;
-  t: string;
-  job?: string;
-  who: Who;
-  did: Did;
-  say: string;
-  ref?: string;
-  ms?: number;
-  prev: string;
-  hash: string;
-}
+import { type ChainProblem, verifyChain } from "./verify.ts";
 
 export interface SayExtra {
   job?: string;
@@ -66,26 +35,6 @@ export interface NightLog {
   say(who: Who, did: Did, sentence: string, extra?: SayExtra): LogLine;
   read(): LogLine[];
   close(): void;
-}
-
-export const ZERO_HASH = "0".repeat(64);
-
-function ordered(line: LogLine): Record<string, unknown> {
-  const out: Record<string, unknown> = { n: line.n, t: line.t };
-  if (line.job !== undefined) out.job = line.job;
-  out.who = line.who;
-  out.did = line.did;
-  out.say = line.say;
-  if (line.ref !== undefined) out.ref = line.ref;
-  if (line.ms !== undefined) out.ms = line.ms;
-  out.prev = line.prev;
-  return out;
-}
-
-export function hashLine(line: LogLine): string {
-  return createHash("sha256")
-    .update(JSON.stringify(ordered(line)))
-    .digest("hex");
 }
 
 function checkWho(who: Who): void {
@@ -107,25 +56,74 @@ function checkSentence(sentence: string): void {
   if (words.length > 25) throw new Error(`the sentence has ${words.length} words; the limit is 25`);
 }
 
+function uniqueName(lockPath: string, suffix: string): string {
+  return `${lockPath}.${process.pid}.${randomUUID().slice(0, 8)}.${suffix}`;
+}
+
+// The lock content is written to a private temp file first and then linked
+// into place: the link fails with EEXIST when another process was faster, so
+// no reader ever sees a half-written lock.
+function acquireLock(lockPath: string): void {
+  const tempPath = uniqueName(lockPath, "tmp");
+  try {
+    takeLock(lockPath, tempPath);
+  } finally {
+    rmSync(tempPath, { force: true });
+  }
+}
+
+function takeLock(lockPath: string, tempPath: string): void {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    writeFileSync(tempPath, holderText());
+    try {
+      linkSync(tempPath, lockPath);
+      return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      if (lockIsLive(lockPath)) {
+        throw new Error(
+          `another writer holds ${lockPath} (pid ${lockPid(lockPath)}); a live lock is never taken over`,
+        );
+      }
+      stealStaleLock(lockPath);
+    }
+  }
+  throw new Error(`could not take ${lockPath} after fifty attempts`);
+}
+
+// A stale lock is renamed to a unique name and only deleted when it is still
+// the stale one; otherwise it is linked back and the next attempt decides.
+function stealStaleLock(lockPath: string): void {
+  const seen = readHolder(lockPath);
+  const aside = uniqueName(lockPath, "stale");
+  try {
+    renameSync(lockPath, aside);
+  } catch {
+    return; // another process moved it first; the next attempt decides
+  }
+  if (sameHolder(readHolder(aside), seen)) {
+    unlinkSync(aside);
+    return;
+  }
+  try {
+    linkSync(aside, lockPath);
+  } catch {
+    // The lock name has a new owner already; nothing to put back.
+  }
+  rmSync(aside, { force: true });
+}
+
+function sameHolder(a: LockHolder | null, b: LockHolder | null): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
 interface LockHolder {
   pid: number;
   start: string | null;
 }
 
-// Field 22 of /proc/<pid>/stat, the process start time in clock ticks. The
-// fields after the command name in parentheses start at field 3.
-function processStartTicks(pid: number): string | null {
-  try {
-    const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-    const fields = stat
-      .slice(stat.lastIndexOf(")") + 1)
-      .trim()
-      .split(" ");
-    const start = fields[19];
-    return start === undefined ? null : start;
-  } catch {
-    return null;
-  }
+function holderText(): string {
+  return JSON.stringify({ pid: process.pid, start: startTicks(process.pid) });
 }
 
 function readHolder(lockPath: string): LockHolder | null {
@@ -136,50 +134,19 @@ function readHolder(lockPath: string): LockHolder | null {
     if (typeof pid !== "number") return null;
     return { pid, start: typeof start === "string" ? start : null };
   } catch {
-    return null;
+    return null; // empty or unreadable: nobody has finished writing it
   }
 }
 
 function lockIsLive(lockPath: string): boolean {
   const holder = readHolder(lockPath);
-  if (holder === null) return false; // unreadable lock content: stale
-  try {
-    process.kill(holder.pid, 0);
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== "ESRCH"; // gone: stale
-  }
-  const recorded = holder.start;
-  const current = processStartTicks(holder.pid);
-  if (recorded !== null && current !== null && recorded !== current) return false; // pid reused: stale
-  return true;
+  if (holder === null) return false; // unreadable or empty: stale
+  return isAlive(holder.pid, holder.start);
 }
 
 function lockPid(lockPath: string): string {
   const holder = readHolder(lockPath);
   return holder === null ? "unknown" : String(holder.pid);
-}
-
-function acquireLock(lockPath: string): void {
-  for (let attempt = 0; attempt < 10; attempt += 1) {
-    let fd: number;
-    try {
-      fd = openSync(lockPath, "wx");
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      if (!lockIsLive(lockPath)) {
-        unlinkSync(lockPath);
-        continue;
-      }
-      throw new Error(
-        `another writer holds ${lockPath} (pid ${lockPid(lockPath)}); a live lock is never taken over`,
-      );
-    }
-    const holder: LockHolder = { pid: process.pid, start: processStartTicks(process.pid) };
-    writeSync(fd, JSON.stringify(holder));
-    closeSync(fd);
-    return;
-  }
-  throw new Error(`could not take ${lockPath} after ten attempts`);
 }
 
 function releaseLock(lockPath: string): void {
@@ -202,114 +169,215 @@ function parseLines(text: string): LogLine[] {
     });
 }
 
-// A cut last line is what a power cut leaves: remove it, keep the removed text
-// in <file>.torn, and let the log resume after it.
+// A cut last line is what a power cut leaves: remove the whole line, keep the
+// removed text in <file>.torn, and let the log resume after it. The removed
+// text and a line break are appended and fsynced first; only then is the log
+// shortened with ftruncate, so a power cut in between cannot lose the night.
+// Lengths are counted on a Buffer: a newline byte never sits inside a UTF-8
+// character, so a cut in the middle of one cannot shift the length.
 function cutTorn(file: string): { text: string; bytes: number } {
-  const text = readFileSync(file, "utf8");
-  const cut = text.lastIndexOf("\n");
-  const kept = cut === -1 ? "" : text.slice(0, cut + 1);
-  const removed = text.slice(kept.length);
-  writeFileSync(file, kept);
-  appendFileSync(`${file}.torn`, removed);
-  return { text: kept, bytes: Buffer.byteLength(removed, "utf8") };
+  const raw = readFileSync(file);
+  // The kept text ends at the newline before the last line: a last line that
+  // ends with its own newline is still the line to cut.
+  const endsWithNewline = raw.length > 0 && raw[raw.length - 1] === 0x0a;
+  const cut = endsWithNewline ? raw.lastIndexOf("\n", raw.length - 2) : raw.lastIndexOf("\n");
+  const keptLength = cut + 1;
+  const tornPath = `${file}.torn`;
+  const tornFd = openSync(tornPath, "a");
+  try {
+    writeFileSync(tornFd, Buffer.concat([raw.subarray(keptLength), Buffer.from("\n")]));
+    fsyncSync(tornFd);
+  } finally {
+    closeSync(tornFd);
+  }
+  const logFd = openSync(file, "r+");
+  try {
+    ftruncateSync(logFd, keptLength);
+    fsyncSync(logFd);
+  } finally {
+    closeSync(logFd);
+  }
+  const kept = keptLength === 0 ? "" : raw.subarray(0, keptLength).toString("utf8");
+  return { text: kept, bytes: raw.length - keptLength };
 }
 
-export function openLog(file: string, now: () => Date = (): Date => new Date()): NightLog {
+interface LogState {
+  file: string;
+  lockPath: string;
+  now: () => Date;
+  lines: LogLine[];
+  lastN: number;
+  lastHash: string;
+  fd: number | null;
+  broken: string | null;
+  closed: boolean;
+  folderSynced: boolean;
+}
+
+const defaultNow = (): Date => new Date();
+
+export function openLog(file: string, now: () => Date = defaultNow): NightLog {
   mkdirSync(dirname(file), { recursive: true });
   const lockPath = `${file}.lock`;
   acquireLock(lockPath);
-  let lines: LogLine[] = [];
-  let lastN = 0;
-  let lastHash = ZERO_HASH;
-  let broken: string | null = null;
-  let closed = false;
-
-  const writeLine = (who: Who, did: Did, sentence: string, extra: SayExtra): LogLine => {
-    if (broken !== null) {
-      throw new Error(`the log refuses further lines after a failed write: ${broken}`);
-    }
-    checkWho(who);
-    checkDid(did);
-    checkSentence(sentence);
-    const line: LogLine = {
-      n: lastN + 1,
-      t: now().toISOString(),
-      who,
-      did,
-      say: sentence,
-      prev: lastHash,
-      hash: "",
-    };
-    if (extra.job !== undefined) line.job = extra.job;
-    if (extra.ref !== undefined) line.ref = extra.ref;
-    if (extra.ms !== undefined) line.ms = extra.ms;
-    line.hash = hashLine(line);
-    const text = `${JSON.stringify({ ...ordered(line), hash: line.hash })}\n`;
-    let fd: number | undefined;
-    try {
-      fd = openSync(file, "a");
-      writeSync(fd, text);
-      fsyncSync(fd);
-    } catch (error) {
-      broken = error instanceof Error ? error.message : String(error);
-      throw new Error(`writing ${file} failed: ${broken}`);
-    } finally {
-      if (fd !== undefined) closeSync(fd);
-    }
-    lines.push(line);
-    lastN = line.n;
-    lastHash = line.hash;
-    return { ...line };
-  };
-
   try {
-    if (existsSync(file)) {
-      const text = readFileSync(file, "utf8");
-      const result = verifyChain(text);
-      const fatal = result.problems.find((problem) => problem.what !== "torn");
-      if (fatal !== undefined) {
-        throw new Error(
-          `${file}: ${fatal.sentence} (line ${fatal.line}, ${fatal.what}); refusing to continue a log whose chain is broken`,
-        );
-      }
-      const torn = result.problems.find((problem) => problem.what === "torn");
-      let kept = text;
-      let removedBytes = 0;
-      if (torn !== undefined) {
-        const cut = cutTorn(file);
-        kept = cut.text;
-        removedBytes = cut.bytes;
-      }
-      lines = parseLines(kept);
-      const tail = lines.at(-1);
-      if (tail !== undefined) {
-        lastN = tail.n;
-        lastHash = tail.hash;
-      }
-      if (torn !== undefined) {
-        writeLine(
-          "night",
-          "night.resumed",
-          `Night: a half-written line of ${removedBytes} bytes was removed and kept in ${basename(file)}.torn.`,
-          {},
-        );
-      }
-    }
+    return makeLog(file, now, lockPath);
   } catch (error) {
     releaseLock(lockPath);
     throw error;
   }
+}
 
+function makeLog(file: string, now: () => Date, lockPath: string): NightLog {
+  const state: LogState = {
+    file,
+    lockPath,
+    now,
+    lines: [],
+    lastN: 0,
+    lastHash: ZERO_HASH,
+    fd: null,
+    broken: null,
+    closed: false,
+    folderSynced: false,
+  };
+  const tornBytes = settleExisting(state);
+  if (tornBytes !== null) {
+    writeLine(state, "night", "night.resumed", resumeSentence(file, tornBytes), {});
+  }
+  return nightLog(state);
+}
+
+// Verifies an existing file before continuing: a broken chain throws, a torn
+// last line is cut and its bytes reported.
+function settleExisting(state: LogState): number | null {
+  if (!existsSync(state.file)) return null;
+  const text = readFileSync(state.file, "utf8");
+  const result = verifyChain(text);
+  const fatal = result.problems.find((problem) => problem.what !== "torn");
+  if (fatal !== undefined) throw new Error(refuseMessage(state.file, fatal));
+  const torn = result.problems.find((problem) => problem.what === "torn");
+  if (torn === undefined) {
+    adopt(state, text);
+    return null;
+  }
+  const cut = cutTorn(state.file);
+  adopt(state, cut.text);
+  return cut.bytes;
+}
+
+function refuseMessage(file: string, fatal: ChainProblem): string {
+  return `${file}: ${fatal.sentence} (line ${fatal.line}, ${fatal.what}); refusing to continue a log whose chain is broken`;
+}
+
+function resumeSentence(file: string, bytes: number): string {
+  return `Night: a half-written line of ${bytes} bytes was removed and kept in ${basename(file)}.torn.`;
+}
+
+function adopt(state: LogState, text: string): void {
+  state.lines = parseLines(text);
+  const tail = state.lines.at(-1);
+  if (tail !== undefined) {
+    state.lastN = tail.n;
+    state.lastHash = tail.hash;
+  }
+}
+
+function nightLog(state: LogState): NightLog {
   return {
     say: (who, did, sentence, extra = {}): LogLine => {
-      if (closed) throw new Error("the log is closed; open it again to write");
-      return writeLine(who, did, sentence, extra);
+      if (state.closed) throw new Error("the log is closed; open it again to write");
+      return writeLine(state, who, did, sentence, extra);
     },
-    read: (): LogLine[] => lines.map((line) => ({ ...line })),
+    read: (): LogLine[] => state.lines.map((line) => ({ ...line })),
     close: (): void => {
-      if (closed) return;
-      closed = true;
-      releaseLock(lockPath);
+      if (state.closed) return;
+      state.closed = true;
+      closeHandle(state);
+      releaseLock(state.lockPath);
     },
   };
+}
+
+function writeLine(state: LogState, who: Who, did: Did, sentence: string, extra: SayExtra): LogLine {
+  refuseIfBroken(state);
+  checkWho(who);
+  checkDid(did);
+  checkSentence(sentence);
+  const line = buildLine(state, who, did, sentence, extra);
+  persist(state, `${lineText(line)}\n`);
+  remember(state, line);
+  return { ...line };
+}
+
+function refuseIfBroken(state: LogState): void {
+  if (state.broken !== null) {
+    throw new Error(`the log refuses further lines after a failed write: ${state.broken}`);
+  }
+}
+
+function buildLine(state: LogState, who: Who, did: Did, sentence: string, extra: SayExtra): LogLine {
+  const line: LogLine = {
+    n: state.lastN + 1,
+    t: state.now().toISOString(),
+    who,
+    did,
+    say: sentence,
+    prev: state.lastHash,
+    hash: "",
+  };
+  if (extra.job !== undefined) line.job = extra.job;
+  if (extra.ref !== undefined) line.ref = extra.ref;
+  if (extra.ms !== undefined) line.ms = extra.ms;
+  line.hash = hashLine(line);
+  return line;
+}
+
+// One open handle for the log's whole life; writeFileSync writes all of the
+// text, then the file is fsynced, and the folder once so a new file survives.
+function persist(state: LogState, text: string): void {
+  try {
+    if (state.fd === null) state.fd = openSync(state.file, "a");
+    writeFileSync(state.fd, text);
+    fsyncSync(state.fd);
+    fsyncFolderOnce(state);
+  } catch (error) {
+    state.broken = error instanceof Error ? error.message : String(error);
+    throw new Error(`writing ${state.file} failed: ${state.broken}`);
+  }
+}
+
+function fsyncFolderOnce(state: LogState): void {
+  if (state.folderSynced) return;
+  state.folderSynced = true;
+  fsyncFolder(dirname(state.file));
+}
+
+function fsyncFolder(folder: string): void {
+  let fd: number | undefined;
+  try {
+    fd = openSync(folder, "r");
+    fsyncSync(fd);
+  } catch {
+    // Some systems refuse to fsync a folder; the file itself is already safe.
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+function remember(state: LogState, line: LogLine): void {
+  state.lines.push(line);
+  state.lastN = line.n;
+  state.lastHash = line.hash;
+}
+
+function closeHandle(state: LogState): void {
+  if (state.fd === null) return;
+  const fd = state.fd;
+  state.fd = null;
+  try {
+    closeSync(fd);
+  } catch {
+    // Already closed by the system; nothing left to do.
+  }
 }
