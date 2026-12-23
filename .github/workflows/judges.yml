@@ -1,0 +1,41 @@
+# Everything docs/05-judges/JUDGES.md promises, on a clean machine with no key and no account.
+name: judges
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: [.github/workflows/judges.yml, docs/05-judges/JUDGES.md, "runs/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: judges-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  judges:
+    name: The judge's commands from a fresh clone
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts # packages may not run code while installing
+      - name: Browser
+        run: node node_modules/playwright/cli.js install --with-deps chromium
+      - name: Pull the plug, twice
+        run: node src/cli.ts demo --kill
+      - name: Can our check fail?
+        run: node src/cli.ts break till-change-price
+      - name: Do we find what was planted?
+        run: node src/cli.ts score
+      - name: Count every night's report again
+        run: |
+          for night in runs/*/; do
+            [ -d "$night" ] || continue
+            node src/cli.ts verify "$night"
+          done
