@@ -534,36 +534,36 @@ describe("a child killed while writing", () => {
 });
 
 describe("noctule verify", () => {
-  it("prints one clean line and returns 0", () => {
+  it("prints one clean line and returns 0", async () => {
     const file = logFile();
     twelveLines(file);
     const { lines, out } = capture();
-    expect(main(["verify", file], out)).toBe(0);
+    expect(await main(["verify", file], out)).toBe(0);
     expect(lines).toEqual(["12 lines. Nothing was changed."]);
   });
 
-  it("prints one line per problem and returns 1", () => {
+  it("prints one line per problem and returns 1", async () => {
     const file = logFile();
     twelveLines(file);
     editSay(file, 6, "A different sentence crept in here.");
     const { lines, out } = capture();
-    expect(main(["verify", file], out)).toBe(1);
+    expect(await main(["verify", file], out)).toBe(1);
     expect(lines).toHaveLength(1);
     expect(lines[0]).toContain("line 6");
   });
 
-  it("returns 2 for a missing file or argument", () => {
+  it("returns 2 for a missing file or argument", async () => {
     const noArg = capture();
-    expect(main(["verify"], noArg.out)).toBe(2);
+    expect(await main(["verify"], noArg.out)).toBe(2);
     expect(noArg.lines[0]).toContain("verify");
     const noFile = capture();
-    expect(main(["verify", join(dir, "nope.jsonl")], noFile.out)).toBe(2);
+    expect(await main(["verify", join(dir, "nope.jsonl")], noFile.out)).toBe(2);
     expect(noFile.lines[0]).toContain("nope.jsonl");
   });
 
-  it("lists the command in the help", () => {
+  it("lists the command in the help", async () => {
     const { lines, out } = capture();
-    expect(main(["--help"], out)).toBe(0);
+    expect(await main(["--help"], out)).toBe(0);
     expect(lines[0]).toContain("verify");
   });
 });
