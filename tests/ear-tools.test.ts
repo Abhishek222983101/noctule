@@ -107,6 +107,22 @@ function browserListener(
   };
 }
 
+// A page Tab never leaves: after the last stop comes the first. The key in
+// before puts the focus just before the first stop.
+function wrapListener(record: string, stops: readonly string[], before = ""): Listener {
+  let at = 0;
+  return {
+    ...fakeListener(record, stops),
+    press: async (key: string) => {
+      if (key === "Tab") at = (at + 1) % stops.length;
+      else if (key === "Shift+Tab") at = (at + stops.length - 1) % stops.length;
+      else if (key === before) at = stops.length - 1;
+      return appendHeard(record, { key, said: stops[at] ?? "", ms: 1, driver: "tree" });
+    },
+    atStart: async () => at === 0,
+  };
+}
+
 // A trap: Tab goes round a few stops of its own and never leaves them, and
 // the page's first stop is never met.
 function trapListener(record: string, stops: readonly string[]): Listener {
@@ -475,15 +491,44 @@ describe("the Ear's tools", () => {
     expect((await call(set, "stuck", { what_was_missing: "nothing" })).accepted).toBe(true);
   });
 
-  it("walk a second time after the round came round", async () => {
+  it("walk again only when something was done since, or for a second listening", async () => {
     const listener = fakeListener(join(folder, "ear.jsonl"), ["one", "two", "three"]);
     const set = earTools(listener, { keys: 400, typeChars: 200 }, []);
     expect((await call(set, "walk", {})).note).toContain("3 stops");
+    expect((await call(set, "walk", {})).refused).toContain("already heard the whole page");
+    expect(set.record().length).toBe(4);
+    await call(set, "press", { keys: ["Enter"], why: "open it" });
     const again = await call(set, "walk", {});
-    expect(again.refused).toBeUndefined();
     expect(again.note).toContain("You have heard the whole page by Tab, 3 stops");
     expect(again.heard.map((one) => one.said)).toEqual(["two", "three", "", "one"]);
-    expect(set.record().length).toBe(8);
+    set.listenAgain();
+    expect((await call(set, "walk", {})).refused).toBeUndefined();
+  });
+
+  it("count the round on a page where Tab goes from the last stop straight to the first", async () => {
+    const stops = Array.from({ length: 44 }, (_, one) => `stop ${one + 1}`);
+    const set = earTools(wrapListener(join(folder, "ear.jsonl"), stops), { keys: 400, typeChars: 200 }, []);
+    const answer = await call(set, "walk", {});
+    expect(answer.note).toContain("You have heard the whole page by Tab, 44 stops");
+    expect(set.record().length).toBe(44);
+    expect((await call(set, "stuck", { what_was_missing: "a name" })).accepted).toBe(true);
+  });
+
+  it("not count a round when another key brought the focus back to the first stop", async () => {
+    const set = earTools(
+      wrapListener(join(folder, "ear.jsonl"), ["one", "two", "three", "four"], "Escape"),
+      { keys: 400, typeChars: 200 },
+      [],
+    );
+    await call(set, "explore", { key: "Tab", times: 2 });
+    // Escape puts the focus just before the first stop, as a closing menu can.
+    await call(set, "press", { keys: ["Escape"], why: "close it" });
+    await call(set, "explore", { key: "Tab", times: 1 });
+    expect((await call(set, "stuck", { what_was_missing: "a name" })).refused).toContain("refused");
+    // Back and forth over the first stop is no round either.
+    await call(set, "press", { keys: ["Tab", "Shift+Tab", "Shift+Tab", "Tab"], why: "look around" });
+    expect((await call(set, "stuck", { what_was_missing: "a name" })).refused).toContain("refused");
+    expect((await call(set, "explore", { key: "Tab", times: 4 })).note).toContain("4 stops");
   });
 
   it("end a walk on a page where Tab goes round in the same few stops", async () => {
