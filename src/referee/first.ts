@@ -25,7 +25,9 @@ export type FirstFour = {
   // The checks left out: those with nothing to run on, and those not run
   // after the first that did not pass. Left out is not passed.
   notRun: CheckId[];
-  // passed only when every check that ran passed and none was refused.
+  // passed only when nothing was left out and every result passed; with all
+  // results passed but something in notRun, a check never ran, and that is
+  // "unclear", never a pass.
   verdict: "passed" | "failed" | "unclear";
 };
 
@@ -51,5 +53,7 @@ export async function runFirstFour(input: FirstFourInput): Promise<FirstFour> {
       return { results, notRun, verdict: result.state };
     }
   }
-  return { results, notRun, verdict: "passed" };
+  // A check that did not run is never a pass: all results passed but something
+  // was left out is "unclear".
+  return { results, notRun, verdict: notRun.length === 0 ? "passed" : "unclear" };
 }

@@ -176,6 +176,20 @@ it("the run stops at the first check that is not passed", async () => {
   expect(four.notRun).toEqual(["heard", "variation", "red_without"]);
 }, 60_000);
 
+it("all results passed but a check never ran: unclear, not passed", async () => {
+  const repo = await makeTillRepo();
+  repos.push(repo);
+  const shots = newShots();
+  const app = await openTill(repo, "fix");
+
+  // saved has no input, so it never runs, and heard finds the route itself:
+  // the other three all pass, yet the verdict is not passed.
+  const four = await runFirstFour(inputs(app, repo, shots, null));
+  expect(four.results.map((result) => result.state)).toEqual(["passed", "passed", "passed"]);
+  expect(four.notRun).toEqual(["saved"]);
+  expect(four.verdict).toBe("unclear");
+}, 120_000);
+
 // The evidence files of the refused run stay under the job's folder.
 it("a refused run leaves the evidence of the check that refused", async () => {
   const repo = await makeTillRepo();
