@@ -43,6 +43,7 @@ Then ask Tirion: "What does http://127.0.0.1:4173 sound like?" after `node demo-
 ## Check our claims
 | Claim | Look at |
 |---|---|
+| A repair by Tirion went all the way on the real app | [The merged pull request](https://github.com/Abhishek222983101/actual/pull/2) on our fork, from the rehearsal before the night, with [every check](evidence/rehearsal/checks.json). In the official night none was ready in time |
 | Nothing merged that SonarQube refused | [Our merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), each with SonarQube's check |
 | SonarQube's gate is unchanged | [The project's gate](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule): the built-in "Sonar way" |
 | Which code Tirion wrote | Commits with a `Tirion-Session` line. One without it was not written in a Tirion session |
