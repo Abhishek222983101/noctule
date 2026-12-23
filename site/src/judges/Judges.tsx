@@ -210,7 +210,10 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
             <li>
               <b>10</b>
               <h3>Video</h3>
-              <p>Under three minutes. The link is on the hand-in page.</p>
+              <p>2 minutes 59 seconds: the problem, the crew, the repair, the gate, the cut and the night.</p>
+              <p>
+                <Out to="https://www.youtube.com/watch?v=6SrNq2c3s_4">Watch the demo</Out>
+              </p>
             </li>
           </ul>
         </section>
