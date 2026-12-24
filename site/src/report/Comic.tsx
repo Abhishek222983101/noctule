@@ -47,7 +47,7 @@ function panelsOf(report: PageReport): Panel[] {
           picture: "fuse-off",
           crop: "82% 60%",
           caption: hands[0] === undefined ? "Then the power went." : `${hands[0].at}. ${hands[0].says}`,
-          says: hands.length > 0 ? "Who made a film in here?" : "I know where we were.",
+          says: hands[0]?.says.includes("film") ? "Who made a film in here?" : "I know where we were.",
         }
       : null,
     refused + merged === 0
