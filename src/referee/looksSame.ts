@@ -144,8 +144,10 @@ const withMargin = (box: Box, margin: number): Box => ({
 // around it. Round the rectangle outward, onto whole pixels.
 async function focusedBox(page: Page): Promise<Box> {
   const box = await page.evaluate((): Box | null => {
+    // A control may be a drawing, so any element counts. The page itself does
+    // not: its box would overlook every change there is.
     const el = document.activeElement;
-    if (!(el instanceof HTMLElement)) return null;
+    if (el === null || el === document.body || el === document.documentElement) return null;
     const r = el.getBoundingClientRect();
     return {
       x: Math.floor(r.x),
