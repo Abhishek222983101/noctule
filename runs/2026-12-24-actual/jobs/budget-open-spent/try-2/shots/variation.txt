@@ -1,0 +1,4 @@
+The variation was the job for: See the purchases behind what was spent on Restaurants
+Target: row(Restaurants) > category-month-spent
+The sweep said finished. Arrived at "Show transactions for Restaurants category" after 47 Tab presses and 12 arrow presses. The job finished: the screen is "/accounts" and "button(Delete filter)" is visible.
+The walk pressed Tab 47 times and the arrows 12 times.

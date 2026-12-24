@@ -1,0 +1,47 @@
+{
+  "commit": "1da5a941e0fffaeff046014ab895e49a7187e3f9",
+  "pullRequest": "4",
+  "status": "ERROR",
+  "state": "refused",
+  "conditions": [
+    {
+      "metric": "new_reliability_rating",
+      "status": "OK",
+      "comparator": "GT",
+      "actual": "1",
+      "limit": "1"
+    },
+    {
+      "metric": "new_security_rating",
+      "status": "OK",
+      "comparator": "GT",
+      "actual": "1",
+      "limit": "1"
+    },
+    {
+      "metric": "new_maintainability_rating",
+      "status": "OK",
+      "comparator": "GT",
+      "actual": "1",
+      "limit": "1"
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "status": "ERROR",
+      "comparator": "GT",
+      "actual": "4.3",
+      "limit": "3"
+    },
+    {
+      "metric": "new_security_hotspots_reviewed",
+      "status": "OK",
+      "comparator": "LT",
+      "actual": "100.0",
+      "limit": "100"
+    }
+  ],
+  "words": [
+    "4.3% of your new lines are copies of other lines. The limit is 3%. The largest: lines 376 to 431 of packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx are the same as lines 371 to 426 of packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx."
+  ],
+  "checkedAt": "2026-12-23T23:59:55.627Z"
+}

@@ -1,0 +1,41 @@
+$ yarn typecheck
+@actual-app/ci-actions typecheck … queued
+@actual-app/components typecheck … queued
+@actual-app/crdt typecheck … queued
+plugins-service typecheck … queued
+@actual-app/ci-actions typecheck ➔ start
+@actual-app/components typecheck ➔ start
+@actual-app/ci-actions typecheck » skip - 7c215163f086ffd6bb1fa8ce36593a10bd001be1
+@actual-app/crdt typecheck ➔ start
+@actual-app/crdt typecheck » skip - 622b86da27ec2f0cfbda9f4f7c4119c59f8a5ce9
+@actual-app/core typecheck … queued
+plugins-service typecheck ➔ start
+plugins-service typecheck » skip - 53cffb9c3b186423ae89de40822aa3e5b2d1aa3d
+@actual-app/core typecheck ➔ start
+@actual-app/components typecheck » skip - f4df3dc58c9af4905a886eb140a2ecbbf9573a7f
+@actual-app/core typecheck » skip - 1f4bcf7ccf100d81839ceeda19bfc6b90de2888c
+@actual-app/api typecheck … queued
+@actual-app/web typecheck … queued
+@actual-app/api typecheck ➔ start
+@actual-app/web typecheck ➔ start
+@actual-app/api typecheck » skip - effe7ee35c3f30706011c15d4f8d76d73afb6560
+@actual-app/cli typecheck … queued
+@actual-app/cli typecheck ➔ start
+@actual-app/cli typecheck » skip - 45ddbca60a06a3e4a86965a88d8dd4dee7fc9584
+@actual-app/web typecheck ✓ done - 4.68s
+@actual-app/sync-server typecheck … queued
+@actual-app/sync-server typecheck ➔ start
+@actual-app/sync-server typecheck ✓ done - 2.02s
+desktop-electron typecheck … queued
+desktop-electron typecheck ➔ start
+desktop-electron typecheck ✓ done - 1.91s
+Summary
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+@actual-app/web typecheck success, took 4.68s, queued for 0.00s
+@actual-app/sync-server typecheck success, took 2.02s, queued for 0.00s
+desktop-electron typecheck success, took 1.91s, queued for 0.00s
+success: 3, skipped: 7, pending: 0, aborted: 0, failed: 0
+worker restarts: 0, max worker memory usage: 62.84 MB
+┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈
+Took a total of 8.94s to complete.
+ended with 0

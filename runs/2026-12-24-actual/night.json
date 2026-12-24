@@ -1,0 +1,22 @@
+{
+  "app": "actual",
+  "base": "master",
+  "until": "2026-12-24T03:20:00.000Z",
+  "jobs": [
+    "accounts-add-purchase",
+    "accounts-open-account",
+    "budget-fold-group",
+    "budget-open-account-form",
+    "budget-open-last-month",
+    "budget-open-spent",
+    "budget-release-held",
+    "budget-set-amount",
+    "budget-show-months",
+    "payees-rename-payee",
+    "reports-open-month",
+    "schedules-open-schedule",
+    "tags-open-purchases"
+  ],
+  "start": "0873122cfa076c712196b424f1cd0d0748a1647d",
+  "started": "2026-12-23T21:09:58.403Z"
+}

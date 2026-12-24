@@ -1,0 +1,16 @@
+{
+  "commit": "d50b9c795c5d214fe1185a061901254816c6811d",
+  "route": [
+    "Tab x 14",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 26",
+    "Enter"
+  ],
+  "results": [],
+  "verdict": "failed",
+  "reason": "the diff dodges the checks: line 205 of packages/desktop-client/src/components/budget/CategoryMonthRow.tsx repeats the 8 added lines that line 187 of packages/desktop-client/src/components/budget/CategoryMonthRow.tsx already adds (packages/desktop-client/src/components/budget/CategoryMonthRow.tsx:205)."
+}

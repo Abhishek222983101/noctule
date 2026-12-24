@@ -1,0 +1,4 @@
+The variation was the job for: Open the Phone bills schedule to change it
+Target: row(Phone bills) > name
+The sweep said finished. Arrived at "Edit schedule for Phone bills" after 36 Tab presses and 12 arrow presses. The job finished: the screen is "/schedules" and "schedule-edit-modal" is visible.
+The walk pressed Tab 36 times and the arrows 12 times.

@@ -5,8 +5,8 @@
 | Asked | What we built | Proof |
 |---|---|---|
 | Central to the build | Tirion writes every fix of the night: there is no other way for code to change. It wrote a good part of Noctule too: 28 commits on `main` carry their Tirion session. Every pull request went through SonarQube, which refused some of ours on the way | [Merged pull requests](https://github.com/Abhishek222983101/noctule/pulls?q=is%3Apr+is%3Amerged), [PROOFS](../05-judges/PROOFS.md) |
-| Issues found and fixed where you can see it | A working fix refused for 17.1% copied lines, sent back in plain words, passed at 1.2%. The clean-up lane lists each SonarQube issue with its link before and after | [Pull request 1](https://github.com/Abhishek222983101/actual/pull/1); [the night's report](../../runs/2026-12-23-actual/REPORT.md) |
-| Gate passes on real code | A 366,000-line app and our own repository, gate unchanged | [Our project](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule); on the app, 0 pull requests merged by the night: [the report](../../runs/2026-12-23-actual/REPORT.md) |
+| Issues found and fixed where you can see it | A working fix refused for 17.1% copied lines, sent back in plain words, passed at 1.2%. The clean-up lane lists each SonarQube issue with its link before and after | [Pull request 1](https://github.com/Abhishek222983101/actual/pull/1); [pull request 4](https://github.com/Abhishek222983101/actual/pull/4), in the night: 4.3%, then 2.1%, merged; [the night's report](../../runs/2026-12-24-actual/REPORT.md) |
+| Gate passes on real code | A 366,000-line app and our own repository, gate unchanged | [Our project](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule); on the app, 3 pull requests merged by the night: [the report](../../runs/2026-12-24-actual/REPORT.md) |
 | More than a prompt | Stop hook: no "done" until the job works. Fence. Named sessions that survive a kill. A plugin others can install | [Refused, sent back, passed](../05-judges/evidence/till-price/stop.jsonl) by our hook on a real run; `kill -9` proof in [PROOFS](../05-judges/PROOFS.md); [plugin](../../plugin/README.md), installed from GitHub with two commands |
 
 ## Omega (25)
@@ -17,7 +17,7 @@
 | Handoffs | A file with evidence, and a receipt in Omega's society ledger | `crew.jsonl` in the folder `noctule demo` prints |
 | Saved progress | Omega checkpoints, written to disk before the next step | [kills.json](../05-judges/evidence/kills.json): cut inside every kind of step |
 | No repeated work after restart | Omega's tool journal refuses any step we did not mark as safe to repeat | `noctule demo --kill` |
-| Long run | 6 h or more, waiting counted separately | 6 h 7 min: [the log](../../runs/2026-12-23-actual/night.jsonl) |
+| Long run | 6 h or more, waiting counted separately | Two nights, 12 h 4 min in the logs: 5 h 57 min on 24 December ([the log](../../runs/2026-12-24-actual/night.jsonl)) and 6 h 7 min on 23 December ([the log](../../runs/2026-12-23-actual/night.jsonl)). Each was stopped or started again by hand twice; the longest stretch nobody touched is 3 h 12 min in the first and 3 h 0 min in the second |
 | Readable log | One plain sentence per line | `runs/…/night.jsonl` |
 
 ## Both together (20, and the tie-break)

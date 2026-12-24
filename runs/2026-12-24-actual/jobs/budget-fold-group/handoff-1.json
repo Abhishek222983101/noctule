@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "budget-fold-group",
+  "says": "The listener heard the whole page, tried until its time was used up, and the goal was not reached.",
+  "evidence": [
+    "jobs/budget-fold-group/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T21:26:12.038Z",
+  "file": ""
+}

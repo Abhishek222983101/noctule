@@ -1,0 +1,68 @@
+diff --git a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
+index 49f4434..029234a 100644
+--- a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
++++ b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
+@@ -108,7 +108,7 @@ function renderAmount(
+ }
+ 
+ describe('ToBudgetAmount', () => {
+-  it.each(['January', 'February'])(
++  it.each(['January', 'February', 'December'])(
+     'names the control for %s and reaches it by keyboard',
+     async monthName => {
+       renderAmount({ monthName });
+@@ -125,18 +125,20 @@ describe('ToBudgetAmount', () => {
+   );
+ 
+   it.each([
+-    [
+-      'derives the month from the sheet on ToBudgetAmount',
+-      () => {
++    {
++      name: 'derives the month from the sheet on ToBudgetAmount',
++      month: 'February',
++      render: () => {
+         renderWithProviders(
+           <ToBudgetAmount prevMonthName="Dec" onClick={vi.fn()} />,
+           'budget202402',
+         );
+       },
+-    ],
+-    [
+-      'derives the month in ToBudget without an explicit month name',
+-      () => {
++    },
++    {
++      name: 'derives the month in ToBudget without an explicit month name',
++      month: 'February',
++      render: () => {
+         sheetValues = budgetValues('budget202402');
+         renderWithProviders(
+           <ToBudget
+@@ -147,12 +149,22 @@ describe('ToBudgetAmount', () => {
+           'budget202402',
+         );
+       },
+-    ],
+-  ])('%s', (_name, setup) => {
+-    setup();
++    },
++    {
++      name: 'derives a month nobody passed in from the sheet on ToBudgetAmount',
++      month: 'December',
++      render: () => {
++        renderWithProviders(
++          <ToBudgetAmount prevMonthName="Dec" onClick={vi.fn()} />,
++          'budget202412',
++        );
++      },
++    },
++  ])('$name', ({ month, render }) => {
++    render();
+ 
+     expect(
+-      screen.getByRole('button', { name: 'Open budget menu for February' }),
++      screen.getByRole('button', { name: `Open budget menu for ${month}` }),
+     ).toBeInTheDocument();
+   });
+ 

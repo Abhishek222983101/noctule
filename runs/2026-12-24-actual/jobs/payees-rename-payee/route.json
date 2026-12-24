@@ -1,0 +1,20 @@
+{
+  "job": "payees-rename-payee",
+  "keys": [
+    "Tab x 14",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 18",
+    "Enter",
+    "Tab x 19",
+    "Enter",
+    "Control+a x 2",
+    "\"Corner Shop\"",
+    "Enter"
+  ],
+  "commit": "0873122cfa076c712196b424f1cd0d0748a1647d",
+  "made": "2026-12-23T22:06:19.348Z"
+}

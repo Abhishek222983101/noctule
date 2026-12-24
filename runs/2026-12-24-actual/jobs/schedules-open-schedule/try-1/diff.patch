@@ -1,0 +1,356 @@
+diff --git a/packages/desktop-client/src/components/schedules/ScheduleLink.tsx b/packages/desktop-client/src/components/schedules/ScheduleLink.tsx
+index 1b3fcc3..52c6f16 100644
+--- a/packages/desktop-client/src/components/schedules/ScheduleLink.tsx
++++ b/packages/desktop-client/src/components/schedules/ScheduleLink.tsx
+@@ -146,6 +146,7 @@ export function ScheduleLink({
+                 void onSelect(id);
+                 state.close();
+               }}
++              selectLabel={name => t('Link schedule for {{name}}', { name })}
+               schedules={schedules}
+               statuses={statuses}
+               style={null}
+diff --git a/packages/desktop-client/src/components/schedules/SchedulesTable.test.tsx b/packages/desktop-client/src/components/schedules/SchedulesTable.test.tsx
+new file mode 100644
+index 0000000..5b2f62b
+--- /dev/null
++++ b/packages/desktop-client/src/components/schedules/SchedulesTable.test.tsx
+@@ -0,0 +1,191 @@
++import React from 'react';
++
++import { initServer } from '@actual-app/core/platform/client/connection';
++import type { ScheduleStatuses } from '@actual-app/core/shared/schedules';
++import type {
++  AccountEntity,
++  PayeeEntity,
++  ScheduleEntity,
++} from '@actual-app/core/types/models';
++import { act, render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++
++import { accountQueries } from '#accounts';
++import {
++  configureTestAppStore,
++  createTestQueryClient,
++  TestProviders,
++} from '#mocks';
++import { payeeQueries } from '#payees';
++
++import { SchedulesTable } from './SchedulesTable';
++
++vi.mock(
++  '@actual-app/core/platform/client/connection',
++  () => import('#mocks/connection'),
++);
++
++const account: AccountEntity = {
++  id: 'account-1',
++  name: 'Checking',
++  offbudget: 0,
++  closed: 0,
++  sort_order: 0,
++  last_reconciled: null,
++  tombstone: 0,
++  account_group_id: null,
++  account_id: null,
++  bank: null,
++  bankName: null,
++  bankId: null,
++  mask: null,
++  official_name: null,
++  balance_current: null,
++  balance_available: null,
++  balance_limit: null,
++  account_sync_source: null,
++  last_sync: null,
++  bank_sync_status: null,
++};
++
++const payee: PayeeEntity = {
++  id: 'payee-1',
++  name: 'Internet provider',
++};
++
++type NamedSchedule = ScheduleEntity & { name: string };
++
++function makeSchedule(
++  id: string,
++  name: string,
++  nextDate: string,
++): NamedSchedule {
++  return {
++    id,
++    name,
++    rule: `rule-${id}`,
++    next_date: nextDate,
++    completed: false,
++    posts_transaction: false,
++    tombstone: false,
++    _payee: payee.id,
++    _account: account.id,
++    _amount: -5000,
++    _amountOp: 'is',
++    _date: nextDate,
++    _conditions: [],
++    _actions: [],
++  };
++}
++
++const schedules: NamedSchedule[] = [
++  makeSchedule('schedule-1', 'Internet bill', '2024-02-01'),
++  makeSchedule('schedule-2', 'Rent', '2024-02-02'),
++];
++
++function getSchedule(name: string) {
++  const schedule = schedules.find(schedule => schedule.name === name);
++  if (!schedule) {
++    throw new Error(`Unknown schedule: ${name}`);
++  }
++  return schedule;
++}
++
++const statuses: ScheduleStatuses = new Map([
++  [schedules[0].id, 'scheduled'],
++  [schedules[1].id, 'scheduled'],
++]);
++
++describe('SchedulesTable row selection', () => {
++  beforeEach(() => {
++    initServer({
++      'accounts-get': async () => [account],
++      'payees-get': async () => [payee],
++    });
++  });
++
++  async function renderTable() {
++    const queryClient = createTestQueryClient();
++    queryClient.setQueryData(accountQueries.list().queryKey, [account]);
++    queryClient.setQueryData(payeeQueries.list().queryKey, [payee]);
++    const store = configureTestAppStore({ queryClient });
++    const onSelect = vi.fn();
++    const onAction = vi.fn();
++
++    render(
++      <TestProviders store={store} queryClient={queryClient}>
++        <SchedulesTable
++          isLoading={false}
++          schedules={schedules}
++          statuses={statuses}
++          filter=""
++          allowCompleted={false}
++          onSelect={onSelect}
++          onAction={onAction}
++          style={{}}
++        />
++      </TestProviders>,
++    );
++
++    await act(() => Promise.resolve());
++
++    return { onSelect, onAction };
++  }
++
++  function getControl(name: string) {
++    return screen.getByRole('button', { name: `Edit schedule for ${name}` });
++  }
++
++  it.each(schedules.map(({ name }) => name))(
++    'names the %s row control for its row and reaches it by keyboard',
++    async name => {
++      const user = userEvent.setup();
++      await renderTable();
++
++      const control = getControl(name);
++      expect(control).toHaveAttribute('tabindex', '0');
++
++      screen.getByTestId('table').focus();
++      await user.tab();
++      expect(getControl(schedules[0].name)).toHaveFocus();
++
++      if (name !== schedules[0].name) {
++        await user.tab(); // first row's menu button
++        await user.tab(); // second row's name control
++        expect(control).toHaveFocus();
++      }
++    },
++  );
++
++  it.each([
++    ['Internet bill', '{Enter}'],
++    ['Internet bill', ' '],
++    ['Rent', '{Enter}'],
++    ['Rent', ' '],
++  ])(
++    'opens the %s schedule with %s and keeps focus on the control',
++    async (name, key) => {
++      const user = userEvent.setup();
++      const { onSelect } = await renderTable();
++      const control = getControl(name);
++      const schedule = getSchedule(name);
++
++      control.focus();
++      await user.keyboard(key);
++
++      expect(onSelect).toHaveBeenCalledTimes(1);
++      expect(onSelect).toHaveBeenCalledWith(schedule.id);
++      expect(control).toHaveFocus();
++    },
++  );
++
++  it('still opens the schedule with a click', async () => {
++    const user = userEvent.setup();
++    const { onSelect } = await renderTable();
++
++    await user.click(getControl(schedules[0].name));
++
++    expect(onSelect).toHaveBeenCalledTimes(1);
++    expect(onSelect).toHaveBeenCalledWith(schedules[0].id);
++  });
++});
+diff --git a/packages/desktop-client/src/components/schedules/SchedulesTable.tsx b/packages/desktop-client/src/components/schedules/SchedulesTable.tsx
+index 1bf4ec9..159e36d 100644
+--- a/packages/desktop-client/src/components/schedules/SchedulesTable.tsx
++++ b/packages/desktop-client/src/components/schedules/SchedulesTable.tsx
+@@ -18,7 +18,14 @@ import type { ScheduleEntity } from '@actual-app/core/types/models';
+ 
+ import { FinancialText } from '#components/FinancialText';
+ import { PrivacyFilter } from '#components/PrivacyFilter';
+-import { Cell, Field, Row, Table, TableHeader } from '#components/table';
++import {
++  Cell,
++  Field,
++  getActivateOnKeyDownHandler,
++  Row,
++  Table,
++  TableHeader,
++} from '#components/table';
+ import { DisplayId } from '#components/util/DisplayId';
+ import { useAccounts } from '#hooks/useAccounts';
+ import { useContextMenu } from '#hooks/useContextMenu';
+@@ -45,6 +52,7 @@ type SchedulesTableProps = {
+   filter: string;
+   allowCompleted: boolean;
+   onSelect: (id: ScheduleEntity['id']) => void;
++  selectLabel?: (scheduleName: string) => string;
+   style: CSSProperties;
+   tableStyle?: CSSProperties;
+ } & (
+@@ -161,12 +169,14 @@ function ScheduleRow({
+   schedule,
+   onAction,
+   onSelect,
++  selectLabel,
+   minimal,
+   statuses,
+   dateFormat,
+ }: {
+   schedule: ScheduleEntity;
+   dateFormat: string;
++  selectLabel: (scheduleName: string) => string;
+ } & Pick<
+   SchedulesTableProps,
+   'onSelect' | 'onAction' | 'minimal' | 'statuses'
+@@ -177,6 +187,8 @@ function ScheduleRow({
+   const buttonRef = useRef(null);
+ 
+   const status = statuses.get(schedule.id);
++  const scheduleName = schedule.name ? schedule.name : t('None');
++  const selectSchedule = () => onSelect(schedule.id);
+   useContextMenu({
+     triggerRef: rowRef,
+     items: !minimal
+@@ -223,7 +235,7 @@ function ScheduleRow({
+       ref={rowRef}
+       height={ROW_HEIGHT}
+       inset={15}
+-      onClick={() => onSelect(schedule.id)}
++      onClick={selectSchedule}
+       style={{
+         cursor: 'pointer',
+         backgroundColor: theme.tableBackground,
+@@ -231,7 +243,24 @@ function ScheduleRow({
+         ':hover': { backgroundColor: theme.tableRowBackgroundHover },
+       }}
+     >
+-      <Field width="flex" name="name">
++      <Field
++        width="flex"
++        name="name"
++        role="button"
++        tabIndex={0}
++        aria-label={selectLabel(scheduleName)}
++        onClick={event => {
++          event.stopPropagation();
++          selectSchedule();
++        }}
++        onKeyDown={getActivateOnKeyDownHandler(selectSchedule)}
++        style={{
++          '&:focus-visible': {
++            outline: `2px solid ${theme.formInputBorderSelected}`,
++            outlineOffset: -2,
++          },
++        }}
++      >
+         <Text
+           style={
+             schedule.name == null
+@@ -240,7 +269,7 @@ function ScheduleRow({
+           }
+           title={schedule.name ? schedule.name : ''}
+         >
+-          {schedule.name ? schedule.name : t('None')}
++          {scheduleName}
+         </Text>
+       </Field>
+       <Field width="flex" name="payee">
+@@ -311,12 +340,15 @@ export function SchedulesTable({
+   allowCompleted,
+   style,
+   onSelect,
++  selectLabel,
+   onAction,
+   tableStyle,
+ }: SchedulesTableProps) {
+   const { t } = useTranslation();
+   const format = useFormat();
+ 
++  const defaultSelectLabel = (name: string) =>
++    t('Edit schedule for {{name}}', { name });
+   const dateFormat = useDateFormat() || 'MM/dd/yyyy';
+   const [showCompleted, setShowCompleted] = useState(false);
+ 
+@@ -422,6 +454,7 @@ export function SchedulesTable({
+     return (
+       <ScheduleRow
+         schedule={item as ScheduleEntity}
++        selectLabel={selectLabel ?? defaultSelectLabel}
+         {...{ statuses, dateFormat, onSelect, onAction, minimal }}
+       />
+     );
+diff --git a/packages/desktop-client/src/components/table.tsx b/packages/desktop-client/src/components/table.tsx
+index 9e1d1dc..48dc6ef 100644
+--- a/packages/desktop-client/src/components/table.tsx
++++ b/packages/desktop-client/src/components/table.tsx
+@@ -310,6 +310,22 @@ export const Row = forwardRef<HTMLDivElement, RowProps>(function Row(
+   );
+ });
+ 
++export function getActivateOnKeyDownHandler(onActivate: () => void) {
++  return (event: KeyboardEvent<HTMLDivElement>) => {
++    if (event.target !== event.currentTarget) {
++      return;
++    }
++
++    if (event.key !== 'Enter' && event.key !== ' ') {
++      return;
++    }
++
++    event.preventDefault();
++    event.stopPropagation();
++    onActivate();
++  };
++}
++
+ const inputCellStyle = {
+   padding: '5px 3px',
+   margin: '0 1px',

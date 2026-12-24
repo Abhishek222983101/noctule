@@ -1,0 +1,9 @@
+{
+  "from": "gate",
+  "to": "desk",
+  "job": "tags-open-purchases",
+  "says": "the gate passed the commit",
+  "evidence": [],
+  "at": "2026-12-23T23:17:01.517Z",
+  "file": ""
+}

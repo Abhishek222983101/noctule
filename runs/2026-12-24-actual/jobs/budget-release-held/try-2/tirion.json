@@ -1,0 +1,24 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.budget-release-held.t2",
+  "changed": [
+    "packages/component-library/src/Popover.tsx",
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudget.tsx",
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx",
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx",
+    "packages/component-library/src/Popover.web.test.tsx"
+  ],
+  "requests": 49,
+  "tokensIn": 8383703,
+  "tokensOut": 44585,
+  "cachedTokens": 8293888,
+  "says": "Addressed the two send-back points with broader coverage and shared-component repair.\n\n### What changed\n- **`ToBudgetAmount.tsx` / `ToBudget.tsx`**\n  - The month name in the control’s accessible name is no longer dependent on a caller passing a new prop: it falls back to the month derived from the sheet name (`budgetYYYYMM`) or from `ToBudget`’s `month` prop. So it works for any month, including direct component usage.\n- **`Popover.tsx` (shared)**\n  - Non-modal popovers now capture the opener and restore focus when they close. This covers the To Budget menu and the other budget row/popover menus that share the component, rather than only one row.\n- **`ToBudgetAmount.test.tsx`**\n  - Added tests for:\n    - deriving the month from the sheet and from `ToBudget` without an explicit month name,\n    - mouse click and Space activation on the reset action,\n    - Escape dismissal returning focus,\n    - `BudgetSummary` for another month and in the collapsed state,\n    - all existing keyboard/name/focus checks.\n- **`Popover.web.test.tsx` (new)**\n  - Tests focus return for two separate rows using non-modal popovers, so the shared behaviour is covered for more than one row.\n\n### Verification\n- `yarn workspace @actual-app/web test src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx` — **18 passed**\n- `yarn workspace @actual-app/web test src/components/budget` — **114 passed**\n- `yarn workspace @actual-app/components test src/Popover.web.test.tsx` — **2 passed**\n- `yarn lint` — passed\n- `yarn typecheck` — passed\n- Negative checks run:\n  - temporarily removed the `monthName` wiring in `BudgetSummary` → the new `BudgetSummary` tests failed, then restored;\n  - temporarily removed focus restoration from `Popover.tsx` → both `Popover.web.test.tsx` rows failed, then restored.\n\nNo commit was created.\n\n### Uncertainty\n- The shared `Popover` focus restoration captures `document.activeElement` when a non-modal popover opens and restores it on close. If a future opener is not",
+  "ms": 679486,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 98,
+    "costUsd": 0.44997693
+  }
+}

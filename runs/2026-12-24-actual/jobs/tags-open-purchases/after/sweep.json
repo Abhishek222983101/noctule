@@ -1,0 +1,155 @@
+{
+  "result": "reached_but_silent",
+  "sentence": "Arrived at \"View Transactions\" after 23 Tab presses and 0 arrow presses. The job finished, but the card must hear #groceries, and what was said was \"View Transactions\".",
+  "heard": [
+    {
+      "i": 0,
+      "key": "start",
+      "name": "",
+      "role": ""
+    },
+    {
+      "i": 1,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 2,
+      "key": "Shift+Tab",
+      "name": "#utilities",
+      "role": "button"
+    },
+    {
+      "i": 3,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 4,
+      "key": "Shift+Tab",
+      "name": "#tax-deductible",
+      "role": "button"
+    },
+    {
+      "i": 5,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 6,
+      "key": "Shift+Tab",
+      "name": "#subscription",
+      "role": "button"
+    },
+    {
+      "i": 7,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 8,
+      "key": "Shift+Tab",
+      "name": "#splurge",
+      "role": "button"
+    },
+    {
+      "i": 9,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 10,
+      "key": "Shift+Tab",
+      "name": "#retirement",
+      "role": "button"
+    },
+    {
+      "i": 11,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 12,
+      "key": "Shift+Tab",
+      "name": "#reimbursable",
+      "role": "button"
+    },
+    {
+      "i": 13,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 14,
+      "key": "Shift+Tab",
+      "name": "#online-shopping",
+      "role": "button"
+    },
+    {
+      "i": 15,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 16,
+      "key": "Shift+Tab",
+      "name": "#mortgage",
+      "role": "button"
+    },
+    {
+      "i": 17,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 18,
+      "key": "Shift+Tab",
+      "name": "#medical",
+      "role": "button"
+    },
+    {
+      "i": 19,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 20,
+      "key": "Shift+Tab",
+      "name": "#income",
+      "role": "button"
+    },
+    {
+      "i": 21,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    },
+    {
+      "i": 22,
+      "key": "Shift+Tab",
+      "name": "#home-improvement",
+      "role": "button"
+    },
+    {
+      "i": 23,
+      "key": "Shift+Tab",
+      "name": "View Transactions",
+      "role": "generic"
+    }
+  ],
+  "tabs": 23,
+  "arrows": 0,
+  "fullRound": false,
+  "trap": false,
+  "ms": 5352
+}

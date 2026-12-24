@@ -1,0 +1,20 @@
+{
+  "job": "accounts-add-purchase",
+  "keys": [
+    "ArrowDown x 3",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 13",
+    "Enter",
+    "Tab",
+    "\"Kroger\"",
+    "Tab x 3",
+    "Control+a",
+    "\"12.57\"",
+    "Enter"
+  ],
+  "commit": "0873122cfa076c712196b424f1cd0d0748a1647d",
+  "made": "2026-12-23T21:16:31.104Z"
+}

@@ -1,0 +1,4 @@
+The route Tab x 14 ArrowDown x 4 ArrowRight x 2 Tab x 3 ArrowDown x 4 ArrowRight x 2 Tab x 52 Enter was replayed on a fresh page, up to 3 times.
+Replay 1 of 3: held: "row(Internet)" is gone after the reload.
+Replay 2 of 3: held: "row(Internet)" is gone after the reload.
+Replay 3 of 3: held: "row(Internet)" is gone after the reload.

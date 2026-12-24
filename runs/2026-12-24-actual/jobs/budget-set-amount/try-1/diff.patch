@@ -1,0 +1,506 @@
+diff --git a/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx b/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx
+index b15b791..98b8a23 100644
+--- a/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx
++++ b/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx
+@@ -17,7 +17,10 @@ import * as monthUtils from '@actual-app/core/shared/months';
+ import { css } from '@emotion/css';
+ 
+ import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
+-import { makeAmountGrey } from '#components/budget/util';
++import {
++  getBudgetedAmountLabel,
++  makeAmountGrey,
++} from '#components/budget/util';
+ import { NotesButton } from '#components/NotesButton';
+ import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
+ import { Field, Row, SheetCell } from '#components/table';
+@@ -311,6 +314,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+ }: CategoryMonthProps) {
+   const { t } = useTranslation();
+   const format = useFormat();
++  const budgetedAmountLabel = getBudgetedAmountLabel(t, category.name);
+ 
+   const budgetMenuTriggerRef = useRef(null);
+   const balanceMenuTriggerRef = useRef(null);
+@@ -508,6 +512,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+         )}
+         <EnvelopeSheetCell
+           name="budget"
++          aria-label={budgetedAmountLabel}
+           exposed={editing}
+           focused={editing}
+           width="flex"
+@@ -532,6 +537,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+             unformatExpr: format.fromEdit,
+           }}
+           inputProps={{
++            'aria-label': budgetedAmountLabel,
+             onBlur: () => {
+               onEdit(null);
+             },
+diff --git a/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx b/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx
+index 59beacf..25fec48 100644
+--- a/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx
++++ b/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx
+@@ -20,7 +20,10 @@ import { t } from 'i18next';
+ 
+ import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
+ import { GoalStatus } from '#components/budget/GoalStatus';
+-import { makeAmountGrey } from '#components/budget/util';
++import {
++  getBudgetedAmountLabel,
++  makeAmountGrey,
++} from '#components/budget/util';
+ import { NotesButton } from '#components/NotesButton';
+ import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
+ import { Field, SheetCell } from '#components/table';
+@@ -309,6 +312,7 @@ export const CategoryMonth = memo(function CategoryMonth({
+   onShowActivity,
+ }: CategoryMonthProps) {
+   const format = useFormat();
++  const budgetedAmountLabel = getBudgetedAmountLabel(t, category.name);
+ 
+   const budgetMenuTriggerRef = useRef(null);
+   const [menuOpen, setMenuOpen] = useState(false);
+@@ -511,6 +515,7 @@ export const CategoryMonth = memo(function CategoryMonth({
+         )}
+         <TrackingSheetCell
+           name="budget"
++          aria-label={budgetedAmountLabel}
+           exposed={editing}
+           focused={editing}
+           width="flex"
+@@ -535,6 +540,7 @@ export const CategoryMonth = memo(function CategoryMonth({
+             unformatExpr: format.fromEdit,
+           }}
+           inputProps={{
++            'aria-label': budgetedAmountLabel,
+             onBlur: () => {
+               onEdit(null);
+             },
+diff --git a/packages/desktop-client/src/components/budget/util.ts b/packages/desktop-client/src/components/budget/util.ts
+index acb3d58..ad33a74 100644
+--- a/packages/desktop-client/src/components/budget/util.ts
++++ b/packages/desktop-client/src/components/budget/util.ts
+@@ -17,6 +17,7 @@ import type {
+ } from '@actual-app/core/types/models';
+ import type { SyncedPrefs } from '@actual-app/core/types/prefs';
+ import { t } from 'i18next';
++import type { TFunction } from 'i18next';
+ 
+ import type { DropPosition } from '#components/sort';
+ import type { useSpreadsheet } from '#hooks/useSpreadsheet';
+@@ -70,6 +71,10 @@ export function makeAmountGrey(value: number | string | null): CSSProperties {
+     : null;
+ }
+ 
++export function getBudgetedAmountLabel(t: TFunction, name: string) {
++  return t('Edit budgeted amount for {{name}}', { name });
++}
++
+ // Converts an integer currency value to a normalized decimal amount.
+ // First converts the integer to currency format, then to a decimal amount.
+ // Uses integerToCurrency to display the value correctly according to user prefs
+diff --git a/packages/desktop-client/src/components/table.test.tsx b/packages/desktop-client/src/components/table.test.tsx
+new file mode 100644
+index 0000000..61f0210
+--- /dev/null
++++ b/packages/desktop-client/src/components/table.test.tsx
+@@ -0,0 +1,120 @@
++import React, { useState } from 'react';
++
++import { act, render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
++
++import {
++  configureTestAppStore,
++  createTestQueryClient,
++  TestProviders,
++} from '#mocks';
++import { envelopeBudget } from '#spreadsheet/bindings';
++
++import { CellButton, SheetCell } from './table';
++
++vi.mock('#hooks/useSheetValue', () => ({
++  useSheetValue: () => 0,
++}));
++
++describe('SheetCell expose control', () => {
++  let store: ReturnType<typeof configureTestAppStore>;
++
++  beforeEach(() => {
++    store = configureTestAppStore({ queryClient: createTestQueryClient() });
++  });
++
++  function renderCell(name: string) {
++    const onExpose = vi.fn();
++    const onSave = vi.fn();
++    const label = `Edit budgeted amount for ${name}`;
++
++    function CellHarness() {
++      const [editing, setEditing] = useState(false);
++
++      return (
++        <SheetCell
++          name="budget"
++          aria-label={label}
++          exposed={editing}
++          focused={editing}
++          width="flex"
++          onExpose={() => {
++            onExpose();
++            setEditing(true);
++          }}
++          inputProps={{
++            'aria-label': label,
++            onBlur: () => setEditing(false),
++          }}
++          valueProps={{
++            binding: envelopeBudget.catBudgeted('gift'),
++            type: 'financial',
++          }}
++          onSave={onSave}
++        />
++      );
++    }
++
++    render(
++      <TestProviders store={store}>
++        <CellHarness />
++      </TestProviders>,
++    );
++
++    return { label, onExpose, onSave };
++  }
++
++  it.each(['Groceries', 'Rent'])(
++    'names, focuses and activates the cell for %s with Enter',
++    async name => {
++      const { label, onExpose, onSave } = renderCell(name);
++
++      const control = screen.getByRole('button', { name: label });
++      await userEvent.tab();
++      expect(control).toHaveFocus();
++
++      await userEvent.keyboard('{Enter}');
++
++      expect(onExpose).toHaveBeenCalledTimes(1);
++      const input = screen.getByRole('textbox', { name: label });
++      expect(input).toHaveFocus();
++
++      await userEvent.keyboard('100');
++      await userEvent.keyboard('{Enter}');
++      expect(onSave).toHaveBeenCalledWith('100');
++    },
++  );
++
++  it('activates the cell with Space', async () => {
++    const { label, onExpose } = renderCell('Groceries');
++
++    const control = screen.getByRole('button', { name: label });
++    control.focus();
++    await userEvent.keyboard(' ');
++
++    expect(onExpose).toHaveBeenCalledTimes(1);
++    expect(screen.getByRole('textbox', { name: label })).toHaveFocus();
++  });
++});
++
++describe('CellButton', () => {
++  it('is a named button', async () => {
++    const onSelect = vi.fn();
++    const label = 'Edit budgeted amount for Groceries';
++
++    render(
++      <CellButton aria-label={label} onSelect={onSelect}>
++        Groceries
++      </CellButton>,
++    );
++
++    const button = screen.getByRole('button', { name: label });
++    await act(async () => {
++      button.focus();
++    });
++    expect(button).toHaveFocus();
++
++    await userEvent.keyboard(' ');
++    expect(onSelect).toHaveBeenCalledTimes(1);
++  });
++});
+diff --git a/packages/desktop-client/src/components/table.tsx b/packages/desktop-client/src/components/table.tsx
+index 8ada1a6..b42b699 100644
+--- a/packages/desktop-client/src/components/table.tsx
++++ b/packages/desktop-client/src/components/table.tsx
+@@ -1,7 +1,9 @@
+ // @ts-strict-ignore
+ import React, {
++  createContext,
+   forwardRef,
+   useCallback,
++  useContext,
+   useImperativeHandle,
+   useLayoutEffect,
+   useMemo,
+@@ -60,6 +62,11 @@ import {
+ 
+ export const ROW_HEIGHT = 32;
+ 
++// Tables using the table navigator are a single tab stop and handle Enter,
++// Tab and arrow keys themselves. Cells inside them must not become extra tab
++// stops or intercept those keys.
++const TableNavigatorContext = createContext(false);
++
+ function fireBlur(onBlur, e) {
+   if (document.hasFocus()) {
+     // We only fire the blur event if the app is still focused
+@@ -180,10 +187,14 @@ export function Cell({
+   valueStyle,
+   unexposedContent,
+   privacyFilter,
++  'aria-label': ariaLabel,
+   ...viewProps
+ }: CellProps) {
+   const mouseCoords = useRef(null);
+   const viewRef = useRef(null);
++  const inNavigatorTable = useContext(TableNavigatorContext);
++  const isExposeControl =
++    onExpose != null && ariaLabel != null && !inNavigatorTable;
+ 
+   useProperFocus(viewRef, focused !== undefined ? focused : exposed);
+ 
+@@ -223,7 +234,26 @@ export function Cell({
+               alignItems: 'center',
+               ...styles.smallText,
+               ...valueStyle,
++              ...(isExposeControl && {
++                ':focus-visible': {
++                  outline: '2px solid ' + theme.formInputBorderSelected,
++                  outlineOffset: -2,
++                },
++              }),
+             }}
++            role={isExposeControl ? 'button' : undefined}
++            tabIndex={isExposeControl ? 0 : undefined}
++            aria-label={isExposeControl ? ariaLabel : undefined}
++            onKeyDown={
++              isExposeControl
++                ? e => {
++                    if (e.key === 'Enter' || e.key === ' ') {
++                      e.preventDefault();
++                      onExpose?.(name);
++                    }
++                  }
++                : undefined
++            }
+             // Can't use click because we only want to expose the cell if
+             // the user does a direct click, not if they also drag the
+             // mouse to select something
+@@ -264,6 +294,8 @@ export function Cell({
+       unexposedContent,
+       value,
+       formatter,
++      ariaLabel,
++      isExposeControl,
+     ],
+   );
+ 
+@@ -273,6 +305,7 @@ export function Cell({
+     <View
+       style={{ ...widthStyle, ...cellStyle, ...style }}
+       {...viewProps}
++      aria-label={onExpose ? undefined : ariaLabel}
+       innerRef={mergedRef}
+       data-testid={name}
+     >
+@@ -536,6 +569,7 @@ type CellButtonProps = {
+   onSelect?: (e) => void;
+   onEdit?: () => void;
+   className?: string;
++  'aria-label'?: string;
+ };
+ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+   (
+@@ -549,6 +583,7 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+       onSelect,
+       onEdit,
+       className,
++      'aria-label': ariaLabel,
+     },
+     ref,
+   ) => {
+@@ -569,6 +604,8 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+       <View
+         innerRef={ref}
+         className={className}
++        role="button"
++        aria-label={ariaLabel}
+         tabIndex={0}
+         onKeyDown={e => {
+           if (e.key === 'x' || e.key === ' ') {
+@@ -1238,88 +1275,92 @@ export const Table = forwardRef(
+     }
+ 
+     return (
+-      <View
+-        style={{
+-          flex: 1,
+-          outline: 'none',
+-          overflow: 'hidden',
+-          ':focus-visible::after': {
+-            content: '""',
+-            position: 'absolute',
+-            inset: 0,
+-            border: `2px solid ${theme.formInputBorderSelected}`,
+-            pointerEvents: 'none',
+-            zIndex: 201,
+-          },
+-          ...style,
+-        }}
+-        tabIndex={0}
+-        {...navigatorProps}
+-        onKeyDown={onContainerKeyDown}
+-        data-testid="table"
+-      >
+-        {headers && (
+-          <TableHeader
+-            height={rowHeight}
+-            {...(Array.isArray(headers) ? { headers } : { children: headers })}
+-          />
+-        )}
++      <TableNavigatorContext.Provider value={hasNavigator}>
+         <View
+           style={{
+-            flex: `1 1 ${rowHeight * Math.max(2, items.length)}px`,
+-            backgroundColor,
++            flex: 1,
++            outline: 'none',
++            overflow: 'hidden',
++            ':focus-visible::after': {
++              content: '""',
++              position: 'absolute',
++              inset: 0,
++              border: `2px solid ${theme.formInputBorderSelected}`,
++              pointerEvents: 'none',
++              zIndex: 201,
++            },
++            ...style,
+           }}
++          tabIndex={0}
++          {...navigatorProps}
++          onKeyDown={onContainerKeyDown}
++          data-testid="table"
+         >
+-          {isEmpty ? (
+-            getEmptyContent(renderEmpty)
+-          ) : (
+-            <AutoSizer
+-              renderProp={({ width = 0, height = 0 }) => {
+-                if (width === 0 || height === 0) {
+-                  return null;
+-                }
++          {headers && (
++            <TableHeader
++              height={rowHeight}
++              {...(Array.isArray(headers)
++                ? { headers }
++                : { children: headers })}
++            />
++          )}
++          <View
++            style={{
++              flex: `1 1 ${rowHeight * Math.max(2, items.length)}px`,
++              backgroundColor,
++            }}
++          >
++            {isEmpty ? (
++              getEmptyContent(renderEmpty)
++            ) : (
++              <AutoSizer
++                renderProp={({ width = 0, height = 0 }) => {
++                  if (width === 0 || height === 0) {
++                    return null;
++                  }
+ 
+-                return (
+-                  <AvoidRefocusScrollProvider>
+-                    <FixedSizeList
+-                      ref={list}
+-                      header={contentHeader}
+-                      innerRef={listContainer}
+-                      outerRef={scrollContainer}
+-                      width={width}
+-                      height={height}
+-                      renderRow={renderRow}
+-                      itemCount={count || items.length}
+-                      itemSize={rowHeight - 1}
+-                      itemKey={
+-                        getItemKey || ((index: number) => items[index].id)
+-                      }
+-                      indexForKey={key =>
+-                        items.findIndex(item => item.id === key)
+-                      }
+-                      initialScrollOffset={
+-                        initialScrollTo.current
+-                          ? getScrollOffset(height, initialScrollTo.current)
+-                          : 0
+-                      }
+-                      overscanCount={5}
+-                      onItemsRendered={onItemsRendered}
+-                      onScroll={onScroll}
+-                    />
+-                  </AvoidRefocusScrollProvider>
+-                );
+-              }}
++                  return (
++                    <AvoidRefocusScrollProvider>
++                      <FixedSizeList
++                        ref={list}
++                        header={contentHeader}
++                        innerRef={listContainer}
++                        outerRef={scrollContainer}
++                        width={width}
++                        height={height}
++                        renderRow={renderRow}
++                        itemCount={count || items.length}
++                        itemSize={rowHeight - 1}
++                        itemKey={
++                          getItemKey || ((index: number) => items[index].id)
++                        }
++                        indexForKey={key =>
++                          items.findIndex(item => item.id === key)
++                        }
++                        initialScrollOffset={
++                          initialScrollTo.current
++                            ? getScrollOffset(height, initialScrollTo.current)
++                            : 0
++                        }
++                        overscanCount={5}
++                        onItemsRendered={onItemsRendered}
++                        onScroll={onScroll}
++                      />
++                    </AvoidRefocusScrollProvider>
++                  );
++                }}
++              />
++            )}
++          </View>
++          {hasNavigator && (
++            <View
++              innerRef={focusExit}
++              tabIndex={-1}
++              style={{ outline: 'none' }}
+             />
+           )}
+         </View>
+-        {hasNavigator && (
+-          <View
+-            innerRef={focusExit}
+-            tabIndex={-1}
+-            style={{ outline: 'none' }}
+-          />
+-        )}
+-      </View>
++      </TableNavigatorContext.Provider>
+     );
+   },
+ ) as <T extends TableItem>(

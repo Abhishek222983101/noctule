@@ -1,0 +1,23 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.schedules-open-schedule.t1",
+  "changed": [
+    "packages/desktop-client/src/components/schedules/ScheduleLink.tsx",
+    "packages/desktop-client/src/components/schedules/SchedulesTable.tsx",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/schedules/SchedulesTable.test.tsx"
+  ],
+  "requests": 66,
+  "tokensIn": 7142181,
+  "tokensOut": 50275,
+  "cachedTokens": 6965504,
+  "says": "Implemented keyboard access for the schedule name control in `SchedulesTable`:\n\n- Added `role=\"button\"`, `tabIndex={0}`, a per-row translated `aria-label`, Enter/Space activation, and a `:focus-visible` ring to the schedule name `Field`, while keeping row click behavior intact.\n- Added `selectLabel` so the schedule-link picker announces “Link schedule for …” instead of “Edit schedule for …”.\n- Extracted shared activation key handling as `getActivateOnKeyDownHandler` in `components/table.tsx`.\n- Added `SchedulesTable.test.tsx` covering row-specific names, keyboard reachability, Enter, Space, focus retention, and mouse click.\n\nChecks passed:\n- `yarn workspace @actual-app/web test src/components/schedules/SchedulesTable.test.tsx` (7 tests)\n- `yarn workspace @actual-app/web typecheck`\n- `yarn lint`\n\nNot committed. Slight uncertainty: the exact user-facing label wording (“Edit schedule for …” / “Link schedule for …”) is my choice; focus restoration after the edit modal closes relies on the existing React Aria modal focus handling rather than a new test.",
+  "ms": 685232,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 66,
+    "costUsd": 0.26563167
+  }
+}

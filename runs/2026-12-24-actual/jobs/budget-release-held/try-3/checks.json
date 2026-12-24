@@ -1,0 +1,49 @@
+{
+  "commit": "1440ff19ddf476a798a2ce8e5501e12f4aef96f6",
+  "route": [
+    "Tab x 14",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 19",
+    "Enter",
+    "ArrowDown",
+    "ArrowRight",
+    "Tab",
+    "Enter"
+  ],
+  "results": [
+    {
+      "check": "saved",
+      "state": "passed",
+      "sentence": "3 of 3 replays from a fresh page held: \"budget-summary > nth(2) > text(-4,030.00)\" is gone after the reload.",
+      "evidence": [
+        "jobs/budget-release-held/try-3/shots/saved.txt"
+      ],
+      "ms": 25982
+    },
+    {
+      "check": "heard",
+      "state": "passed",
+      "sentence": "3 of 3 sweeps finished with the same route, and Orca heard \"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button\" at the control.",
+      "evidence": [
+        "jobs/budget-release-held/try-3/shots/heard.txt",
+        "jobs/budget-release-held/try-3/shots/heard-record.jsonl"
+      ],
+      "ms": 104101
+    },
+    {
+      "check": "variation",
+      "state": "failed",
+      "sentence": "It works for one row but not for others.",
+      "evidence": [
+        "jobs/budget-release-held/try-3/shots/variation.txt"
+      ],
+      "ms": 40849
+    }
+  ],
+  "verdict": "failed",
+  "reason": "Does it also work for a case nobody told Tirion about? It works for one row but not for others. these were not run: With the fix taken out, does it fail again?"
+}

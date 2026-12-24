@@ -28,7 +28,7 @@ Built for the **WeMakeDevs Night Shift hackathon**, 17 to 23 December 2026, with
 | **Problem** | Some jobs in an app can't be finished without a mouse. The app looks fine, the tests are green, and code checkers walk past it |
 | **Idea** | Let an agent that can't see try the job with a keyboard and a real screen reader. Where it gets stuck, people get stuck |
 | **Solution** | A night crew. Tirion writes the repair, seven checks try to break it, SonarQube has the last word, Omega keeps it running |
-| **Result** | On a real budget app: **9 jobs handed over as dead ends** in the first night. We did them again by hand: one works by keyboard after all, the others have no way in or never say which row they are for ([the correction](docs/05-judges/LIMITS.md)). In rehearsal, **one repair by Tirion passed all seven checks and was [merged on our fork](https://github.com/Abhishek222983101/actual/pull/2)** |
+| **Result** | Two nights on a real budget app, 12 h 4 min in the logs; the first ran **6 h 7 min**. In the second: **7 dead ends found, three repaired by Tirion and merged**, each after all seven checks and SonarQube ([pull request 3](https://github.com/Abhishek222983101/actual/pull/3) · [pull request 4](https://github.com/Abhishek222983101/actual/pull/4) · [pull request 5](https://github.com/Abhishek222983101/actual/pull/5)). 6 jobs that already worked were left alone |
 
 ## For judges
 
@@ -135,23 +135,33 @@ Anything else is reported as **Fine already**, **Needs a person**, **Refused** o
 
 **Every claim with its proof, one line each: [PROOFS.md](docs/05-judges/PROOFS.md)**
 
-## The official night
+## The official nights
 
-<img src="docs/05-judges/pictures/night-card.webp" width="100%" alt="Six hours on a real app: 19 jobs tried, 9 dead ends found, 0 false alarms on control jobs.">
+<img src="docs/05-judges/pictures/night-card.webp" width="100%" alt="One night on a real app: 13 jobs tried, 7 dead ends found, 3 repaired and merged.">
 
-23 December 2026, 15:34 to 21:40, on Actual Budget. **6 h 7 min in one log.**
+Two nights on Actual Budget, **12 h 4 min in the logs**.
 
-| Tried | Dead ends | Fine already | Refused | Unclear | Needs a person | Merged |
-|---|---|---|---|---|---|---|
-| 19 | **9** | 5 | 4 | 6 | 4 | 0 |
+| Night | In one log | Dead ends found | Repaired and merged | Log |
+|---|---|---|---|---|
+| 23 December, 15:34 to 21:40 | **6 h 7 min** | 9 of 19 jobs | 0 | [night.jsonl](runs/2026-12-23-actual/night.jsonl) |
+| 24 December, 02:39 to 08:37 | 5 h 57 min | 7 of 13 jobs | **3** | [night.jsonl](runs/2026-12-24-actual/night.jsonl) |
 
-- **Nothing was merged without proof.** No repair of the night was ready in time, so none went in. The merged repair is from the rehearsal before it.
-- **We started it again by hand twice:** at 18:12 after a restart of the laptop, and at 18:28 after we repaired one fault of ours. Both times it carried on with the job it was in. [What happened](docs/05-judges/LIMITS.md)
+The second night in full:
+
+| Tried | Dead ends | Repaired and merged | Worked already | Refused | Unclear |
+|---|---|---|---|---|---|
+| 13 | **7** | **3** | 6 | 1 | 3 |
+
+- **Three repairs by Tirion went all the way**: [pull request 3](https://github.com/Abhishek222983101/actual/pull/3) · [pull request 4](https://github.com/Abhishek222983101/actual/pull/4) · [pull request 5](https://github.com/Abhishek222983101/actual/pull/5). All seven checks passed, and not one pixel changed.
+- **SonarQube had the last word.** It refused a repair that worked, because 4.3% of its lines were copies and the limit is 3%. Tirion rewrote it, the next version had 2.1%, and only that one was merged ([pull request 4](https://github.com/Abhishek222983101/actual/pull/4)).
+- **No false alarm.** The six jobs that work by keyboard were left alone.
+- **We stopped it twice for a moment**, at 04:26 and 05:37, because checks of ours doubted good repairs. We repaired them in the open, and the night carried on in the step it was in. The longest stretch nobody touched is 3 h 0 min. [What happened](docs/04-build/NIGHT-PLAN.md)
+- **The first night was started again by hand twice too**, at 18:12 and 18:28; its longest stretch nobody touched is 3 h 12 min. [Its folder](runs/2026-12-23-actual) stays as it was.
 - **Every line can be checked.** Each one is sealed to the line before it.
 
 <img src="docs/05-judges/pictures/proof.webp" width="100%" alt="The proof page. The browser checks 434 lines and says Whole. One word is changed, and it says Broken at line 23.">
 
-[The log](runs/2026-12-23-actual/night.jsonl) · [the whole folder](runs/2026-12-23-actual) · [check it in your browser](https://noctule-night.vercel.app/proof/) · [the morning report](https://noctule-night.vercel.app/morning/)
+[The log](runs/2026-12-24-actual/night.jsonl) · [the whole folder](runs/2026-12-24-actual) · [check it in your browser](https://noctule-night.vercel.app/proof/) · [the morning report](https://noctule-night.vercel.app/morning/)
 
 ## Test it yourself
 

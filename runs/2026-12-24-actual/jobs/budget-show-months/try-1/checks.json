@@ -1,0 +1,71 @@
+{
+  "commit": "5c400223a818419b32bb3761b072e907c9b95ffe",
+  "route": [
+    "Tab x 14",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 4",
+    "Enter"
+  ],
+  "results": [
+    {
+      "check": "saved",
+      "state": "passed",
+      "sentence": "3 of 3 replays from a fresh page held: \"text(February)\" is still there after the reload.",
+      "evidence": [
+        "jobs/budget-show-months/try-1/shots/saved.txt"
+      ],
+      "ms": 21804
+    },
+    {
+      "check": "heard",
+      "state": "passed",
+      "sentence": "3 of 3 sweeps finished with the same route, and Orca heard \"Show 3 months. button\" at the control.",
+      "evidence": [
+        "jobs/budget-show-months/try-1/shots/heard.txt",
+        "jobs/budget-show-months/try-1/shots/heard-record.jsonl"
+      ],
+      "ms": 69888
+    },
+    {
+      "check": "variation",
+      "state": "passed",
+      "sentence": "The job also works for a case nobody named.",
+      "evidence": [
+        "jobs/budget-show-months/try-1/shots/variation.txt"
+      ],
+      "ms": 7185
+    },
+    {
+      "check": "red_without",
+      "state": "passed",
+      "sentence": "Without the fix no key reaches the control, all the way round the page.",
+      "evidence": [
+        "jobs/budget-show-months/try-1/shots/red_without.txt"
+      ],
+      "ms": 23753
+    },
+    {
+      "check": "looks_same",
+      "state": "unclear",
+      "sentence": "looks_same: the check could not run: nothing has focus, so the ring cannot be measured",
+      "evidence": [],
+      "ms": 10867
+    },
+    {
+      "check": "own_tests",
+      "state": "passed",
+      "sentence": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
+      "evidence": [
+        "jobs/budget-show-months/try-1/shots/own-tests-yarn-typecheck.txt",
+        "jobs/budget-show-months/try-1/shots/own-tests-yarn-workspace-actual-app-web-run-test.txt"
+      ],
+      "ms": 188955
+    }
+  ],
+  "verdict": "unclear",
+  "reason": "Does the screen look the same, apart from the focus ring? looks_same: the check could not run: nothing has focus, so the ring cannot be measured"
+}

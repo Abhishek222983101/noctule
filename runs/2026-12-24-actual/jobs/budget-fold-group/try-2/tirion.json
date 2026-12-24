@@ -1,0 +1,22 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.budget-fold-group.t2",
+  "changed": [
+    "packages/desktop-client/src/components/ContextMenu.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.test.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.tsx"
+  ],
+  "requests": 10,
+  "tokensIn": 265269,
+  "tokensOut": 4128,
+  "cachedTokens": 247808,
+  "says": "The requested behaviour is in place and verified.\n\n**Changes**\n- `packages/desktop-client/src/components/budget/SidebarGroup.tsx`\n  - Group header is now a `@actual-app/components/button` `Button` (`variant=\"bare\"`) whose `onPress` folds/expands the group, with a translated `aria-label` naming the group (`Collapse {{group}}` / `Expand {{group}}`) and `aria-expanded={!collapsed}`.\n  - Removed the mouse-only click handler duplication: the outer row click calls the same toggle handler, skipping clicks originating on buttons.\n  - Kept the existing look (padding, transparent background, chevron rotation) and added only a `:focus-visible` outline using `theme.formInputBorderSelected`.\n  - The group menu button also got a translated `aria-label` (`Open group menu for {{name}}`), and hover-visible actions now stay visible on `:focus-within`.\n- `packages/desktop-client/src/components/ContextMenu.tsx`\n  - Restores focus to the element that was focused when the menu opened, once the popup closes, if focus was lost.\n- `packages/desktop-client/src/components/budget/SidebarGroup.test.tsx`\n  - Added tests for the translated name and `aria-expanded`, focus retention, Enter and Space triggering the same toggle as click, and focus returning when the context menu closes.\n\n**Verification**\n- `yarn workspace @actual-app/web test src/components/budget/SidebarGroup.test.tsx` — 3 tests passed.\n- `yarn lint` — 0 errors.\n- `yarn typecheck` — passed.\n\n**Uncertainty**\n- Focus restoration in `ContextMenu` captures whichever element had focus when the menu opened (e.g. the trigger button on click). If a menu is opened by a raw right-click with nothing focused, there is no better previous target to restore to; also, the focus-return test opens via `contextMenu` on the focused header rather than pressing the menu button itself.",
+  "ms": 70817,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 10,
+    "costUsd": 0.012530189999999998
+  }
+}

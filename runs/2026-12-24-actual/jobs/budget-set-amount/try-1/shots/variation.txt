@@ -1,0 +1,4 @@
+The variation was the job for: Change the budgeted amount for Medical to 35
+Target: row(Medical) > budget
+The sweep said finished. Arrived at "Edit budgeted amount for Medical" after 67 Tab presses and 12 arrow presses. The job finished: "35.00" is still there after the reload.
+The walk pressed Tab 67 times and the arrows 12 times.

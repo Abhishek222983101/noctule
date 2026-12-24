@@ -1,0 +1,14 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "budget-open-spent",
+  "says": "commit 1da5a941e0fffaeff046014ab895e49a7187e3f9",
+  "evidence": [
+    "packages/desktop-client/src/components/budget/CategoryMonthSpentCell.tsx",
+    "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.test.tsx",
+    "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+    "packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx"
+  ],
+  "at": "2026-12-23T23:47:15.778Z",
+  "file": ""
+}

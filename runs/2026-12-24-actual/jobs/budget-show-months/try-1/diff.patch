@@ -1,0 +1,164 @@
+diff --git a/packages/desktop-client/src/components/budget/MonthCountSelector.test.tsx b/packages/desktop-client/src/components/budget/MonthCountSelector.test.tsx
+new file mode 100644
+index 0000000..436e0cf
+--- /dev/null
++++ b/packages/desktop-client/src/components/budget/MonthCountSelector.test.tsx
+@@ -0,0 +1,90 @@
++import React, { useEffect } from 'react';
++
++import { fireEvent, render, screen } from '@testing-library/react';
++
++import {
++  configureTestAppStore,
++  createTestQueryClient,
++  TestProviders,
++} from '#mocks';
++
++import {
++  BudgetMonthCountProvider,
++  useBudgetMonthCount,
++} from './BudgetMonthCountContext';
++import { MonthCountSelector } from './MonthCountSelector';
++
++function DisplayMax({ value }: { value: number }) {
++  const { setDisplayMax } = useBudgetMonthCount();
++
++  useEffect(() => {
++    setDisplayMax(value);
++  }, [setDisplayMax, value]);
++
++  return null;
++}
++
++function renderSelector({
++  displayMax = 3,
++  maxMonths = 1,
++  onChange = vi.fn(),
++}: {
++  displayMax?: number;
++  maxMonths?: number;
++  onChange?: (value: number) => void;
++} = {}) {
++  const store = configureTestAppStore({
++    queryClient: createTestQueryClient(),
++  });
++  render(
++    <TestProviders store={store}>
++      <BudgetMonthCountProvider>
++        <DisplayMax value={displayMax} />
++        <MonthCountSelector maxMonths={maxMonths} onChange={onChange} />
++      </BudgetMonthCountProvider>
++    </TestProviders>,
++  );
++  return onChange;
++}
++
++describe('MonthCountSelector', () => {
++  it('names each month count control', () => {
++    renderSelector();
++
++    expect(
++      screen.getByRole('button', { name: 'Show 1 month' }),
++    ).toBeInTheDocument();
++    expect(
++      screen.getByRole('button', { name: 'Show 2 months' }),
++    ).toBeInTheDocument();
++    expect(
++      screen.getByRole('button', { name: 'Show 3 months' }),
++    ).toBeInTheDocument();
++  });
++
++  it('is reachable by keyboard and keeps focus after activation', () => {
++    const onChange = renderSelector();
++    const button = screen.getByRole('button', { name: 'Show 3 months' });
++
++    button.focus();
++    expect(button).toHaveFocus();
++
++    fireEvent.keyDown(button, { key: ' ' });
++    expect(onChange).toHaveBeenCalledWith(3);
++    expect(button).toHaveFocus();
++  });
++
++  it('activates with Enter and Space like a click', () => {
++    const onChange = renderSelector();
++    const button = screen.getByRole('button', { name: 'Show 3 months' });
++
++    fireEvent.keyDown(button, { key: 'Enter' });
++    fireEvent.keyDown(button, { key: ' ' });
++    fireEvent.click(button);
++
++    expect(onChange).toHaveBeenCalledTimes(3);
++    expect(onChange).toHaveBeenNthCalledWith(1, 3);
++    expect(onChange).toHaveBeenNthCalledWith(2, 3);
++    expect(onChange).toHaveBeenNthCalledWith(3, 3);
++  });
++});
+diff --git a/packages/desktop-client/src/components/budget/MonthCountSelector.tsx b/packages/desktop-client/src/components/budget/MonthCountSelector.tsx
+index 3df5d8c..37cff56 100644
+--- a/packages/desktop-client/src/components/budget/MonthCountSelector.tsx
++++ b/packages/desktop-client/src/components/budget/MonthCountSelector.tsx
+@@ -1,22 +1,44 @@
+ import React from 'react';
++import type { KeyboardEvent } from 'react';
+ import { useTranslation } from 'react-i18next';
+ 
+ import { SvgCalendar } from '@actual-app/components/icons/v2';
+ import { theme } from '@actual-app/components/theme';
+ import { View } from '@actual-app/components/view';
++import { css } from '@emotion/css';
+ 
+ import { useBudgetMonthCount } from './BudgetMonthCountContext';
+ 
++const calendarButtonClassName = css({
++  '&:focus-visible': {
++    outline: `2px solid ${theme.formInputBorderSelected}`,
++    outlineOffset: -2,
++  },
++});
++
+ type CalendarProps = {
+   color: string;
++  label: string;
+   onClick: () => void;
+ };
+ 
+-function Calendar({ color, onClick }: CalendarProps) {
++function Calendar({ color, label, onClick }: CalendarProps) {
++  function handleKeyDown(e: KeyboardEvent<SVGSVGElement>) {
++    if (e.key === 'Enter' || e.key === ' ') {
++      e.preventDefault();
++      onClick();
++    }
++  }
++
+   return (
+     <SvgCalendar
++      role="button"
++      tabIndex={0}
++      aria-label={label}
++      className={calendarButtonClassName}
+       style={{ width: 13, height: 13, color, marginRight: 5 }}
+       onClick={onClick}
++      onKeyDown={handleKeyDown}
+     />
+   );
+ }
+@@ -42,12 +64,17 @@ export function MonthCountSelector({
+ 
+   const calendars = Array.from({ length: displayMax }, (_, index) => {
+     const monthCount = index + 1;
++    const label =
++      monthCount === 1
++        ? t('Show 1 month')
++        : t('Show {{monthCount}} months', { monthCount });
+     return (
+       <Calendar
+         key={monthCount}
+         color={
+           maxMonths >= monthCount ? theme.pageTextLight : theme.pageTextSubdued
+         }
++        label={label}
+         onClick={() => onChange(monthCount)}
+       />
+     );

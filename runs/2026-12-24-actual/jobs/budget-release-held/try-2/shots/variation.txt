@@ -1,0 +1,4 @@
+The variation was the job for: Take back the money held for next month
+Target: budget-summary > nth(2) > text(0.00)
+The sweep said reached_but_dead. Arrived at "Open budget menu for November" after 9 Tab presses and 0 arrow presses. The job did not finish: "budget-summary > nth(2) > text(-4,030.00)" is still there (1 match) after the reload.
+The walk pressed Tab 9 times and the arrows 0 times.

@@ -1,0 +1,23 @@
+{
+  "result": "limit",
+  "sentence": "Tirion used its steps up before it finished.",
+  "session": "noctule.2026-12-24-actual.tags-open-purchases.t1",
+  "changed": [
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/tags/ManageTags.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.tsx",
+    "packages/desktop-client/src/components/table.test.tsx"
+  ],
+  "requests": 60,
+  "tokensIn": 6373123,
+  "tokensOut": 59927,
+  "cachedTokens": 6205696,
+  "says": "Done.\n\nChanges:\n- `packages/desktop-client/src/components/table.tsx`\n  - `CellButton` now exposes `role=\"button\"`, forwards `aria-label` / `aria-expanded`, and handles Enter and Space like a click (with navigator editing Enter preserved).\n  - Focus ring is applied only on `:focus-visible` using a theme token.\n  - Table rows provide navigator editing context so existing Enter navigation is unchanged.\n- `packages/desktop-client/src/components/tags/TagRow.tsx`\n  - Passes a translated, row-specific accessible name to the “View Transactions” button (`View transactions for #groceries`).\n  - Adds row-specific labels for the select button and tag/description fields.\n  - Focuses the action button when navigated to via the table navigator.\n- `packages/desktop-client/src/components/tags/ManageTags.tsx`\n  - Adds `actions` to the navigator fields so the button is reachable by keyboard through the table.\n- `packages/desktop-client/src/components/table.test.tsx` (new)\n  - Tests accessible name/role, Tab focus, Enter and Space activation, and focus retention.\n\nVerification:\n- `yarn workspace @actual-app/web test src/components/table.test.tsx src/components/tags/ManageTags.test.tsx` — 8 tests passed.\n- `yarn workspace @actual-app/web test src/components/transactions/TransactionsTable.test.tsx` — 65 passed, 1 skipped.\n- `yarn lint` — formatting clean, 0 errors (existing warnings remain).\n\nNot committed, as requested. Unsure whether destination-page focus after navigating to `/accounts` needs additional focus management beyond the button’s focus retention; I did not change navigation focus behavior.",
+  "ms": 635285,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 60,
+    "costUsd": 0.24724113
+  }
+}

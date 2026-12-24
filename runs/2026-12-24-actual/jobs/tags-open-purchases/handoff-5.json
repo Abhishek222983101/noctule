@@ -1,0 +1,17 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "tags-open-purchases",
+  "says": "commit 971ec5ee3e9a6c122f01b719dce9d27c71452abf",
+  "evidence": [
+    "packages/desktop-client/src/components/table.test.tsx",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/tags/ManageTags.test.tsx",
+    "packages/desktop-client/src/components/tags/TagEditor.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.tsx",
+    "packages/desktop-client/src/components/tags/TagsHeader.tsx",
+    "packages/desktop-client/src/components/tags/TagsList.tsx"
+  ],
+  "at": "2026-12-23T23:09:35.952Z",
+  "file": ""
+}

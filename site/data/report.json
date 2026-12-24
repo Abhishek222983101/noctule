@@ -1,50 +1,71 @@
 {
-  "night": "2026-12-23-actual",
+  "night": "2026-12-24-actual",
   "app": "actual",
-  "builtAt": "2026-12-23T16:11:03.011Z",
+  "builtAt": "2026-12-24T03:07:15.940Z",
   "times": {
     "start": {
-      "value": "2026-12-23T10:04:08.429Z",
+      "value": "2026-12-23T21:09:58.412Z",
       "from": [
         1
       ]
     },
     "end": {
-      "value": "2026-12-23T16:10:52.664Z",
+      "value": "2026-12-24T03:07:08.048Z",
       "from": [
-        434
+        577
       ]
     },
     "working": {
-      "value": 21051280,
+      "value": 17245414,
       "from": [
         1,
-        434,
-        230,
-        231,
-        231,
-        232,
-        291,
-        292,
-        292,
-        293
+        577,
+        542,
+        543,
+        546,
+        547,
+        550,
+        551,
+        254,
+        324,
+        388,
+        527,
+        195,
+        196,
+        196,
+        197,
+        329,
+        330,
+        330,
+        331
       ]
     },
     "waiting": {
-      "value": null,
-      "from": []
+      "value": 4107722,
+      "from": [
+        542,
+        543,
+        546,
+        547,
+        550,
+        551,
+        254,
+        324,
+        388,
+        527
+      ]
     },
     "cutOff": {
-      "value": 952955,
+      "value": 76500,
       "from": [
-        230,
-        231,
-        231,
-        232,
-        291,
-        292,
-        292,
-        293
+        195,
+        196,
+        196,
+        197,
+        329,
+        330,
+        330,
+        331
       ]
     }
   },
@@ -174,141 +195,11 @@
       }
     },
     {
-      "job": "accounts-filter-tag",
-      "outcome": {
-        "value": "needs_a_person",
-        "from": [
-          403
-        ]
-      },
-      "goal": {
-        "value": "See only the purchases of Ally Savings tagged #splurge",
-        "from": []
-      },
-      "heard": {
-        "before": {
-          "value": "button … -343.56. button … View notes. button",
-          "from": [
-            25,
-            27,
-            28
-          ]
-        },
-        "after": {
-          "value": null,
-          "from": []
-        },
-        "control": {
-          "value": null,
-          "from": []
-        }
-      },
-      "pictures": {
-        "before": [
-          "jobs/accounts-filter-tag/before/eye.png"
-        ],
-        "after": []
-      },
-      "checks": {
-        "heard": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "saved": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "variation": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "red_without": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "looks_same": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "own_tests": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "sonarqube": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        }
-      },
-      "tries": {
-        "value": 0,
-        "from": []
-      },
-      "sendBacks": [],
-      "pullRequest": null,
-      "sonar": null,
-      "saidNo": {
-        "value": null,
-        "from": []
-      },
-      "question": {
-        "value": "not enough night left for another job.",
-        "from": [
-          403
-        ]
-      },
-      "reason": {
-        "value": null,
-        "from": []
-      }
-    },
-    {
       "job": "accounts-open-account",
       "outcome": {
         "value": "fine_already",
         "from": [
-          37
+          25
         ]
       },
       "goal": {
@@ -430,9 +321,9 @@
     {
       "job": "budget-fold-group",
       "outcome": {
-        "value": "needs_a_person",
+        "value": "unclear",
         "from": [
-          408
+          291
         ]
       },
       "goal": {
@@ -441,11 +332,11 @@
       },
       "heard": {
         "before": {
-          "value": "View notes. button … button … escape",
+          "value": "JUGGLER 3de28a08-e056-41e0-972a-93f7cb2e55f1 button … Account button … navigation. Sidebar. Switch file. button. Browse mode",
           "from": [
-            47,
-            49,
-            50
+            35,
+            37,
+            38
           ]
         },
         "after": {
@@ -466,61 +357,61 @@
       "checks": {
         "heard": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 sweeps finished with the same route, and Orca heard \"Collapse Bills. expanded button. Focus mode\" at the control.",
             "from": []
           }
         },
         "saved": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 replays from a fresh page held: \"row(Internet)\" is gone after the reload.",
             "from": []
           }
         },
         "variation": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "The job also works for a case nobody named.",
             "from": []
           }
         },
         "red_without": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "Without the fix no key reaches the control, all the way round the page.",
             "from": []
           }
         },
         "looks_same": {
           "state": {
-            "value": null,
+            "value": "unclear",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "looks_same: the check could not run: page.goto: Timeout 25000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3001/budget?looks_same=3\", waiting until \"domcontentloaded\"\u001b[22m\n",
             "from": []
           }
         },
         "own_tests": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
             "from": []
           }
         },
@@ -536,10 +427,19 @@
         }
       },
       "tries": {
-        "value": 0,
+        "value": 2,
         "from": []
       },
-      "sendBacks": [],
+      "sendBacks": [
+        {
+          "reason": {
+            "value": "sent it back to Hands: Tirion used its steps up before it finished.",
+            "from": [
+              266
+            ]
+          }
+        }
+      ],
       "pullRequest": null,
       "sonar": null,
       "saidNo": {
@@ -547,14 +447,14 @@
         "from": []
       },
       "question": {
-        "value": "not enough night left for another job.",
-        "from": [
-          408
-        ]
-      },
-      "reason": {
         "value": null,
         "from": []
+      },
+      "reason": {
+        "value": "Does the screen look the same, apart from the focus ring? looks_same: the check could not run: page.goto: Timeout 25000ms exceeded. Call log: \u001b[2m…",
+        "from": [
+          291
+        ]
       }
     },
     {
@@ -562,7 +462,7 @@
       "outcome": {
         "value": "fine_already",
         "from": [
-          59
+          47
         ]
       },
       "goal": {
@@ -686,7 +586,7 @@
       "outcome": {
         "value": "fine_already",
         "from": [
-          69
+          57
         ]
       },
       "goal": {
@@ -808,9 +708,9 @@
     {
       "job": "budget-open-spent",
       "outcome": {
-        "value": "needs_a_person",
+        "value": "opened_up",
         "from": [
-          411
+          395
         ]
       },
       "goal": {
@@ -819,11 +719,11 @@
       },
       "heard": {
         "before": {
-          "value": "tab. tab. button … tab. tab. View notes. button … button",
+          "value": "JUGGLER 1ce8d68c-eb08-463f-a13c-a93bee7b36c7 button … Account button … navigation. Sidebar. Switch file. button. Browse mode",
           "from": [
-            79,
-            81,
-            82
+            67,
+            69,
+            70
           ]
         },
         "after": {
@@ -844,91 +744,162 @@
       "checks": {
         "heard": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 sweeps finished with the same route, and Orca heard \"Show transactions for Food category. button\" at the control.",
             "from": []
           }
         },
         "saved": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 replays from a fresh page held: the screen is \"/accounts\" and \"button(Delete filter)\" is visible.",
             "from": []
           }
         },
         "variation": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "The job also works for a case nobody named.",
             "from": []
           }
         },
         "red_without": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "Without the fix no key reaches the control, all the way round the page.",
             "from": []
           }
         },
         "looks_same": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "Not one pixel changed.",
             "from": []
           }
         },
         "own_tests": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
             "from": []
           }
         },
         "sonarqube": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "SonarQube passed this exact commit.",
             "from": []
           }
         }
       },
       "tries": {
-        "value": 0,
+        "value": 2,
         "from": []
       },
-      "sendBacks": [],
-      "pullRequest": null,
-      "sonar": null,
+      "sendBacks": [
+        {
+          "reason": {
+            "value": "sent it back to Hands: the diff dodges the checks: line 205 of packages/desktop-client/src/components/budget/CategoryMonthRow.tsx repeats the 8 added lines that line 187 of packages/desktop-client/src/components/budget/CategoryMonthRow.tsx…",
+            "from": [
+              367
+            ]
+          }
+        }
+      ],
+      "pullRequest": {
+        "url": {
+          "value": "https://github.com/Abhishek222983101/actual/pull/4",
+          "from": [
+            384
+          ]
+        },
+        "number": {
+          "value": 4,
+          "from": [
+            384
+          ]
+        },
+        "merged": {
+          "value": true,
+          "from": [
+            392,
+            384
+          ]
+        }
+      },
+      "sonar": {
+        "commit": {
+          "value": "2890d237234e9085b55b245be59a428e3bec0486",
+          "from": []
+        },
+        "status": {
+          "value": "OK",
+          "from": []
+        },
+        "conditions": {
+          "value": [
+            {
+              "metric": "new_reliability_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_security_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_maintainability_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_duplicated_lines_density",
+              "status": "OK",
+              "actual": "2.1",
+              "limit": "3"
+            },
+            {
+              "metric": "new_security_hotspots_reviewed",
+              "status": "OK",
+              "actual": "100.0",
+              "limit": "100"
+            }
+          ],
+          "from": []
+        }
+      },
       "saidNo": {
         "value": null,
         "from": []
       },
       "question": {
-        "value": "not enough night left for another job.",
-        "from": [
-          411
-        ]
+        "value": null,
+        "from": []
       },
       "reason": {
         "value": null,
@@ -938,9 +909,9 @@
     {
       "job": "budget-release-held",
       "outcome": {
-        "value": "unclear",
+        "value": "refused",
         "from": [
-          93
+          473
         ]
       },
       "goal": {
@@ -949,8 +920,12 @@
       },
       "heard": {
         "before": {
-          "value": null,
-          "from": []
+          "value": "tab. tab. Menu. button … dialog. menu. Focus mode … tab",
+          "from": [
+            79,
+            81,
+            82
+          ]
         },
         "after": {
           "value": null,
@@ -970,556 +945,31 @@
       "checks": {
         "heard": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 sweeps finished with the same route, and Orca heard \"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button\" at the control.",
             "from": []
           }
         },
         "saved": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 replays from a fresh page held: \"budget-summary > nth(2) > text(-4,030.00)\" is gone after the reload.",
             "from": []
           }
         },
         "variation": {
           "state": {
-            "value": null,
+            "value": "failed",
             "from": []
           },
           "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "red_without": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "looks_same": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "own_tests": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "sonarqube": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        }
-      },
-      "tries": {
-        "value": 0,
-        "from": []
-      },
-      "sendBacks": [],
-      "pullRequest": null,
-      "sonar": null,
-      "saidNo": {
-        "value": null,
-        "from": []
-      },
-      "question": {
-        "value": null,
-        "from": []
-      },
-      "reason": {
-        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
-        "from": [
-          93
-        ]
-      }
-    },
-    {
-      "job": "budget-set-amount",
-      "outcome": {
-        "value": "unclear",
-        "from": [
-          105
-        ]
-      },
-      "goal": {
-        "value": "Change the budgeted amount for Gift to 100",
-        "from": []
-      },
-      "heard": {
-        "before": {
-          "value": "menu. Focus mode … return … button. Browse mode",
-          "from": [
-            103
-          ]
-        },
-        "after": {
-          "value": null,
-          "from": []
-        },
-        "control": {
-          "value": null,
-          "from": []
-        }
-      },
-      "pictures": {
-        "before": [
-          "jobs/budget-set-amount/before/eye.png"
-        ],
-        "after": []
-      },
-      "checks": {
-        "heard": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "saved": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "variation": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "red_without": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "looks_same": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "own_tests": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "sonarqube": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        }
-      },
-      "tries": {
-        "value": 0,
-        "from": []
-      },
-      "sendBacks": [],
-      "pullRequest": null,
-      "sonar": null,
-      "saidNo": {
-        "value": null,
-        "from": []
-      },
-      "question": {
-        "value": null,
-        "from": []
-      },
-      "reason": {
-        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
-        "from": [
-          105
-        ]
-      }
-    },
-    {
-      "job": "budget-show-months",
-      "outcome": {
-        "value": "unclear",
-        "from": [
-          117
-        ]
-      },
-      "goal": {
-        "value": "Show three months of the budget side by side",
-        "from": []
-      },
-      "heard": {
-        "before": {
-          "value": "JUGGLER 2132b47c-4f57-4535-85b7-2ea95921716b button … Account button … navigation. Sidebar. Switch file. button. Browse mode",
-          "from": [
-            115
-          ]
-        },
-        "after": {
-          "value": null,
-          "from": []
-        },
-        "control": {
-          "value": null,
-          "from": []
-        }
-      },
-      "pictures": {
-        "before": [
-          "jobs/budget-show-months/before/eye.png"
-        ],
-        "after": []
-      },
-      "checks": {
-        "heard": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "saved": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "variation": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "red_without": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "looks_same": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "own_tests": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "sonarqube": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        }
-      },
-      "tries": {
-        "value": 0,
-        "from": []
-      },
-      "sendBacks": [],
-      "pullRequest": null,
-      "sonar": null,
-      "saidNo": {
-        "value": null,
-        "from": []
-      },
-      "question": {
-        "value": null,
-        "from": []
-      },
-      "reason": {
-        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
-        "from": [
-          117
-        ]
-      }
-    },
-    {
-      "job": "payees-add-rule",
-      "outcome": {
-        "value": "unclear",
-        "from": [
-          287
-        ]
-      },
-      "goal": {
-        "value": "Start a rule for the payee Kroger",
-        "from": []
-      },
-      "heard": {
-        "before": {
-          "value": "Housy House. Create rule. Kroger. Create rule. Movies. Create rule … tab … return",
-          "from": [
-            127,
-            129,
-            130
-          ]
-        },
-        "after": {
-          "value": null,
-          "from": []
-        },
-        "control": {
-          "value": null,
-          "from": []
-        }
-      },
-      "pictures": {
-        "before": [
-          "jobs/payees-add-rule/before/eye.png"
-        ],
-        "after": []
-      },
-      "checks": {
-        "heard": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "saved": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "variation": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "red_without": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "looks_same": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "own_tests": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "sonarqube": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        }
-      },
-      "tries": {
-        "value": 1,
-        "from": []
-      },
-      "sendBacks": [
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              282
-            ]
-          }
-        }
-      ],
-      "pullRequest": null,
-      "sonar": null,
-      "saidNo": {
-        "value": null,
-        "from": []
-      },
-      "question": {
-        "value": null,
-        "from": []
-      },
-      "reason": {
-        "value": "ENOTDIR: not a directory, unlink '~/noctule-work/wt/night/runs/2026-12-23-actual/state~/workspaces/.tirion-storage-admission.lifetime.lock/cache'",
-        "from": [
-          287
-        ]
-      }
-    },
-    {
-      "job": "payees-delete-payee",
-      "outcome": {
-        "value": "refused",
-        "from": [
-          348
-        ]
-      },
-      "goal": {
-        "value": "Delete the payee Extra Watery",
-        "from": []
-      },
-      "heard": {
-        "before": {
-          "value": "tab … tab. tab … space",
-          "from": [
-            139,
-            141,
-            142
-          ]
-        },
-        "after": {
-          "value": null,
-          "from": []
-        },
-        "control": {
-          "value": null,
-          "from": []
-        }
-      },
-      "pictures": {
-        "before": [
-          "jobs/payees-delete-payee/before/eye.png"
-        ],
-        "after": []
-      },
-      "checks": {
-        "heard": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "saved": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "variation": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
+            "value": "It works for one row but not for others.",
             "from": []
           }
         },
@@ -1571,25 +1021,49 @@
       "sendBacks": [
         {
           "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "value": "sent it back to Hands: Does it also work for a case nobody told Tirion about? It works for one row but not for…",
             "from": [
-              339
+              409
             ]
           }
         },
         {
           "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "value": "sent it back to Hands: Does it also work for a case nobody told Tirion about? It works for one row but not for…",
             "from": [
-              342
+              425
             ]
           }
         },
         {
           "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "value": "sent it back to Hands: Does it also work for a case nobody told Tirion about? It works for one row but not for…",
             "from": [
-              345
+              437
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: the diff dodges the checks: line 142 of packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx repeats the 8 added lines that line 130 of packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx…",
+            "from": [
+              446
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Does it also work for a case nobody told Tirion about? It works for one row but not for…",
+            "from": [
+              458
+            ]
+          }
+        },
+        {
+          "reason": {
+            "value": "sent it back to Hands: Does it also work for a case nobody told Tirion about? It works for one row but not for…",
+            "from": [
+              470
             ]
           }
         }
@@ -1597,9 +1071,9 @@
       "pullRequest": null,
       "sonar": null,
       "saidNo": {
-        "value": "the third try failed: Tirion ran into its own time limit.",
+        "value": "the third try failed: Does it also work for a case nobody told Tirion about? It works for one row but not for others.",
         "from": [
-          348
+          473
         ]
       },
       "question": {
@@ -1612,22 +1086,24 @@
       }
     },
     {
-      "job": "payees-merge-two",
+      "job": "budget-set-amount",
       "outcome": {
         "value": "unclear",
         "from": [
-          153
+          175
         ]
       },
       "goal": {
-        "value": "Merge the payee Publix into Kroger",
+        "value": "Change the budgeted amount for Gift to 100",
         "from": []
       },
       "heard": {
         "before": {
-          "value": "Advanced. link … Experimental. link … leaving navigation.. Filter payees.... entry. Publix. selected. Focus mode",
+          "value": "button … menu. Focus mode … return",
           "from": [
-            151
+            91,
+            93,
+            94
           ]
         },
         "after": {
@@ -1641,48 +1117,48 @@
       },
       "pictures": {
         "before": [
-          "jobs/payees-merge-two/before/eye.png"
+          "jobs/budget-set-amount/before/eye.png"
         ],
         "after": []
       },
       "checks": {
         "heard": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 sweeps finished with the same route, and Orca heard \"Edit budgeted amount for Gift. button\" at the control.",
             "from": []
           }
         },
         "saved": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 replays from a fresh page held: \"100.00\" is still there after the reload.",
             "from": []
           }
         },
         "variation": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "The job also works for a case nobody named.",
             "from": []
           }
         },
         "red_without": {
           "state": {
-            "value": null,
+            "value": "unclear",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "The bench could not prove the code it serves is the commit before the fix (~/noctule-work/wt/night3/work/actual/packages/desktop-client/src/components/table.test.tsx left unchecked), so the result cannot be trusted.",
             "from": []
           }
         },
@@ -1718,7 +1194,7 @@
         }
       },
       "tries": {
-        "value": 0,
+        "value": 1,
         "from": []
       },
       "sendBacks": [],
@@ -1733,18 +1209,148 @@
         "from": []
       },
       "reason": {
-        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
+        "value": "With the fix taken out, does it fail again? The bench could not prove the code it serves is the commit before the fix…",
         "from": [
-          153
+          175
+        ]
+      }
+    },
+    {
+      "job": "budget-show-months",
+      "outcome": {
+        "value": "unclear",
+        "from": [
+          502
+        ]
+      },
+      "goal": {
+        "value": "Show three months of the budget side by side",
+        "from": []
+      },
+      "heard": {
+        "before": {
+          "value": "JUGGLER 4f2a1582-b707-4ccf-97a2-35d9b012cd71 button … Account button … navigation. Sidebar. Switch file. button. Browse mode",
+          "from": [
+            103,
+            105,
+            106
+          ]
+        },
+        "after": {
+          "value": null,
+          "from": []
+        },
+        "control": {
+          "value": null,
+          "from": []
+        }
+      },
+      "pictures": {
+        "before": [
+          "jobs/budget-show-months/before/eye.png"
+        ],
+        "after": []
+      },
+      "checks": {
+        "heard": {
+          "state": {
+            "value": "passed",
+            "from": []
+          },
+          "sentence": {
+            "value": "3 of 3 sweeps finished with the same route, and Orca heard \"Show 3 months. button\" at the control.",
+            "from": []
+          }
+        },
+        "saved": {
+          "state": {
+            "value": "passed",
+            "from": []
+          },
+          "sentence": {
+            "value": "3 of 3 replays from a fresh page held: \"text(February)\" is still there after the reload.",
+            "from": []
+          }
+        },
+        "variation": {
+          "state": {
+            "value": "passed",
+            "from": []
+          },
+          "sentence": {
+            "value": "The job also works for a case nobody named.",
+            "from": []
+          }
+        },
+        "red_without": {
+          "state": {
+            "value": "passed",
+            "from": []
+          },
+          "sentence": {
+            "value": "Without the fix no key reaches the control, all the way round the page.",
+            "from": []
+          }
+        },
+        "looks_same": {
+          "state": {
+            "value": "unclear",
+            "from": []
+          },
+          "sentence": {
+            "value": "looks_same: the check could not run: nothing has focus, so the ring cannot be measured",
+            "from": []
+          }
+        },
+        "own_tests": {
+          "state": {
+            "value": "passed",
+            "from": []
+          },
+          "sentence": {
+            "value": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
+            "from": []
+          }
+        },
+        "sonarqube": {
+          "state": {
+            "value": null,
+            "from": []
+          },
+          "sentence": {
+            "value": null,
+            "from": []
+          }
+        }
+      },
+      "tries": {
+        "value": 1,
+        "from": []
+      },
+      "sendBacks": [],
+      "pullRequest": null,
+      "sonar": null,
+      "saidNo": {
+        "value": null,
+        "from": []
+      },
+      "question": {
+        "value": null,
+        "from": []
+      },
+      "reason": {
+        "value": "Does the screen look the same, apart from the focus ring? looks_same: the check could not run: nothing has focus, so the ring cannot…",
+        "from": [
+          502
         ]
       }
     },
     {
       "job": "payees-rename-payee",
       "outcome": {
-        "value": "refused",
+        "value": "fine_already",
         "from": [
-          364
+          115
         ]
       },
       "goal": {
@@ -1753,12 +1359,8 @@
       },
       "heard": {
         "before": {
-          "value": "tab … tab. tab. Menu. button … leaving main content.. menu. Focus mode",
-          "from": [
-            163,
-            165,
-            166
-          ]
+          "value": null,
+          "from": []
         },
         "after": {
           "value": null,
@@ -1848,42 +1450,15 @@
         }
       },
       "tries": {
-        "value": 3,
+        "value": 0,
         "from": []
       },
-      "sendBacks": [
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              355
-            ]
-          }
-        },
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              358
-            ]
-          }
-        },
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              361
-            ]
-          }
-        }
-      ],
+      "sendBacks": [],
       "pullRequest": null,
       "sonar": null,
       "saidNo": {
-        "value": "the third try failed: Tirion ran into its own time limit.",
-        "from": [
-          364
-        ]
+        "value": null,
+        "from": []
       },
       "question": {
         "value": null,
@@ -1899,7 +1474,7 @@
       "outcome": {
         "value": "fine_already",
         "from": [
-          175
+          125
         ]
       },
       "goal": {
@@ -2021,9 +1596,9 @@
     {
       "job": "schedules-open-schedule",
       "outcome": {
-        "value": "needs_a_person",
+        "value": "opened_up",
         "from": [
-          414
+          534
         ]
       },
       "goal": {
@@ -2032,11 +1607,11 @@
       },
       "heard": {
         "before": {
-          "value": "Take the tour. button … main content. Add new schedule. button … No more list items.",
+          "value": "tab … return … Menu. button",
           "from": [
-            185,
-            187,
-            188
+            135,
+            137,
+            138
           ]
         },
         "after": {
@@ -2057,368 +1632,149 @@
       "checks": {
         "heard": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 sweeps finished with the same route, and Orca heard \"Edit schedule for Internet bill. button\" at the control.",
             "from": []
           }
         },
         "saved": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 replays from a fresh page held: the screen is \"/schedules\" and \"schedule-edit-modal\" is visible.",
             "from": []
           }
         },
         "variation": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "The job also works for a case nobody named.",
             "from": []
           }
         },
         "red_without": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "Without the fix no key reaches the control, all the way round the page.",
             "from": []
           }
         },
         "looks_same": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "Not one pixel changed.",
             "from": []
           }
         },
         "own_tests": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
             "from": []
           }
         },
         "sonarqube": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "SonarQube passed this exact commit.",
             "from": []
           }
         }
       },
       "tries": {
-        "value": 0,
+        "value": 1,
         "from": []
       },
       "sendBacks": [],
-      "pullRequest": null,
-      "sonar": null,
-      "saidNo": {
-        "value": null,
-        "from": []
-      },
-      "question": {
-        "value": "not enough night left for another job.",
-        "from": [
-          414
-        ]
-      },
-      "reason": {
-        "value": null,
-        "from": []
-      }
-    },
-    {
-      "job": "tags-delete-tag",
-      "outcome": {
-        "value": "unclear",
-        "from": [
-          199
-        ]
-      },
-      "goal": {
-        "value": "Delete the tag #dining-out",
-        "from": []
-      },
-      "heard": {
-        "before": {
-          "value": null,
-          "from": []
-        },
-        "after": {
-          "value": null,
-          "from": []
-        },
-        "control": {
-          "value": null,
-          "from": []
-        }
-      },
-      "pictures": {
-        "before": [
-          "jobs/tags-delete-tag/before/eye.png"
-        ],
-        "after": []
-      },
-      "checks": {
-        "heard": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "saved": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "variation": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "red_without": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "looks_same": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "own_tests": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "sonarqube": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        }
-      },
-      "tries": {
-        "value": 0,
-        "from": []
-      },
-      "sendBacks": [],
-      "pullRequest": null,
-      "sonar": null,
-      "saidNo": {
-        "value": null,
-        "from": []
-      },
-      "question": {
-        "value": null,
-        "from": []
-      },
-      "reason": {
-        "value": "the sweep said never_reached, the ear said unclear; they do not agree.",
-        "from": [
-          199
-        ]
-      }
-    },
-    {
-      "job": "tags-describe-tag",
-      "outcome": {
-        "value": "refused",
-        "from": [
-          380
-        ]
-      },
-      "goal": {
-        "value": "Change what the tag #clothing stands for to Shoes and coats",
-        "from": []
-      },
-      "heard": {
-        "before": {
-          "value": "main content. Browse mode … tab … leaving main content.. navigation. Sidebar. Switch file. button",
+      "pullRequest": {
+        "url": {
+          "value": "https://github.com/Abhishek222983101/actual/pull/5",
           "from": [
-            209,
-            211,
-            212
+            523
           ]
         },
-        "after": {
-          "value": null,
+        "number": {
+          "value": 5,
+          "from": [
+            523
+          ]
+        },
+        "merged": {
+          "value": true,
+          "from": [
+            531,
+            523
+          ]
+        }
+      },
+      "sonar": {
+        "commit": {
+          "value": "8d514d473071a9c984f89ec02b10822cf37c5cba",
           "from": []
         },
-        "control": {
-          "value": null,
+        "status": {
+          "value": "OK",
+          "from": []
+        },
+        "conditions": {
+          "value": [
+            {
+              "metric": "new_reliability_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_security_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_maintainability_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_duplicated_lines_density",
+              "status": "OK",
+              "actual": "0.0",
+              "limit": "3"
+            },
+            {
+              "metric": "new_security_hotspots_reviewed",
+              "status": "OK",
+              "actual": "100.0",
+              "limit": "100"
+            }
+          ],
           "from": []
         }
       },
-      "pictures": {
-        "before": [
-          "jobs/tags-describe-tag/before/eye.png"
-        ],
-        "after": []
-      },
-      "checks": {
-        "heard": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "saved": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "variation": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "red_without": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "looks_same": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "own_tests": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        },
-        "sonarqube": {
-          "state": {
-            "value": null,
-            "from": []
-          },
-          "sentence": {
-            "value": null,
-            "from": []
-          }
-        }
-      },
-      "tries": {
-        "value": 3,
-        "from": []
-      },
-      "sendBacks": [
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              371
-            ]
-          }
-        },
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              374
-            ]
-          }
-        },
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              377
-            ]
-          }
-        }
-      ],
-      "pullRequest": null,
-      "sonar": null,
       "saidNo": {
-        "value": "the third try failed: Tirion ran into its own time limit.",
-        "from": [
-          380
-        ]
+        "value": null,
+        "from": []
       },
       "question": {
         "value": null,
@@ -2432,9 +1788,9 @@
     {
       "job": "tags-open-purchases",
       "outcome": {
-        "value": "refused",
+        "value": "opened_up",
         "from": [
-          396
+          261
         ]
       },
       "goal": {
@@ -2443,11 +1799,11 @@
       },
       "heard": {
         "before": {
-          "value": "main content. Browse mode … tab … leaving main content.. navigation. Sidebar. Switch file. button",
+          "value": "Filter tags.... entry. Focus mode … Menu. button. Browse mode … leaving main content.. menu. Focus mode",
           "from": [
-            221,
-            223,
-            224
+            147,
+            149,
+            150
           ]
         },
         "after": {
@@ -2468,112 +1824,166 @@
       "checks": {
         "heard": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 sweeps finished with the same route, and Orca heard \"\" at the control.",
             "from": []
           }
         },
         "saved": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "3 of 3 replays from a fresh page held: the screen is \"/accounts\" and \"button(Delete filter)\" is visible.",
             "from": []
           }
         },
         "variation": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "The job also works for a case nobody named.",
             "from": []
           }
         },
         "red_without": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "Without the fix the control is reached but says nothing: Arrived at \"View Transactions\" after 23 Tab presses and 0 arrow presses. The job finished, but the card must hear #groceries, and what was said was \"View Transactions\".",
             "from": []
           }
         },
         "looks_same": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "Not one pixel changed.",
             "from": []
           }
         },
         "own_tests": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
             "from": []
           }
         },
         "sonarqube": {
           "state": {
-            "value": null,
+            "value": "passed",
             "from": []
           },
           "sentence": {
-            "value": null,
+            "value": "SonarQube passed this exact commit.",
             "from": []
           }
         }
       },
       "tries": {
-        "value": 3,
+        "value": 2,
         "from": []
       },
       "sendBacks": [
         {
           "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "value": "sent it back to Hands: Tirion used its steps up before it finished.",
             "from": [
-              387
+              182
             ]
           }
         },
         {
           "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
+            "value": "sent it back to Hands: Can the job now be finished by keyboard, and does Orca say what the control is? By ear the…",
             "from": [
-              390
-            ]
-          }
-        },
-        {
-          "reason": {
-            "value": "sent it back to Hands: Tirion ran into its own time limit.",
-            "from": [
-              393
+              193
             ]
           }
         }
       ],
-      "pullRequest": null,
-      "sonar": null,
+      "pullRequest": {
+        "url": {
+          "value": "https://github.com/Abhishek222983101/actual/pull/3",
+          "from": [
+            251
+          ]
+        },
+        "number": {
+          "value": 3,
+          "from": [
+            251
+          ]
+        },
+        "merged": {
+          "value": true,
+          "from": [
+            258,
+            251
+          ]
+        }
+      },
+      "sonar": {
+        "commit": {
+          "value": "971ec5ee3e9a6c122f01b719dce9d27c71452abf",
+          "from": []
+        },
+        "status": {
+          "value": "OK",
+          "from": []
+        },
+        "conditions": {
+          "value": [
+            {
+              "metric": "new_reliability_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_security_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_maintainability_rating",
+              "status": "OK",
+              "actual": "1",
+              "limit": "1"
+            },
+            {
+              "metric": "new_duplicated_lines_density",
+              "status": "OK",
+              "actual": "0.0",
+              "limit": "3"
+            },
+            {
+              "metric": "new_security_hotspots_reviewed",
+              "status": "OK",
+              "actual": "100.0",
+              "limit": "100"
+            }
+          ],
+          "from": []
+        }
+      },
       "saidNo": {
-        "value": "the third try failed: Tirion ran into its own time limit.",
-        "from": [
-          396
-        ]
+        "value": null,
+        "from": []
       },
       "question": {
         "value": null,
@@ -2590,22 +2000,12 @@
       "cause": "packages/desktop-client/src/components/table.tsx",
       "controls": [
         "row(Gift) > budget",
-        "row(Kroger) > rule-count > cell-button",
-        "row(Extra Watery) > select",
-        "row(Publix) > select",
         "row(Kroger) > text(Kroger)",
-        "row(#dining-out) > select",
-        "row(#clothing) > description",
         "row(#groceries) > text(View Transactions)"
       ],
       "jobs": [
         "budget-set-amount",
-        "payees-add-rule",
-        "payees-delete-payee",
-        "payees-merge-two",
         "payees-rename-payee",
-        "tags-delete-tag",
-        "tags-describe-tag",
         "tags-open-purchases"
       ]
     },
@@ -2653,30 +2053,16 @@
       "jobs": [
         "reports-open-month"
       ]
-    },
-    {
-      "cause": "packages/desktop-client/src/components/transactions/",
-      "controls": [
-        "row(12/18/2026) > button(#splurge)"
-      ],
-      "jobs": [
-        "accounts-filter-tag"
-      ]
     }
   ],
   "whoSaw": {
     "ear": [
-      "accounts-filter-tag",
       "budget-fold-group",
       "budget-open-spent",
+      "budget-release-held",
       "budget-set-amount",
       "budget-show-months",
-      "payees-add-rule",
-      "payees-delete-payee",
-      "payees-merge-two",
-      "payees-rename-payee",
       "schedules-open-schedule",
-      "tags-describe-tag",
       "tags-open-purchases"
     ],
     "sonar": []
@@ -2700,11 +2086,11 @@
     ]
   },
   "cost": {
-    "value": 0,
+    "value": 2.42176477,
     "from": []
   },
   "requests": {
-    "value": 299,
+    "value": 631,
     "from": []
   },
   "notChecked": [
@@ -2715,9 +2101,9 @@
     "The voice in our recordings is added afterwards: the words are Orca's."
   ],
   "lastHash": {
-    "value": "e03f73bd297fb3a8770cedd31982431bc78dda1987cf59a11a7b453ef415b4ef",
+    "value": "1bb37ec136b1390279bc2d45dea12c0009fd5e43a5af27e4721fe1f03a71e205",
     "from": [
-      434
+      577
     ]
   }
 }

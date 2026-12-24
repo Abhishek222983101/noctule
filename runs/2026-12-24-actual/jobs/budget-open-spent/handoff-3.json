@@ -1,0 +1,11 @@
+{
+  "from": "referee",
+  "to": "gate",
+  "job": "budget-open-spent",
+  "says": "pull request #4",
+  "evidence": [
+    "https://github.com/Abhishek222983101/actual/pull/4"
+  ],
+  "at": "2026-12-23T23:58:10.454Z",
+  "file": ""
+}

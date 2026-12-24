@@ -1,0 +1,280 @@
+diff --git a/packages/desktop-client/src/components/ContextMenu.tsx b/packages/desktop-client/src/components/ContextMenu.tsx
+index b11ee7c..e43cde8 100644
+--- a/packages/desktop-client/src/components/ContextMenu.tsx
++++ b/packages/desktop-client/src/components/ContextMenu.tsx
+@@ -1,4 +1,4 @@
+-import { useRef } from 'react';
++import { useLayoutEffect, useRef } from 'react';
+ 
+ import { Menu } from '@actual-app/components/menu';
+ import type { MenuItem } from '@actual-app/components/menu';
+@@ -15,6 +15,30 @@ export function ContextMenu() {
+ 
+   const popoverRef = useRef<HTMLDivElement | null>(null);
+   const triggerRef = useRef<HTMLDivElement | null>(null);
++  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
++  const wasOpenRef = useRef(false);
++  const isMenuOpen = isOpen && !!items.length;
++
++  useLayoutEffect(() => {
++    if (isMenuOpen && !wasOpenRef.current) {
++      previouslyFocusedRef.current =
++        document.activeElement instanceof HTMLElement
++          ? document.activeElement
++          : null;
++    } else if (!isMenuOpen && wasOpenRef.current) {
++      const previouslyFocused = previouslyFocusedRef.current;
++      previouslyFocusedRef.current = null;
++      const activeElement = document.activeElement;
++      const focusIsLost =
++        !(activeElement instanceof HTMLElement) ||
++        activeElement === document.body ||
++        activeElement.closest('[role="menu"]') != null;
++      if (previouslyFocused?.isConnected && focusIsLost) {
++        previouslyFocused.focus();
++      }
++    }
++    wasOpenRef.current = isMenuOpen;
++  }, [isMenuOpen]);
+ 
+   function handleOpenChange(newOpen: boolean) {
+     if (!newOpen) {
+@@ -63,7 +87,7 @@ export function ContextMenu() {
+       <Popover
+         ref={popoverRef}
+         triggerRef={triggerRef}
+-        isOpen={isOpen && !!items.length}
++        isOpen={isMenuOpen}
+         onOpenChange={handleOpenChange}
+         placement="bottom start"
+         isNonModal
+diff --git a/packages/desktop-client/src/components/budget/SidebarGroup.test.tsx b/packages/desktop-client/src/components/budget/SidebarGroup.test.tsx
+index 4e99a1b..50e0954 100644
+--- a/packages/desktop-client/src/components/budget/SidebarGroup.test.tsx
++++ b/packages/desktop-client/src/components/budget/SidebarGroup.test.tsx
+@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
+ import { generateCategoryGroup } from '@actual-app/core/mocks';
+ import { initServer } from '@actual-app/core/platform/client/connection';
+ import { act, fireEvent, render, screen } from '@testing-library/react';
++import userEvent from '@testing-library/user-event';
+ 
++import { ContextMenu } from '#components/ContextMenu';
+ import {
+   configureTestAppStore,
+   createTestQueryClient,
+@@ -124,4 +126,93 @@ describe('SidebarGroup context menu', () => {
+       'delete',
+     ]);
+   });
++
++  it('folds the group with keyboard and exposes its name and expand state', async () => {
++    const onToggleCollapse = vi.fn();
++    const onEdit = vi.fn();
++
++    const { rerender } = await renderRow(
++      <SidebarGroup
++        group={group}
++        editing={false}
++        collapsed={false}
++        onEdit={onEdit}
++        onSave={vi.fn()}
++        onDelete={vi.fn()}
++        onToggleCollapse={onToggleCollapse}
++      />,
++    );
++
++    const header = screen.getByRole('button', {
++      name: 'Collapse Usual Expenses',
++    });
++    expect(header).toHaveAttribute('aria-expanded', 'true');
++
++    header.focus();
++    expect(header).toHaveFocus();
++
++    const user = userEvent.setup();
++    fireEvent.click(header);
++    await user.keyboard('{Enter}');
++    await user.keyboard(' ');
++
++    expect(onToggleCollapse).toHaveBeenCalledTimes(3);
++    expect(onToggleCollapse).toHaveBeenCalledWith(group.id);
++    expect(onEdit).not.toHaveBeenCalled();
++    expect(header).toHaveFocus();
++
++    rerender(
++      <TestProviders store={store}>
++        <SidebarGroup
++          group={group}
++          editing={false}
++          collapsed
++          onEdit={onEdit}
++          onSave={vi.fn()}
++          onDelete={vi.fn()}
++          onToggleCollapse={onToggleCollapse}
++        />
++      </TestProviders>,
++    );
++
++    const collapsedHeader = screen.getByRole('button', {
++      name: 'Expand Usual Expenses',
++    });
++    expect(collapsedHeader).toHaveAttribute('aria-expanded', 'false');
++    expect(collapsedHeader).toHaveFocus();
++  });
++
++  it('returns focus to the group menu button when its menu closes', async () => {
++    await renderRow(
++      <>
++        <SidebarGroup
++          group={group}
++          editing={false}
++          collapsed={false}
++          onEdit={vi.fn()}
++          onSave={vi.fn()}
++          onDelete={vi.fn()}
++          onToggleCollapse={vi.fn()}
++        />
++        <ContextMenu />
++      </>,
++    );
++
++    const header = screen.getByRole('button', {
++      name: 'Collapse Usual Expenses',
++    });
++    header.focus();
++    expect(header).toHaveFocus();
++
++    fireEvent.contextMenu(header);
++    await act(() => Promise.resolve());
++
++    expect(screen.getByRole('menu')).toHaveFocus();
++
++    await act(async () => {
++      store.dispatch({ type: 'contextMenu/closeContextMenu' });
++    });
++
++    expect(header).toHaveFocus();
++  });
+ });
+diff --git a/packages/desktop-client/src/components/budget/SidebarGroup.tsx b/packages/desktop-client/src/components/budget/SidebarGroup.tsx
+index 0d1fb6d..ffd22bd 100644
+--- a/packages/desktop-client/src/components/budget/SidebarGroup.tsx
++++ b/packages/desktop-client/src/components/budget/SidebarGroup.tsx
+@@ -112,6 +112,10 @@ export function SidebarGroup({
+     ],
+   });
+ 
++  const handleToggleCollapse = () => {
++    onToggleCollapse?.(group.id);
++  };
++
+   const displayed = (
+     <View
+       style={{
+@@ -122,39 +126,73 @@ export function SidebarGroup({
+         height: 20,
+       }}
+       ref={triggerRef}
+-      onClick={() => {
+-        onToggleCollapse(group.id);
++      onClick={e => {
++        if (e.target instanceof Element && e.target.closest('button')) {
++          return;
++        }
++        handleToggleCollapse();
+       }}
+     >
+-      {!dragPreview && (
+-        <SvgExpandArrow
+-          width={8}
+-          height={8}
++      <Button
++        variant="bare"
++        aria-label={
++          collapsed
++            ? t('Expand {{group}}', { group: group.name })
++            : t('Collapse {{group}}', { group: group.name })
++        }
++        aria-expanded={!collapsed}
++        onPress={handleToggleCollapse}
++        className={css({
++          padding: 0,
++          minHeight: 'auto',
++          flexDirection: 'row',
++          alignItems: 'center',
++          justifyContent: 'flex-start',
++          color: 'inherit',
++          backgroundColor: 'transparent',
++          cursor: 'default',
++          '&[data-hovered], &[data-pressed]': {
++            backgroundColor: 'transparent',
++          },
++          '&:focus-visible': {
++            outline: `2px solid ${theme.formInputBorderSelected}`,
++            outlineOffset: -2,
++          },
++        })}
++      >
++        {!dragPreview && (
++          <SvgExpandArrow
++            width={8}
++            height={8}
++            style={{
++              marginRight: 5,
++              marginLeft: 5,
++              flexShrink: 0,
++              transition: 'transform .1s',
++              transform: collapsed ? 'rotate(-90deg)' : '',
++            }}
++          />
++        )}
++        <div
+           style={{
+-            marginRight: 5,
+-            marginLeft: 5,
+-            flexShrink: 0,
+-            transition: 'transform .1s',
+-            transform: collapsed ? 'rotate(-90deg)' : '',
++            textOverflow: 'ellipsis',
++            whiteSpace: 'nowrap',
++            overflow: 'hidden',
++            minWidth: 0,
+           }}
+-        />
+-      )}
+-      <div
+-        style={{
+-          textOverflow: 'ellipsis',
+-          whiteSpace: 'nowrap',
+-          overflow: 'hidden',
+-          minWidth: 0,
+-        }}
+-      >
+-        {dragPreview && <Text style={{ fontWeight: 500 }}>Group: </Text>}
+-        {group.name}
+-      </div>
++        >
++          {dragPreview && <Text style={{ fontWeight: 500 }}>Group: </Text>}
++          {group.name}
++        </div>
++      </Button>
+       {!dragPreview && (
+         <>
+           <View style={{ marginLeft: 5, flexShrink: 0 }}>
+             <Button
+               variant="bare"
++              aria-label={t('Open group menu for {{name}}', {
++                name: group.name,
++              })}
+               className="hover-visible"
+               style={{ padding: 3 }}
+               onPress={handleContextMenu}
+@@ -207,7 +245,7 @@ export function SidebarGroup({
+           display: 'none',
+         },
+         ...(!dragPreview && {
+-          '&:hover .hover-visible': {
++          '&:hover .hover-visible, &:focus-within .hover-visible': {
+             display: 'flex',
+           },
+         }),

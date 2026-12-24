@@ -1,0 +1,20 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.budget-release-held.t1",
+  "changed": [
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx"
+  ],
+  "requests": 14,
+  "tokensIn": 2903333,
+  "tokensOut": 10995,
+  "cachedTokens": 2879232,
+  "says": "Addressed the send-back feedback:\n\n- Generalized the tests beyond the reported row:\n  - Tests the accessible name and keyboard reachability for two different months (`January`, `February`).\n  - Tests Tab reaching the reset action and restoring focus.\n  - Tests Tab reaching every action in another month with different menu actions (`Move to a category`, `Hold for next month`).\n- Verified the mutation check: with the Menu fix temporarily taken out, both Tab-reachability tests failed; with the fix restored, all 9 tests pass.\n\nChanged files remain within the allowed directories:\n- `packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx`\n- `packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudget.tsx`\n- `packages/desktop-client/src/components/budget/envelope/budgetsummary/BudgetSummary.tsx`\n- `packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx`\n- `packages/component-library/src/Menu.tsx`\n\nVerified:\n- `yarn workspace @actual-app/web test src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx` — 9 passed\n- `yarn lint` — passed\n\nNot committed, as requested.\n\nUnsure about: whether removing `excludeFromTabOrder` globally from `Menu` could affect areas outside this budget menu that expect menus to be a single tab stop and arrow-driven; the ToBudget popover navigation now works by Tab, and with the Menu prop restored the new tests fail.",
+  "ms": 166017,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 71,
+    "costUsd": 0.36616626
+  }
+}

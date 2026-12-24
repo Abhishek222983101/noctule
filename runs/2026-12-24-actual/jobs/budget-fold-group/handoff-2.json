@@ -1,0 +1,13 @@
+{
+  "from": "referee",
+  "to": "hands",
+  "job": "budget-fold-group",
+  "says": "Tirion used its steps up before it finished.",
+  "evidence": [
+    "packages/desktop-client/src/components/ContextMenu.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.test.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.tsx"
+  ],
+  "at": "2026-12-23T23:26:43.872Z",
+  "file": ""
+}

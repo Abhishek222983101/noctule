@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "budget-release-held",
+  "says": "STUCK. I opened the January month-summary menu, but its items produced no spoken names, so I could not identify or activate the control to release the money held for next month.",
+  "evidence": [
+    "jobs/budget-release-held/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T21:43:41.847Z",
+  "file": ""
+}

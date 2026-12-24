@@ -1,0 +1,71 @@
+{
+  "commit": "b75a1157330286a9edf7c534f175f788162524d6",
+  "route": [
+    "Tab x 14",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 52",
+    "Enter"
+  ],
+  "results": [
+    {
+      "check": "saved",
+      "state": "passed",
+      "sentence": "3 of 3 replays from a fresh page held: \"row(Internet)\" is gone after the reload.",
+      "evidence": [
+        "jobs/budget-fold-group/try-2/shots/saved.txt"
+      ],
+      "ms": 27921
+    },
+    {
+      "check": "heard",
+      "state": "passed",
+      "sentence": "3 of 3 sweeps finished with the same route, and Orca heard \"Collapse Bills. expanded button. Focus mode\" at the control.",
+      "evidence": [
+        "jobs/budget-fold-group/try-2/shots/heard.txt",
+        "jobs/budget-fold-group/try-2/shots/heard-record.jsonl"
+      ],
+      "ms": 124142
+    },
+    {
+      "check": "variation",
+      "state": "passed",
+      "sentence": "The job also works for a case nobody named.",
+      "evidence": [
+        "jobs/budget-fold-group/try-2/shots/variation.txt"
+      ],
+      "ms": 7789
+    },
+    {
+      "check": "red_without",
+      "state": "passed",
+      "sentence": "Without the fix no key reaches the control, all the way round the page.",
+      "evidence": [
+        "jobs/budget-fold-group/try-2/shots/red_without.txt"
+      ],
+      "ms": 23277
+    },
+    {
+      "check": "looks_same",
+      "state": "unclear",
+      "sentence": "looks_same: the check could not run: page.goto: Timeout 25000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3001/budget?looks_same=3\", waiting until \"domcontentloaded\"\u001b[22m\n",
+      "evidence": [],
+      "ms": 31229
+    },
+    {
+      "check": "own_tests",
+      "state": "passed",
+      "sentence": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
+      "evidence": [
+        "jobs/budget-fold-group/try-2/shots/own-tests-yarn-typecheck.txt",
+        "jobs/budget-fold-group/try-2/shots/own-tests-yarn-workspace-actual-app-web-run-test.txt"
+      ],
+      "ms": 182418
+    }
+  ],
+  "verdict": "unclear",
+  "reason": "Does the screen look the same, apart from the focus ring? looks_same: the check could not run: page.goto: Timeout 25000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://localhost:3001/budget?looks_same=3\", waiting until \"domcontentloaded\"\u001b[22m\n"
+}

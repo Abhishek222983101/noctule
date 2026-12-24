@@ -9,7 +9,8 @@ import { type Entry, firstBroken, read } from "./seal.ts";
 const REPO = "Abhishek222983101/noctule";
 /** The official night, once it is on main. Until then the crew's first start on the same app. */
 const LOGS = [
-  { file: "runs/2026-12-23-actual/night.jsonl", name: "The night on Actual Budget", more: "" },
+  { file: "runs/2026-12-24-actual/night.jsonl", name: "The night on Actual Budget", more: "" },
+  { file: "runs/2026-12-23-actual/night.jsonl", name: "The first night on Actual Budget", more: "" },
   { file: "docs/05-judges/evidence/first-start/night.jsonl", name: "The crew’s first start on Actual Budget", more: " We stopped it after two jobs to repair a fault of ours. The whole night comes here once it is on main." },
 ];
 const one = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector) as T;

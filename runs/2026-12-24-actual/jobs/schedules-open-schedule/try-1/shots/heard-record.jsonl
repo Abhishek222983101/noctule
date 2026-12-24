@@ -1,0 +1,43 @@
+{"key":"Tab","said":"navigation. Sidebar. Switch file. button. Finished loading Actual.. Switch file. Test Budget. Rename budget. button","ms":1221,"driver":"orca","i":0}
+{"key":"Tab","said":"Rename budget. button","ms":1065,"driver":"orca","i":1}
+{"key":"Tab","said":"Unpin sidebar. button","ms":1066,"driver":"orca","i":2}
+{"key":"Tab","said":"Budget. visited link","ms":1056,"driver":"orca","i":3}
+{"key":"Tab","said":"Reports. link","ms":1068,"driver":"orca","i":4}
+{"key":"Tab","said":"Schedules. visited link. (Current page)","ms":1087,"driver":"orca","i":5}
+{"key":"Tab","said":"Accounts. link","ms":1071,"driver":"orca","i":6}
+{"key":"Tab","said":"Collapse all groups. button","ms":1051,"driver":"orca","i":7}
+{"key":"Tab","said":"Find account. toggle button not pressed","ms":1060,"driver":"orca","i":8}
+{"key":"Tab","said":"Add account or group. collapsed button. opens menu. Focus mode","ms":1062,"driver":"orca","i":9}
+{"key":"Tab","said":"55,652.66. link. Browse mode","ms":1064,"driver":"orca","i":10}
+{"key":"Tab","said":"Collapse On budget. expanded button. Focus mode","ms":1060,"driver":"orca","i":11}
+{"key":"Tab","said":"On budget 9,363.52. link. Browse mode","ms":1056,"driver":"orca","i":12}
+{"key":"Tab","said":"Bank of America. Focus mode","ms":1072,"driver":"orca","i":13}
+{"key":"ArrowDown","said":"Ally Savings","ms":1070,"driver":"orca","i":14}
+{"key":"ArrowDown","said":"Capital One Checking","ms":1054,"driver":"orca","i":15}
+{"key":"ArrowDown","said":"HSBC","ms":1055,"driver":"orca","i":16}
+{"key":"ArrowRight","said":"row 4. column 1. Drag HSBC. button. Press Enter to start dragging.","ms":1051,"driver":"orca","i":17}
+{"key":"Tab","said":"Collapse Off budget. expanded button","ms":1060,"driver":"orca","i":18}
+{"key":"Tab","said":"Off budget 46,289.14. link. Browse mode","ms":1065,"driver":"orca","i":19}
+{"key":"Tab","said":"Vanguard 401k. Focus mode","ms":1067,"driver":"orca","i":20}
+{"key":"ArrowDown","said":"Mortgage","ms":1049,"driver":"orca","i":21}
+{"key":"ArrowDown","said":"House Asset","ms":1048,"driver":"orca","i":22}
+{"key":"ArrowDown","said":"Roth IRA","ms":1048,"driver":"orca","i":23}
+{"key":"ArrowRight","said":"row 4. column 1. Drag Roth IRA. button. Press Enter to start dragging.","ms":1053,"driver":"orca","i":24}
+{"key":"Tab","said":"Settings. link. Browse mode","ms":1074,"driver":"orca","i":25}
+{"key":"Tab","said":"leaving navigation.. Switch theme. button","ms":1075,"driver":"orca","i":26}
+{"key":"Tab","said":"Enable privacy mode. button","ms":1071,"driver":"orca","i":27}
+{"key":"Tab","said":"Notifications. button","ms":1062,"driver":"orca","i":28}
+{"key":"Tab","said":"No server. button","ms":1060,"driver":"orca","i":29}
+{"key":"Tab","said":"Help. button","ms":1057,"driver":"orca","i":30}
+{"key":"Tab","said":"notification. Welcome to Actual! New to Actual? Take a short tour to learn how budgeting works and find your way around.. Close. button","ms":1083,"driver":"orca","i":31}
+{"key":"Tab","said":"Take the tour. button","ms":1061,"driver":"orca","i":32}
+{"key":"Tab","said":"main content. Add new schedule. button","ms":1059,"driver":"orca","i":33}
+{"key":"Tab","said":"Filter schedules.... entry. Focus mode","ms":1071,"driver":"orca","i":34}
+{"key":"Tab","said":"Menu. button. Browse mode","ms":1056,"driver":"orca","i":35}
+{"key":"Tab","said":"Sort by Name. button","ms":1063,"driver":"orca","i":36}
+{"key":"Tab","said":"Sort by Payee. button","ms":1051,"driver":"orca","i":37}
+{"key":"Tab","said":"Sort by Account. button","ms":1061,"driver":"orca","i":38}
+{"key":"Tab","said":"Next date, sorted ascending. button","ms":1051,"driver":"orca","i":39}
+{"key":"Tab","said":"tab","ms":1032,"driver":"orca","i":40}
+{"key":"Tab","said":"Edit schedule for Internet bill. button","ms":1064,"driver":"orca","i":41}
+{"key":"Enter","said":"Schedule: Fast Internet Schedule Name Internet bill Payee Fast Internet Account Bank of America Amount 140.00 Date 12/23/2026Repeats Upcoming length How far in advance this schedule appears as upcoming Automatically add transaction Automatically create transactions in the specified account Date Payee Notes Amount No linked transactions. Schedule Name. entry. Internet bill. selected. Focus mode","ms":1251,"driver":"orca","i":42}

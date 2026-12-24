@@ -1,0 +1,12 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "budget-show-months",
+  "says": "commit 5c400223a818419b32bb3761b072e907c9b95ffe",
+  "evidence": [
+    "packages/desktop-client/src/components/budget/MonthCountSelector.test.tsx",
+    "packages/desktop-client/src/components/budget/MonthCountSelector.tsx"
+  ],
+  "at": "2026-12-24T01:23:26.063Z",
+  "file": ""
+}

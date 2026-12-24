@@ -1,0 +1,24 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.budget-set-amount.t1",
+  "changed": [
+    "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+    "packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx",
+    "packages/desktop-client/src/components/budget/util.ts",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/table.test.tsx"
+  ],
+  "requests": 57,
+  "tokensIn": 6649000,
+  "tokensOut": 69283,
+  "cachedTokens": 6456832,
+  "says": "Done without committing.\n\nWhat changed:\n- `packages/desktop-client/src/components/table.tsx`\n  - Exposed cells with `onExpose` + `aria-label` become keyboard controls: `role=\"button\"`, `tabIndex={0}`, Enter/Space call the same handler as click, and `:focus-visible` gets a theme focus ring.\n  - Cells inside `Table` navigator tables do not gain extra tab stops or key handlers, preserving the existing one-Tab-stop behavior.\n  - `CellButton` now renders with `role=\"button\"` and accepts `aria-label`.\n- `packages/desktop-client/src/components/budget/util.ts`\n  - Added `getBudgetedAmountLabel(t, name)` for the shared translated label.\n- `packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx` and `.../tracking/TrackingBudgetComponents.tsx`\n  - Pass `Edit budgeted amount for {{name}}` as the cell button’s `aria-label` and as the input’s `aria-label` via `inputProps`, so both the budget cell and its edit field say what they do and for which category.\n- `packages/desktop-client/src/components/table.test.tsx`\n  - Added component tests for the accessible name, Tab focus, Enter/Space activation, input focus after activation, saving, and `CellButton` role/name.\n\nVerification:\n- `yarn workspace @actual-app/web test src/components/table.test.tsx src/components/budget/tracking/TrackingBudgetComponents.test.tsx src/components/budget/BalanceWithCarryover.test.tsx` → 36 passed.\n- `yarn lint` → 0 errors, formatting clean.\n\nUnsure about:\n- I did not run the full test suite or browser E2E, so the complete multi-row budget page focus flow (including moving to the next row after Enter) was not exercised end-to-end.\n- Other existing `CellButton` callers outside the budget rows still have no row-specific `aria-label`; the shared component now supports them, but only the budgeted-amount control was labeled for this task.",
+  "ms": 698335,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 57,
+    "costUsd": 0.26409996
+  }
+}

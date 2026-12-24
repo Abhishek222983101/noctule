@@ -9,7 +9,7 @@
 
 ## Claims and where to check them
 - A repair by Tirion passed all seven checks and was merged on our fork, in the rehearsal before the night: https://github.com/Abhishek222983101/actual/pull/2 and docs/05-judges/evidence/rehearsal/checks.json
-- Official night: 23 December 2026, 15:34 to 21:40, 19 jobs, 9 dead ends (one wrongly, see docs/05-judges/LIMITS.md), 0 merged, 0 false alarms on 3 control jobs, started again by hand twice (18:12, 18:28): runs/2026-12-23-actual/night.jsonl
+- Official night: 24 December 2026, 02:39 to 08:37, 13 jobs, 7 dead ends, 3 repaired by Tirion and merged after seven checks and SonarQube (https://github.com/Abhishek222983101/actual/pull/3, https://github.com/Abhishek222983101/actual/pull/4, https://github.com/Abhishek222983101/actual/pull/5), 6 jobs that already worked left alone, stopped by hand for a moment twice (04:26, 05:37): runs/2026-12-24-actual/night.jsonl. The night before, 23 December: 19 jobs, 9 dead ends (one wrongly), 0 merged: runs/2026-12-23-actual/night.jsonl
 - 31 test nights on the demo app killed 40 times, 31 finished, nothing done twice: docs/05-judges/evidence/kills.json and docs/05-judges/evidence/kills-second.json
 - SonarQube refused a repair that worked (17.1% copied) and passed the next one (1.2%): https://github.com/Abhishek222983101/actual/pull/1
 - SonarQube's unchanged gate refused a dead end: https://github.com/Abhishek222983101/noctule/pull/53

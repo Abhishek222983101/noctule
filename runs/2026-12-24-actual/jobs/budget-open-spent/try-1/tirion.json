@@ -1,0 +1,22 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.budget-open-spent.t1",
+  "changed": [
+    "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+    "packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx",
+    "packages/desktop-client/src/components/budget/CategoryMonthRow.tsx"
+  ],
+  "requests": 24,
+  "tokensIn": 3101435,
+  "tokensOut": 39508,
+  "cachedTokens": 3044096,
+  "says": "Reduced duplication to address the send-back:\n\n- Extracted the repeated category-month hover row wrapper and budget menu trigger/popover block into `packages/desktop-client/src/components/budget/CategoryMonthRow.tsx`.\n  - `CategoryMonthRow` owns the shared row styling.\n  - `CategoryMonthBudgetMenu` owns the notes button, budget-menu chevron, context menu, popover positioning, and menu action callbacks.\n  - Preserved envelope/tracking differences through props (`placement`, `popoverStyle`, `menuFlexShrink`).\n- Updated both `EnvelopeBudgetComponents.tsx` and `TrackingBudgetComponents.tsx` to use the shared components, removing the duplicated 56-line block and related repeated menu callbacks.\n- Kept the accessible `CategoryMonthSpentCell` behavior and tests unchanged.\n\nVerification:\n- `yarn workspace @actual-app/web test src/components/budget/envelope/EnvelopeBudgetComponents.test.tsx` — passed.\n- Nearby tracking and balance tests also passed earlier after the refactor.\n- `yarn lint` — passed.\n- `yarn typecheck` — passed.\n\nNot committed. Unsure whether the duplication checker also counts pre-existing repeated blocks in untouched parts of these two files, but the reported largest clone and duplicated menu callbacks are now shared in one place.",
+  "ms": 433217,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 53,
+    "costUsd": 0.21446418
+  }
+}

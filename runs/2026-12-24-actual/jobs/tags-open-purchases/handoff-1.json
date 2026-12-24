@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "tags-open-purchases",
+  "says": "STUCK — I found #groceries listed with the description “Kroger & Publix trips,” but its “View Transactions” control was not reachable with the available keyboard navigation, so I could not verify or see its purchases.",
+  "evidence": [
+    "jobs/tags-open-purchases/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T22:18:45.650Z",
+  "file": ""
+}

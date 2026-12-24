@@ -1,0 +1,447 @@
+{
+  "result": "finished",
+  "sentence": "Arrived at \"November 2026\" after 71 Tab presses and 0 arrow presses. The job finished: the screen is \"/reports/calendar/\" and \"text(11/2026)\" is visible.",
+  "route": [
+    "Tab x 71",
+    "Enter"
+  ],
+  "heard": [
+    {
+      "i": 0,
+      "key": "start",
+      "name": "",
+      "role": ""
+    },
+    {
+      "i": 1,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 2,
+      "key": "Tab",
+      "name": "Live",
+      "role": "button"
+    },
+    {
+      "i": 3,
+      "key": "Tab",
+      "name": "09/24/2026 – 12/23/2026",
+      "role": "button"
+    },
+    {
+      "i": 4,
+      "key": "Tab",
+      "name": "Filter",
+      "role": "button"
+    },
+    {
+      "i": 5,
+      "key": "Tab",
+      "name": "Save widget",
+      "role": "button"
+    },
+    {
+      "i": 6,
+      "key": "Tab",
+      "name": "transfer is false",
+      "role": "button"
+    },
+    {
+      "i": 7,
+      "key": "Tab",
+      "name": "Delete filter",
+      "role": "button"
+    },
+    {
+      "i": 8,
+      "key": "Tab",
+      "name": "September 2026",
+      "role": "button"
+    },
+    {
+      "i": 9,
+      "key": "Tab",
+      "name": "September 1, 2026",
+      "role": "button"
+    },
+    {
+      "i": 10,
+      "key": "Tab",
+      "name": "September 2, 2026",
+      "role": "button"
+    },
+    {
+      "i": 11,
+      "key": "Tab",
+      "name": "September 3, 2026",
+      "role": "button"
+    },
+    {
+      "i": 12,
+      "key": "Tab",
+      "name": "September 4, 2026",
+      "role": "button"
+    },
+    {
+      "i": 13,
+      "key": "Tab",
+      "name": "September 5, 2026",
+      "role": "button"
+    },
+    {
+      "i": 14,
+      "key": "Tab",
+      "name": "September 6, 2026",
+      "role": "button"
+    },
+    {
+      "i": 15,
+      "key": "Tab",
+      "name": "September 7, 2026",
+      "role": "button"
+    },
+    {
+      "i": 16,
+      "key": "Tab",
+      "name": "September 8, 2026",
+      "role": "button"
+    },
+    {
+      "i": 17,
+      "key": "Tab",
+      "name": "September 9, 2026",
+      "role": "button"
+    },
+    {
+      "i": 18,
+      "key": "Tab",
+      "name": "September 10, 2026",
+      "role": "button"
+    },
+    {
+      "i": 19,
+      "key": "Tab",
+      "name": "September 11, 2026",
+      "role": "button"
+    },
+    {
+      "i": 20,
+      "key": "Tab",
+      "name": "September 12, 2026",
+      "role": "button"
+    },
+    {
+      "i": 21,
+      "key": "Tab",
+      "name": "September 13, 2026",
+      "role": "button"
+    },
+    {
+      "i": 22,
+      "key": "Tab",
+      "name": "September 14, 2026",
+      "role": "button"
+    },
+    {
+      "i": 23,
+      "key": "Tab",
+      "name": "September 15, 2026",
+      "role": "button"
+    },
+    {
+      "i": 24,
+      "key": "Tab",
+      "name": "September 16, 2026",
+      "role": "button"
+    },
+    {
+      "i": 25,
+      "key": "Tab",
+      "name": "September 17, 2026",
+      "role": "button"
+    },
+    {
+      "i": 26,
+      "key": "Tab",
+      "name": "September 18, 2026",
+      "role": "button"
+    },
+    {
+      "i": 27,
+      "key": "Tab",
+      "name": "September 19, 2026",
+      "role": "button"
+    },
+    {
+      "i": 28,
+      "key": "Tab",
+      "name": "September 20, 2026",
+      "role": "button"
+    },
+    {
+      "i": 29,
+      "key": "Tab",
+      "name": "September 21, 2026",
+      "role": "button"
+    },
+    {
+      "i": 30,
+      "key": "Tab",
+      "name": "September 22, 2026",
+      "role": "button"
+    },
+    {
+      "i": 31,
+      "key": "Tab",
+      "name": "September 23, 2026",
+      "role": "button"
+    },
+    {
+      "i": 32,
+      "key": "Tab",
+      "name": "September 24, 2026",
+      "role": "button"
+    },
+    {
+      "i": 33,
+      "key": "Tab",
+      "name": "September 25, 2026",
+      "role": "button"
+    },
+    {
+      "i": 34,
+      "key": "Tab",
+      "name": "September 26, 2026",
+      "role": "button"
+    },
+    {
+      "i": 35,
+      "key": "Tab",
+      "name": "September 27, 2026",
+      "role": "button"
+    },
+    {
+      "i": 36,
+      "key": "Tab",
+      "name": "September 28, 2026",
+      "role": "button"
+    },
+    {
+      "i": 37,
+      "key": "Tab",
+      "name": "September 29, 2026",
+      "role": "button"
+    },
+    {
+      "i": 38,
+      "key": "Tab",
+      "name": "September 30, 2026",
+      "role": "button"
+    },
+    {
+      "i": 39,
+      "key": "Tab",
+      "name": "October 2026",
+      "role": "button"
+    },
+    {
+      "i": 40,
+      "key": "Tab",
+      "name": "October 1, 2026",
+      "role": "button"
+    },
+    {
+      "i": 41,
+      "key": "Tab",
+      "name": "October 2, 2026",
+      "role": "button"
+    },
+    {
+      "i": 42,
+      "key": "Tab",
+      "name": "October 3, 2026",
+      "role": "button"
+    },
+    {
+      "i": 43,
+      "key": "Tab",
+      "name": "October 4, 2026",
+      "role": "button"
+    },
+    {
+      "i": 44,
+      "key": "Tab",
+      "name": "October 5, 2026",
+      "role": "button"
+    },
+    {
+      "i": 45,
+      "key": "Tab",
+      "name": "October 6, 2026",
+      "role": "button"
+    },
+    {
+      "i": 46,
+      "key": "Tab",
+      "name": "October 7, 2026",
+      "role": "button"
+    },
+    {
+      "i": 47,
+      "key": "Tab",
+      "name": "October 8, 2026",
+      "role": "button"
+    },
+    {
+      "i": 48,
+      "key": "Tab",
+      "name": "October 9, 2026",
+      "role": "button"
+    },
+    {
+      "i": 49,
+      "key": "Tab",
+      "name": "October 10, 2026",
+      "role": "button"
+    },
+    {
+      "i": 50,
+      "key": "Tab",
+      "name": "October 11, 2026",
+      "role": "button"
+    },
+    {
+      "i": 51,
+      "key": "Tab",
+      "name": "October 12, 2026",
+      "role": "button"
+    },
+    {
+      "i": 52,
+      "key": "Tab",
+      "name": "October 13, 2026",
+      "role": "button"
+    },
+    {
+      "i": 53,
+      "key": "Tab",
+      "name": "October 14, 2026",
+      "role": "button"
+    },
+    {
+      "i": 54,
+      "key": "Tab",
+      "name": "October 15, 2026",
+      "role": "button"
+    },
+    {
+      "i": 55,
+      "key": "Tab",
+      "name": "October 16, 2026",
+      "role": "button"
+    },
+    {
+      "i": 56,
+      "key": "Tab",
+      "name": "October 17, 2026",
+      "role": "button"
+    },
+    {
+      "i": 57,
+      "key": "Tab",
+      "name": "October 18, 2026",
+      "role": "button"
+    },
+    {
+      "i": 58,
+      "key": "Tab",
+      "name": "October 19, 2026",
+      "role": "button"
+    },
+    {
+      "i": 59,
+      "key": "Tab",
+      "name": "October 20, 2026",
+      "role": "button"
+    },
+    {
+      "i": 60,
+      "key": "Tab",
+      "name": "October 21, 2026",
+      "role": "button"
+    },
+    {
+      "i": 61,
+      "key": "Tab",
+      "name": "October 22, 2026",
+      "role": "button"
+    },
+    {
+      "i": 62,
+      "key": "Tab",
+      "name": "October 23, 2026",
+      "role": "button"
+    },
+    {
+      "i": 63,
+      "key": "Tab",
+      "name": "October 24, 2026",
+      "role": "button"
+    },
+    {
+      "i": 64,
+      "key": "Tab",
+      "name": "October 25, 2026",
+      "role": "button"
+    },
+    {
+      "i": 65,
+      "key": "Tab",
+      "name": "October 26, 2026",
+      "role": "button"
+    },
+    {
+      "i": 66,
+      "key": "Tab",
+      "name": "October 27, 2026",
+      "role": "button"
+    },
+    {
+      "i": 67,
+      "key": "Tab",
+      "name": "October 28, 2026",
+      "role": "button"
+    },
+    {
+      "i": 68,
+      "key": "Tab",
+      "name": "October 29, 2026",
+      "role": "button"
+    },
+    {
+      "i": 69,
+      "key": "Tab",
+      "name": "October 30, 2026",
+      "role": "button"
+    },
+    {
+      "i": 70,
+      "key": "Tab",
+      "name": "October 31, 2026",
+      "role": "button"
+    },
+    {
+      "i": 71,
+      "key": "Tab",
+      "name": "November 2026",
+      "role": "button"
+    }
+  ],
+  "tabs": 71,
+  "arrows": 0,
+  "fullRound": false,
+  "trap": false,
+  "ms": 3132
+}

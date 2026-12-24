@@ -1,0 +1,72 @@
+{
+  "commit": "971ec5ee3e9a6c122f01b719dce9d27c71452abf",
+  "route": [
+    "Shift+Tab",
+    "ArrowDown",
+    "ArrowRight",
+    "Shift+Tab x 22",
+    "Enter"
+  ],
+  "results": [
+    {
+      "check": "saved",
+      "state": "passed",
+      "sentence": "3 of 3 replays from a fresh page held: the screen is \"/accounts\" and \"button(Delete filter)\" is visible.",
+      "evidence": [
+        "jobs/tags-open-purchases/try-2/shots/saved.txt"
+      ],
+      "ms": 13024
+    },
+    {
+      "check": "heard",
+      "state": "passed",
+      "sentence": "3 of 3 sweeps finished with the same route, and Orca heard \"\" at the control.",
+      "evidence": [
+        "jobs/tags-open-purchases/try-2/shots/heard.txt",
+        "jobs/tags-open-purchases/try-2/shots/heard-record.jsonl"
+      ],
+      "ms": 62578
+    },
+    {
+      "check": "variation",
+      "state": "passed",
+      "sentence": "The job also works for a case nobody named.",
+      "evidence": [
+        "jobs/tags-open-purchases/try-2/shots/variation.txt"
+      ],
+      "ms": 5241
+    },
+    {
+      "check": "red_without",
+      "state": "passed",
+      "sentence": "Without the fix the control is reached but says nothing: Arrived at \"View Transactions\" after 23 Tab presses and 0 arrow presses. The job finished, but the card must hear #groceries, and what was said was \"View Transactions\".",
+      "evidence": [
+        "jobs/tags-open-purchases/try-2/shots/red_without.txt"
+      ],
+      "ms": 9420
+    },
+    {
+      "check": "looks_same",
+      "state": "passed",
+      "sentence": "Not one pixel changed.",
+      "evidence": [
+        "jobs/tags-open-purchases/try-2/shots/before.png",
+        "jobs/tags-open-purchases/try-2/shots/after.png",
+        "jobs/tags-open-purchases/try-2/shots/after-focus.png"
+      ],
+      "ms": 15563
+    },
+    {
+      "check": "own_tests",
+      "state": "passed",
+      "sentence": "all 2 own checks passed, all 6 earlier routes still work, and the diff brings a new test",
+      "evidence": [
+        "jobs/tags-open-purchases/try-2/shots/own-tests-yarn-typecheck.txt",
+        "jobs/tags-open-purchases/try-2/shots/own-tests-yarn-workspace-actual-app-web-run-test.txt"
+      ],
+      "ms": 191636
+    }
+  ],
+  "verdict": "passed",
+  "reason": "every check passed"
+}

@@ -1,0 +1,3 @@
+Without the fix, the sweep said reached_but_silent.
+Arrived at "View Transactions" after 23 Tab presses and 0 arrow presses. The job finished, but the card must hear #groceries, and what was said was "View Transactions".
+The walk pressed Tab 23 times and the arrows 0 times.

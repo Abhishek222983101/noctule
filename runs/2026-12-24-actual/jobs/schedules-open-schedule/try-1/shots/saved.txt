@@ -1,0 +1,4 @@
+The route Tab x 14 ArrowDown x 4 ArrowRight x 2 Tab x 3 ArrowDown x 4 ArrowRight x 2 Tab x 17 Enter was replayed on a fresh page, up to 3 times.
+Replay 1 of 3: held: the screen is "/schedules" and "schedule-edit-modal" is visible.
+Replay 2 of 3: held: the screen is "/schedules" and "schedule-edit-modal" is visible.
+Replay 3 of 3: held: the screen is "/schedules" and "schedule-edit-modal" is visible.

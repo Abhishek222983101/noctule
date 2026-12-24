@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "budget-set-amount",
+  "says": "STUCK. The Gift amount control was an unnamed button; pressing Enter only announced “menu,” and typing 100 gave no audible confirmation that it entered any control.",
+  "evidence": [
+    "jobs/budget-set-amount/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T21:55:51.332Z",
+  "file": ""
+}
