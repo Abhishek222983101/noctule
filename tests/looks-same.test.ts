@@ -83,6 +83,15 @@ http.createServer((req, res) => {
 const DRAWING = page(`<style>svg:focus { outline: 3px solid #f00; outline-offset: 2px; }</style>
 <svg data-testid="go" role="button" tabindex="0" aria-label="Go" style="position:fixed;left:200px;top:40px" width="80" height="30"><rect width="80" height="30"/></svg>`);
 
+// The address names the words in a button, or the cell around it.
+const RING = "<style>[role=button]:focus { outline: 3px solid #f00; outline-offset: 2px; }</style>";
+const WORDS_INSIDE = page(
+  `${RING}<div role="button" tabindex="0" style="position:fixed;left:200px;top:40px;width:80px;height:30px"><span data-testid="go">Go</span></div>`,
+);
+const CELL_AROUND = page(
+  `${RING}<div data-testid="go" style="position:fixed;left:200px;top:40px;padding:9px"><div role="button" tabindex="0" style="width:80px;height:30px">Go</div></div>`,
+);
+
 // A control that gives its focus away at once, so the page itself has it.
 const NO_FOCUS = page(
   `<button data-testid="go" onfocus="this.blur()" style="position:fixed;left:200px;top:40px;width:80px;height:30px">Go</button>`,
@@ -97,6 +106,8 @@ const PAGES: Array<[string, string]> = [
   ["square", WITH_SQUARE],
   ["drawing", DRAWING],
   ["no-focus", NO_FOCUS],
+  ["words-inside", WORDS_INSIDE],
+  ["cell-around", CELL_AROUND],
   ["focus-moves", FOCUS_MOVES],
   ["reveal", REVEAL],
 ];
@@ -231,6 +242,8 @@ describe("looksSame", () => {
 
   it.each([
     ["drawing", "passed", "Not one pixel changed."],
+    ["words-inside", "passed", "Not one pixel changed."],
+    ["cell-around", "passed", "Not one pixel changed."],
     ["no-focus", "unclear", "nothing has focus"],
   ])("measures the ring of any element, but never of the page: %s", async (name, state, words) => {
     const commit = commits.get(name) ?? "";

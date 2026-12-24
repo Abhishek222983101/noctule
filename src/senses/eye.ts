@@ -43,12 +43,18 @@ export async function shoot(page: Page, file: string, options: { focus?: Address
     // an open thing like that is left alone.
     await page.evaluate(() => {
       const active = document.activeElement;
-      if (!(active instanceof HTMLElement)) return;
+      if (!(active instanceof HTMLElement || active instanceof SVGElement)) return;
       if (active.closest("[role=menu], [role=dialog], [role=listbox]") !== null) return;
       active.blur();
     });
   } else {
-    await resolve(page, options.focus).focus();
+    // An address may name the words in a control or the cell around it. Like
+    // the walk, this takes what can have focus: itself, inside it, around it.
+    await resolve(page, options.focus).evaluate((el) => {
+      const can = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
+      const taker = el.matches(can) ? el : (el.querySelector(can) ?? el.closest(can));
+      if (taker instanceof HTMLElement || taker instanceof SVGElement) taker.focus();
+    });
   }
   await page.evaluate(() => document.fonts.ready);
   await page.mouse.move(0, 0);
