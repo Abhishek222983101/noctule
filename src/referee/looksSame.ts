@@ -141,23 +141,16 @@ const withMargin = (box: Box, margin: number): Box => ({
 });
 
 // The box of whatever has focus, so the ring may change inside it and 6 px
-// around it. Round the rectangle outward, onto whole pixels.
+// around it. Rounded outward, onto whole pixels. A control may be a drawing, so
+// any element counts. The page itself never does: its box would overlook every
+// change there is.
 async function focusedBox(page: Page): Promise<Box> {
-  const box = await page.evaluate((): Box | null => {
-    // A control may be a drawing, so any element counts. The page itself does
-    // not: its box would overlook every change there is.
-    const el = document.activeElement;
-    if (el === null || el === document.body || el === document.documentElement) return null;
-    const r = el.getBoundingClientRect();
-    return {
-      x: Math.floor(r.x),
-      y: Math.floor(r.y),
-      width: Math.ceil(r.x + r.width) - Math.floor(r.x),
-      height: Math.ceil(r.y + r.height) - Math.floor(r.y),
-    };
-  });
+  const focused = page.locator(":focus");
+  const box = (await focused.count()) === 0 ? null : await focused.first().boundingBox();
   if (box === null) throw new Error("nothing has focus, so the ring cannot be measured");
-  return box;
+  const x = Math.floor(box.x);
+  const y = Math.floor(box.y);
+  return { x, y, width: Math.ceil(box.x + box.width) - x, height: Math.ceil(box.y + box.height) - y };
 }
 
 // A patch larger than a 12 x 12 px one, more than half of whose pixels

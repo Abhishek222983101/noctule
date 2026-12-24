@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { PNG } from "pngjs";
 import { isBenchFault, openBrowser, openPage } from "../bench/browser.ts";
 import type { Address } from "../jobs/address.ts";
@@ -35,6 +35,22 @@ function plain(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
+
+// An address may name the words in a control, or the cell around it. Like the
+// walk, this takes what can have focus: the thing itself, inside it, around it.
+async function focusable(target: Locator): Promise<Locator> {
+  const around = target.locator("xpath=ancestor::*").and(target.page().locator(FOCUSABLE)).last();
+  for (const one of [
+    target.and(target.page().locator(FOCUSABLE)),
+    target.locator(FOCUSABLE).first(),
+    around,
+  ]) {
+    if ((await one.count()) > 0) return one;
+  }
+  return target;
+}
+
 // A picture that repeats exactly: nothing moves, nothing blinks, nothing has
 // focus unless the caller asks for it.
 export async function shoot(page: Page, file: string, options: { focus?: Address } = {}): Promise<void> {
@@ -48,13 +64,7 @@ export async function shoot(page: Page, file: string, options: { focus?: Address
       active.blur();
     });
   } else {
-    // An address may name the words in a control or the cell around it. Like
-    // the walk, this takes what can have focus: itself, inside it, around it.
-    await resolve(page, options.focus).evaluate((el) => {
-      const can = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
-      const taker = el.matches(can) ? el : (el.querySelector(can) ?? el.closest(can));
-      if (taker instanceof HTMLElement || taker instanceof SVGElement) taker.focus();
-    });
+    await (await focusable(resolve(page, options.focus))).focus();
   }
   await page.evaluate(() => document.fonts.ready);
   await page.mouse.move(0, 0);
