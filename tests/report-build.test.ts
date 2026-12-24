@@ -322,6 +322,15 @@ const sparseJob = (job: string): Report["jobs"][number] => ({
 });
 
 describe("reportMarkdown", () => {
+  it("links a picture by its plain path, and still escapes an odd one", async () => {
+    const report = await built();
+    const job = report.jobs.find((one) => one.job === FIRST_OPENED);
+    if (job === undefined) throw new Error("the opened-up job is missing");
+    expect(reportMarkdown(report)).toContain(`[before](jobs/${FIRST_OPENED}/before/eye.png)`);
+    job.pictures.before = ["jobs/a) [b](x.png"];
+    expect(reportMarkdown(report)).not.toContain("jobs/a) [b](x.png");
+  });
+
   it("says not measured for everything the night left out", () => {
     const report: Report = {
       night: "2026-12-24-demo",

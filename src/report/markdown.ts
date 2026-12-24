@@ -55,7 +55,8 @@ function money(usd: number): string {
 function picturesOf(job: JobReport, when: "before" | "after"): string {
   const paths = job.pictures[when];
   if (paths.length === 0) return NOT_MEASURED;
-  return paths.map((path) => `[${when === "before" ? "before" : "after"}](${page(path)})`).join(" · ");
+  // A plain path stays as it is, so the link also works outside GitHub.
+  return paths.map((path) => `[${when}](${/^[\w./-]+$/.test(path) ? path : page(path)})`).join(" · ");
 }
 
 function checksTable(job: JobReport): string[] {
