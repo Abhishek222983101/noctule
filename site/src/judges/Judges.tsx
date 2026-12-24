@@ -213,7 +213,7 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
               <h3>Video</h3>
               <p>2 minutes 59 seconds: the problem, the crew, the repair, the gate, the cut and the night.</p>
               <p>
-                <Out to="https://www.youtube.com/watch?v=yKbiCOxKf2c">Watch the demo</Out>
+                <Out to="https://www.youtube.com/watch?v=SEkWZj6HhV4">Watch the demo</Out>
               </p>
             </li>
           </ul>
