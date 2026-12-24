@@ -6,7 +6,7 @@
 
 <a href="https://noctule-night.vercel.app"><img src="docs/05-judges/pictures/hero.webp" width="100%" alt="Nox the bat in the dark. The windows light up, it takes off, and the camera flies out to the whole house at sunrise. Title: Noctule. Tirion writes. SonarQube decides. Omega keeps it running."></a>
 
-**[▶ Watch the demo (2:59)](https://www.youtube.com/watch?v=6SrNq2c3s_4)** &nbsp;·&nbsp; **[🎮 Try it live](https://noctule-night.vercel.app)** &nbsp;·&nbsp; **[🏆 Judges' tour](https://noctule-night.vercel.app/judges/)** &nbsp;·&nbsp; **[🔍 Check our log](https://noctule-night.vercel.app/proof/)** &nbsp;·&nbsp; **[☀️ Morning report](https://noctule-night.vercel.app/morning/)**
+**[▶ Watch the demo (2:59)](https://www.youtube.com/watch?v=yKbiCOxKf2c)** &nbsp;·&nbsp; **[🎮 Try it live](https://noctule-night.vercel.app)** &nbsp;·&nbsp; **[🏆 Judges' tour](https://noctule-night.vercel.app/judges/)** &nbsp;·&nbsp; **[🔍 Check our log](https://noctule-night.vercel.app/proof/)** &nbsp;·&nbsp; **[☀️ Morning report](https://noctule-night.vercel.app/morning/)**
 
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=Abhishek222983101_noctule&metric=alert_status)](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule) [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=Abhishek222983101_noctule&metric=coverage)](https://sonarcloud.io/project/overview?id=Abhishek222983101_noctule) [![checks](https://github.com/Abhishek222983101/noctule/actions/workflows/checks.yml/badge.svg)](https://github.com/Abhishek222983101/noctule/actions/workflows/checks.yml) [![judges](https://github.com/Abhishek222983101/noctule/actions/workflows/judges.yml/badge.svg)](https://github.com/Abhishek222983101/noctule/actions/workflows/judges.yml)
 
@@ -35,11 +35,11 @@ Built for the **WeMakeDevs Night Shift hackathon**, 17 to 23 December 2026, with
 | You have | Do this | You'll see |
 |---|---|---|
 | **30 seconds** | [Set a budget with no mouse](https://noctule-night.vercel.app/#try) | Tab stops everywhere except on the amount. Then the repaired version, where it works |
-| **3 minutes** | [Watch the demo](https://www.youtube.com/watch?v=6SrNq2c3s_4) | The problem, the crew, Tirion at work, the cut, the night |
+| **3 minutes** | [Watch the demo](https://www.youtube.com/watch?v=yKbiCOxKf2c) | The problem, the crew, Tirion at work, the cut, the night |
 | **5 minutes** | [Take the judges' tour](https://noctule-night.vercel.app/judges/) | Six stops, with the proof beside every score |
 | **5 minutes and a terminal** | [Run a whole night, killed twice](#test-it-yourself) | No key, no account |
 
-**Chapters:** [0:05 the problem](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=5s) · [0:37 the crew](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=37s) · [1:06 what the screen reader hears](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=66s) · [1:16 Tirion at work](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=76s) · [1:36 SonarQube says no](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=96s) · [1:48 pulling the plug](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=108s) · [2:04 the six-hour night](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=124s) · [2:31 check the proof](https://www.youtube.com/watch?v=6SrNq2c3s_4&t=151s)
+**Chapters:** [0:05 the problem](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=5s) · [0:37 the crew](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=37s) · [1:06 what the screen reader hears](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=66s) · [1:16 Tirion at work](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=76s) · [1:36 SonarQube says no](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=96s) · [1:48 pulling the plug](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=108s) · [2:04 two real nights](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=124s) · [2:31 check the proof](https://www.youtube.com/watch?v=yKbiCOxKf2c&t=151s)
 
 ## The problem
 
@@ -131,7 +131,7 @@ Anything else is reported as **Fine already**, **Needs a person**, **Refused** o
 | **25** | **Omega** | 31 test nights on our small demo app, killed 40 times. 31 of 31 finished, nothing done twice | `node src/cli.ts demo --kill` · [every cut](docs/05-judges/evidence/kills.json) |
 | **20** | **Both together** | SonarQube's "no" is Tirion's next instruction, inside Omega's verified tree. And [SonarQube's own gate can refuse a dead end](https://github.com/Abhishek222983101/noctule/pull/53) | [Sponsor matrix](docs/01-product/SPONSOR-MATRIX.md) |
 | **20** | **Would a team leave it running?** | It works in a copy, may not move one pixel, asks when it is unsure, and writes down what went wrong | [Threat model](docs/02-architecture/THREAT-MODEL.md) · [morning report](https://noctule-night.vercel.app/morning/) · [limits](docs/05-judges/LIMITS.md) |
-| **10** | **Video** | 2 min 59 s | [Watch](https://www.youtube.com/watch?v=6SrNq2c3s_4) |
+| **10** | **Video** | 2 min 59 s | [Watch](https://www.youtube.com/watch?v=yKbiCOxKf2c) |
 
 **Every claim with its proof, one line each: [PROOFS.md](docs/05-judges/PROOFS.md)**
 
@@ -159,7 +159,7 @@ The second night in full:
 - **The first night was started again by hand twice too**, at 18:12 and 18:28; its longest stretch nobody touched is 3 h 12 min. [Its folder](runs/2026-12-23-actual) stays as it was.
 - **Every line can be checked.** Each one is sealed to the line before it.
 
-<img src="docs/05-judges/pictures/proof.webp" width="100%" alt="The proof page. The browser checks 434 lines and says Whole. One word is changed, and it says Broken at line 23.">
+<img src="docs/05-judges/pictures/proof.webp" width="100%" alt="The proof page. The browser checks 577 lines and says Whole. One word is changed, and it says Broken at line 33.">
 
 [The log](runs/2026-12-24-actual/night.jsonl) · [the whole folder](runs/2026-12-24-actual) · [check it in your browser](https://noctule-night.vercel.app/proof/) · [the morning report](https://noctule-night.vercel.app/morning/)
 
