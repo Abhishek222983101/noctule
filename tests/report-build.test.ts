@@ -78,6 +78,20 @@ describe("buildReport", () => {
     expect(working + waiting + (cut ?? 0)).toBe(total);
   });
 
+  it("names the pull request a later round only pushed to", async () => {
+    const night = await makeNightSmall(dir);
+    const file = join(night, "night.jsonl");
+    const kept = readFileSync(file, "utf8")
+      .split("\n")
+      .filter((line) => !(line.includes('"did":"pr.opened"') && line.includes(`"job":"${FIRST_OPENED}"`)));
+    writeFileSync(file, kept.join("\n"));
+    const report = await buildReport({ night });
+    const pull = report.jobs.find((one) => one.job === FIRST_OPENED)?.pullRequest;
+    expect(pull?.url.value).toBe(PR_URL);
+    expect(pull?.number.value).toBe(Number(PR_URL.split("/").at(-1)));
+    expect(pull?.merged.value).toBe(true);
+  });
+
   it("carries the facts of one job: goal, heard, pictures, checks, pr, gate", async () => {
     const report = await built();
     const job = report.jobs.find((one) => one.job === FIRST_OPENED);
