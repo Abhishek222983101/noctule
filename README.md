@@ -19,7 +19,7 @@ Built for the **WeMakeDevs Night Shift hackathon**, 17 to 23 December 2026, with
 ---
 
 ## Contents
-[In 30 seconds](#in-30-seconds) · [For judges](#for-judges) · [The problem](#the-problem) · [The crew](#the-crew) · [How a repair travels](#how-a-repair-travels) · [Tirion, SonarQube, Omega](#tirion-sonarqube-and-omega) · [Score sheet](#score-sheet-with-the-proof-beside-it) · [The night](#the-official-night) · [Test it yourself](#test-it-yourself) · [For AI agents](#for-ai-agents) · [Limits](#limits)
+[In 30 seconds](#in-30-seconds) · [For judges](#for-judges) · [The problem](#the-problem) · [The crew](#the-crew) · [How a repair travels](#how-a-repair-travels) · [Tirion, SonarQube, Omega](#tirion-sonarqube-and-omega) · [Score sheet](#score-sheet-with-the-proof-beside-it) · [The nights](#the-official-nights) · [Test it yourself](#test-it-yourself) · [For AI agents](#for-ai-agents) · [Limits](#limits)
 
 ## In 30 seconds
 
