@@ -21,6 +21,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", tex
 };
 const clock = (at: string | number, seconds = false): string =>
   new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", ...(seconds ? { second: "2-digit" } : {}), timeZone: "Asia/Kolkata" });
+const date = (at: string | number): string => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------- asked live
@@ -290,7 +291,7 @@ const begin = async (): Promise<void> => {
     const starts = entries.filter(({ line }) => line.did === "night.resumed" && line.say.includes("was resumed")).length;
     const again = entries.filter(({ line }) => line.did === "step.reused").length;
     const resumed = starts === 0 ? "" : ` Started again ${starts === 1 ? "once" : starts === 2 ? "twice" : `${starts} times`}; ${again} times it found a step already done and did not repeat it.`;
-    source.textContent = `${name}, 23 December 2026, ${clock(entries[0]?.line.t ?? 0)} to ${clock(entries.at(-1)?.line.t ?? 0)} India time.${resumed}${more}`;
+    source.textContent = `${name}, ${date(entries[0]?.line.t ?? 0)}, ${clock(entries[0]?.line.t ?? 0)} to ${clock(entries.at(-1)?.line.t ?? 0)} India time.${resumed}${more}`;
     const point = drawRoll();
     await testSeal();
     forgeable(entries);
