@@ -6,7 +6,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pixelmatch from "pixelmatch";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { PNG } from "pngjs";
 import { isBenchFault, openBrowser, openPage } from "../bench/browser.ts";
 import type { Address } from "../jobs/address.ts";
@@ -35,20 +35,36 @@ function plain(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+const FOCUSABLE = "a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
+
+// An address may name the words in a control, or the cell around it. Like the
+// walk, this takes what can have focus: the thing itself, inside it, around it.
+async function focusable(target: Locator): Promise<Locator> {
+  const around = target.locator("xpath=ancestor::*").and(target.page().locator(FOCUSABLE)).last();
+  for (const one of [
+    target.and(target.page().locator(FOCUSABLE)),
+    target.locator(FOCUSABLE).first(),
+    around,
+  ]) {
+    if ((await one.count()) > 0) return one;
+  }
+  return target;
+}
+
 // A picture that repeats exactly: nothing moves, nothing blinks, nothing has
 // focus unless the caller asks for it.
 export async function shoot(page: Page, file: string, options: { focus?: Address } = {}): Promise<void> {
   if (options.focus === undefined) {
     // Blurring would close a menu, dialog or list box that prepare opened;
     // an open thing like that is left alone.
-    await page.evaluate(() => {
-      const active = document.activeElement;
-      if (!(active instanceof HTMLElement)) return;
-      if (active.closest("[role=menu], [role=dialog], [role=listbox]") !== null) return;
-      active.blur();
-    });
+    const active = page.locator(":focus").first();
+    if ((await active.count()) > 0) {
+      const open = page.locator("[role=menu], [role=dialog], [role=listbox]");
+      const inside = active.locator("xpath=ancestor-or-self::*").and(open);
+      if ((await inside.count()) === 0) await active.blur();
+    }
   } else {
-    await resolve(page, options.focus).focus();
+    await (await focusable(resolve(page, options.focus))).focus();
   }
   await page.evaluate(() => document.fonts.ready);
   await page.mouse.move(0, 0);
