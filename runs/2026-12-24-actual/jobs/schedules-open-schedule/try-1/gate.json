@@ -1,0 +1,45 @@
+{
+  "commit": "8d514d473071a9c984f89ec02b10822cf37c5cba",
+  "pullRequest": "5",
+  "status": "OK",
+  "state": "passed",
+  "conditions": [
+    {
+      "metric": "new_reliability_rating",
+      "status": "OK",
+      "comparator": "GT",
+      "actual": "1",
+      "limit": "1"
+    },
+    {
+      "metric": "new_security_rating",
+      "status": "OK",
+      "comparator": "GT",
+      "actual": "1",
+      "limit": "1"
+    },
+    {
+      "metric": "new_maintainability_rating",
+      "status": "OK",
+      "comparator": "GT",
+      "actual": "1",
+      "limit": "1"
+    },
+    {
+      "metric": "new_duplicated_lines_density",
+      "status": "OK",
+      "comparator": "GT",
+      "actual": "0.0",
+      "limit": "3"
+    },
+    {
+      "metric": "new_security_hotspots_reviewed",
+      "status": "OK",
+      "comparator": "LT",
+      "actual": "100.0",
+      "limit": "100"
+    }
+  ],
+  "words": [],
+  "checkedAt": "2026-12-24T01:53:36.010Z"
+}

@@ -1,0 +1,14 @@
+{
+  "from": "referee",
+  "to": "hands",
+  "job": "budget-release-held",
+  "says": "Does it also work for a case nobody told Tirion about? It works for one row but not for others. these were not run: With the fix taken out, does it fail again?",
+  "evidence": [
+    "jobs/budget-release-held/try-1/shots/saved.txt",
+    "jobs/budget-release-held/try-1/shots/heard.txt",
+    "jobs/budget-release-held/try-1/shots/heard-record.jsonl",
+    "jobs/budget-release-held/try-1/shots/variation.txt"
+  ],
+  "at": "2026-12-24T00:34:15.778Z",
+  "file": ""
+}

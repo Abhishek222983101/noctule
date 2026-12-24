@@ -1,0 +1,9 @@
+{
+  "from": "referee",
+  "to": "hands",
+  "job": "budget-open-spent",
+  "says": "the diff dodges the checks: line 205 of packages/desktop-client/src/components/budget/CategoryMonthRow.tsx repeats the 8 added lines that line 187 of packages/desktop-client/src/components/budget/CategoryMonthRow.tsx already adds (packages/desktop-client/src/components/budget/CategoryMonthRow.tsx:205).",
+  "evidence": [],
+  "at": "2026-12-24T00:07:35.436Z",
+  "file": ""
+}

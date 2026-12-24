@@ -9,7 +9,8 @@ import { type Entry, firstBroken, read } from "./seal.ts";
 const REPO = "Abhishek222983101/noctule";
 /** The official night, once it is on main. Until then the crew's first start on the same app. */
 const LOGS = [
-  { file: "runs/2026-12-23-actual/night.jsonl", name: "The night on Actual Budget", more: "" },
+  { file: "runs/2026-12-24-actual/night.jsonl", name: "The night on Actual Budget", more: "" },
+  { file: "runs/2026-12-23-actual/night.jsonl", name: "The first night on Actual Budget", more: "" },
   { file: "docs/05-judges/evidence/first-start/night.jsonl", name: "The crew’s first start on Actual Budget", more: " We stopped it after two jobs to repair a fault of ours. The whole night comes here once it is on main." },
 ];
 const one = <T extends HTMLElement>(selector: string): T => document.querySelector<T>(selector) as T;
@@ -21,6 +22,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className = "", tex
 };
 const clock = (at: string | number, seconds = false): string =>
   new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", ...(seconds ? { second: "2-digit" } : {}), timeZone: "Asia/Kolkata" });
+const date = (at: string | number): string => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 // ---------- asked live
@@ -290,7 +292,7 @@ const begin = async (): Promise<void> => {
     const starts = entries.filter(({ line }) => line.did === "night.resumed" && line.say.includes("was resumed")).length;
     const again = entries.filter(({ line }) => line.did === "step.reused").length;
     const resumed = starts === 0 ? "" : ` Started again ${starts === 1 ? "once" : starts === 2 ? "twice" : `${starts} times`}; ${again} times it found a step already done and did not repeat it.`;
-    source.textContent = `${name}, 23 December 2026, ${clock(entries[0]?.line.t ?? 0)} to ${clock(entries.at(-1)?.line.t ?? 0)} India time.${resumed}${more}`;
+    source.textContent = `${name}, ${date(entries[0]?.line.t ?? 0)}, ${clock(entries[0]?.line.t ?? 0)} to ${clock(entries.at(-1)?.line.t ?? 0)} India time.${resumed}${more}`;
     const point = drawRoll();
     await testSeal();
     forgeable(entries);

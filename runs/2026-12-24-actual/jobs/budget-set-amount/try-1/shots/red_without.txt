@@ -1,0 +1,2 @@
+The check did not run: files the bench could not prove fresh.
+Unchecked: ~/noctule-work/wt/night3/work/actual/packages/desktop-client/src/components/table.test.tsx.

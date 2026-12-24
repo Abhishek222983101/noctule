@@ -1,0 +1,446 @@
+diff --git a/packages/desktop-client/src/components/table.test.tsx b/packages/desktop-client/src/components/table.test.tsx
+index dd73f78..aa71d8f 100644
+--- a/packages/desktop-client/src/components/table.test.tsx
++++ b/packages/desktop-client/src/components/table.test.tsx
+@@ -46,4 +46,27 @@ describe('CellButton', () => {
+     expect(onSelect).toHaveBeenCalledTimes(1);
+     expect(button).toHaveFocus();
+   });
++
++  it.each([
++    ['Enter', 'Enter'],
++    ['Space', ' '],
++  ])('handles %s without also activating a parent key handler', (_, key) => {
++    const onSelect = vi.fn();
++    const onParentKeyDown = vi.fn();
++    render(
++      <TestProviders store={createTestAppStore()}>
++        <div onKeyDown={onParentKeyDown}>
++          <CellButton aria-label={label} onSelect={onSelect}>
++            Details
++          </CellButton>
++        </div>
++      </TestProviders>,
++    );
++    const button = screen.getByRole('button', { name: label });
++
++    fireEvent.keyDown(button, { key });
++
++    expect(onSelect).toHaveBeenCalledTimes(1);
++    expect(onParentKeyDown).not.toHaveBeenCalled();
++  });
+ });
+diff --git a/packages/desktop-client/src/components/table.tsx b/packages/desktop-client/src/components/table.tsx
+index 76765cc..9e1d1dc 100644
+--- a/packages/desktop-client/src/components/table.tsx
++++ b/packages/desktop-client/src/components/table.tsx
+@@ -1,9 +1,7 @@
+ // @ts-strict-ignore
+ import React, {
+-  createContext,
+   forwardRef,
+   useCallback,
+-  useContext,
+   useImperativeHandle,
+   useLayoutEffect,
+   useMemo,
+@@ -528,8 +526,6 @@ export function DeleteCell({ onDelete, style, ...props }: DeleteCellProps) {
+   );
+ }
+ 
+-const TableNavigatorEditingContext = createContext(false);
+-
+ type CellButtonProps = {
+   children: ReactNode;
+   style?: CSSProperties;
+@@ -560,14 +556,10 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+     },
+     ref,
+   ) => {
+-    const isEditingInTableNavigator = useContext(TableNavigatorEditingContext);
+-
+     // This represents a cell that acts like a button: it's clickable,
+     // focusable, etc. The reason we don't use a button is because the
+     // full behavior is undesirable: we have very custom controls and
+-    // focus/active states. When a table navigator is actively editing a
+-    // row, Enter still belongs to the navigator; otherwise Enter and
+-    // Space activate the button like a click.
++    // focus/active states.
+     //
+     // Important behavior:
+     // * Activation keys fire _on key down_ and not on key up. This means
+@@ -586,11 +578,9 @@ export const CellButton = forwardRef<HTMLDivElement, CellButtonProps>(
+         aria-expanded={ariaExpanded}
+         aria-disabled={disabled || undefined}
+         onKeyDown={e => {
+-          if (e.key === 'Enter' && isEditingInTableNavigator) {
+-            return;
+-          }
+           if (e.key === 'Enter' || e.key === 'x' || e.key === ' ') {
+             e.preventDefault();
++            e.stopPropagation();
+             if (!disabled) {
+               onSelect?.(e);
+             }
+@@ -981,6 +971,7 @@ export type TableProps<T extends TableItem = TableItem> = {
+   onKeyDown?: (e: KeyboardEvent) => void;
+   isSelected?: (id: T['id']) => boolean;
+   saveScrollWidth?: (parent, child) => void;
++  'aria-label'?: string;
+ };
+ 
+ export const Table = forwardRef(
+@@ -1004,6 +995,7 @@ export const Table = forwardRef(
+       saveScrollWidth,
+       listContainerRef,
+       onKeyDown,
++      'aria-label': ariaLabel,
+       ...props
+     },
+     ref,
+@@ -1254,94 +1246,90 @@ export const Table = forwardRef(
+     }
+ 
+     return (
+-      <TableNavigatorEditingContext.Provider
+-        value={hasNavigator && editingId != null}
++      <View
++        role={ariaLabel ? 'grid' : undefined}
++        aria-label={ariaLabel}
++        style={{
++          flex: 1,
++          outline: 'none',
++          overflow: 'hidden',
++          ':focus-visible::after': {
++            content: '""',
++            position: 'absolute',
++            inset: 0,
++            border: `2px solid ${theme.formInputBorderSelected}`,
++            pointerEvents: 'none',
++            zIndex: 201,
++          },
++          ...style,
++        }}
++        tabIndex={0}
++        {...navigatorProps}
++        onKeyDown={onContainerKeyDown}
++        data-testid="table"
+       >
++        {headers && (
++          <TableHeader
++            height={rowHeight}
++            {...(Array.isArray(headers) ? { headers } : { children: headers })}
++          />
++        )}
+         <View
+           style={{
+-            flex: 1,
+-            outline: 'none',
+-            overflow: 'hidden',
+-            ':focus-visible::after': {
+-              content: '""',
+-              position: 'absolute',
+-              inset: 0,
+-              border: `2px solid ${theme.formInputBorderSelected}`,
+-              pointerEvents: 'none',
+-              zIndex: 201,
+-            },
+-            ...style,
++            flex: `1 1 ${rowHeight * Math.max(2, items.length)}px`,
++            backgroundColor,
+           }}
+-          tabIndex={0}
+-          {...navigatorProps}
+-          onKeyDown={onContainerKeyDown}
+-          data-testid="table"
+         >
+-          {headers && (
+-            <TableHeader
+-              height={rowHeight}
+-              {...(Array.isArray(headers)
+-                ? { headers }
+-                : { children: headers })}
+-            />
+-          )}
+-          <View
+-            style={{
+-              flex: `1 1 ${rowHeight * Math.max(2, items.length)}px`,
+-              backgroundColor,
+-            }}
+-          >
+-            {isEmpty ? (
+-              getEmptyContent(renderEmpty)
+-            ) : (
+-              <AutoSizer
+-                renderProp={({ width = 0, height = 0 }) => {
+-                  if (width === 0 || height === 0) {
+-                    return null;
+-                  }
++          {isEmpty ? (
++            getEmptyContent(renderEmpty)
++          ) : (
++            <AutoSizer
++              renderProp={({ width = 0, height = 0 }) => {
++                if (width === 0 || height === 0) {
++                  return null;
++                }
+ 
+-                  return (
+-                    <AvoidRefocusScrollProvider>
+-                      <FixedSizeList
+-                        ref={list}
+-                        header={contentHeader}
+-                        innerRef={listContainer}
+-                        outerRef={scrollContainer}
+-                        width={width}
+-                        height={height}
+-                        renderRow={renderRow}
+-                        itemCount={count || items.length}
+-                        itemSize={rowHeight - 1}
+-                        itemKey={
+-                          getItemKey || ((index: number) => items[index].id)
+-                        }
+-                        indexForKey={key =>
+-                          items.findIndex(item => item.id === key)
+-                        }
+-                        initialScrollOffset={
+-                          initialScrollTo.current
+-                            ? getScrollOffset(height, initialScrollTo.current)
+-                            : 0
+-                        }
+-                        overscanCount={5}
+-                        onItemsRendered={onItemsRendered}
+-                        onScroll={onScroll}
+-                      />
+-                    </AvoidRefocusScrollProvider>
+-                  );
+-                }}
+-              />
+-            )}
+-          </View>
+-          {hasNavigator && (
+-            <View
+-              innerRef={focusExit}
+-              tabIndex={-1}
+-              style={{ outline: 'none' }}
++                return (
++                  <AvoidRefocusScrollProvider>
++                    <FixedSizeList
++                      ref={list}
++                      header={contentHeader}
++                      innerRef={listContainer}
++                      outerRef={scrollContainer}
++                      width={width}
++                      height={height}
++                      renderRow={renderRow}
++                      itemCount={count || items.length}
++                      itemSize={rowHeight - 1}
++                      itemKey={
++                        getItemKey || ((index: number) => items[index].id)
++                      }
++                      indexForKey={key =>
++                        items.findIndex(item => item.id === key)
++                      }
++                      initialScrollOffset={
++                        initialScrollTo.current
++                          ? getScrollOffset(height, initialScrollTo.current)
++                          : 0
++                      }
++                      overscanCount={5}
++                      onItemsRendered={onItemsRendered}
++                      onScroll={onScroll}
++                    />
++                  </AvoidRefocusScrollProvider>
++                );
++              }}
+             />
+           )}
+         </View>
+-      </TableNavigatorEditingContext.Provider>
++        {hasNavigator && (
++          <View
++            innerRef={focusExit}
++            tabIndex={-1}
++            style={{ outline: 'none' }}
++          />
++        )}
++      </View>
+     );
+   },
+ ) as <T extends TableItem>(
+diff --git a/packages/desktop-client/src/components/tags/ManageTags.test.tsx b/packages/desktop-client/src/components/tags/ManageTags.test.tsx
+index 9785b04..1e7ea23 100644
+--- a/packages/desktop-client/src/components/tags/ManageTags.test.tsx
++++ b/packages/desktop-client/src/components/tags/ManageTags.test.tsx
+@@ -1,5 +1,5 @@
+ import React from 'react';
+-import { MemoryRouter } from 'react-router';
++import { MemoryRouter, useLocation } from 'react-router';
+ 
+ import { initServer } from '@actual-app/core/platform/client/connection';
+ import type { TagEntity } from '@actual-app/core/types/models';
+@@ -28,6 +28,10 @@ const tags: TagEntity[] = [
+ const createRenameTagMock = () =>
+   vi.fn(async ({ id }: { id: string; tag: string }) => id);
+ 
++function LocationPath() {
++  return <div data-testid="location">{useLocation().pathname}</div>;
++}
++
+ describe('ManageTags', () => {
+   let store: ReturnType<typeof configureTestAppStore>;
+   let renameTag: ReturnType<typeof createRenameTagMock>;
+@@ -44,6 +48,7 @@ describe('ManageTags', () => {
+       <TestProviders store={store} queryClient={queryClient}>
+         <MemoryRouter>
+           <ManageTags />
++          <LocationPath />
+         </MemoryRouter>
+       </TestProviders>,
+     );
+@@ -149,4 +154,58 @@ describe('ManageTags', () => {
+     // editing on to the next row's tag field
+     expect(screen.queryAllByTestId('tag')).toHaveLength(0);
+   });
++
++  it.each([
++    ['Reimbursable', 0, 'Enter', '{Enter}'],
++    ['Reimbursable', 0, 'Space', ' '],
++    ['Work', 1, 'Enter', '{Enter}'],
++    ['Work', 1, 'Space', ' '],
++  ])(
++    'reaches and activates view transactions for #%s by keyboard with %s',
++    async (tagName, rowIndex, _, key) => {
++      const user = userEvent.setup();
++
++      screen.getByRole('button', { name: 'Menu' }).focus();
++      await user.tab();
++      expect(
++        screen.getByRole('button', { name: 'Select all tags' }),
++      ).toHaveFocus();
++      await user.tab();
++      expect(screen.getByRole('grid', { name: 'Tags' })).toHaveFocus();
++
++      await user.keyboard('{Enter}');
++      if (rowIndex > 0) {
++        await user.keyboard('{ArrowDown}');
++      }
++      expect(
++        screen.getByRole('button', { name: `Select tag #${tagName}` }),
++      ).toHaveFocus();
++
++      await user.tab();
++      expect(
++        screen.getByRole('textbox', { name: `Edit tag name for #${tagName}` }),
++      ).toHaveFocus();
++      await user.tab();
++      expect(
++        screen.getByRole('button', { name: `Change color for #${tagName}` }),
++      ).toHaveFocus();
++      await user.tab();
++      expect(
++        screen.getByRole('textbox', {
++          name: `Edit tag description for #${tagName}`,
++        }),
++      ).toHaveFocus();
++      await user.tab();
++
++      const viewTransactions = screen.getByRole('button', {
++        name: `View transactions for #${tagName}`,
++      });
++      expect(viewTransactions).toHaveFocus();
++
++      await user.keyboard(key);
++
++      expect(screen.getByTestId('location')).toHaveTextContent('/accounts');
++      expect(viewTransactions).toHaveFocus();
++    },
++  );
+ });
+diff --git a/packages/desktop-client/src/components/tags/TagEditor.tsx b/packages/desktop-client/src/components/tags/TagEditor.tsx
+index 92c32a1..a6f1716 100644
+--- a/packages/desktop-client/src/components/tags/TagEditor.tsx
++++ b/packages/desktop-client/src/components/tags/TagEditor.tsx
+@@ -10,9 +10,14 @@ import { useUpdateTagMutation } from '#tags';
+ type TagEditorProps = {
+   tag: TagEntity;
+   ref: RefObject<HTMLButtonElement | null>;
++  'aria-label'?: string;
+ };
+ 
+-export const TagEditor = ({ tag, ref }: TagEditorProps) => {
++export const TagEditor = ({
++  tag,
++  ref,
++  'aria-label': ariaLabel,
++}: TagEditorProps) => {
+   const getTagCSS = useTagCSS({ ellipsis: true });
+   const { mutate: updateTag } = useUpdateTagMutation();
+ 
+@@ -25,7 +30,12 @@ export const TagEditor = ({ tag, ref }: TagEditorProps) => {
+         updateTag({ tag: { ...tag, color: color.toString('hex') } });
+       }}
+     >
+-      <Button variant="bare" className={getTagCSS(tag.tag)} ref={ref}>
++      <Button
++        variant="bare"
++        className={getTagCSS(tag.tag)}
++        ref={ref}
++        aria-label={ariaLabel}
++      >
+         {formattedTag}
+       </Button>
+     </ColorPicker>
+diff --git a/packages/desktop-client/src/components/tags/TagRow.tsx b/packages/desktop-client/src/components/tags/TagRow.tsx
+index 9839c56..20c4f9d 100644
+--- a/packages/desktop-client/src/components/tags/TagRow.tsx
++++ b/packages/desktop-client/src/components/tags/TagRow.tsx
+@@ -183,7 +183,11 @@ export const TagRow = memo(
+           />
+         ) : (
+           <Cell width={250} plain style={{ padding: '5px', display: 'block' }}>
+-            <TagEditor tag={tag} ref={colorButtonRef} />
++            <TagEditor
++              tag={tag}
++              ref={colorButtonRef}
++              aria-label={t('Change color for {{name}}', { name: tagName })}
++            />
+           </Cell>
+         )}
+ 
+diff --git a/packages/desktop-client/src/components/tags/TagsHeader.tsx b/packages/desktop-client/src/components/tags/TagsHeader.tsx
+index b12e2c9..76167f5 100644
+--- a/packages/desktop-client/src/components/tags/TagsHeader.tsx
++++ b/packages/desktop-client/src/components/tags/TagsHeader.tsx
+@@ -15,6 +15,9 @@ export function TagsHeader() {
+         exposed
+         focused={false}
+         selected={selectedItems.size > 0}
++        buttonProps={{
++          'aria-label': t('Select all tags'),
++        }}
+         onSelect={e =>
+           dispatchSelected({ type: 'select-all', isRangeSelect: e.shiftKey })
+         }
+diff --git a/packages/desktop-client/src/components/tags/TagsList.tsx b/packages/desktop-client/src/components/tags/TagsList.tsx
+index 6a352ef..7152c4b 100644
+--- a/packages/desktop-client/src/components/tags/TagsList.tsx
++++ b/packages/desktop-client/src/components/tags/TagsList.tsx
+@@ -1,4 +1,5 @@
+ import React from 'react';
++import { useTranslation } from 'react-i18next';
+ 
+ import { theme } from '@actual-app/components/theme';
+ import type { TagEntity } from '@actual-app/core/types/models';
+@@ -21,8 +22,11 @@ export function TagsList({
+   hoveredTag,
+   onHover,
+ }: TagsListProps) {
++  const { t } = useTranslation();
++
+   return (
+     <Table
++      aria-label={t('Tags')}
+       navigator={navigator}
+       items={tags}
+       backgroundColor={theme.tableBackground}

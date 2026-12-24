@@ -2,7 +2,7 @@
 > **Read first, update last.** This is the live checklist. What each part must do: [BUILD-PLAN.md](BUILD-PLAN.md). Tick a line only when its "Done when" was seen, and write the proof next to it.
 > Difficulty: 1 easy, 5 very hard.
 
-**Now:** phases 0 to 6, 8 and 9 are done. The official night (7.3) ran from 15:34 to 21:40 on 23 December, and is closed and checked (7.4). The second night (11.2), the video (12.3) and the posts and forms (12.5) are open.
+**Now:** phases 0 to 9 are done. The second night (7.5) ran from 02:39 to 08:37 on 24 December: 7 dead ends, 3 repaired by Tirion and merged. The first night (7.3) stays as it was.
 
 ## P0 Ground
 - [x] **0.1** Public repository and docs · difficulty 1
@@ -62,7 +62,7 @@
 - [x] **7.2** Start · difficulty 2 · 23 Dec 15:34, 19 jobs, 6.2 hours. A first start at 14:57 was stopped by us after two jobs, for a fault in our listener ([#62](https://github.com/Abhishek222983101/noctule/pull/62))
 - [x] **7.3** Watch, 6 h · difficulty 2 · 6 h 7 min from start to end, not hands off all the way: started again by hand at 18:12, after our film render filled the memory, and at 18:28, after a repair of one function. Both are in [LIMITS](../05-judges/LIMITS.md)
 - [x] **7.4** Close and verify · difficulty 2 · 0 of 9 dead ends opened up; every number counted again from the log ([report](../../runs/2026-12-23-actual/REPORT.md))
-- [ ] **7.5** The night again, with the walk corrected and quicker models · difficulty 3 · [the plan](NIGHT-PLAN.md)
+- [x] **7.5** The night again, with the walk corrected and quicker models · difficulty 3 · [the plan](NIGHT-PLAN.md) · 3 of 7 dead ends opened up; every number counted again from the log ([report](../../runs/2026-12-24-actual/REPORT.md))
 
 ## P8 Report
 - [x] **8.1** Report builder · difficulty 3 · every number comes from the night's folder, a missing one reads "not measured"; read against a real folder, which found three lines our own test night had hidden

@@ -1,0 +1,14 @@
+{
+  "from": "referee",
+  "to": "hands",
+  "job": "tags-open-purchases",
+  "says": "Tirion used its steps up before it finished.",
+  "evidence": [
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/tags/ManageTags.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.tsx",
+    "packages/desktop-client/src/components/table.test.tsx"
+  ],
+  "at": "2026-12-23T22:47:16.606Z",
+  "file": ""
+}

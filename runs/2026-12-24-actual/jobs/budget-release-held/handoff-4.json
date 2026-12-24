@@ -1,0 +1,11 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "budget-release-held",
+  "says": "commit 5869a0bbe7865c12ff7ecddde1b0ebb74f38e363",
+  "evidence": [
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx"
+  ],
+  "at": "2026-12-24T00:37:01.911Z",
+  "file": ""
+}

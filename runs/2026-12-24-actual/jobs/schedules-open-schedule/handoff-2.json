@@ -1,0 +1,14 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "schedules-open-schedule",
+  "says": "commit 8d514d473071a9c984f89ec02b10822cf37c5cba",
+  "evidence": [
+    "packages/desktop-client/src/components/schedules/ScheduleLink.tsx",
+    "packages/desktop-client/src/components/schedules/SchedulesTable.test.tsx",
+    "packages/desktop-client/src/components/schedules/SchedulesTable.tsx",
+    "packages/desktop-client/src/components/table.tsx"
+  ],
+  "at": "2026-12-24T01:46:14.786Z",
+  "file": ""
+}

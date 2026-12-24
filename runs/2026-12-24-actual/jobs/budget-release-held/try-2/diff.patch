@@ -1,0 +1,307 @@
+diff --git a/packages/component-library/src/Popover.tsx b/packages/component-library/src/Popover.tsx
+index 0dd0bf5..fd461ea 100644
+--- a/packages/component-library/src/Popover.tsx
++++ b/packages/component-library/src/Popover.tsx
+@@ -1,4 +1,4 @@
+-import { useCallback, useEffect, useRef } from 'react';
++import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+ import type { ComponentProps } from 'react';
+ import { Popover as ReactAriaPopover } from 'react-aria-components';
+ 
+@@ -38,6 +38,27 @@ export const Popover = ({
+   ...props
+ }: PopoverProps) => {
+   const ref = useRef<HTMLElement>(null);
++  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
++  const wasOpenRef = useRef(false);
++
++  useLayoutEffect(() => {
++    const isOpen = Boolean(props.isOpen);
++    if (props.isNonModal) {
++      if (isOpen && !wasOpenRef.current) {
++        previouslyFocusedRef.current =
++          document.activeElement instanceof HTMLElement
++            ? document.activeElement
++            : null;
++      } else if (!isOpen && wasOpenRef.current) {
++        const previouslyFocused = previouslyFocusedRef.current;
++        previouslyFocusedRef.current = null;
++        if (previouslyFocused?.isConnected) {
++          previouslyFocused.focus();
++        }
++      }
++    }
++    wasOpenRef.current = isOpen;
++  }, [props.isNonModal, props.isOpen]);
+ 
+   const handleFocus = useCallback(
+     (e: FocusEvent) => {
+diff --git a/packages/component-library/src/Popover.web.test.tsx b/packages/component-library/src/Popover.web.test.tsx
+new file mode 100644
+index 0000000..a2286c0
+--- /dev/null
++++ b/packages/component-library/src/Popover.web.test.tsx
+@@ -0,0 +1,60 @@
++import { useRef, useState } from 'react';
++
++import { act, fireEvent, render, screen } from '@testing-library/react';
++
++import { Button } from './Button';
++import { Popover } from './Popover';
++import { View } from './View';
++
++function MenuRow({ name }: { name: string }) {
++  const [open, setOpen] = useState(false);
++  const triggerRef = useRef<HTMLDivElement>(null);
++
++  return (
++    <View ref={triggerRef}>
++      <Button variant="bare" onPress={() => setOpen(true)}>
++        {`Open ${name}`}
++      </Button>
++      <Popover
++        triggerRef={triggerRef}
++        isOpen={open}
++        onOpenChange={setOpen}
++        isNonModal
++      >
++        <Button variant="bare" onPress={() => setOpen(false)}>
++          {`Close ${name}`}
++        </Button>
++      </Popover>
++    </View>
++  );
++}
++
++describe('Popover', () => {
++  it.each(['first', 'second'])(
++    'returns focus to the %s row trigger after a non-modal popup closes',
++    async name => {
++      render(
++        <View>
++          <MenuRow name="first" />
++          <MenuRow name="second" />
++        </View>,
++      );
++      const trigger = screen.getByRole('button', { name: `Open ${name}` });
++      await act(async () => {
++        trigger.focus();
++        fireEvent.click(trigger);
++      });
++      expect(document.activeElement).toBe(trigger);
++
++      const close = screen.getByRole('button', { name: `Close ${name}` });
++      await act(async () => {
++        fireEvent.click(close);
++      });
++
++      expect(
++        screen.queryByRole('button', { name: `Close ${name}` }),
++      ).toBeNull();
++      expect(document.activeElement).toBe(trigger);
++    },
++  );
++});
+diff --git a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudget.tsx b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudget.tsx
+index 8899cf5..9048ac0 100644
+--- a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudget.tsx
++++ b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudget.tsx
+@@ -3,6 +3,7 @@ import type { CSSProperties, MouseEvent } from 'react';
+ 
+ import { Popover } from '@actual-app/components/popover';
+ import { View } from '@actual-app/components/view';
++import * as monthUtils from '@actual-app/core/shared/months';
+ 
+ import { CoverMenu } from '#components/budget/envelope/CoverMenu';
+ import { useEnvelopeSheetValue } from '#components/budget/envelope/EnvelopeBudgetComponents';
+@@ -16,7 +17,7 @@ import { ToBudgetMenu } from './ToBudgetMenu';
+ 
+ type ToBudgetProps = {
+   month: string;
+-  monthName: string;
++  monthName?: string;
+   onBudgetAction: (month: string, action: string, arg?: unknown) => void;
+   prevMonthName: string;
+   style?: CSSProperties;
+@@ -35,6 +36,7 @@ export function ToBudget({
+   const [menuStep, _setMenuStep] = useState<string>('actions');
+   const triggerRef = useRef<HTMLDivElement>(null);
+   const amountRef = useRef<HTMLButtonElement>(null);
++  const resolvedMonthName = monthName ?? monthUtils.format(month, 'MMMM');
+   const format = useFormat();
+ 
+   const ref = useRef<HTMLSpanElement>(null);
+@@ -91,7 +93,7 @@ export function ToBudget({
+             setMenuOpen(true);
+           }}
+           prevMonthName={prevMonthName}
+-          monthName={monthName}
++          monthName={resolvedMonthName}
+           isExpanded={menuOpen}
+           amountRef={amountRef}
+           style={style}
+diff --git a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
+index 51d3ea2..7f1801c 100644
+--- a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
++++ b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
+@@ -124,6 +124,29 @@ describe('ToBudgetAmount', () => {
+     },
+   );
+ 
++  it('derives the month from the sheet when rendered for another month', () => {
++    renderWithProviders(
++      <ToBudgetAmount prevMonthName="Dec" onClick={vi.fn()} />,
++      'budget202402',
++    );
++
++    expect(
++      screen.getByRole('button', { name: 'Open budget menu for February' }),
++    ).toBeInTheDocument();
++  });
++
++  it('derives the month in ToBudget without an explicit month name', () => {
++    sheetValues = budgetValues('budget202402');
++    renderWithProviders(
++      <ToBudget month="2024-02" prevMonthName="Dec" onBudgetAction={vi.fn()} />,
++      'budget202402',
++    );
++
++    expect(
++      screen.getByRole('button', { name: 'Open budget menu for February' }),
++    ).toBeInTheDocument();
++  });
++
+   it('activates with a click, Enter and Space', async () => {
+     const { onClick } = renderAmount();
+     const control = screen.getByRole('button', {
+@@ -206,6 +229,44 @@ describe('ToBudgetAmount menu', () => {
+     await waitFor(() => expect(control).toHaveFocus());
+   });
+ 
++  it('closes with a mouse click and Space, returning focus to the amount', async () => {
++    const { onBudgetAction } = renderToBudget();
++    const control = screen.getByRole('button', {
++      name: 'Open budget menu for January',
++    });
++    await userEvent.click(control);
++    await userEvent.click(
++      await screen.findByRole('button', {
++        name: "Reset next month's buffer",
++      }),
++    );
++    expect(onBudgetAction).toHaveBeenCalledWith('2024-01', 'reset-hold');
++    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
++    await waitFor(() => expect(control).toHaveFocus());
++
++    await userEvent.keyboard(' ');
++    await userEvent.tab();
++    await userEvent.keyboard(' ');
++    expect(onBudgetAction).toHaveBeenCalledTimes(2);
++    await waitFor(() => expect(control).toHaveFocus());
++  });
++
++  it('returns focus when the menu is dismissed with Escape', async () => {
++    renderToBudget();
++    const control = screen.getByRole('button', {
++      name: 'Open budget menu for January',
++    });
++    await userEvent.tab();
++    await userEvent.keyboard('{Enter}');
++    expect(screen.getByRole('menu')).toHaveFocus();
++
++    await userEvent.keyboard('{Escape}');
++
++    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
++    expect(control).toHaveAttribute('aria-expanded', 'false');
++    await waitFor(() => expect(control).toHaveFocus());
++  });
++
+   it('reaches every action by Tab in another month', async () => {
+     renderToBudget({
+       month: '2024-02',
+@@ -286,15 +347,31 @@ describe('ToBudgetAmount menu', () => {
+ 
+ describe('BudgetSummary', () => {
+   it.each([
+-    ['2024-01', 'January', 'budget202401'],
+-    ['2024-02', 'February', 'budget202402'],
++    {
++      month: '2024-01',
++      monthName: 'January',
++      sheetName: 'budget202401',
++      summaryCollapsed: false,
++    },
++    {
++      month: '2024-02',
++      monthName: 'February',
++      sheetName: 'budget202402',
++      summaryCollapsed: false,
++    },
++    {
++      month: '2024-02',
++      monthName: 'February',
++      sheetName: 'budget202402',
++      summaryCollapsed: true,
++    },
+   ])(
+-    'names and focuses the To Budget control for %s',
+-    async (month, monthName, sheetName) => {
++    'names and focuses the To Budget control for $monthName (collapsed: $summaryCollapsed)',
++    async ({ month, monthName, sheetName, summaryCollapsed }) => {
+       sheetValues = budgetValues(sheetName);
+       renderWithProviders(
+         <EnvelopeBudgetProvider
+-          summaryCollapsed={false}
++          summaryCollapsed={summaryCollapsed}
+           onBudgetAction={vi.fn()}
+           onToggleSummaryCollapse={vi.fn()}
+         >
+diff --git a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx
+index 1b79ca7..4c3f080 100644
+--- a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx
++++ b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx
+@@ -8,6 +8,7 @@ import { styles } from '@actual-app/components/styles';
+ import { theme } from '@actual-app/components/theme';
+ import { Tooltip } from '@actual-app/components/tooltip';
+ import { View } from '@actual-app/components/view';
++import * as monthUtils from '@actual-app/core/shared/months';
+ import { css } from '@emotion/css';
+ 
+ import {
+@@ -21,6 +22,14 @@ import { envelopeBudget } from '#spreadsheet/bindings';
+ 
+ import { TotalsList } from './TotalsList';
+ 
++function monthNameFromSheet(sheetName: string): string | undefined {
++  const match = /^budget(\d{4})(\d{2})$/.exec(sheetName);
++  if (!match) {
++    return undefined;
++  }
++  return monthUtils.format(`${match[1]}-${match[2]}`, 'MMMM');
++}
++
+ type ToBudgetAmountProps = {
+   prevMonthName: string;
+   monthName?: string;
+@@ -45,7 +54,9 @@ export function ToBudgetAmount({
+   onContextMenu,
+ }: ToBudgetAmountProps) {
+   const { t } = useTranslation();
+-  const sheetName = useEnvelopeSheetName(envelopeBudget.toBudget);
++  const sheet = useEnvelopeSheetName(envelopeBudget.toBudget);
++  const sheetName = sheet;
++  const rowName = monthName ?? monthNameFromSheet(sheet.sheetName);
+   const sheetValue = useEnvelopeSheetValue({
+     name: envelopeBudget.toBudget,
+     value: 0,
+@@ -130,8 +141,8 @@ export function ToBudgetAmount({
+                 onContextMenu={onContextMenu}
+                 data-cellname={sheetName}
+                 aria-label={
+-                  monthName
+-                    ? t('Open budget menu for {{month}}', { month: monthName })
++                  rowName
++                    ? t('Open budget menu for {{month}}', { month: rowName })
+                     : t('Open budget menu')
+                 }
+                 aria-expanded={isExpanded}

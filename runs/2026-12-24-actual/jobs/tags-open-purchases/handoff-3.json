@@ -1,0 +1,14 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "tags-open-purchases",
+  "says": "commit b62e4d125dd93add740c3fec30b8ac0fd76f2633",
+  "evidence": [
+    "packages/desktop-client/src/components/table.test.tsx",
+    "packages/desktop-client/src/components/table.tsx",
+    "packages/desktop-client/src/components/tags/ManageTags.tsx",
+    "packages/desktop-client/src/components/tags/TagRow.tsx"
+  ],
+  "at": "2026-12-23T22:51:41.159Z",
+  "file": ""
+}

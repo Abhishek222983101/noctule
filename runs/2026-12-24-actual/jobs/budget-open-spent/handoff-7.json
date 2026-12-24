@@ -1,0 +1,11 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "budget-open-spent",
+  "says": "commit 2890d237234e9085b55b245be59a428e3bec0486",
+  "evidence": [
+    "packages/desktop-client/src/components/budget/CategoryMonthRow.tsx"
+  ],
+  "at": "2026-12-24T00:08:56.927Z",
+  "file": ""
+}

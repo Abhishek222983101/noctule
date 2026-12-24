@@ -1,0 +1,13 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "budget-fold-group",
+  "says": "commit b75a1157330286a9edf7c534f175f788162524d6",
+  "evidence": [
+    "packages/desktop-client/src/components/ContextMenu.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.test.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.tsx"
+  ],
+  "at": "2026-12-23T23:27:54.811Z",
+  "file": ""
+}

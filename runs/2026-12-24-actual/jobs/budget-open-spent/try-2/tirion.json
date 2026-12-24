@@ -1,0 +1,20 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.budget-open-spent.t2",
+  "changed": [
+    "packages/desktop-client/src/components/budget/CategoryMonthRow.tsx"
+  ],
+  "requests": 11,
+  "tokensIn": 350714,
+  "tokensOut": 6366,
+  "cachedTokens": 310016,
+  "says": "Fixed the repeated-code issue flagged in the previous attempt.\n\n**What changed**\n- `packages/desktop-client/src/components/budget/CategoryMonthRow.tsx`: extracted the duplicated style block shared by both menu-trigger `View`s into a single `menuTriggerStyle` constant, eliminating the repeated 8 added lines between the notes-button wrapper and the budget-menu wrapper.\n\n**Verification**\n- `yarn workspace @actual-app/web test src/components/budget/envelope/EnvelopeBudgetComponents.test.tsx` — 4 tests passed.\n- `yarn lint` — formatting clean, 0 errors.\n\nNo commit was made. One note of uncertainty: the branch already carried prior commits implementing the keyboard-accessible spent cell and its test (`1da5a94`, `d50b9c7`), so this change only resolves the SonarQube duplication refusal on top of them; if you expected the full implementation in a fresh diff, those commits would need to be included.",
+  "ms": 81365,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 11,
+    "costUsd": 0.01922478
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "from": "referee",
+  "to": "gate",
+  "job": "tags-open-purchases",
+  "says": "pull request #3",
+  "evidence": [
+    "https://github.com/Abhishek222983101/actual/pull/3"
+  ],
+  "at": "2026-12-23T23:14:44.974Z",
+  "file": ""
+}

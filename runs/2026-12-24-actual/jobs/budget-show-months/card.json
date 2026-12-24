@@ -1,0 +1,23 @@
+{
+  "id": "budget-show-months",
+  "goal": "Show three months of the budget side by side",
+  "start": "/budget",
+  "ready": {
+    "text": "Gift"
+  },
+  "mouse": [
+    {
+      "click": "title(Choose the number of months shown at a time) > child(3)"
+    }
+  ],
+  "target": "title(Choose the number of months shown at a time) > child(3)",
+  "mustHear": [
+    "3"
+  ],
+  "finished": {
+    "there": "text(February)",
+    "after": "reload"
+  },
+  "cause": "packages/desktop-client/src/components/budget/MonthCountSelector.tsx",
+  "by": "hand"
+}

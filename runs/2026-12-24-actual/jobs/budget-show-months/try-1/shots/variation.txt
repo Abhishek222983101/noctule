@@ -1,0 +1,4 @@
+The variation was the job for: Show two months of the budget side by side
+Target: title(Choose the number of months shown at a time) > child(2)
+The sweep said finished. Arrived at "Show 2 months" after 20 Tab presses and 12 arrow presses. The job finished: "text(February)" is still there after the reload.
+The walk pressed Tab 20 times and the arrows 12 times.

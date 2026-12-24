@@ -1,0 +1,4 @@
+The variation was the job for: Fold away the Usual Expenses group
+Target: text(Usual Expenses)
+The sweep said finished. Arrived at "Collapse Usual Expenses" after 40 Tab presses and 12 arrow presses. The job finished: "row(Food)" is gone after the reload.
+The walk pressed Tab 40 times and the arrows 12 times.

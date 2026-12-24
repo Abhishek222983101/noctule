@@ -117,10 +117,10 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
             <Stop n={2} time="30 seconds, here" who="ear" title="Hear what the agent heard" see="Orca, a real screen reader, on the real budget app. Turn the sound on in the bar: it is the same voice, saying the recorded words.">
               <Out to="/#listen">Play both recordings</Out>
             </Stop>
-            <Stop n={3} time="1 minute, on GitHub" who="gate" title="See SonarQube say no to a repair that worked" see="17.1% copied lines, limit 3%: refused. The next try had 1.2% and passed. In the second link its unchanged gate refuses a new control because no key reaches it. The third is a repair by Tirion that passed all seven checks and was merged, in the rehearsal before the night.">
-              <Out to={`${FORK}/pull/1`}>The repair, refused and passed</Out>
+            <Stop n={3} time="1 minute, on GitHub" who="gate" title="See SonarQube say no to a repair that worked" see="4.3% copied lines, limit 3%: refused, in the middle of the night. Tirion’s next version had 2.1%, passed and was merged. In the second link SonarQube’s unchanged gate refuses a new control because no key reaches it. The third is another repair of the same night, merged after all seven checks.">
+              <Out to={`${FORK}/pull/4`}>The repair, refused, then merged</Out>
               <Out to={`${REPO}/pull/${deadEndGate.pullRequest}`}>The dead end, refused</Out>
-              <Out to={`${FORK}/pull/2`}>The repair, merged</Out>
+              <Out to={`${FORK}/pull/3`}>Another repair, merged</Out>
             </Stop>
             <Stop n={4} time="1 minute, here" who="night-desk" title="Read the morning report" see={`What opened up, what was refused, what needs a person. Every number leads to a line in the log.${report.trial ? " Until the real night ends it shows a trial night, and says so." : ""}`}>
               <Out to="/morning/">Open the report</Out>
@@ -165,9 +165,9 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
             <li>
               <b>25</b>
               <h3>Tirion and SonarQube</h3>
-              <p>Tirion built a good part of the crew and writes each repair of the night. Our hook refuses its “done” until the job works by keyboard. SonarQube reads each commit, with its own gate unchanged. In the rehearsal one repair passed all seven checks and was merged on our fork; in the night itself none was ready in time.</p>
+              <p>Tirion built a good part of the crew and writes each repair of the night. Our hook refuses its “done” until the job works by keyboard. SonarQube reads each commit, with its own gate unchanged. In the night, three repairs by Tirion passed all seven checks and were merged on our fork. One of them only after SonarQube had refused its first version.</p>
               <p>
-                <Out to={`${FORK}/pull/2`}>Tirion’s repair on the real app, merged</Out>
+                <Out to={`${FORK}/pull/4`}>Tirion’s repair on the real app, merged</Out>
                 <Out to={doc("docs/05-judges/evidence/till-price/stop.jsonl")}>“Done” refused, then allowed</Out>
                 <Out to={`${REPO}/commits/main`}>Commits with their Tirion session</Out>
                 <Out to={`${REPO}/pulls?q=is%3Apr+is%3Amerged`}>Every merged pull request</Out>
@@ -182,7 +182,8 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
                 {kills.nights} trial nights, killed {kills.cuts} times: {kills.good} ended well, {kills.twice} things happened twice. Steps, tools, goals, handoffs and verdicts are Omega’s own parts.
               </p>
               <p>
-                <Out to={doc("runs/2026-12-23-actual/night.jsonl")}>The night’s log, 6 h 7 min</Out>
+                <Out to={doc("runs/2026-12-23-actual/night.jsonl")}>First night’s log, 6 h 7 min</Out>
+                <Out to={doc("runs/2026-12-24-actual/night.jsonl")}>Second night’s log, 5 h 57 min</Out>
                 <Out to={doc("docs/05-judges/evidence/kills.json")}>Every cut</Out>
                 <Out to={doc("src/night/driver.ts")}>The task tree</Out>
                 <Out to={doc("src/night/crew.ts")}>The society of seven</Out>
@@ -201,7 +202,7 @@ export function Judges({ story, report }: { story: Facts; report: PageReport }) 
             <li>
               <b>20</b>
               <h3>Would a team leave it running?</h3>
-              <p>It works in a copy, may not move one pixel, and asks when it is unsure. What went wrong for us is written down, including the night we had to start again by hand.</p>
+              <p>It works in a copy, may not move one pixel, and asks when it is unsure. What went wrong for us is written down, including both times we stopped the night by hand.</p>
               <p>
                 <Out to={doc("docs/02-architecture/THREAT-MODEL.md")}>What it may not touch</Out>
                 <Out to={doc("docs/05-judges/LIMITS.md")}>Limits, said straight</Out>

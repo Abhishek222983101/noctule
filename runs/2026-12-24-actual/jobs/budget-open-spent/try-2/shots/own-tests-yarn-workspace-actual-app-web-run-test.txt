@@ -1,0 +1,1027 @@
+$ yarn workspace @actual-app/web run test
+RUN  v5.0.4 ~/noctule-work/actual/packages/desktop-client
+stderr | src/components/mobile/transactions/CalculatorAmountInput.test.tsx > CalculatorAmountInput > fills in from the cents again once the edit has ended
+An update to CalculatorAmountInput inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > points out the focused transaction for a while
+An update to FixedSizeList inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(UnexposedCellContent) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(UnexposedCellContent) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(UnexposedCellContent) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(UnexposedCellContent) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(UnexposedCellContent) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PrivacyFilter inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > points out the focused transaction for a while
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > transactions table shows the correct data
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > Group column > group column is hidden by default
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > Group column > group column header renders when showGroup is true
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > Group column > group cell shows the correct group name
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > Group column > group column renders for child transactions as well
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✓ src/queries/pagedQuery.test.ts (17 tests) 4073ms
+✓ pagedQuery (17)
+✓ cancels existing requests 506ms
+✓ reruns if data changes in the middle of *any* request 1002ms
+✓ pagedQuery refetches all paged data on update 612ms
+✓ pagedQuery fetches up to a specific row 1049ms
+✓ pagedQuery fetches up to a row through a sync arriving early 357ms
+✓ pagedQuery fetches up to a row through a sync arriving late 359ms
+✓ src/components/mobile/transactions/CalculatorAmountInput.test.tsx (27 tests) 5142ms
+✓ CalculatorAmountInput (20)
+✓ enters amounts cents-first but leaves a multiplier as typed 724ms
+✓ takes the digits before the decimal key as whole units 328ms
+✓ backspaces decimals to zero, then the whole units 337ms
+✓ replaces a selected operand with zero 393ms
+✓ with a space-comma number format (2)
+✓ has a decimal key that matches the number format 333ms
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > keybinding escape resets the value
+A props object containing a "key" prop is being spread into JSX:
+let props = {key: someKey, id: ..., role: ..., aria-selected: ..., onMouseMove: ..., onMouseDown: ..., onClick: ..., highlighted: ..., embedded: ...};
+<SplitTransactionButton {...props} />
+React keys must be passed directly to JSX without using spread:
+let props = {id: ..., role: ..., aria-selected: ..., onMouseMove: ..., onMouseDown: ..., onClick: ..., highlighted: ..., embedded: ...};
+<SplitTransactionButton key={someKey} {...props} />
+✓ src/components/mobile/accounts/AccountsPage.test.tsx (19 tests) 3338ms
+✓ AccountsPage (19)
+✓ shows the total of all accounts in the summary row 480ms
+✓ src/components/manager/CreateBudget.test.tsx (35 tests) 10246ms
+✓ CreateBudget (35)
+✓ asks the server again before refusing an encrypted budget, and still wants its password 904ms
+✓ keeps what was asked of a server that answers again when the budget is made 524ms
+✓ takes back a budget whose encryption setup fails outright 421ms
+✓ does not ask the server about a budget its name already rules out 508ms
+✓ makes no encrypted budget that does not reach the server 439ms
+✓ comes back as it was left when the budget could not be made 425ms
+✓ takes back a budget whose encryption could not be set up, and shares it with nobody 484ms
+✓ says so when a budget without its encryption could not be taken back 431ms
+✓ keeps a budget whose key was saved before its upload failed 562ms
+✓ leaves what it said of the password when a user is picked 345ms
+✓ keeps the encryption password out of what the store is handed 429ms
+✓ makes no encrypted budget while the server cannot be reached, last known to be online 614ms
+✓ makes no encrypted budget while the server cannot be reached, last known to be offline 563ms
+✓ src/components/autocomplete/PayeeAutocomplete.test.tsx (25 tests) 3103ms
+✓ PayeeAutocomplete with a payee set and nothing typed (16)
+✓ plain list, ArrowDown 1 time(s), Tab takes the highlighted row 341ms
+stderr | src/components/tags/ManageTags.test.tsx > ManageTags > reaches and activates view transactions for #Reimbursable by keyboard with 0
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/tags/ManageTags.test.tsx > ManageTags > reaches and activates view transactions for #Reimbursable by keyboard with 0
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/tags/ManageTags.test.tsx > ManageTags > reaches and activates view transactions for #Work by keyboard with 1
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/tags/ManageTags.test.tsx > ManageTags > reaches and activates view transactions for #Work by keyboard with 1
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Button) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✓ src/components/reports/reports/monte-carlo/monteCarloSimulation.test.ts (160 tests) 2827ms
+✓ runMonteCarloSimulation (114)
+✓ block bootstrap model (6)
+✓ continues to the next year about as often as the block length implies 490ms
+✓ src/components/tags/ManageTags.test.tsx (9 tests) 3417ms
+✓ ManageTags (9)
+✓ offers renaming from the selection menu for a single tag 628ms
+✓ reaches and activates view transactions for #Reimbursable by keyboard with 0 590ms
+✓ reaches and activates view transactions for #Reimbursable by keyboard with 0 551ms
+✓ reaches and activates view transactions for #Work by keyboard with 1 496ms
+✓ reaches and activates view transactions for #Work by keyboard with 1 362ms
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > adding a new transaction works
+Cannot update a component (`LiveTransactionTable`) while rendering a different component (`TransactionTable`). To locate the bad setState() call inside `TransactionTable`, follow the stack trace as described in https://react.dev/link/setstate-in-render
+✓ src/components/mobile/tags/MobileTagsPage.test.tsx (13 tests) 3072ms
+✓ MobileTagsPage (13)
+✓ renders the header, search box and add button 464ms
+✓ filters tags by name 427ms
+✓ filters tags by description and ignores a leading hash 670ms
+✓ keeps the filter in the URL and carries it to the edit page 326ms
+✓ shows an undo toast for every delete when several run at once 332ms
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > selecting split after visiting payment keeps focus on the parent payment field
+An update to DisplayPayeeProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > selecting split after visiting payment keeps focus on the parent payment field
+An update to DisplayPayeeProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/mobile/tags/MobileTagEditPage.test.tsx > MobileTagEditPage > keeps the form while the tag refetches between the two saves
+Error updating tag: Error: update failed
+at ~/noctule-work/actual/packages/desktop-client/src/components/mobile/tags/MobileTagEditPage.test.tsx:355:18
+at ~/noctule-work/actual/node_modules/@testing-library/react/dist/act-compat.js:47:24
+at process.env.NODE_ENV.exports.act (~/noctule-work/actual/node_modules/react/cjs/react.development.js:890:22)
+at Proxy.<anonymous> (~/noctule-work/actual/node_modules/@testing-library/react/dist/act-compat.js:46:25)
+at ~/noctule-work/actual/packages/desktop-client/src/components/mobile/tags/MobileTagEditPage.test.tsx:354:11
+at async file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20
+stderr | src/components/mobile/tags/MobileTagEditPage.test.tsx > MobileTagEditPage > saves nothing and keeps the typed values when the rename fails
+Error renaming tag: Error: A tag with that name already exists
+at ~/noctule-work/actual/packages/desktop-client/src/components/mobile/tags/MobileTagEditPage.test.tsx:373:31
+at Mock (file://~/noctule-work/actual/node_modules/vitest/dist/chunks/spy.DDMXghXv.js:353:40)
+at Object._temp3 [as mutationFn] (~/noctule-work/actual/packages/desktop-client/src/tags/mutations.ts:100:20)
+at Object.fn (file://~/noctule-work/actual/node_modules/@tanstack/query-core/build/modern/mutation.js:155:25)
+at run (file://~/noctule-work/actual/node_modules/@tanstack/query-core/build/modern/retryer.js:123:46)
+at Object.start (file://~/noctule-work/actual/node_modules/@tanstack/query-core/build/modern/retryer.js:159:20)
+at Mutation.execute (file://~/noctule-work/actual/node_modules/@tanstack/query-core/build/modern/mutation.js:192:31)
+at ~/noctule-work/actual/packages/desktop-client/src/components/mobile/tags/MobileTagEditPage.tsx:221:9
+at withUndoReturningTo (~/noctule-work/actual/packages/desktop-client/src/components/mobile/tags/MobileTagEditPage.tsx:170:7)
+at onSave (~/noctule-work/actual/packages/desktop-client/src/components/mobile/tags/MobileTagEditPage.tsx:219:21)
+✓ src/components/mobile/tags/MobileTagEditPage.test.tsx (20 tests) 1998ms
+✓ MobileTagEditPage (18)
+✓ creates a tag, turning spaces into dashes, and clears the filter 307ms
+✓ src/components/modals/TagColorModal.test.tsx (7 tests) 2017ms
+✓ TagColorModal (7)
+✓ shows a preview, the theme default row and every palette color 449ms
+✓ applies a picked swatch and closes 424ms
+✓ resets to the theme default and closes 434ms
+✓ applies a typed hex color without closing until Enter 447ms
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > Schedule button for future-dated new transactions > hides the Schedule button for a non-future-dated new transaction
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✓ src/hooks/useNewsFeed.test.ts (4 tests) 2164ms
+✓ useNewsFeed (4)
+✓ reports an unavailable feed when it cannot be downloaded 1064ms
+✓ reports an unsupported feed when the format is not understood 1009ms
+✓ src/components/mobile/payees/MobilePayeesPage.test.tsx (12 tests) 2115ms
+✓ MobilePayeesPage (12)
+✓ renders payees page with header 339ms
+✓ filters payees by search term 335ms
+✓ shows empty state when no payees match filter 312ms
+✓ src/components/reports/TagScopeSelector.test.tsx (7 tests) 2208ms
+✓ TagScopeSelector (7)
+✓ does not change an untouched saved scope [ 'red-id', 'circle-id', 'blue-id' ] 462ms
+✓ can remove and reselect a tag without changing its ID 414ms
+✓ searches tags and summarizes a selected singleton 421ms
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > ctrl/cmd+enter adds transaction and closes form
+Render methods should be a pure function of props and state; triggering nested component updates from render is not allowed. If necessary, trigger nested updates in componentDidUpdate.
+Check the render method of TransactionTable.
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > ctrl/cmd+enter adds transaction and closes form
+A component suspended inside an `act` scope, but the `act` call was not awaited. When testing React components that depend on asynchronous data, you must await the result:
+await act(() => ...)
+✓ src/components/filters/FiltersMenu.test.tsx (14 tests) 1731ms
+✓ FilterEditor amount sign (2)
+✓ submits a positive amount for a filter created without a value 492ms
+stderr | src/components/modals/GoCardlessExternalMsgModal.test.tsx > GoCardlessExternalMsgModal - Country Auto-selection > should pre-select country based on browser timezone
+An update to GoCardlessExternalMsgModal inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to GoCardlessExternalMsgModal inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/modals/GoCardlessExternalMsgModal.test.tsx > GoCardlessExternalMsgModal - Country Auto-selection > should pre-select country based on locale when timezone is not in EU
+An update to GoCardlessExternalMsgModal inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to GoCardlessExternalMsgModal inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/modals/GoCardlessExternalMsgModal.test.tsx > GoCardlessExternalMsgModal - Country Auto-selection > should prioritize timezone over locale
+An update to GoCardlessExternalMsgModal inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to GoCardlessExternalMsgModal inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > ctrl/cmd+click on add button adds transaction and closes form
+An update to Transaction inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Transaction inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Transaction inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/modals/GoCardlessExternalMsgModal.test.tsx > GoCardlessExternalMsgModal - Bank list errors > ignores the response of a request the user has already superseded
+An update to SingleAutocomplete inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SingleAutocomplete inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SingleAutocomplete inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SingleAutocomplete inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Input) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Input) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SingleAutocomplete inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Input) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to ForwardRef(Input) inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/modals/GoCardlessExternalMsgModal.test.tsx > GoCardlessExternalMsgModal - Bank list errors > ignores the response of a request the user has already superseded
+A component suspended inside an `act` scope, but the `act` call was not awaited. When testing React components that depend on asynchronous data, you must await the result:
+await act(() => ...)
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > pressing the mouse on the running balance pauses row drag so the text can be selected
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to SchedulesProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > transaction can be split, updated, and deleted
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > transaction can be split, updated, and deleted
+An update to FixedSizeList inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > transaction can be split, updated, and deleted
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > transaction can be split, updated, and deleted
+An update to DisplayPayeeProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > transaction can be split, updated, and deleted
+An update to DisplayPayeeProvider inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✓ src/queries/liveQuery.test.ts (9 tests) 1722ms
+✓ liveQuery (9)
+✓ cancels existing requests 507ms
+✓ reruns if data changes in the middle of *any* request 1002ms
+✓ src/components/modals/GoCardlessExternalMsgModal.test.tsx (11 tests) 1630ms
+✓ src/components/settings/ThemeInstaller.test.tsx (20 tests) 1782ms
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > distributing a split whose children cancel out distributes evenly
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✓ src/components/modals/AccountGroupMenuModal.test.tsx (9 tests) 1488ms
+✓ AccountGroupMenuModal (9)
+✓ renames the group from the title 497ms
+stderr | src/components/autocomplete/CategoryAutocomplete.test.tsx > CategoryAutocomplete with a category set and nothing typed > ArrowDown 3 time(s), Tab takes the highlighted row
+A props object containing a "key" prop is being spread into JSX:
+let props = {key: someKey, id: ..., role: ..., aria-selected: ..., onMouseMove: ..., onMouseDown: ..., onClick: ..., highlighted: ..., embedded: ...};
+<SplitTransactionButton {...props} />
+React keys must be passed directly to JSX without using spread:
+let props = {id: ..., role: ..., aria-selected: ..., onMouseMove: ..., onMouseDown: ..., onClick: ..., highlighted: ..., embedded: ...};
+<SplitTransactionButton key={someKey} {...props} />
+stderr | src/components/transactions/TransactionsTable.test.tsx > Transactions > transaction with splits shows 0 in correct column
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to $542a13ca2fa5b484$var$PopoverInner inside a test was not wrapped in act(...).
+When testing, code that causes React state updates should be wrapped into act(...):
+act(() => {
+/* fire events that update state */
+});
+/* assert on the output */
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+✓ src/components/autocomplete/CategoryAutocomplete.test.tsx (6 tests) 1377ms
+✓ CategoryAutocomplete with a category set and nothing typed (6)
+✓ ArrowDown 3 time(s), Tab takes the highlighted row 452ms
+✓ src/components/common/CalculatorButtons.test.tsx (14 tests) 1368ms
+✓ src/components/modals/ImportTransactionsModal/ImportTransactionsModal.test.tsx (7 tests) 1184ms
+✓ ImportTransactionsModal (7)
+✓ uses the selected file for option-driven re-parses and performs only one parse on file selection 802ms
+✓ src/components/modals/NewAccountGroupModal.test.tsx (3 tests) 798ms
+✓ NewAccountGroupModal (3)
+✓ creates the group 414ms
+✓ src/components/accounts/Reconcile.test.tsx (14 tests) 804ms
+✓ src/components/transactions/TransactionsTable.test.tsx (65 tests | 1 skipped) 34717ms
+✓ Transactions (62)
+✓ keybindings enter/tab/alt should move around 2108ms
+✓ keybinding escape resets the value 1066ms
+✓ invalid arithmetic in debit preserves the amount and allows correction 577ms
+✓ invalid arithmetic in credit preserves the amount and allows correction 488ms
+✓ text fields save when moved away from 2024ms
+✓ a note with line breaks is not changed by focusing it 775ms
+✓ a note with leading and trailing whitespace is not changed by focusing it 648ms
+✓ editing a note with line breaks saves them as spaces 307ms
+✓ dropdown automatically opens and can be filtered 568ms
+✓ dropdown selects an item with keyboard 761ms
+✓ dropdown selects an item when clicking 303ms
+✓ dropdown hovers but doesn't change value 529ms
+✓ dropdown payee displays on new transaction with account list column 507ms
+✓ dropdown escape resets the value 363ms
+✓ adding a new transaction works 750ms
+✓ clicking cleared while editing the amount keeps the amount 488ms
+✓ adding a new split transaction works 1263ms
+✓ selecting split with the keyboard keeps focus on the parent payment field 494ms
+✓ selecting split after visiting payment keeps focus on the parent payment field 673ms
+✓ tab from the parent cleared field focuses the first split child 972ms
+✓ escape closes the new transaction rows 458ms
+✓ Schedule button for future-dated new transactions (9)
+✓ shows the Schedule button for a future-dated new transaction 358ms
+✓ creates a schedule directly when the date is within the upcoming window 503ms
+✓ opens the convert-to-schedule modal when the date is beyond the upcoming window 594ms
+✓ confirming the modal creates a schedule 733ms
+✓ cancelling the modal keeps the transaction without creating a schedule 573ms
+✓ ctrl/cmd+shift+enter creates a schedule when the date is within the upcoming window 499ms
+✓ ctrl/cmd+shift+enter opens the convert-to-schedule modal when the date is beyond the upcoming window 639ms
+✓ ctrl/cmd+shift+enter does nothing for a non-future-dated transaction 540ms
+✓ ctrl/cmd+enter adds transaction and closes form 743ms
+✓ ctrl/cmd+enter saves amount value when pressed immediately after typing 582ms
+✓ ctrl/cmd+click on add button adds transaction and closes form 651ms
+✓ transaction can be split, updated, and deleted 1035ms
+✓ distributing a new split fills every empty child 1175ms
+✓ distributing a new split ignores rule results that arrive after cancel 963ms
+✓ distributing a split whose children cancel out distributes evenly 1407ms
+✓ transaction with splits shows 0 in correct column 867ms
+✓ Tag Autocomplete (5)
+✓ adding a tag at the end of the note 412ms
+✓ adding a tag at the start of the note 393ms
+✓ adding a tag in the middle of the note 579ms
+✓ select a tag with both Tab and Enter 691ms
+✓ creating a new tag via the autocomplete 567ms
+✓ Notes tooltip (2)
+✓ shows the full note and renders tags when the note is truncated 578ms
+✓ does not show a tooltip when the note fits without truncation 751ms
+✓ src/components/autocomplete/AccountAutocomplete.test.tsx (6 tests) 1070ms
+✓ AccountAutocomplete with an account set and nothing typed (6)
+✓ ArrowDown 1 time(s), Tab takes the highlighted row 364ms
+✓ src/components/modals/AccountGroupsModal/AccountGroupPickerSheet.test.tsx (6 tests) 1065ms
+✓ AccountGroupPickerSheet (6)
+✓ marks the group the account is in 367ms
+✓ src/components/payees/SelectedPayeesButton.test.tsx (7 tests) 676ms
+✓ src/components/mobile/accounts/AllAccountTransactions.test.tsx (3 tests) 919ms
+✓ AllAccountTransactions (3)
+✓ applies drill-down filters once and keeps the search on top of them 474ms
+✓ re-applies a restored search once slow drill-down filters load 371ms
+✓ src/hooks/useBalanceForecast.test.ts (14 tests) 889ms
+✓ src/components/modals/EnvelopeBalanceMenuModal.test.tsx (10 tests) 855ms
+✓ EnvelopeBalanceMenuModal (10)
+✓ shows the goal status, progress and funds the shortfall 332ms
+✓ src/components/modals/manager/DeleteFileModal.test.tsx (4 tests) 890ms
+✓ DeleteFileModal (4)
+✓ explains a copy the browser keeps out of reach and removes it once asked to 416ms
+✓ src/components/formula/FormulaEditor.test.tsx (2 tests) 809ms
+✓ FormulaEditor timeframe picker (2)
+✓ uses the month picker for a year-month timeframe 636ms
+✓ src/components/banksync/AutomaticSyncSettings.test.tsx (9 tests) 936ms
+✓ src/components/accounts/AccountSyncCheck.test.tsx (5 tests) 822ms
+✓ AccountSyncCheck (5)
+✓ renders clear error message and Configure button when GoCardless credentials are missing 397ms
+✓ src/components/modals/CategoryGroupMenuModal.test.tsx (4 tests) 761ms
+✓ CategoryGroupMenuModal (4)
+✓ applies templates to an expense group in an envelope budget 444ms
+✓ src/components/settings/Themes.test.tsx (6 tests) 583ms
+✓ ThemeSettings (6)
+✓ built-in theme selection preserves override (1)
+✓ does not call setCustomCssOverride when switching to a built-in theme 307ms
+✓ src/components/mobile/transactions/TransactionListWithBalances.test.tsx (4 tests) 649ms
+✓ TransactionListWithBalances (4)
+✓ keeps the search after editing a transaction and going back 420ms
+✓ src/components/modals/SimpleFinInitialiseModal.test.tsx (3 tests) 631ms
+✓ removes both budget credentials before reporting a successful global switch 353ms
+✓ src/components/news/NotificationsPage.test.tsx (5 tests) 567ms
+✓ NotificationsPage (5)
+✓ renders entries with markdown, dates and links, and marks them seen 481ms
+✓ src/hooks/useFormulaExecution.test.ts (9 tests) 561ms
+✓ src/components/FatalError.test.tsx (9 tests) 528ms
+✓ src/components/reports/graphs/BudgetAnalysisGraph.test.tsx (5 tests) 520ms
+✓ src/components/modals/EnableBankingInitialiseModal.test.tsx (1 test) 456ms
+✓ stays open and shows the reason when the server rejects the credentials 452ms
+✓ src/components/settings/SidebarSettings.test.tsx (2 tests) 601ms
+✓ SidebarSettings (2)
+✓ opens a hidden reports page from its row 491ms
+✓ src/components/autocomplete/TagMultiAutocomplete.test.tsx (1 test) 486ms
+✓ TagMultiAutocomplete (1)
+✓ preserves filter tag IDs and order while adding and removing tags 483ms
+✓ src/components/reports/CategorySelector.test.tsx (5 tests) 411ms
+✓ src/style/customThemes.test.ts (223 tests) 464ms
+✓ embedThemeFonts (7)
+✓ should reject when total font size exceeds budget 400ms
+✓ src/components/modals/EnableBankingExternalMsgModal.test.tsx (2 tests) 489ms
+✓ shows the reason when Enable Banking refuses to list banks 333ms
+✓ src/components/reports/graphs/SankeyGraph.test.tsx (13 tests) 391ms
+✓ src/components/settings/AppLockSettings.test.tsx (4 tests) 378ms
+✓ src/components/budget/envelope/EnvelopeBudgetComponents.test.tsx (4 tests) 598ms
+✓ ExpenseCategoryMonth spent cell (4)
+✓ names the spent control for its category and reaches it by keyboard 392ms
+✓ src/components/news/NotificationsButton.test.tsx (4 tests) 234ms
+✓ src/components/settings/ApiKeys.test.tsx (7 tests) 392ms
+✓ src/components/budget/BalanceWithCarryover.test.tsx (27 tests) 570ms
+✓ src/components/settings/SettingsNav.test.tsx (5 tests) 383ms
+✓ src/components/budget/envelope/BalanceMovementMenu.test.tsx (4 tests) 284ms
+✓ src/hooks/useAutomaticBankSync.test.ts (21 tests) 300ms
+✓ src/components/mobile/MobileForms.test.tsx (5 tests) 296ms
+✓ src/components/mobile/transactions/FocusableAmountInput.test.tsx (7 tests) 305ms
+✓ src/components/filters/useCloseOnClickOutsidePopovers.test.tsx (5 tests) 300ms
+✓ src/components/mobile/budget/ExpenseCategoryListItem.test.tsx (1 test) 430ms
+✓ ExpenseCategoryListItem (1)
+✓ funds the goal from To Budget through the envelope balance menu 426ms
+✓ src/components/manager/subscribe/Error.test.tsx (4 tests) 304ms
+✓ src/components/budget/tracking/TrackingBudgetComponents.test.tsx (5 tests) 429ms
+✓ src/components/util/AmountInput.test.tsx (1 test) 230ms
+✓ src/hooks/useDashboardPages.test.ts (4 tests) 261ms
+✓ src/components/formula/formulaBadgeRanges.test.ts (16 tests) 182ms
+✓ src/components/budget/SidebarGroup.test.tsx (1 test) 299ms
+✓ src/components/modals/EnvelopeIncomeBalanceMenuModal.test.tsx (1 test) 330ms
+✓ EnvelopeIncomeBalanceMenuModal (1)
+✓ ignores a goal left on the income category by a tracking budget 325ms
+✓ src/components/budget/SidebarCategory.test.tsx (1 test) 319ms
+✓ SidebarCategory context menu (1)
+✓ opens after the category has been renamed 316ms
+✓ src/hooks/useNewsNotification.test.tsx (4 tests) 211ms
+✓ src/components/settings/AuthSettings.test.tsx (6 tests) 243ms
+✓ src/hooks/useTemplateMigration.test.ts (7 tests) 219ms
+✓ src/components/reports/spreadsheets/sankey-spreadsheet.test.ts (119 tests) 291ms
+✓ src/components/Notifications.test.tsx (2 tests) 183ms
+✓ src/components/table.test.tsx (5 tests) 172ms
+✓ src/hooks/useMetaThemeColor.test.ts (10 tests) 164ms
+✓ src/hooks/useSpreadsheet.test.tsx (1 test) 172ms
+✓ src/components/reports/Change.test.tsx (4 tests) 162ms
+✓ src/components/reports/reports/Crossover.test.tsx (3 tests) 136ms
+✓ src/components/reports/graphs/StackedBarGraph.test.tsx (7 tests) 154ms
+✓ src/components/mobile/PullToRefresh.test.tsx (2 tests) 176ms
+✓ src/hooks/useRefEventListener.test.ts (9 tests) 157ms
+✓ src/prefs/prefsSlice.test.ts (2 tests) 129ms
+✓ src/components/reports/spreadsheets/categoryRows.test.ts (43 tests) 150ms
+✓ src/hooks/useAppLockStatus.test.ts (4 tests) 142ms
+✓ src/components/reports/MatchedFontSize.test.tsx (9 tests) 71ms
+✓ src/components/reports/ReportCard.test.tsx (3 tests) 163ms
+✓ src/components/mobile/MobileNavTabs.test.tsx (3 tests) 96ms
+✓ src/components/reports/reports/CustomReportListCards.test.tsx (5 tests) 112ms
+✓ src/hooks/useAndroidBackButton.test.ts (5 tests) 84ms
+✓ src/components/mobile/ActionableGridListItem.test.tsx (1 test) 72ms
+✓ src/components/formula/formulaCatalog.test.ts (9 tests) 56ms
+✓ src/components/Background.test.tsx (1 test) 53ms
+✓ src/components/common/FormattedList.test.tsx (2 tests) 54ms
+✓ src/components/reports/spreadsheets/age-of-money-spreadsheet.test.ts (52 tests) 44ms
+✓ src/components/budget/util.test.ts (28 tests) 51ms
+✓ src/components/accounts/Balance.test.tsx (4 tests) 96ms
+✓ src/components/reports/spreadsheets/custom-spreadsheet.test.ts (5 tests) 36ms
+✓ src/util/popoverSelectors.test.ts (3 tests) 59ms
+✓ src/hooks/useIsInViewport.test.ts (4 tests) 42ms
+✓ src/hooks/useSidebarMenu.test.tsx (4 tests) 39ms
+✓ src/hooks/useOnVisible.test.ts (9 tests) 33ms
+✓ src/components/tour/steps.test.ts (8 tests) 21ms
+✓ src/util/budgetFormats.test.ts (28 tests) 33ms
+✓ src/components/reports/spreadsheets/spending-spreadsheet.integration.test.ts (1 test) 37ms
+✓ src/components/sort.test.tsx (2 tests) 28ms
+✓ src/components/reports/spreadsheets/countFilteredIntervals.test.ts (20 tests) 20ms
+✓ src/hooks/useFormat.test.ts (1 test) 26ms
+✓ src/hooks/useSelected.test.ts (3 tests) 26ms
+✓ src/hooks/useSchedules.test.ts (4 tests) 34ms
+✓ src/hooks/useContextMenu.test.ts (5 tests) 33ms
+✓ src/components/tour/TourProvider.test.tsx (2 tests) 25ms
+✓ src/components/reports/reports/Sankey.test.ts (7 tests) 30ms
+✓ src/components/modals/ImportTransactionsModal/utils.test.ts (113 tests) 22ms
+✓ src/components/reports/dateRangePresets.test.ts (21 tests) 13ms
+✓ src/components/reports/spreadsheets/budget-analysis-spreadsheet.test.ts (49 tests) 30ms
+✓ src/components/reports/graphs/tableGraph/ReportTableList.test.tsx (1 test) 35ms
+✓ src/components/NativeLayoutProvider.test.ts (3 tests) 27ms
+✓ src/queries/index.test.ts (8 tests) 24ms
+✓ src/hooks/useVisualViewport.test.ts (2 tests) 32ms
+✓ src/components/reports/reportRanges.test.ts (32 tests) 16ms
+stderr | src/sync-events.test.ts > listenForSyncEvent > refreshes the user data on error when the status says { offline: false }
+Trace: unknown error { type: 'error', tables: [] }
+at ~/noctule-work/actual/packages/desktop-client/src/sync-events.ts:467:19
+at ~/noctule-work/actual/packages/desktop-client/src/sync-events.test.ts:28:64
+at Array.forEach (<anonymous>)
+at publishSyncEvent (~/noctule-work/actual/packages/desktop-client/src/sync-events.test.ts:28:44)
+at ~/noctule-work/actual/packages/desktop-client/src/sync-events.test.ts:149:7
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2882:64
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+at new Promise (<anonymous>)
+stderr | src/sync-events.test.ts > listenForSyncEvent > leaves the user data alone on error when the status says { offline: true }
+Trace: unknown error { type: 'error', tables: [] }
+at ~/noctule-work/actual/packages/desktop-client/src/sync-events.ts:467:19
+at ~/noctule-work/actual/packages/desktop-client/src/sync-events.test.ts:28:64
+at Array.forEach (<anonymous>)
+at publishSyncEvent (~/noctule-work/actual/packages/desktop-client/src/sync-events.test.ts:28:44)
+at ~/noctule-work/actual/packages/desktop-client/src/sync-events.test.ts:164:7
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2882:64
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+at new Promise (<anonymous>)
+✓ src/sync-events.test.ts (16 tests) 18ms
+✓ src/components/reports/reports/balanceForecastSeries.test.ts (3 tests) 13ms
+✓ src/components/modals/SelectLinkedAccountsModal.test.ts (36 tests) 16ms
+✓ src/components/modals/BudgetAutomationsModal/BudgetAutomationsModal.test.ts (14 tests) 22ms
+✓ src/util/haptics.test.ts (7 tests) 12ms
+✓ src/notes/linkParser.test.ts (38 tests) 14ms
+✓ src/components/reports/spreadsheets/budget-analysis-export.test.ts (8 tests) 22ms
+✓ src/components/transactions/table/utils.test.ts (15 tests) 23ms
+✓ src/components/reports/reports/monte-carlo/monteCarloYearStory.test.ts (14 tests) 12ms
+✓ src/components/filters/updateFilterReducer.test.ts (20 tests) 11ms
+✓ src/util/schedule.test.ts (8 tests) 20ms
+✓ src/components/reports/spreadsheets/net-worth-spreadsheet.test.ts (8 tests) 22ms
+✓ src/payees/native-location-permission.test.ts (10 tests) 18ms
+✓ src/news/fetchNewsFeed.test.ts (6 tests) 16ms
+✓ src/components/reports/reports/balanceForecastRange.test.ts (28 tests) 16ms
+✓ src/components/reports/spreadsheets/tagGroups.test.ts (4 tests) 11ms
+✓ src/components/reports/spreadsheets/budgetDataQuery.test.ts (13 tests) 9ms
+✓ src/components/banksync/bankSyncInterval.test.ts (12 tests) 8ms
+stderr | src/payees/location-integration.test.ts > LocationService Integration Tests > Error Handling > propagates geolocation errors with meaningful messages
+Geolocation error: Error: Geolocation denied
+at TestGeolocationAdapter.getCurrentPosition (~/noctule-work/actual/packages/desktop-client/src/payees/location-integration.test.ts:26:13)
+at LocationService.getCurrentPosition (~/noctule-work/actual/packages/desktop-client/src/payees/location-service.ts:33:53)
+at ~/noctule-work/actual/packages/desktop-client/src/payees/location-integration.test.ts:121:37
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+at new Promise (<anonymous>)
+at runWithCancel (file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3329:10)
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3314:20
+at new Promise (<anonymous>)
+stderr | src/payees/location-integration.test.ts > LocationService Integration Tests > Error Handling > propagates API save errors
+Failed to save payee location: Error: Save failed
+at TestApiClient.saveLocation (~/noctule-work/actual/packages/desktop-client/src/payees/location-integration.test.ts:57:13)
+at LocationService.savePayeeLocation (~/noctule-work/actual/packages/desktop-client/src/payees/location-service.ts:47:35)
+at ~/noctule-work/actual/packages/desktop-client/src/payees/location-integration.test.ts:134:26
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20
+at new Promise (<anonymous>)
+at runWithCancel (file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3329:10)
+at file://~/noctule-work/actual/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3314:20
+at new Promise (<anonymous>)
+✓ src/payees/location-integration.test.ts (8 tests) 13ms
+✓ src/components/reports/spendingAverageRange.test.ts (9 tests) 11ms
+✓ src/budget/mutations.test.ts (4 tests) 11ms
+✓ src/components/formula/QueryManager.test.ts (9 tests) 11ms
+✓ src/components/budget/goals/validateAutomation.test.ts (27 tests) 18ms
+✓ src/components/reports/graphs/showActivity.test.ts (15 tests) 17ms
+✓ src/components/reports/spreadsheets/makeQuery.test.ts (7 tests) 8ms
+✓ src/components/reports/reports/balanceForecastChartData.test.ts (12 tests) 11ms
+✓ src/components/banksync/bankSyncUtils.test.ts (2 tests) 15ms
+✓ src/components/sidebar/accountTreeMoves.test.ts (14 tests) 14ms
+✓ src/i18n.test.ts (6 tests) 8ms
+✓ src/components/reports/ReportOptions.test.ts (13 tests) 8ms
+✓ src/components/reports/graphs/util/monteCarloPotBalancesChart.test.ts (4 tests) 7ms
+✓ src/components/sidebar/sidebarMenu.test.ts (14 tests) 9ms
+✓ src/components/util/betweenRange.test.ts (24 tests) 9ms
+✓ src/components/reports/graphs/util/monteCarloCashflowChart.test.ts (9 tests) 15ms
+✓ src/components/banksync/bankSyncErrors.test.ts (8 tests) 6ms
+✓ src/components/transactions/applyRulesToTransaction.test.ts (12 tests) 13ms
+✓ src/util/reloadFromServer.test.ts (12 tests) 10ms
+✓ src/news/changelog.test.ts (4 tests) 5ms
+✓ src/contextmenu/contextMenuSlice.test.ts (7 tests) 8ms
+✓ src/components/autocomplete/filterCategorySuggestions.test.ts (7 tests) 8ms
+✓ src/components/reports/getLiveRange.test.ts (11 tests) 8ms
+✓ src/components/sidebar/useSidebarAccountTree.test.ts (8 tests) 10ms
+✓ src/components/schedules/scheduleSort.test.ts (12 tests) 8ms
+✓ src/news/admonitions.test.ts (4 tests) 5ms
+✓ src/hooks/useMobileAppUrlOpen.test.ts (4 tests) 4ms
+✓ src/hooks/useAccountPreviewTransactions.test.ts (4 tests) 9ms
+✓ src/util/serverUrl.test.ts (11 tests) 8ms
+✓ src/components/reports/graphs/util/computeTrendLines.test.ts (6 tests) 11ms
+✓ src/util/versions.test.ts (8 tests) 6ms
+✓ src/components/banksync/useBuiltInBankSyncProviders.test.ts (5 tests) 7ms
+✓ src/components/reports/compactXAxis.test.ts (5 tests) 5ms
+✓ src/components/admin/UserDirectory/UserDirectory.test.ts (4 tests) 5ms
+✓ src/components/reports/graphs/donutColors.test.ts (7 tests) 12ms
+✓ src/accounts/reconciliation.test.ts (3 tests) 9ms
+✓ src/components/reports/tagScope.test.ts (2 tests) 4ms
+✓ src/components/FixedSizeList.test.ts (2 tests) 4ms
+✓ src/util/schedule-actions.test.ts (2 tests) 11ms
+✓ src/queries/aqlQuery.test.ts (1 test) 7ms
+✓ src/news/utils.test.ts (6 tests) 9ms
+✓ src/components/reports/spreadsheets/spending-spreadsheet.test.ts (5 tests) 9ms
+✓ src/components/reports/util.test.ts (4 tests) 6ms
+✓ src/components/autocomplete/AccountGroupAutocomplete.test.ts (3 tests) 9ms
+✓ src/hooks/usePreviewTransactions.test.ts (4 tests) 7ms
+✓ src/components/reports/getDashboardWidgetItems.test.ts (2 tests) 7ms
+✓ src/accounts/syncStatus.test.ts (2 tests) 5ms
+✓ src/hooks/useTransactions.test.ts (3 tests) 8ms
+✓ src/components/reports/monthRange.test.ts (1 test) 3ms
+✓ src/components/formula/codeMirror-excelLanguage.test.ts (1 test) 3ms
+✓ src/components/reports/disabledList.test.ts (1 test) 2ms
+Test Files  190 passed (190)
+Tests  2314 passed | 1 skipped (2315)
+Start at  05:41:32
+Duration  125.32s (setup 36%, tests 26%, environment 21%, import 15%, transform 2%)
+Isolate  190 workers spawned · ~619ms startup each (spawn + environment, per file)
+at least ~28.77s faster with isolate: false — reuses workers across files instead of one per file
+JUNIT report written to ~/noctule-work/actual/packages/desktop-client/test-results/junit.xml
+ended with 0

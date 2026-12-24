@@ -1,0 +1,15 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "budget-set-amount",
+  "says": "commit 52109396c6961b1be93a09eeb5f782665f8a1f96",
+  "evidence": [
+    "packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx",
+    "packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx",
+    "packages/desktop-client/src/components/budget/util.ts",
+    "packages/desktop-client/src/components/table.test.tsx",
+    "packages/desktop-client/src/components/table.tsx"
+  ],
+  "at": "2026-12-23T22:30:48.728Z",
+  "file": ""
+}

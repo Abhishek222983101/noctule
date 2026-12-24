@@ -1,0 +1,174 @@
+{
+  "result": "finished",
+  "sentence": "Arrived at \"View transactions for #groceries\" after 23 Tab presses and 2 arrow presses. The job finished: the screen is \"/accounts\" and \"button(Delete filter)\" is visible.",
+  "route": [
+    "Shift+Tab",
+    "ArrowDown",
+    "ArrowRight",
+    "Shift+Tab x 22",
+    "Enter"
+  ],
+  "heard": [
+    {
+      "i": 0,
+      "key": "start",
+      "name": "",
+      "role": ""
+    },
+    {
+      "i": 1,
+      "key": "Shift+Tab",
+      "name": "View transactions for #utilities",
+      "role": "button"
+    },
+    {
+      "i": 2,
+      "key": "ArrowDown",
+      "name": "View transactions for #utilities",
+      "role": "button"
+    },
+    {
+      "i": 3,
+      "key": "ArrowRight",
+      "name": "View transactions for #utilities",
+      "role": "button"
+    },
+    {
+      "i": 4,
+      "key": "Shift+Tab",
+      "name": "Change color for #utilities",
+      "role": "button"
+    },
+    {
+      "i": 5,
+      "key": "Shift+Tab",
+      "name": "View transactions for #tax-deductible",
+      "role": "button"
+    },
+    {
+      "i": 6,
+      "key": "Shift+Tab",
+      "name": "Change color for #tax-deductible",
+      "role": "button"
+    },
+    {
+      "i": 7,
+      "key": "Shift+Tab",
+      "name": "View transactions for #subscription",
+      "role": "button"
+    },
+    {
+      "i": 8,
+      "key": "Shift+Tab",
+      "name": "Change color for #subscription",
+      "role": "button"
+    },
+    {
+      "i": 9,
+      "key": "Shift+Tab",
+      "name": "View transactions for #splurge",
+      "role": "button"
+    },
+    {
+      "i": 10,
+      "key": "Shift+Tab",
+      "name": "Change color for #splurge",
+      "role": "button"
+    },
+    {
+      "i": 11,
+      "key": "Shift+Tab",
+      "name": "View transactions for #retirement",
+      "role": "button"
+    },
+    {
+      "i": 12,
+      "key": "Shift+Tab",
+      "name": "Change color for #retirement",
+      "role": "button"
+    },
+    {
+      "i": 13,
+      "key": "Shift+Tab",
+      "name": "View transactions for #reimbursable",
+      "role": "button"
+    },
+    {
+      "i": 14,
+      "key": "Shift+Tab",
+      "name": "Change color for #reimbursable",
+      "role": "button"
+    },
+    {
+      "i": 15,
+      "key": "Shift+Tab",
+      "name": "View transactions for #online-shopping",
+      "role": "button"
+    },
+    {
+      "i": 16,
+      "key": "Shift+Tab",
+      "name": "Change color for #online-shopping",
+      "role": "button"
+    },
+    {
+      "i": 17,
+      "key": "Shift+Tab",
+      "name": "View transactions for #mortgage",
+      "role": "button"
+    },
+    {
+      "i": 18,
+      "key": "Shift+Tab",
+      "name": "Change color for #mortgage",
+      "role": "button"
+    },
+    {
+      "i": 19,
+      "key": "Shift+Tab",
+      "name": "View transactions for #medical",
+      "role": "button"
+    },
+    {
+      "i": 20,
+      "key": "Shift+Tab",
+      "name": "Change color for #medical",
+      "role": "button"
+    },
+    {
+      "i": 21,
+      "key": "Shift+Tab",
+      "name": "View transactions for #income",
+      "role": "button"
+    },
+    {
+      "i": 22,
+      "key": "Shift+Tab",
+      "name": "Change color for #income",
+      "role": "button"
+    },
+    {
+      "i": 23,
+      "key": "Shift+Tab",
+      "name": "View transactions for #home-improvement",
+      "role": "button"
+    },
+    {
+      "i": 24,
+      "key": "Shift+Tab",
+      "name": "Change color for #home-improvement",
+      "role": "button"
+    },
+    {
+      "i": 25,
+      "key": "Shift+Tab",
+      "name": "View transactions for #groceries",
+      "role": "button"
+    }
+  ],
+  "tabs": 23,
+  "arrows": 2,
+  "fullRound": false,
+  "trap": false,
+  "ms": 4642
+}

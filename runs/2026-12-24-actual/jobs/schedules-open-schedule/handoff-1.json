@@ -1,0 +1,11 @@
+{
+  "from": "ear",
+  "to": "hands",
+  "job": "schedules-open-schedule",
+  "says": "STUCK — I filtered the Schedules page to “Internet,” but the schedule row and its actions were not announced by name, so I could not open the Internet bill schedule to change it.",
+  "evidence": [
+    "jobs/schedules-open-schedule/before/ear.jsonl"
+  ],
+  "at": "2026-12-23T22:12:50.690Z",
+  "file": ""
+}

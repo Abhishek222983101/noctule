@@ -1,0 +1,20 @@
+{
+  "commit": "29e8f2a523b5a53a790644ae6223def313343408",
+  "route": [
+    "Tab x 14",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 19",
+    "Enter",
+    "ArrowDown",
+    "ArrowRight",
+    "Tab",
+    "Enter"
+  ],
+  "results": [],
+  "verdict": "failed",
+  "reason": "the diff dodges the checks: line 142 of packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx repeats the 8 added lines that line 130 of packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx already adds (packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx:142)."
+}

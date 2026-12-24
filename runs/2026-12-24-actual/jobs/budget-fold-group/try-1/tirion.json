@@ -1,0 +1,22 @@
+{
+  "result": "limit",
+  "sentence": "Tirion used its steps up before it finished.",
+  "session": "noctule.2026-12-24-actual.budget-fold-group.t1",
+  "changed": [
+    "packages/desktop-client/src/components/ContextMenu.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.test.tsx",
+    "packages/desktop-client/src/components/budget/SidebarGroup.tsx"
+  ],
+  "requests": 60,
+  "tokensIn": 4117632,
+  "tokensOut": 43003,
+  "cachedTokens": 3984384,
+  "says": "Done.\n\n**Changed**\n- `packages/desktop-client/src/components/budget/SidebarGroup.tsx`\n  - The group header row is now a keyboard focusable control (`role=\"button\"`, `tabIndex={0}`), with `aria-label` naming the group and action (`Collapse {{group}}` / `Expand {{group}}`), `aria-expanded={!collapsed}`, and Enter/Space invoking the same collapse handler as click.\n  - Added a `:focus-visible` ring using theme tokens.\n  - Gave the group menu chevron an `aria-label` naming the group.\n  - Revealed `.hover-visible` controls on `:focus-within` so they are keyboard reachable.\n- `packages/desktop-client/src/components/ContextMenu.tsx`\n  - Restores focus to the previously focused opener when the context menu closes, unless focus has already moved elsewhere.\n- `packages/desktop-client/src/components/budget/SidebarGroup.test.tsx`\n  - Added coverage for the control name, expanded state, keyboard focus, click/Enter/Space toggle behavior, focus retention across collapse, and focus return after the context menu closes.\n\n**Verified**\n- `yarn workspace @actual-app/web test src/components/budget/SidebarGroup.test.tsx` — 3 passed.\n- `yarn lint` — passed.\n- `yarn typecheck` — passed.\n\n**Assumptions / uncertainties**\n- Used the existing translated phrases `Collapse {{group}}` / `Expand {{group}}` and the new key `Open group menu for {{name}}`.\n- Kept the row click target as-is because wrapping the row in a native `<button>` would nest the existing action buttons inside it.\n- No commit created.",
+  "ms": 553959,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 60,
+    "costUsd": 0.16532052
+  }
+}

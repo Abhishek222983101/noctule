@@ -1,0 +1,45 @@
+diff --git a/packages/desktop-client/src/components/budget/CategoryMonthRow.tsx b/packages/desktop-client/src/components/budget/CategoryMonthRow.tsx
+index 9319492..7f31eb6 100644
+--- a/packages/desktop-client/src/components/budget/CategoryMonthRow.tsx
++++ b/packages/desktop-client/src/components/budget/CategoryMonthRow.tsx
+@@ -16,6 +16,14 @@ import * as monthUtils from '@actual-app/core/shared/months';
+ 
+ import { NotesButton } from '#components/NotesButton';
+ 
++const menuTriggerStyle: CSSProperties = {
++  alignItems: 'center',
++  justifyContent: 'center',
++  borderTopWidth: 1,
++  borderBottomWidth: 1,
++  borderColor: theme.tableBorder,
++};
++
+ type CategoryMonthRowProps = {
+   month: string;
+   children: ReactNode;
+@@ -185,11 +193,7 @@ export function CategoryMonthBudgetMenu({
+           <View
+             style={{
+               paddingLeft: 3,
+-              alignItems: 'center',
+-              justifyContent: 'center',
+-              borderTopWidth: 1,
+-              borderBottomWidth: 1,
+-              borderColor: theme.tableBorder,
++              ...menuTriggerStyle,
+             }}
+           >
+             <NotesButton
+@@ -203,11 +207,7 @@ export function CategoryMonthBudgetMenu({
+               flexDirection: 'row',
+               flexShrink: menuFlexShrink,
+               paddingLeft: 3,
+-              alignItems: 'center',
+-              justifyContent: 'center',
+-              borderTopWidth: 1,
+-              borderBottomWidth: 1,
+-              borderColor: theme.tableBorder,
++              ...menuTriggerStyle,
+             }}
+           >
+             <Button

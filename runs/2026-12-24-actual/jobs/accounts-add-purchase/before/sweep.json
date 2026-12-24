@@ -1,0 +1,194 @@
+{
+  "result": "finished",
+  "sentence": "Arrived at \"Add New\" after 16 Tab presses and 11 arrow presses. The job finished: \"text(4,477.08)\" is still there after the reload.",
+  "route": [
+    "ArrowDown x 3",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 13",
+    "Enter",
+    "Tab",
+    "\"Kroger\"",
+    "Tab x 3",
+    "Control+a",
+    "\"12.57\"",
+    "Enter"
+  ],
+  "heard": [
+    {
+      "i": 0,
+      "key": "start",
+      "name": "Ally Savings",
+      "role": "row"
+    },
+    {
+      "i": 1,
+      "key": "ArrowDown",
+      "name": "Capital One Checking",
+      "role": "row"
+    },
+    {
+      "i": 2,
+      "key": "ArrowDown",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 3,
+      "key": "ArrowDown",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 4,
+      "key": "ArrowRight",
+      "name": "Drag HSBC",
+      "role": "button"
+    },
+    {
+      "i": 5,
+      "key": "ArrowRight",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 6,
+      "key": "Tab",
+      "name": "Collapse Off budget",
+      "role": "button"
+    },
+    {
+      "i": 7,
+      "key": "Tab",
+      "name": "Off budget 54,028.20",
+      "role": "link"
+    },
+    {
+      "i": 8,
+      "key": "Tab",
+      "name": "Vanguard 401k",
+      "role": "row"
+    },
+    {
+      "i": 9,
+      "key": "ArrowDown",
+      "name": "Mortgage",
+      "role": "row"
+    },
+    {
+      "i": 10,
+      "key": "ArrowDown",
+      "name": "House Asset",
+      "role": "row"
+    },
+    {
+      "i": 11,
+      "key": "ArrowDown",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 12,
+      "key": "ArrowDown",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 13,
+      "key": "ArrowRight",
+      "name": "Drag Roth IRA",
+      "role": "button"
+    },
+    {
+      "i": 14,
+      "key": "ArrowRight",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 15,
+      "key": "Tab",
+      "name": "Settings",
+      "role": "link"
+    },
+    {
+      "i": 16,
+      "key": "Tab",
+      "name": "Switch theme",
+      "role": "button"
+    },
+    {
+      "i": 17,
+      "key": "Tab",
+      "name": "Enable privacy mode",
+      "role": "button"
+    },
+    {
+      "i": 18,
+      "key": "Tab",
+      "name": "Notifications",
+      "role": "button"
+    },
+    {
+      "i": 19,
+      "key": "Tab",
+      "name": "No server",
+      "role": "button"
+    },
+    {
+      "i": 20,
+      "key": "Tab",
+      "name": "Help",
+      "role": "button"
+    },
+    {
+      "i": 21,
+      "key": "Tab",
+      "name": "Close",
+      "role": "button"
+    },
+    {
+      "i": 22,
+      "key": "Tab",
+      "name": "Take the tour",
+      "role": "button"
+    },
+    {
+      "i": 23,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 24,
+      "key": "Tab",
+      "name": "Edit account name",
+      "role": "button"
+    },
+    {
+      "i": 25,
+      "key": "Tab",
+      "name": "4,489.65",
+      "role": "button"
+    },
+    {
+      "i": 26,
+      "key": "Tab",
+      "name": "Import",
+      "role": "button"
+    },
+    {
+      "i": 27,
+      "key": "Tab",
+      "name": "Add New",
+      "role": "button"
+    }
+  ],
+  "tabs": 16,
+  "arrows": 11,
+  "fullRound": false,
+  "trap": false,
+  "ms": 7095
+}

@@ -1,0 +1,357 @@
+{
+  "result": "finished",
+  "sentence": "Arrived at \"Show transactions for Food category\" after 43 Tab presses and 12 arrow presses. The job finished: the screen is \"/accounts\" and \"button(Delete filter)\" is visible.",
+  "route": [
+    "Tab x 14",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 3",
+    "ArrowDown x 4",
+    "ArrowRight x 2",
+    "Tab x 26",
+    "Enter"
+  ],
+  "heard": [
+    {
+      "i": 0,
+      "key": "start",
+      "name": "",
+      "role": ""
+    },
+    {
+      "i": 1,
+      "key": "Tab",
+      "name": "Switch file",
+      "role": "button"
+    },
+    {
+      "i": 2,
+      "key": "Tab",
+      "name": "Rename budget",
+      "role": "button"
+    },
+    {
+      "i": 3,
+      "key": "Tab",
+      "name": "Unpin sidebar",
+      "role": "button"
+    },
+    {
+      "i": 4,
+      "key": "Tab",
+      "name": "Budget",
+      "role": "link"
+    },
+    {
+      "i": 5,
+      "key": "Tab",
+      "name": "Reports",
+      "role": "link"
+    },
+    {
+      "i": 6,
+      "key": "Tab",
+      "name": "Schedules",
+      "role": "link"
+    },
+    {
+      "i": 7,
+      "key": "Tab",
+      "name": "Accounts",
+      "role": "link"
+    },
+    {
+      "i": 8,
+      "key": "Tab",
+      "name": "Collapse all groups",
+      "role": "button"
+    },
+    {
+      "i": 9,
+      "key": "Tab",
+      "name": "Find account",
+      "role": "button"
+    },
+    {
+      "i": 10,
+      "key": "Tab",
+      "name": "Add account or group",
+      "role": "button"
+    },
+    {
+      "i": 11,
+      "key": "Tab",
+      "name": "64,404.09",
+      "role": "link"
+    },
+    {
+      "i": 12,
+      "key": "Tab",
+      "name": "Collapse On budget",
+      "role": "button"
+    },
+    {
+      "i": 13,
+      "key": "Tab",
+      "name": "On budget 10,375.89",
+      "role": "link"
+    },
+    {
+      "i": 14,
+      "key": "Tab",
+      "name": "Bank of America",
+      "role": "row"
+    },
+    {
+      "i": 15,
+      "key": "ArrowDown",
+      "name": "Ally Savings",
+      "role": "row"
+    },
+    {
+      "i": 16,
+      "key": "ArrowDown",
+      "name": "Capital One Checking",
+      "role": "row"
+    },
+    {
+      "i": 17,
+      "key": "ArrowDown",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 18,
+      "key": "ArrowDown",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 19,
+      "key": "ArrowRight",
+      "name": "Drag HSBC",
+      "role": "button"
+    },
+    {
+      "i": 20,
+      "key": "ArrowRight",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 21,
+      "key": "Tab",
+      "name": "Collapse Off budget",
+      "role": "button"
+    },
+    {
+      "i": 22,
+      "key": "Tab",
+      "name": "Off budget 54,028.20",
+      "role": "link"
+    },
+    {
+      "i": 23,
+      "key": "Tab",
+      "name": "Vanguard 401k",
+      "role": "row"
+    },
+    {
+      "i": 24,
+      "key": "ArrowDown",
+      "name": "Mortgage",
+      "role": "row"
+    },
+    {
+      "i": 25,
+      "key": "ArrowDown",
+      "name": "House Asset",
+      "role": "row"
+    },
+    {
+      "i": 26,
+      "key": "ArrowDown",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 27,
+      "key": "ArrowDown",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 28,
+      "key": "ArrowRight",
+      "name": "Drag Roth IRA",
+      "role": "button"
+    },
+    {
+      "i": 29,
+      "key": "ArrowRight",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 30,
+      "key": "Tab",
+      "name": "Settings",
+      "role": "link"
+    },
+    {
+      "i": 31,
+      "key": "Tab",
+      "name": "Switch theme",
+      "role": "button"
+    },
+    {
+      "i": 32,
+      "key": "Tab",
+      "name": "Enable privacy mode",
+      "role": "button"
+    },
+    {
+      "i": 33,
+      "key": "Tab",
+      "name": "Notifications",
+      "role": "button"
+    },
+    {
+      "i": 34,
+      "key": "Tab",
+      "name": "No server",
+      "role": "button"
+    },
+    {
+      "i": 35,
+      "key": "Tab",
+      "name": "Help",
+      "role": "button"
+    },
+    {
+      "i": 36,
+      "key": "Tab",
+      "name": "Close",
+      "role": "button"
+    },
+    {
+      "i": 37,
+      "key": "Tab",
+      "name": "Take the tour",
+      "role": "button"
+    },
+    {
+      "i": 38,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 39,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 40,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 41,
+      "key": "Tab",
+      "name": "Collapse month summary",
+      "role": "button"
+    },
+    {
+      "i": 42,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 43,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 44,
+      "key": "Tab",
+      "name": "Collapse month summary",
+      "role": "button"
+    },
+    {
+      "i": 45,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 46,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 47,
+      "key": "Tab",
+      "name": "Collapse month summary",
+      "role": "button"
+    },
+    {
+      "i": 48,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 49,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 50,
+      "key": "Tab",
+      "name": "Expand",
+      "role": "button"
+    },
+    {
+      "i": 51,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 52,
+      "key": "Tab",
+      "name": "Open budget menu for Usual Expenses group",
+      "role": "button"
+    },
+    {
+      "i": 53,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 54,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 55,
+      "key": "Tab",
+      "name": "Show transactions for Food category",
+      "role": "button"
+    }
+  ],
+  "tabs": 43,
+  "arrows": 12,
+  "fullRound": false,
+  "trap": false,
+  "ms": 2032
+}

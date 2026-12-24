@@ -1,0 +1,605 @@
+{
+  "result": "never_reached",
+  "sentence": "Pressed Tab 86 times and Shift+Tab 86 times, all the way round both ways. Change the budgeted amount for Gift to 100 was never offered. Last heard: button \"0.00\", button \"0.00\", button \"5,255.92\", nothing, button \"Switch file\"",
+  "heard": [
+    {
+      "i": 0,
+      "key": "start",
+      "name": "",
+      "role": ""
+    },
+    {
+      "i": 1,
+      "key": "Tab",
+      "name": "Switch file",
+      "role": "button"
+    },
+    {
+      "i": 2,
+      "key": "Tab",
+      "name": "Rename budget",
+      "role": "button"
+    },
+    {
+      "i": 3,
+      "key": "Tab",
+      "name": "Unpin sidebar",
+      "role": "button"
+    },
+    {
+      "i": 4,
+      "key": "Tab",
+      "name": "Budget",
+      "role": "link"
+    },
+    {
+      "i": 5,
+      "key": "Tab",
+      "name": "Reports",
+      "role": "link"
+    },
+    {
+      "i": 6,
+      "key": "Tab",
+      "name": "Schedules",
+      "role": "link"
+    },
+    {
+      "i": 7,
+      "key": "Tab",
+      "name": "Accounts",
+      "role": "link"
+    },
+    {
+      "i": 8,
+      "key": "Tab",
+      "name": "Collapse all groups",
+      "role": "button"
+    },
+    {
+      "i": 9,
+      "key": "Tab",
+      "name": "Find account",
+      "role": "button"
+    },
+    {
+      "i": 10,
+      "key": "Tab",
+      "name": "Add account or group",
+      "role": "button"
+    },
+    {
+      "i": 11,
+      "key": "Tab",
+      "name": "64,404.09",
+      "role": "link"
+    },
+    {
+      "i": 12,
+      "key": "Tab",
+      "name": "Collapse On budget",
+      "role": "button"
+    },
+    {
+      "i": 13,
+      "key": "Tab",
+      "name": "On budget 10,375.89",
+      "role": "link"
+    },
+    {
+      "i": 14,
+      "key": "Tab",
+      "name": "Bank of America",
+      "role": "row"
+    },
+    {
+      "i": 15,
+      "key": "ArrowDown",
+      "name": "Ally Savings",
+      "role": "row"
+    },
+    {
+      "i": 16,
+      "key": "ArrowDown",
+      "name": "Capital One Checking",
+      "role": "row"
+    },
+    {
+      "i": 17,
+      "key": "ArrowDown",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 18,
+      "key": "ArrowDown",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 19,
+      "key": "ArrowRight",
+      "name": "Drag HSBC",
+      "role": "button"
+    },
+    {
+      "i": 20,
+      "key": "ArrowRight",
+      "name": "HSBC",
+      "role": "row"
+    },
+    {
+      "i": 21,
+      "key": "Tab",
+      "name": "Collapse Off budget",
+      "role": "button"
+    },
+    {
+      "i": 22,
+      "key": "Tab",
+      "name": "Off budget 54,028.20",
+      "role": "link"
+    },
+    {
+      "i": 23,
+      "key": "Tab",
+      "name": "Vanguard 401k",
+      "role": "row"
+    },
+    {
+      "i": 24,
+      "key": "ArrowDown",
+      "name": "Mortgage",
+      "role": "row"
+    },
+    {
+      "i": 25,
+      "key": "ArrowDown",
+      "name": "House Asset",
+      "role": "row"
+    },
+    {
+      "i": 26,
+      "key": "ArrowDown",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 27,
+      "key": "ArrowDown",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 28,
+      "key": "ArrowRight",
+      "name": "Drag Roth IRA",
+      "role": "button"
+    },
+    {
+      "i": 29,
+      "key": "ArrowRight",
+      "name": "Roth IRA",
+      "role": "row"
+    },
+    {
+      "i": 30,
+      "key": "Tab",
+      "name": "Settings",
+      "role": "link"
+    },
+    {
+      "i": 31,
+      "key": "Tab",
+      "name": "Switch theme",
+      "role": "button"
+    },
+    {
+      "i": 32,
+      "key": "Tab",
+      "name": "Enable privacy mode",
+      "role": "button"
+    },
+    {
+      "i": 33,
+      "key": "Tab",
+      "name": "Notifications",
+      "role": "button"
+    },
+    {
+      "i": 34,
+      "key": "Tab",
+      "name": "No server",
+      "role": "button"
+    },
+    {
+      "i": 35,
+      "key": "Tab",
+      "name": "Help",
+      "role": "button"
+    },
+    {
+      "i": 36,
+      "key": "Tab",
+      "name": "Close",
+      "role": "button"
+    },
+    {
+      "i": 37,
+      "key": "Tab",
+      "name": "Take the tour",
+      "role": "button"
+    },
+    {
+      "i": 38,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 39,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 40,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 41,
+      "key": "Tab",
+      "name": "Collapse month summary",
+      "role": "button"
+    },
+    {
+      "i": 42,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 43,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 44,
+      "key": "Tab",
+      "name": "Collapse month summary",
+      "role": "button"
+    },
+    {
+      "i": 45,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 46,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 47,
+      "key": "Tab",
+      "name": "Collapse month summary",
+      "role": "button"
+    },
+    {
+      "i": 48,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 49,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 50,
+      "key": "Tab",
+      "name": "Expand",
+      "role": "button"
+    },
+    {
+      "i": 51,
+      "key": "Tab",
+      "name": "Menu",
+      "role": "button"
+    },
+    {
+      "i": 52,
+      "key": "Tab",
+      "name": "Open budget menu for Usual Expenses group",
+      "role": "button"
+    },
+    {
+      "i": 53,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 54,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 55,
+      "key": "Tab",
+      "name": "543.49",
+      "role": "button"
+    },
+    {
+      "i": 56,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 57,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 58,
+      "key": "Tab",
+      "name": "240.63",
+      "role": "button"
+    },
+    {
+      "i": 59,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 60,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 61,
+      "key": "Tab",
+      "name": "-265.02",
+      "role": "button"
+    },
+    {
+      "i": 62,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 63,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 64,
+      "key": "Tab",
+      "name": "-150.93",
+      "role": "button"
+    },
+    {
+      "i": 65,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 66,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 67,
+      "key": "Tab",
+      "name": "358.21",
+      "role": "button"
+    },
+    {
+      "i": 68,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 69,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 70,
+      "key": "Tab",
+      "name": "-123.52",
+      "role": "button"
+    },
+    {
+      "i": 71,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 72,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 73,
+      "key": "Tab",
+      "name": "-141.38",
+      "role": "button"
+    },
+    {
+      "i": 74,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 75,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 76,
+      "key": "Tab",
+      "name": "5,809.41",
+      "role": "button"
+    },
+    {
+      "i": 77,
+      "key": "Tab",
+      "name": "Open budget menu for Bills group",
+      "role": "button"
+    },
+    {
+      "i": 78,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 79,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 80,
+      "key": "Tab",
+      "name": "75.00",
+      "role": "button"
+    },
+    {
+      "i": 81,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 82,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 83,
+      "key": "Tab",
+      "name": "0.00",
+      "role": "button"
+    },
+    {
+      "i": 84,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 85,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 86,
+      "key": "Tab",
+      "name": "0.00",
+      "role": "button"
+    },
+    {
+      "i": 87,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 88,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 89,
+      "key": "Tab",
+      "name": "0.00",
+      "role": "button"
+    },
+    {
+      "i": 90,
+      "key": "Tab",
+      "name": "View notes",
+      "role": "button"
+    },
+    {
+      "i": 91,
+      "key": "Tab",
+      "name": "",
+      "role": "button"
+    },
+    {
+      "i": 92,
+      "key": "Tab",
+      "name": "0.00",
+      "role": "button"
+    },
+    {
+      "i": 93,
+      "key": "Tab",
+      "name": "Add group",
+      "role": "button"
+    },
+    {
+      "i": 94,
+      "key": "Tab",
+      "name": "0.00",
+      "role": "button"
+    },
+    {
+      "i": 95,
+      "key": "Tab",
+      "name": "0.00",
+      "role": "button"
+    },
+    {
+      "i": 96,
+      "key": "Tab",
+      "name": "5,255.92",
+      "role": "button"
+    },
+    {
+      "i": 97,
+      "key": "Tab",
+      "name": "",
+      "role": ""
+    },
+    {
+      "i": 98,
+      "key": "Tab",
+      "name": "Switch file",
+      "role": "button"
+    }
+  ],
+  "tabs": 86,
+  "arrows": 12,
+  "fullRound": true,
+  "trap": false,
+  "ms": 20348
+}

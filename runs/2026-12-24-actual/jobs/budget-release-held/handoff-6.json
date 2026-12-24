@@ -1,0 +1,15 @@
+{
+  "from": "hands",
+  "to": "referee",
+  "job": "budget-release-held",
+  "says": "commit 29e8f2a523b5a53a790644ae6223def313343408",
+  "evidence": [
+    "packages/component-library/src/Popover.tsx",
+    "packages/component-library/src/Popover.web.test.tsx",
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudget.tsx",
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx",
+    "packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.tsx"
+  ],
+  "at": "2026-12-24T01:06:53.368Z",
+  "file": ""
+}

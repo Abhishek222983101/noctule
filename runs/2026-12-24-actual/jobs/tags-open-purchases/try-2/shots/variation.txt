@@ -1,0 +1,4 @@
+The variation was the job for: See every purchase tagged #clothing
+Target: row(#clothing) > text(View Transactions)
+The sweep said finished. Arrived at "View transactions for #clothing" after 40 Tab presses and 31 arrow presses. The job finished: the screen is "/accounts" and "button(Delete filter)" is visible.
+The walk pressed Tab 40 times and the arrows 31 times.

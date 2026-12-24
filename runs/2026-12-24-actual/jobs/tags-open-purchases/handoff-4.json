@@ -1,0 +1,13 @@
+{
+  "from": "referee",
+  "to": "hands",
+  "job": "tags-open-purchases",
+  "says": "Can the job now be finished by keyboard, and does Orca say what the control is? By ear the job did not finish: it read \"/settings/advanced\". these were not run: Does it also work for a case nobody told Tirion about?; With the fix taken out, does it fail again?",
+  "evidence": [
+    "jobs/tags-open-purchases/try-2/shots/saved.txt",
+    "jobs/tags-open-purchases/try-2/shots/heard.txt",
+    "jobs/tags-open-purchases/try-2/shots/heard-record.jsonl"
+  ],
+  "at": "2026-12-23T22:55:42.896Z",
+  "file": ""
+}

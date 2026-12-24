@@ -1,0 +1,749 @@
+diff --git a/packages/desktop-client/src/components/budget/CategoryMonthRow.tsx b/packages/desktop-client/src/components/budget/CategoryMonthRow.tsx
+new file mode 100644
+index 0000000..9319492
+--- /dev/null
++++ b/packages/desktop-client/src/components/budget/CategoryMonthRow.tsx
+@@ -0,0 +1,246 @@
++import React, { useRef, useState } from 'react';
++import type {
++  ComponentProps,
++  CSSProperties,
++  MouseEvent,
++  ReactNode,
++} from 'react';
++import { useTranslation } from 'react-i18next';
++
++import { Button } from '@actual-app/components/button';
++import { SvgCheveronDown } from '@actual-app/components/icons/v1';
++import { Popover } from '@actual-app/components/popover';
++import { theme } from '@actual-app/components/theme';
++import { View } from '@actual-app/components/view';
++import * as monthUtils from '@actual-app/core/shared/months';
++
++import { NotesButton } from '#components/NotesButton';
++
++type CategoryMonthRowProps = {
++  month: string;
++  children: ReactNode;
++};
++
++export function CategoryMonthRow({ month, children }: CategoryMonthRowProps) {
++  return (
++    <View
++      style={{
++        flex: 1,
++        flexDirection: 'row',
++        backgroundColor: monthUtils.isCurrentMonth(month)
++          ? theme.budgetCurrentMonth
++          : theme.budgetOtherMonth,
++        '& .hover-visible': {
++          opacity: 0,
++          transition: 'opacity .25s',
++        },
++        '&:hover .hover-visible, & .force-visible .hover-visible': {
++          opacity: 1,
++        },
++        '& .hover-expand': {
++          maxWidth: 0,
++          overflow: 'hidden',
++          transition: 'max-width 0s .25s',
++        },
++        '&:hover .hover-expand, & .hover-expand.force-visible': {
++          maxWidth: '300px',
++          overflow: 'visible',
++          transition: 'max-width 0s linear 0s',
++        },
++      }}
++    >
++      {children}
++    </View>
++  );
++}
++
++export type CategoryMonthBudgetMenuActions = {
++  onCopyLastMonthAverage: () => void;
++  onSetMonthsAverage: (numberOfMonths: number) => void;
++  onApplyBudgetTemplate: () => void;
++  onCopyUntilYearEnd: () => void;
++};
++
++type CategoryMonthBudgetMenuProps = {
++  month: string;
++  categoryId: string;
++  editing: boolean;
++  placement: ComponentProps<typeof Popover>['placement'];
++  popoverStyle?: CSSProperties;
++  menuFlexShrink?: number;
++  onBudgetAction: (
++    month: string,
++    action: string,
++    arg: unknown,
++    undoMessage?: string,
++  ) => void;
++  showUndoNotification: (notification: { message: string }) => void;
++  renderMenu: (actions: CategoryMonthBudgetMenuActions) => ReactNode;
++  children: ReactNode;
++};
++
++export function CategoryMonthBudgetMenu({
++  month,
++  categoryId,
++  editing,
++  placement,
++  popoverStyle,
++  menuFlexShrink = 1,
++  onBudgetAction,
++  showUndoNotification,
++  renderMenu,
++  children,
++}: CategoryMonthBudgetMenuProps) {
++  const { t } = useTranslation();
++  const triggerRef = useRef(null);
++  const [menuOpen, setMenuOpen] = useState(false);
++  const [menuPosition, setMenuPosition] = useState({
++    crossOffset: 0,
++    offset: 0,
++  });
++  const resetMenuPosition = (crossOffset = 0, offset = 0) =>
++    setMenuPosition({ crossOffset, offset });
++
++  const handleContextMenu = (e: MouseEvent) => {
++    // The menu is portalled but React events still bubble through it, so
++    // leave right-clicks inside the open menu to the native context menu
++    if (!(e.target instanceof Node) || !e.currentTarget.contains(e.target)) {
++      return;
++    }
++    e.preventDefault();
++    const rect = e.currentTarget.getBoundingClientRect();
++    setMenuPosition({
++      crossOffset: e.clientX - rect.left,
++      offset: e.clientY - rect.bottom,
++    });
++    setMenuOpen(true);
++  };
++
++  const runMenuAction = (action: () => void) => {
++    action();
++    setMenuOpen(false);
++  };
++
++  const actions: CategoryMonthBudgetMenuActions = {
++    onCopyLastMonthAverage: () => {
++      runMenuAction(() =>
++        onBudgetAction(month, 'copy-single-last', { category: categoryId }),
++      );
++      showUndoNotification({
++        message: t(`Budget set to last month's budget.`),
++      });
++    },
++    onSetMonthsAverage: numberOfMonths => {
++      if (
++        numberOfMonths !== 3 &&
++        numberOfMonths !== 6 &&
++        numberOfMonths !== 12
++      ) {
++        return;
++      }
++
++      runMenuAction(() =>
++        onBudgetAction(month, `set-single-${numberOfMonths}-avg`, {
++          category: categoryId,
++        }),
++      );
++      showUndoNotification({
++        message: t('Budget set to {{numberOfMonths}}-month average.', {
++          numberOfMonths,
++        }),
++      });
++    },
++    onApplyBudgetTemplate: () => {
++      runMenuAction(() =>
++        onBudgetAction(month, 'apply-single-category-template', {
++          category: categoryId,
++        }),
++      );
++      showUndoNotification({ message: t(`Budget template applied.`) });
++    },
++    onCopyUntilYearEnd: () => {
++      runMenuAction(() =>
++        onBudgetAction(month, 'copy-until-year-end', {
++          category: categoryId,
++        }),
++      );
++      showUndoNotification({ message: t(`Budget copied until year end.`) });
++    },
++  };
++
++  return (
++    <View
++      ref={triggerRef}
++      style={{
++        flex: 1,
++        flexDirection: 'row',
++      }}
++      onContextMenu={e => {
++        if (editing) return;
++        handleContextMenu(e);
++      }}
++    >
++      {!editing && (
++        <>
++          <View
++            style={{
++              paddingLeft: 3,
++              alignItems: 'center',
++              justifyContent: 'center',
++              borderTopWidth: 1,
++              borderBottomWidth: 1,
++              borderColor: theme.tableBorder,
++            }}
++          >
++            <NotesButton
++              id={`${categoryId}-${month}`}
++              defaultColor={theme.pageTextLight}
++            />
++          </View>
++          <View
++            className={`hover-expand ${menuOpen ? 'force-visible' : ''}`}
++            style={{
++              flexDirection: 'row',
++              flexShrink: menuFlexShrink,
++              paddingLeft: 3,
++              alignItems: 'center',
++              justifyContent: 'center',
++              borderTopWidth: 1,
++              borderBottomWidth: 1,
++              borderColor: theme.tableBorder,
++            }}
++          >
++            <Button
++              variant="bare"
++              onPress={() => {
++                resetMenuPosition(2, -4);
++                setMenuOpen(true);
++              }}
++              style={{
++                padding: 3,
++              }}
++            >
++              <SvgCheveronDown
++                width={14}
++                height={14}
++                className="hover-visible"
++              />
++            </Button>
++            <Popover
++              triggerRef={triggerRef}
++              placement={placement}
++              isOpen={menuOpen}
++              onOpenChange={() => setMenuOpen(false)}
++              style={popoverStyle}
++              isNonModal
++              {...menuPosition}
++            >
++              {renderMenu(actions)}
++            </Popover>
++          </View>
++        </>
++      )}
++      {children}
++    </View>
++  );
++}
+diff --git a/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx b/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx
+index adf4b2c..29c90e9 100644
+--- a/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx
++++ b/packages/desktop-client/src/components/budget/envelope/EnvelopeBudgetComponents.tsx
+@@ -17,9 +17,12 @@ import * as monthUtils from '@actual-app/core/shared/months';
+ import { css } from '@emotion/css';
+ 
+ import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
++import {
++  CategoryMonthBudgetMenu,
++  CategoryMonthRow,
++} from '#components/budget/CategoryMonthRow';
+ import { CategoryMonthSpentCell } from '#components/budget/CategoryMonthSpentCell';
+ import { makeAmountGrey } from '#components/budget/util';
+-import { NotesButton } from '#components/NotesButton';
+ import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
+ import { Field, Row, SheetCell } from '#components/table';
+ import type { SheetCellProps } from '#components/table';
+@@ -310,34 +313,9 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+   onBudgetAction,
+   onShowActivity,
+ }: CategoryMonthProps) {
+-  const { t } = useTranslation();
+   const format = useFormat();
+ 
+-  const budgetMenuTriggerRef = useRef(null);
+   const balanceMenuTriggerRef = useRef(null);
+-  const [budgetMenuOpen, setBudgetMenuOpen] = useState(false);
+-  const [budgetPosition, setBudgetPosition] = useState({
+-    crossOffset: 0,
+-    offset: 0,
+-  });
+-  const resetBudgetPosition = (crossOffset = 0, offset = 0) =>
+-    setBudgetPosition({ crossOffset, offset });
+-
+-  const handleBudgetContextMenu = (e: MouseEvent) => {
+-    // The menu is portalled but React events still bubble through it, so
+-    // leave right-clicks inside the open menu to the native context menu
+-    if (!(e.target instanceof Node) || !e.currentTarget.contains(e.target)) {
+-      return;
+-    }
+-    e.preventDefault();
+-    const rect = e.currentTarget.getBoundingClientRect();
+-    setBudgetPosition({
+-      crossOffset: e.clientX - rect.left,
+-      offset: e.clientY - rect.bottom,
+-    });
+-    setBudgetMenuOpen(true);
+-  };
+-
+   const [balanceMenuOpen, setBalanceMenuOpen] = useState(false);
+   const [balancePosition, setBalancePosition] = useState({
+     crossOffset: 0,
+@@ -356,11 +334,6 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+     setBalanceMenuOpen(true);
+   };
+ 
+-  const onMenuAction = (...args: Parameters<typeof onBudgetAction>) => {
+-    onBudgetAction(...args);
+-    setBudgetMenuOpen(false);
+-  };
+-
+   const { showUndoNotification } = useUndo();
+ 
+   const navigate = useNavigate();
+@@ -374,139 +347,23 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+   const showScheduleIndicator = schedule && scheduleStatus;
+ 
+   return (
+-    <View
+-      style={{
+-        flex: 1,
+-        flexDirection: 'row',
+-        backgroundColor: monthUtils.isCurrentMonth(month)
+-          ? theme.budgetCurrentMonth
+-          : theme.budgetOtherMonth,
+-        '& .hover-visible': {
+-          opacity: 0,
+-          transition: 'opacity .25s',
+-        },
+-        '&:hover .hover-visible, & .force-visible .hover-visible': {
+-          opacity: 1,
+-        },
+-        '& .hover-expand': {
+-          maxWidth: 0,
+-          overflow: 'hidden',
+-          transition: 'max-width 0s .25s',
+-        },
+-        '&:hover .hover-expand, & .hover-expand.force-visible': {
+-          maxWidth: '300px',
+-          overflow: 'visible',
+-          transition: 'max-width 0s linear 0s',
+-        },
+-      }}
+-    >
+-      <View
+-        ref={budgetMenuTriggerRef}
+-        style={{
+-          flex: 1,
+-          flexDirection: 'row',
+-        }}
+-        onContextMenu={e => {
+-          if (editing) return;
+-          handleBudgetContextMenu(e);
+-        }}
+-      >
+-        {!editing && (
+-          <>
+-            <View
+-              style={{
+-                paddingLeft: 3,
+-                alignItems: 'center',
+-                justifyContent: 'center',
+-                borderTopWidth: 1,
+-                borderBottomWidth: 1,
+-                borderColor: theme.tableBorder,
+-              }}
+-            >
+-              <NotesButton
+-                id={`${category.id}-${month}`}
+-                defaultColor={theme.pageTextLight}
+-              />
+-            </View>
+-            <View
+-              className={`hover-expand ${budgetMenuOpen ? 'force-visible' : ''}`}
+-              style={{
+-                flexDirection: 'row',
+-                flexShrink: 1,
+-                paddingLeft: 3,
+-                alignItems: 'center',
+-                justifyContent: 'center',
+-                borderTopWidth: 1,
+-                borderBottomWidth: 1,
+-                borderColor: theme.tableBorder,
+-              }}
+-            >
+-              <Button
+-                variant="bare"
+-                onPress={() => {
+-                  resetBudgetPosition(2, -4);
+-                  setBudgetMenuOpen(true);
+-                }}
+-                style={{
+-                  padding: 3,
+-                }}
+-              >
+-                <SvgCheveronDown
+-                  width={14}
+-                  height={14}
+-                  className="hover-visible"
+-                />
+-              </Button>
+-              <Popover
+-                triggerRef={budgetMenuTriggerRef}
+-                placement="bottom left"
+-                isOpen={budgetMenuOpen}
+-                onOpenChange={() => setBudgetMenuOpen(false)}
+-                style={{ width: 200 }}
+-                isNonModal
+-                {...budgetPosition}
+-              >
+-                <BudgetMenu
+-                  onCopyLastMonthAverage={() => {
+-                    onMenuAction(month, 'copy-single-last', {
+-                      category: category.id,
+-                    });
+-                    showUndoNotification({
+-                      message: t(`Budget set to last month's budget.`),
+-                    });
+-                  }}
+-                  onSetMonthsAverage={numberOfMonths => {
+-                    if (
+-                      numberOfMonths !== 3 &&
+-                      numberOfMonths !== 6 &&
+-                      numberOfMonths !== 12
+-                    ) {
+-                      return;
+-                    }
+-
+-                    onMenuAction(month, `set-single-${numberOfMonths}-avg`, {
+-                      category: category.id,
+-                    });
+-                    showUndoNotification({
+-                      message: t(
+-                        'Budget set to {{numberOfMonths}}-month average.',
+-                        { numberOfMonths },
+-                      ),
+-                    });
+-                  }}
+-                  onApplyBudgetTemplate={() => {
+-                    onMenuAction(month, 'apply-single-category-template', {
+-                      category: category.id,
+-                    });
+-                    showUndoNotification({
+-                      message: t(`Budget template applied.`),
+-                    });
+-                  }}
+-                />
+-              </Popover>
+-            </View>
+-          </>
++    <CategoryMonthRow month={month}>
++      <CategoryMonthBudgetMenu
++        month={month}
++        categoryId={category.id}
++        editing={editing}
++        placement="bottom left"
++        popoverStyle={{ width: 200 }}
++        onBudgetAction={onBudgetAction}
++        showUndoNotification={showUndoNotification}
++        renderMenu={actions => (
++          <BudgetMenu
++            onCopyLastMonthAverage={actions.onCopyLastMonthAverage}
++            onSetMonthsAverage={actions.onSetMonthsAverage}
++            onApplyBudgetTemplate={actions.onApplyBudgetTemplate}
++          />
+         )}
++      >
+         <EnvelopeSheetCell
+           name="budget"
+           exposed={editing}
+@@ -547,7 +404,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+             });
+           }}
+         />
+-      </View>
++      </CategoryMonthBudgetMenu>
+       <Field name="spent" width="flex" style={{ textAlign: 'right' }}>
+         <CategoryMonthSpentCell
+           categoryName={category.name}
+@@ -654,7 +511,7 @@ export const ExpenseCategoryMonth = memo(function ExpenseCategoryMonth({
+           />
+         </Popover>
+       </Field>
+-    </View>
++    </CategoryMonthRow>
+   );
+ });
+ 
+diff --git a/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx b/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx
+index 0e0d839..ecdfd80 100644
+--- a/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx
++++ b/packages/desktop-client/src/components/budget/tracking/TrackingBudgetComponents.tsx
+@@ -1,6 +1,6 @@
+ // @ts-strict-ignore
+ import React, { memo, useRef, useState } from 'react';
+-import type { ComponentProps, CSSProperties, MouseEvent } from 'react';
++import type { ComponentProps, CSSProperties } from 'react';
+ import { Trans } from 'react-i18next';
+ 
+ import { Button } from '@actual-app/components/button';
+@@ -19,10 +19,13 @@ import { css } from '@emotion/css';
+ import { t } from 'i18next';
+ 
+ import { BalanceWithCarryover } from '#components/budget/BalanceWithCarryover';
++import {
++  CategoryMonthBudgetMenu,
++  CategoryMonthRow,
++} from '#components/budget/CategoryMonthRow';
+ import { CategoryMonthSpentCell } from '#components/budget/CategoryMonthSpentCell';
+ import { GoalStatus } from '#components/budget/GoalStatus';
+ import { makeAmountGrey } from '#components/budget/util';
+-import { NotesButton } from '#components/NotesButton';
+ import { CellValue, CellValueText } from '#components/spreadsheet/CellValue';
+ import { Field, SheetCell } from '#components/table';
+ import type { SheetCellProps } from '#components/table';
+@@ -311,30 +314,6 @@ export const CategoryMonth = memo(function CategoryMonth({
+ }: CategoryMonthProps) {
+   const format = useFormat();
+ 
+-  const budgetMenuTriggerRef = useRef(null);
+-  const [menuOpen, setMenuOpen] = useState(false);
+-  const [budgetPosition, setBudgetPosition] = useState({
+-    crossOffset: 0,
+-    offset: 0,
+-  });
+-  const resetBudgetPosition = (crossOffset = 0, offset = 0) =>
+-    setBudgetPosition({ crossOffset, offset });
+-
+-  const handleBudgetContextMenu = (e: MouseEvent) => {
+-    // The menu is portalled but React events still bubble through it, so
+-    // leave right-clicks inside the open menu to the native context menu
+-    if (!(e.target instanceof Node) || !e.currentTarget.contains(e.target)) {
+-      return;
+-    }
+-    e.preventDefault();
+-    const rect = e.currentTarget.getBoundingClientRect();
+-    setBudgetPosition({
+-      crossOffset: e.clientX - rect.left,
+-      offset: e.clientY - rect.bottom,
+-    });
+-    setMenuOpen(true);
+-  };
+-
+   const balanceMenuTriggerRef = useRef(null);
+   const [balanceMenuOpen, setBalanceMenuOpen] = useState(false);
+   const [balancePosition, setBalancePosition] = useState({
+@@ -344,12 +323,6 @@ export const CategoryMonth = memo(function CategoryMonth({
+   const resetBalancePosition = (crossOffset = 0, offset = 0) =>
+     setBalancePosition({ crossOffset, offset });
+ 
+-  const onMenuAction = (...args: Parameters<typeof onBudgetAction>) => {
+-    onBudgetAction(...args);
+-    setBalanceMenuOpen(false);
+-    setMenuOpen(false);
+-  };
+-
+   const { showUndoNotification } = useUndo();
+ 
+   const navigate = useNavigate();
+@@ -369,147 +342,17 @@ export const CategoryMonth = memo(function CategoryMonth({
+     category.is_income && isGoalTemplatesEnabled && goal != null;
+ 
+   return (
+-    <View
+-      style={{
+-        flex: 1,
+-        flexDirection: 'row',
+-        backgroundColor: monthUtils.isCurrentMonth(month)
+-          ? theme.budgetCurrentMonth
+-          : theme.budgetOtherMonth,
+-        '& .hover-visible': {
+-          opacity: 0,
+-          transition: 'opacity .25s',
+-        },
+-        '&:hover .hover-visible, & .force-visible .hover-visible': {
+-          opacity: 1,
+-        },
+-        '& .hover-expand': {
+-          maxWidth: 0,
+-          overflow: 'hidden',
+-          transition: 'max-width 0s .25s',
+-        },
+-        '&:hover .hover-expand, & .hover-expand.force-visible': {
+-          maxWidth: '300px',
+-          overflow: 'visible',
+-          transition: 'max-width 0s linear 0s',
+-        },
+-      }}
+-    >
+-      <View
+-        ref={budgetMenuTriggerRef}
+-        style={{
+-          flex: 1,
+-          flexDirection: 'row',
+-        }}
+-        onContextMenu={e => {
+-          if (editing) return;
+-          handleBudgetContextMenu(e);
+-        }}
++    <CategoryMonthRow month={month}>
++      <CategoryMonthBudgetMenu
++        month={month}
++        categoryId={category.id}
++        editing={editing}
++        placement="bottom start"
++        menuFlexShrink={0}
++        onBudgetAction={onBudgetAction}
++        showUndoNotification={showUndoNotification}
++        renderMenu={actions => <BudgetMenu {...actions} />}
+       >
+-        {!editing && (
+-          <>
+-            <View
+-              style={{
+-                paddingLeft: 3,
+-                alignItems: 'center',
+-                justifyContent: 'center',
+-                borderTopWidth: 1,
+-                borderBottomWidth: 1,
+-                borderColor: theme.tableBorder,
+-              }}
+-            >
+-              <NotesButton
+-                id={`${category.id}-${month}`}
+-                defaultColor={theme.pageTextLight}
+-              />
+-            </View>
+-            <View
+-              className={`hover-expand ${menuOpen ? 'force-visible' : ''}`}
+-              style={{
+-                flexDirection: 'row',
+-                flexShrink: 0,
+-                paddingLeft: 3,
+-                alignItems: 'center',
+-                justifyContent: 'center',
+-                borderTopWidth: 1,
+-                borderBottomWidth: 1,
+-                borderColor: theme.tableBorder,
+-              }}
+-            >
+-              <Button
+-                variant="bare"
+-                onPress={() => {
+-                  resetBudgetPosition(2, -4);
+-                  setMenuOpen(true);
+-                }}
+-                style={{
+-                  padding: 3,
+-                }}
+-              >
+-                <SvgCheveronDown
+-                  width={14}
+-                  height={14}
+-                  className="hover-visible"
+-                />
+-              </Button>
+-
+-              <Popover
+-                triggerRef={budgetMenuTriggerRef}
+-                placement="bottom start"
+-                isOpen={menuOpen}
+-                onOpenChange={() => setMenuOpen(false)}
+-                isNonModal
+-                {...budgetPosition}
+-              >
+-                <BudgetMenu
+-                  onCopyLastMonthAverage={() => {
+-                    onMenuAction(month, 'copy-single-last', {
+-                      category: category.id,
+-                    });
+-                    showUndoNotification({
+-                      message: t(`Budget set to last month's budget.`),
+-                    });
+-                  }}
+-                  onSetMonthsAverage={numberOfMonths => {
+-                    if (
+-                      numberOfMonths !== 3 &&
+-                      numberOfMonths !== 6 &&
+-                      numberOfMonths !== 12
+-                    ) {
+-                      return;
+-                    }
+-
+-                    onMenuAction(month, `set-single-${numberOfMonths}-avg`, {
+-                      category: category.id,
+-                    });
+-                    showUndoNotification({
+-                      message: t(
+-                        'Budget set to {{numberOfMonths}}-month average.',
+-                        { numberOfMonths },
+-                      ),
+-                    });
+-                  }}
+-                  onApplyBudgetTemplate={() => {
+-                    onMenuAction(month, 'apply-single-category-template', {
+-                      category: category.id,
+-                    });
+-                    showUndoNotification({
+-                      message: t(`Budget template applied.`),
+-                    });
+-                  }}
+-                  onCopyUntilYearEnd={() => {
+-                    onMenuAction(month, 'copy-until-year-end', {
+-                      category: category.id,
+-                    });
+-                    showUndoNotification({
+-                      message: t(`Budget copied until year end.`),
+-                    });
+-                  }}
+-                />
+-              </Popover>
+-            </View>
+-          </>
+-        )}
+         <TrackingSheetCell
+           name="budget"
+           exposed={editing}
+@@ -550,7 +393,7 @@ export const CategoryMonth = memo(function CategoryMonth({
+             });
+           }}
+         />
+-      </View>
++      </CategoryMonthBudgetMenu>
+       <Field name="spent" width="flex" style={{ textAlign: 'right' }}>
+         <CategoryMonthSpentCell
+           categoryName={category.name}
+@@ -682,16 +525,17 @@ export const CategoryMonth = memo(function CategoryMonth({
+                 />
+               }
+               onCarryover={carryover => {
+-                onMenuAction(month, 'carryover', {
++                onBudgetAction(month, 'carryover', {
+                   category: category.id,
+                   flag: carryover,
+                 });
++                setBalanceMenuOpen(false);
+               }}
+             />
+           </Popover>
+         </Field>
+       )}
+-    </View>
++    </CategoryMonthRow>
+   );
+ });
+ 

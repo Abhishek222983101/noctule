@@ -1,0 +1,21 @@
+{
+  "result": "finished",
+  "sentence": "Tirion finished and wrote its result.",
+  "session": "noctule.2026-12-24-actual.budget-show-months.t1",
+  "changed": [
+    "packages/desktop-client/src/components/budget/MonthCountSelector.tsx",
+    "packages/desktop-client/src/components/budget/MonthCountSelector.test.tsx"
+  ],
+  "requests": 50,
+  "tokensIn": 2336445,
+  "tokensOut": 23977,
+  "cachedTokens": 2261504,
+  "says": "Updated `MonthCountSelector.tsx` and added `MonthCountSelector.test.tsx`.\n\nChanges:\n- Each calendar control is now focusable (`tabIndex={0}`, `role=\"button\"`) with a translated `aria-label` identifying the month count: `Show 1 month` / `Show {{monthCount}} months`.\n- Enter and Space invoke the same handler as click, with `preventDefault()` on Space.\n- Added a `:focus-visible` focus ring using the existing theme token, with no layout or non-focus visual changes.\n- Kept the existing SVG markup to preserve exact sizing, spacing, and hover scaling.\n- Added tests covering accessible names, focus retention, Enter, Space, and click activation.\n\nVerified:\n- `yarn workspace @actual-app/web test src/components/budget/MonthCountSelector.test.tsx` — 3 passed\n- `yarn workspace @actual-app/web typecheck` — passed\n- `yarn lint` — passed\n\nUncertainty: the new accessible-label strings are natural-language translation keys but I did not run `yarn generate:i18n`. No commit made.",
+  "ms": 406661,
+  "resumed": false,
+  "hookStops": 1,
+  "total": {
+    "requests": 50,
+    "costUsd": 0.09347246999999999
+  }
+}

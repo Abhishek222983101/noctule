@@ -1,0 +1,100 @@
+diff --git a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
+index 6c843ad..05f2131 100644
+--- a/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
++++ b/packages/desktop-client/src/components/budget/envelope/budgetsummary/ToBudgetAmount.test.tsx
+@@ -44,19 +44,24 @@ function renderWithProviders(children: ReactNode) {
+   );
+ }
+ 
+-function renderToBudget() {
++const defaultBudgetValues: Record<string, number | null> = {
++  'budget202401!to-budget': 0,
++  'budget202401!buffered-selected': 5000,
++  'budget202401!buffered': 5000,
++  'budget202401!buffered-auto': 0,
++};
++
++function renderToBudget(
++  monthName = 'January',
++  values: Record<string, number | null> = defaultBudgetValues,
++) {
+   const onBudgetAction =
+     vi.fn<(month: string, action: string, arg?: unknown) => void>();
+-  sheetValues = {
+-    'budget202401!to-budget': 0,
+-    'budget202401!buffered-selected': 5000,
+-    'budget202401!buffered': 5000,
+-    'budget202401!buffered-auto': 0,
+-  };
++  sheetValues = values;
+   renderWithProviders(
+     <ToBudget
+       month="2024-01"
+-      monthName="January"
++      monthName={monthName}
+       prevMonthName="Dec"
+       onBudgetAction={onBudgetAction}
+     />,
+@@ -80,18 +85,21 @@ function renderAmount(
+ }
+ 
+ describe('ToBudgetAmount', () => {
+-  it('names the control for its month and reaches it by keyboard', async () => {
+-    renderAmount();
+-    const control = screen.getByRole('button', {
+-      name: 'Open budget menu for January',
+-    });
+-
+-    for (let i = 0; i < 10 && document.activeElement !== control; i++) {
+-      await userEvent.tab();
+-    }
+-
+-    expect(control).toHaveFocus();
+-  });
++  it.each(['January', 'February'])(
++    'names the control for %s and reaches it by keyboard',
++    async monthName => {
++      renderAmount({ monthName });
++      const control = screen.getByRole('button', {
++        name: `Open budget menu for ${monthName}`,
++      });
++
++      for (let i = 0; i < 10 && document.activeElement !== control; i++) {
++        await userEvent.tab();
++      }
++
++      expect(control).toHaveFocus();
++    },
++  );
+ 
+   it('activates with a click, Enter and Space', async () => {
+     const { onClick } = renderAmount();
+@@ -174,4 +182,28 @@ describe('ToBudgetAmount menu', () => {
+     expect(control).toHaveAttribute('aria-expanded', 'false');
+     await waitFor(() => expect(control).toHaveFocus());
+   });
++
++  it('reaches every action by Tab in another month', async () => {
++    renderToBudget('February', {
++      'budget202401!to-budget': 5000,
++      'budget202401!buffered-selected': 0,
++      'budget202401!buffered': 0,
++      'budget202401!buffered-auto': 0,
++    });
++    await userEvent.tab();
++
++    await userEvent.keyboard('{Enter}');
++    expect(screen.getByRole('menu')).toHaveFocus();
++
++    await userEvent.tab();
++    const transfer = screen.getByRole('button', {
++      name: 'Move to a category',
++    });
++    expect(transfer).toHaveFocus();
++
++    await userEvent.tab();
++    expect(
++      screen.getByRole('button', { name: 'Hold for next month' }),
++    ).toHaveFocus();
++  });
+ });
