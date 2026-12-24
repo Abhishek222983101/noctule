@@ -362,7 +362,14 @@ function pullNumber(url: string): number | null {
 }
 
 function pullRequestOf(lines: LogLine[], job: string): JobReport["pullRequest"] {
-  const opened = [...lines].reverse().find((line) => line.did === "pr.opened" && line.job === job);
+  const own = [...lines].reverse().filter((line) => line.job === job);
+  // A later round pushes to the pull request that already stands, and then only
+  // its finished step names the address.
+  const opened =
+    own.find((line) => line.did === "pr.opened") ??
+    own.find(
+      (line) => line.did === "step.done" && line.who === "desk" && /\/pull\/\d+$/.test(line.ref ?? ""),
+    );
   const merged = [...lines].reverse().find((line) => line.did === "pr.merged" && line.job === job);
   // Round 2 pushes to the pull request round 1 opened (src/night/driver.ts),
   // so a job can merge without a pr.opened line of its own.
