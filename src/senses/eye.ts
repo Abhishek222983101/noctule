@@ -57,12 +57,12 @@ export async function shoot(page: Page, file: string, options: { focus?: Address
   if (options.focus === undefined) {
     // Blurring would close a menu, dialog or list box that prepare opened;
     // an open thing like that is left alone.
-    await page.evaluate(() => {
-      const active = document.activeElement;
-      if (!(active instanceof HTMLElement || active instanceof SVGElement)) return;
-      if (active.closest("[role=menu], [role=dialog], [role=listbox]") !== null) return;
-      active.blur();
-    });
+    const active = page.locator(":focus").first();
+    if ((await active.count()) > 0) {
+      const open = page.locator("[role=menu], [role=dialog], [role=listbox]");
+      const inside = active.locator("xpath=ancestor-or-self::*").and(open);
+      if ((await inside.count()) === 0) await active.blur();
+    }
   } else {
     await (await focusable(resolve(page, options.focus))).focus();
   }
