@@ -95,7 +95,7 @@
 ## P12 Hand-in
 - [x] **12.1** Real data and proofs everywhere · difficulty 2 · README, JUDGES and PROOFS: every file link exists, all 27 web links answered; night numbers agree with `noctule verify runs/2026-12-23-actual` and its report
 - [x] **12.2** Final readme · difficulty 2 · strongest facts, live site, judges' tour and three lines to run it are at the top; a place is left for the video
-- [x] **12.3** Video, 3:00 at most · difficulty 3 · 2 min 59 s, [on YouTube](https://www.youtube.com/watch?v=yKbiCOxKf2c)
+- [x] **12.3** Video, 3:00 at most · difficulty 3 · 2 min 59 s, [on YouTube](https://www.youtube.com/watch?v=SEkWZj6HhV4)
 - [x] **12.4** Fresh clone test · difficulty 3 · 23 Dec 18:00, the public repository at `af995f1` in an empty folder, no key: install 50 s, `demo --kill` 3 min 11 s, `break` 7 s, `score` 15 s, all as JUDGES.md says; nothing in the clone changed
 - [ ] **12.5** Posts and forms (owner) · difficulty 1
 
